@@ -1,0 +1,285 @@
+name: sp-collapsed-core
+
+mgmt:
+  network: sp-collapsed-core-mgmt
+  ipv4-subnet: 172.20.30.0/24
+  ipv6-subnet: 3fff:172:20:30::/64
+
+topology:
+  kinds:
+    nokia_srsim:
+      image: srsim:26.10.R1
+      license: ~/licenses/srsim26.lic
+    nokia_srlinux:
+      image: ghcr.io/nokia/srlinux:26.7.2
+      type: ixrd2l
+
+  nodes:
+    # =========================================================================
+    # Site 1 (POP-A): Collapsed PE / Core / Internet Gateway (7750 SR-1)
+    # =========================================================================
+    site1-sr1a:
+      kind: nokia_srsim
+      type: sr-1
+      startup-config: configs/sros/site1-sr1a.partial.cfg
+      components:
+        - slot: A
+          type: cpm-1
+          mda:
+            - slot: 1
+              type: me12-100gb-qsfp28
+
+    site1-sr1b:
+      kind: nokia_srsim
+      type: sr-1
+      startup-config: configs/sros/site1-sr1b.partial.cfg
+      components:
+        - slot: A
+          type: cpm-1
+          mda:
+            - slot: 1
+              type: me12-100gb-qsfp28
+
+    # =========================================================================
+    # Site 2 (POP-B): Collapsed PE / Core / Internet Gateway (7750 SR-1)
+    # =========================================================================
+    site2-sr1a:
+      kind: nokia_srsim
+      type: sr-1
+      startup-config: configs/sros/site2-sr1a.partial.cfg
+      components:
+        - slot: A
+          type: cpm-1
+          mda:
+            - slot: 1
+              type: me12-100gb-qsfp28
+
+    site2-sr1b:
+      kind: nokia_srsim
+      type: sr-1
+      startup-config: configs/sros/site2-sr1b.partial.cfg
+      components:
+        - slot: A
+          type: cpm-1
+          mda:
+            - slot: 1
+              type: me12-100gb-qsfp28
+
+    # =========================================================================
+    # Site 3 (POP-C): Collapsed PE / Core (Remote Internet via SR-MPLS)
+    # =========================================================================
+    site3-sr1a:
+      kind: nokia_srsim
+      type: sr-1
+      startup-config: configs/sros/site3-sr1a.partial.cfg
+      components:
+        - slot: A
+          type: cpm-1
+          mda:
+            - slot: 1
+              type: me12-100gb-qsfp28
+
+    site3-sr1b:
+      kind: nokia_srsim
+      type: sr-1
+      startup-config: configs/sros/site3-sr1b.partial.cfg
+      components:
+        - slot: A
+          type: cpm-1
+          mda:
+            - slot: 1
+              type: me12-100gb-qsfp28
+
+    # =========================================================================
+    # Dedicated Out-of-Data-Path Route Reflectors (7750 SR-1)
+    # =========================================================================
+    rr1:
+      kind: nokia_srsim
+      type: sr-1
+      startup-config: configs/sros/rr1.partial.cfg
+      components:
+        - slot: A
+          type: cpm-1
+          mda:
+            - slot: 1
+              type: me12-100gb-qsfp28
+
+    rr2:
+      kind: nokia_srsim
+      type: sr-1
+      startup-config: configs/sros/rr2.partial.cfg
+      components:
+        - slot: A
+          type: cpm-1
+          mda:
+            - slot: 1
+              type: me12-100gb-qsfp28
+
+    # =========================================================================
+    # Access Aggregation Switches (Nokia SR Linux 26.7.2 - ixrd2l)
+    # =========================================================================
+    site1-agg:
+      kind: nokia_srlinux
+      startup-config: configs/agg/site1-agg.cfg
+
+    site2-agg:
+      kind: nokia_srlinux
+      startup-config: configs/agg/site2-agg.cfg
+
+    site3-agg:
+      kind: nokia_srlinux
+      startup-config: configs/agg/site3-agg.cfg
+
+    # =========================================================================
+    # Customer Edge Routers (Nokia 7250 IXR-e2n)
+    # =========================================================================
+    site1-custA:
+      kind: nokia_srsim
+      type: ixr-e2n
+      startup-config: configs/sros/site1-custA.partial.cfg
+
+    site1-custB:
+      kind: nokia_srsim
+      type: ixr-e2n
+      startup-config: configs/sros/site1-custB.partial.cfg
+
+    site2-custA:
+      kind: nokia_srsim
+      type: ixr-e2n
+      startup-config: configs/sros/site2-custA.partial.cfg
+
+    site2-custB:
+      kind: nokia_srsim
+      type: ixr-e2n
+      startup-config: configs/sros/site2-custB.partial.cfg
+
+    site3-custA:
+      kind: nokia_srsim
+      type: ixr-e2n
+      startup-config: configs/sros/site3-custA.partial.cfg
+
+    site3-custB:
+      kind: nokia_srsim
+      type: ixr-e2n
+      startup-config: configs/sros/site3-custB.partial.cfg
+
+    # =========================================================================
+    # Stand-In Stateful NAT Firewalls (Alpine 3.23 + nftables + conntrack)
+    # =========================================================================
+    site1-fw:
+      kind: linux
+      image: sp-lab-fw:local
+      binds:
+        - configs/fw/site1-fw-init.sh:/usr/local/bin/fw-init.sh:ro
+      exec:
+        - /usr/local/bin/fw-init.sh
+
+    site2-fw:
+      kind: linux
+      image: sp-lab-fw:local
+      binds:
+        - configs/fw/site2-fw-init.sh:/usr/local/bin/fw-init.sh:ro
+      exec:
+        - /usr/local/bin/fw-init.sh
+
+    # =========================================================================
+    # Simulated Upstream Internet Routers (FRR 10.7.1)
+    # =========================================================================
+    isp1:
+      kind: linux
+      image: quay.io/frrouting/frr:10.7.1
+      binds:
+        - configs/isp/daemons:/etc/frr/daemons:ro
+        - configs/isp/isp1.conf:/etc/frr/frr.conf:ro
+      exec:
+        - sh -c "sysctl -w net.ipv4.ip_forward=1 >/dev/null && ip route del default dev eth0 2>/dev/null || true"
+        - sh -c "ip link set eth1 up && ip link set eth2 up && ip link set eth3 up"
+        - sh -c "ip addr replace 192.0.2.251/32 dev lo && ip addr replace 1.1.1.1/32 dev lo && ip addr replace 198.18.10.1/24 dev lo"
+        - sh -c "ip addr replace 192.0.2.2/30 dev eth1 && ip addr replace 192.0.2.6/30 dev eth2 && ip addr replace 192.0.2.101/30 dev eth3"
+        - sh -c "sleep 2 && vtysh -b"
+
+    isp2:
+      kind: linux
+      image: quay.io/frrouting/frr:10.7.1
+      binds:
+        - configs/isp/daemons:/etc/frr/daemons:ro
+        - configs/isp/isp2.conf:/etc/frr/frr.conf:ro
+      exec:
+        - sh -c "sysctl -w net.ipv4.ip_forward=1 >/dev/null && ip route del default dev eth0 2>/dev/null || true"
+        - sh -c "ip link set eth1 up && ip link set eth2 up && ip link set eth3 up"
+        - sh -c "ip addr replace 192.0.2.252/32 dev lo && ip addr replace 8.8.8.8/32 dev lo && ip addr replace 198.18.20.1/24 dev lo"
+        - sh -c "ip addr replace 192.0.2.10/30 dev eth1 && ip addr replace 192.0.2.14/30 dev eth2 && ip addr replace 192.0.2.102/30 dev eth3"
+        - sh -c "sleep 2 && vtysh -b"
+
+  links:
+    # -------------------------------------------------------------------------
+    # 1. Intra-Site Core Links (1/1/c1/1)
+    # -------------------------------------------------------------------------
+    - endpoints: ["site1-sr1a:1/1/c1/1", "site1-sr1b:1/1/c1/1"]
+    - endpoints: ["site2-sr1a:1/1/c1/1", "site2-sr1b:1/1/c1/1"]
+    - endpoints: ["site3-sr1a:1/1/c1/1", "site3-sr1b:1/1/c1/1"]
+
+    # -------------------------------------------------------------------------
+    # 2. Inter-Site SR-MPLS WAN Mesh (1/1/c2/1 & 1/1/c3/1)
+    # -------------------------------------------------------------------------
+    # Site 1 <-> Site 2 (cost 100)
+    - endpoints: ["site1-sr1a:1/1/c2/1", "site2-sr1a:1/1/c2/1"]
+    - endpoints: ["site1-sr1b:1/1/c2/1", "site2-sr1b:1/1/c2/1"]
+    # Site 1 <-> Site 3 (cost 100 — preferred primary path for Site 3)
+    - endpoints: ["site1-sr1a:1/1/c3/1", "site3-sr1a:1/1/c2/1"]
+    - endpoints: ["site1-sr1b:1/1/c3/1", "site3-sr1b:1/1/c2/1"]
+    # Site 2 <-> Site 3 (cost 110 — automatic failover path for Site 3)
+    - endpoints: ["site2-sr1a:1/1/c3/1", "site3-sr1a:1/1/c3/1"]
+    - endpoints: ["site2-sr1b:1/1/c3/1", "site3-sr1b:1/1/c3/1"]
+
+    # -------------------------------------------------------------------------
+    # 3. Dedicated Route Reflector Uplinks (1/1/c4/1 -> rrX:1/1/c1/1 & c2/1)
+    # -------------------------------------------------------------------------
+    - endpoints: ["site1-sr1a:1/1/c4/1", "rr1:1/1/c1/1"]
+    - endpoints: ["site1-sr1b:1/1/c4/1", "rr1:1/1/c2/1"]
+    - endpoints: ["site2-sr1a:1/1/c4/1", "rr2:1/1/c1/1"]
+    - endpoints: ["site2-sr1b:1/1/c4/1", "rr2:1/1/c2/1"]
+
+    # -------------------------------------------------------------------------
+    # 4. Access Aggregation LACP LAGs (1/1/c5/1) & IXR-e2n Customer CEs
+    # -------------------------------------------------------------------------
+    # Site 1
+    - endpoints: ["site1-sr1a:1/1/c5/1", "site1-agg:e1-1"]
+    - endpoints: ["site1-sr1b:1/1/c5/1", "site1-agg:e1-2"]
+    - endpoints: ["site1-agg:e1-3", "site1-custA:1/1/c1/1"]
+    - endpoints: ["site1-agg:e1-4", "site1-custB:1/1/c1/1"]
+    # Site 2
+    - endpoints: ["site2-sr1a:1/1/c5/1", "site2-agg:e1-1"]
+    - endpoints: ["site2-sr1b:1/1/c5/1", "site2-agg:e1-2"]
+    - endpoints: ["site2-agg:e1-3", "site2-custA:1/1/c1/1"]
+    - endpoints: ["site2-agg:e1-4", "site2-custB:1/1/c1/1"]
+    # Site 3
+    - endpoints: ["site3-sr1a:1/1/c5/1", "site3-agg:e1-1"]
+    - endpoints: ["site3-sr1b:1/1/c5/1", "site3-agg:e1-2"]
+    - endpoints: ["site3-agg:e1-3", "site3-custA:1/1/c1/1"]
+    - endpoints: ["site3-agg:e1-4", "site3-custB:1/1/c1/1"]
+
+    # -------------------------------------------------------------------------
+    # 5. Firewall Inside VLAN Trunks (1/1/c6/1: VLAN 1000 VPRN 100, VLAN 2000 VPRN 200)
+    # -------------------------------------------------------------------------
+    - endpoints: ["site1-sr1a:1/1/c6/1", "site1-fw:eth1"]
+    - endpoints: ["site1-sr1b:1/1/c6/1", "site1-fw:eth2"]
+    - endpoints: ["site2-sr1a:1/1/c6/1", "site2-fw:eth1"]
+    - endpoints: ["site2-sr1b:1/1/c6/1", "site2-fw:eth2"]
+
+    # -------------------------------------------------------------------------
+    # 6. Firewall Outside Links (1/1/c7/1: Dedicated Port in Internet VPRN 999)
+    # -------------------------------------------------------------------------
+    - endpoints: ["site1-sr1a:1/1/c7/1", "site1-fw:eth3"]
+    - endpoints: ["site1-sr1b:1/1/c7/1", "site1-fw:eth4"]
+    - endpoints: ["site2-sr1a:1/1/c7/1", "site2-fw:eth3"]
+    - endpoints: ["site2-sr1b:1/1/c7/1", "site2-fw:eth4"]
+
+    # -------------------------------------------------------------------------
+    # 7. Upstream Simulated Internet Transit (1/1/c8/1: VPRN 999 eBGP) & Inter-ISP
+    # -------------------------------------------------------------------------
+    - endpoints: ["site1-sr1a:1/1/c8/1", "isp1:eth1"]
+    - endpoints: ["site1-sr1b:1/1/c8/1", "isp1:eth2"]
+    - endpoints: ["site2-sr1a:1/1/c8/1", "isp2:eth1"]
+    - endpoints: ["site2-sr1b:1/1/c8/1", "isp2:eth2"]
+    - endpoints: ["isp1:eth3", "isp2:eth3"]

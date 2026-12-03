@@ -1,0 +1,37 @@
+# Containerlab runtime artifacts & backups
+clab-*/
+.clab.yml.bak
+*.clab.yml.bak
+.topology.clab.yml.bak
+
+# Licenses (never commit commercial router licenses)
+*.lic
+*license*
+licenses/
+!LICENSE
+!LICENSE.md
+
+# Agent / AI / IDE metadata
+.agent/
+.gemini/
+.claude/
+.cursor/
+.codex/
+.windsurf/
+
+# Logs
+*.log
+
+# Scratch, temporary, backup, and OS files
+scratch/
+*.tmp
+*.bak
+*.orig
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Packet captures
+*.pcap
+*.pcapng
