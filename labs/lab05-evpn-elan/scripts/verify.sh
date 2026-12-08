@@ -1,0 +1,566 @@
+#!/usr/bin/env bash
+# End-to-end verification suite for Lab 5:
+#   Pure L2 EVPN-MPLS E-LAN (VPLS-100 & VPLS-200, NO SP IRB/VPRN)
+#   End-to-End IS-IS L2 + SR-ISIS across 2x 7750 SR-1 + 4x 7250 IXR-e2n Access PEs
+#   Dual-homed colocated FRR routers (802.3ad LACP bond0 -> ESI-CUSTA/B-COLO)
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LAB_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+TOPO_FILE="${LAB_DIR}/lab05-evpn-elan.clab.yml"
+
+LAB_NAME="$(awk '/^name:/ {print $2; exit}' "${TOPO_FILE}" 2>/dev/null || echo "lab05-evpn-elan")"
+LAB_NAME="${LAB_NAME:-lab05-evpn-elan}"
+
+RUN_FAILOVER=0
+if [[ "${1:-}" == "--failover" ]]; then
+  RUN_FAILOVER=1
+fi
+
+PASS=0
+FAIL=0
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m'
+
+HEADEND_NODES=(sr1a sr1b)
+IXR_NODES=(ixr-a1 ixr-a2 ixr-b1 ixr-b2)
+SP_NODES=(sr1a sr1b ixr-a1 ixr-a2 ixr-b1 ixr-b2)
+COLO_NODES=(custA-colo custB-colo)
+CE_NODES=(ce-a1 ce-a2 ce-b1 ce-b2)
+ALL_NODES=(sr1a sr1b agg1 ixr-a1 ixr-a2 ixr-b1 ixr-b2 custA-colo custB-colo ce-a1 ce-a2 ce-b1 ce-b2)
+
+ESI_A="01:00:00:00:00:01:00:00:01:00"
+ESI_B="01:00:00:00:00:02:00:00:02:00"
+
+log_section() {
+  echo -e "\n${BLUE}========================================================================${NC}"
+  echo -e "${BLUE}  $1${NC}"
+  echo -e "${BLUE}========================================================================${NC}"
+}
+
+pass() {
+  echo -e "  [${GREEN}PASS${NC}] $1"
+  PASS=$((PASS + 1))
+}
+
+fail() {
+  echo -e "  [${RED}FAIL${NC}] $1"
+  FAIL=$((FAIL + 1))
+}
+
+info() {
+  echo -e "  [${YELLOW}INFO${NC}] $1"
+}
+
+cname() {
+  echo "clab-${LAB_NAME}-$1"
+}
+
+node_ip() {
+  docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' "$(cname "$1")" 2>/dev/null | awk '{print $1}'
+}
+
+sros_cmd() {
+  local node="$1"
+  local cmd="$2"
+  local ip
+  ip="$(node_ip "${node}")"
+  if [[ -z "${ip}" ]]; then
+    echo "ERROR: could not resolve IP for $(cname "${node}")" >&2
+    return 1
+  fi
+  printf "environment more false\n%s\nlogout\n" "${cmd}" | \
+    sshpass -p admin ssh -tt \
+      -o StrictHostKeyChecking=no \
+      -o UserKnownHostsFile=/dev/null \
+      -o LogLevel=ERROR \
+      -o ConnectTimeout=10 \
+      "admin@${ip}" 2>/dev/null | tr -d '\r'
+}
+
+sros_cfg() {
+  local node="$1"
+  local cfg="$2"
+  local ip
+  ip="$(node_ip "${node}")"
+  if [[ -z "${ip}" ]]; then
+    echo "ERROR: could not resolve IP for $(cname "${node}")" >&2
+    return 1
+  fi
+  printf "environment more false\nconfigure exclusive\n%s\ncommit\nlogout\n" "${cfg}" | \
+    sshpass -p admin ssh -tt \
+      -o StrictHostKeyChecking=no \
+      -o UserKnownHostsFile=/dev/null \
+      -o LogLevel=ERROR \
+      -o ConnectTimeout=10 \
+      "admin@${ip}" 2>/dev/null | tr -d '\r'
+}
+
+srl_cmd() {
+  local node="$1"
+  local cmd="$2"
+  docker exec "$(cname "${node}")" sr_cli -d "${cmd}" 2>/dev/null
+}
+
+linux_cmd() {
+  local node="$1"
+  local cmd="$2"
+  docker exec "$(cname "${node}")" sh -c "${cmd}" 2>/dev/null
+}
+
+frr_ping_ok() {
+  local node="$1"
+  local dst="$2"
+  local src="${3:-}"
+  local out
+  if [[ -n "${src}" ]]; then
+    linux_cmd "${node}" "ping -c 1 -W 2 -I ${src} ${dst} >/dev/null 2>&1 || true"
+    out="$(linux_cmd "${node}" "ping -c 3 -W 2 -I ${src} ${dst}" || true)"
+  else
+    linux_cmd "${node}" "ping -c 1 -W 2 ${dst} >/dev/null 2>&1 || true"
+    out="$(linux_cmd "${node}" "ping -c 3 -W 2 ${dst}" || true)"
+  fi
+  echo "${out}" | grep -E -q "3 packets transmitted, 3 (packets )?received, 0(\.0+)?% packet loss"
+}
+
+frr_ping_fails() {
+  local node="$1"
+  local dst="$2"
+  local src="${3:-}"
+  local out
+  if [[ -n "${src}" ]]; then
+    out="$(linux_cmd "${node}" "ping -c 2 -W 1 -I ${src} ${dst} 2>&1" || true)"
+  else
+    out="$(linux_cmd "${node}" "ping -c 2 -W 1 ${dst} 2>&1" || true)"
+  fi
+  ! echo "${out}" | grep -qE "[1-9][0-9]* (packets )?received"
+}
+
+bond_active_ports() {
+  local node="$1"
+  linux_cmd "${node}" "awk '/Number of ports:/ {print \$4; exit}' /proc/net/bonding/bond0" || echo "0"
+}
+
+# ============================================================================
+# 1. Container & Hardware Readiness
+# ============================================================================
+log_section "1. Container & Hardware Readiness (13 Nodes)"
+
+for n in "${ALL_NODES[@]}"; do
+  if docker inspect -f '{{.State.Running}}' "$(cname "${n}")" 2>/dev/null | grep -q "^true$"; then
+    pass "${n}: container running"
+  else
+    fail "${n}: container NOT running"
+  fi
+done
+
+for n in "${HEADEND_NODES[@]}"; do
+  ready=0
+  for _ in $(seq 1 30); do
+    out="$(sros_cmd "${n}" "show mda" || true)"
+    if echo "${out}" | grep -E -q "me12-100gb-qsfp28[[:space:]]+up[[:space:]]+up"; then
+      ready=1
+      break
+    fi
+    sleep 2
+  done
+  if [[ "${ready}" -eq 1 ]]; then
+    pass "${n}: 7750 SR-1 MDA me12-100gb-qsfp28 up/up"
+  else
+    fail "${n}: 7750 SR-1 MDA NOT up/up"
+  fi
+done
+
+for n in "${IXR_NODES[@]}"; do
+  ready=0
+  for _ in $(seq 1 30); do
+    out="$(sros_cmd "${n}" "show card" || true)"
+    if echo "${out}" | grep -E -q "^1[[:space:]]+imm.*[[:space:]]+up[[:space:]]+up"; then
+      ready=1
+      break
+    fi
+    sleep 2
+  done
+  if [[ "${ready}" -eq 1 ]]; then
+    pass "${n}: 7250 IXR-e2n IMM card up/up"
+  else
+    fail "${n}: 7250 IXR-e2n IMM card NOT up/up"
+  fi
+done
+
+# ============================================================================
+# 2. SR Linux Underlay Aggregation Switch (agg1)
+# ============================================================================
+log_section "2. SR Linux Underlay Switch (agg1: MTU 9212 & 4x P2P MAC-VRFs)"
+
+agg_ni="$(srl_cmd agg1 "show network-instance summary" || true)"
+for ni in mac-vrf-ixr-a1 mac-vrf-ixr-a2 mac-vrf-ixr-b1 mac-vrf-ixr-b2; do
+  if echo "${agg_ni}" | grep -E -q "${ni}.*mac-vrf.*up"; then
+    pass "agg1: ${ni} oper-state up"
+  else
+    fail "agg1: ${ni} NOT up"
+  fi
+done
+
+agg_mtu="$(srl_cmd agg1 "info from state interface ethernet-1/1 mtu" || true)"
+if echo "${agg_mtu}" | grep -q "9212"; then
+  pass "agg1: underlay trunk ethernet-1/1 MTU 9212 verified"
+else
+  fail "agg1: underlay trunk ethernet-1/1 MTU 9212 NOT set"
+fi
+
+# ============================================================================
+# 3. IS-IS Level-2 & SR-ISIS Underlay (All 6 SP Routers)
+# ============================================================================
+log_section "3. IS-IS Level-2 + SR-ISIS Underlay (SIDs 16011/12/31/32/41/42)"
+
+declare -A EXPECTED_ADJ=(
+  [sr1a]=3
+  [sr1b]=3
+  [ixr-a1]=1
+  [ixr-a2]=1
+  [ixr-b1]=1
+  [ixr-b2]=1
+)
+
+for n in "${SP_NODES[@]}"; do
+  adj_up=0
+  for _ in $(seq 1 20); do
+    adj_out="$(sros_cmd "${n}" "show router isis adjacency" || true)"
+    adj_up="$(echo "${adj_out}" | grep -cE "[[:space:]]+L2[[:space:]]+Up[[:space:]]" || true)"
+    if [[ "${adj_up}" -ge "${EXPECTED_ADJ[${n}]}" ]]; then
+      break
+    fi
+    sleep 2
+  done
+  if [[ "${adj_up}" -ge "${EXPECTED_ADJ[${n}]}" ]]; then
+    pass "${n}: IS-IS L2 adjacencies Up (${adj_up}/${EXPECTED_ADJ[${n}]})"
+  else
+    fail "${n}: IS-IS L2 adjacencies Up (${adj_up}/${EXPECTED_ADJ[${n}]})"
+  fi
+
+  sid_out="$(sros_cmd "${n}" "show router isis prefix-sids" || true)"
+  missing_sids=()
+  for idx in 11 12 31 32 41 42; do
+    if ! echo "${sid_out}" | grep -E -q "10\.255\.0\.${idx}/32[[:space:]]+${idx}[[:space:]]"; then
+      missing_sids+=("160${idx}")
+    fi
+  done
+  if [[ "${#missing_sids[@]}" -eq 0 ]]; then
+    pass "${n}: SR-ISIS Prefix-SIDs 16011/12/31/32/41/42 present"
+  else
+    fail "${n}: SR-ISIS missing Prefix-SIDs: ${missing_sids[*]}"
+  fi
+
+  tt_out="$(sros_cmd "${n}" "show router tunnel-table protocol isis" || true)"
+  tt_cnt="$(echo "${tt_out}" | grep -cE "10\.255\.0\.(11|12|31|32|41|42)/32" || true)"
+  if [[ "${tt_cnt}" -ge 5 ]]; then
+    pass "${n}: SR-ISIS tunnel-table populated (${tt_cnt} remote PE tunnels)"
+  else
+    fail "${n}: SR-ISIS tunnel-table incomplete (${tt_cnt}/5 remote PE tunnels)"
+  fi
+done
+
+# ============================================================================
+# 4. iBGP EVPN Route Reflection (sr1a & sr1b RRs <-> 4x IXR-e2n PEs)
+# ============================================================================
+log_section "4. iBGP EVPN Route Reflection (AS 65000)"
+
+declare -A EXPECTED_BGP=(
+  [sr1a]=5
+  [sr1b]=5
+  [ixr-a1]=2
+  [ixr-a2]=2
+  [ixr-b1]=2
+  [ixr-b2]=2
+)
+
+for n in "${SP_NODES[@]}"; do
+  est=0
+  for _ in $(seq 1 25); do
+    bgp_out="$(sros_cmd "${n}" "show router bgp summary family evpn" || true)"
+    est="$(echo "${bgp_out}" | grep -cE "65000[[:space:]]+[0-9]+[[:space:]]+[0-9]+[[:space:]]+[0-9]+[[:space:]]+[0-9]+[[:space:]]+[0-9dhms]+[[:space:]]+[0-9]+/[0-9]+/[0-9]+" || true)"
+    if [[ "${est}" -ge "${EXPECTED_BGP[${n}]}" ]]; then
+      break
+    fi
+    sleep 2
+  done
+  if [[ "${est}" -ge "${EXPECTED_BGP[${n}]}" ]]; then
+    pass "${n}: iBGP EVPN sessions Established (${est}/${EXPECTED_BGP[${n}]})"
+  else
+    fail "${n}: iBGP EVPN sessions Established (${est}/${EXPECTED_BGP[${n}]})"
+  fi
+done
+
+# ============================================================================
+# 5. Headend All-Active ESIs, LACP bond0 & Pure L2 EVPN E-LAN Services
+# ============================================================================
+log_section "5. Colocated LACP bond0, ESI-CUSTA/B-COLO & Pure L2 VPLS-100/200"
+
+for colo in "${COLO_NODES[@]}"; do
+  ports=0
+  for _ in $(seq 1 15); do
+    ports="$(bond_active_ports "${colo}")"
+    if [[ "${ports}" == "2" ]]; then
+      break
+    fi
+    sleep 1
+  done
+  b_out="$(linux_cmd "${colo}" "cat /proc/net/bonding/bond0" || true)"
+  if [[ "${ports}" == "2" ]] && echo "${b_out}" | grep -q "802.3ad" && echo "${b_out}" | grep -q "MII Status: up"; then
+    pass "${colo}: 802.3ad LACP bond0 UP with 2 active members (sr1a + sr1b)"
+  else
+    fail "${colo}: 802.3ad LACP bond0 NOT fully active (ports=${ports})"
+  fi
+done
+
+for n in "${HEADEND_NODES[@]}"; do
+  es_out="$(sros_cmd "${n}" "show service system bgp-evpn ethernet-segment" || true)"
+  es_a_det="$(sros_cmd "${n}" "show service system bgp-evpn ethernet-segment name \"ESI-CUSTA-COLO\"" || true)"
+  es_b_det="$(sros_cmd "${n}" "show service system bgp-evpn ethernet-segment name \"ESI-CUSTB-COLO\"" || true)"
+  if echo "${es_out}" | grep -E -q "ESI-CUSTA-COLO.*${ESI_A}.*Enabled[[:space:]]+Up" && \
+     echo "${es_out}" | grep -E -q "ESI-CUSTB-COLO.*${ESI_B}.*Enabled[[:space:]]+Up" && \
+     echo "${es_a_det}" | grep -q "allActive" && \
+     echo "${es_b_det}" | grep -q "allActive"; then
+    pass "${n}: ESI-CUSTA-COLO & ESI-CUSTB-COLO Enabled/Up/allActive"
+  else
+    fail "${n}: ESI-CUSTA-COLO or ESI-CUSTB-COLO NOT Up/allActive"
+  fi
+
+  og_out="$(sros_cmd "${n}" "show service oper-group CORE-EVPN" || true)"
+  if echo "${og_out}" | grep -E -q "Oper Status[[:space:]]*:[[:space:]]*up"; then
+    pass "${n}: oper-group CORE-EVPN Oper Status up"
+  else
+    fail "${n}: oper-group CORE-EVPN NOT up"
+  fi
+
+  vpls_out="$(sros_cmd "${n}" "show service service-using vpls" || true)"
+  if echo "${vpls_out}" | grep -E -q "^10100[[:space:]]+VPLS.*Up[[:space:]]+Up" && \
+     echo "${vpls_out}" | grep -E -q "^10200[[:space:]]+VPLS.*Up[[:space:]]+Up"; then
+    pass "${n}: VPLS-100 (10100) & VPLS-200 (10200) Up/Up"
+  else
+    fail "${n}: VPLS-100 or VPLS-200 NOT Up/Up"
+  fi
+
+  vprn_out="$(sros_cmd "${n}" "show service service-using vprn" || true)"
+  if echo "${vprn_out}" | grep -E -q "No Matching Entries|Matching Services : 0"; then
+    pass "${n}: Pure L2 E-LAN confirmed (0 VPRN services configured)"
+  else
+    fail "${n}: Unexpected VPRN service present in pure L2 Lab 5"
+  fi
+done
+
+for n in ixr-a1 ixr-a2; do
+  vpls_out="$(sros_cmd "${n}" "show service service-using vpls" || true)"
+  if echo "${vpls_out}" | grep -E -q "^10100[[:space:]]+VPLS.*Up[[:space:]]+Up"; then
+    pass "${n}: VPLS-100 (10100) Up/Up"
+  else
+    fail "${n}: VPLS-100 NOT Up/Up"
+  fi
+done
+
+for n in ixr-b1 ixr-b2; do
+  vpls_out="$(sros_cmd "${n}" "show service service-using vpls" || true)"
+  if echo "${vpls_out}" | grep -E -q "^10200[[:space:]]+VPLS.*Up[[:space:]]+Up"; then
+    pass "${n}: VPLS-200 (10200) Up/Up"
+  else
+    fail "${n}: VPLS-200 NOT Up/Up"
+  fi
+done
+
+for n in sr1a ixr-a1 ixr-b1; do
+  imet_out="$(sros_cmd "${n}" "show router bgp routes evpn incl-mcast" || true)"
+  if [[ "${n}" == "sr1a" ]]; then
+    if echo "${imet_out}" | grep -q "10.255.0.12" && echo "${imet_out}" | grep -q "10.255.0.31" && echo "${imet_out}" | grep -q "10.255.0.41"; then
+      pass "${n}: EVPN Type-3 IMET routes populated (sr1b + remote IXR PEs)"
+    else
+      fail "${n}: EVPN Type-3 IMET routes missing"
+    fi
+  else
+    if echo "${imet_out}" | grep -q "10.255.0.11" && echo "${imet_out}" | grep -q "10.255.0.12"; then
+      pass "${n}: EVPN Type-3 IMET routes populated (sr1a + sr1b)"
+    else
+      fail "${n}: EVPN Type-3 IMET routes missing"
+    fi
+  fi
+done
+
+# ============================================================================
+# 6. Pure L2 Broadcast Domain, Loopback Routing, EVPN Type-2 MAC & Isolation
+# ============================================================================
+log_section "6. Customer Full-Mesh L2 Broadcast Domain, Loopbacks & Tenant Isolation"
+
+# Customer A (10.10.0.0/24 + loopbacks 10.10.10/11/12.1)
+for pair in \
+  "ce-a1:10.10.0.12:" \
+  "ce-a1:10.10.0.10:" \
+  "ce-a2:10.10.0.10:" \
+  "custA-colo:10.10.0.11:" \
+  "custA-colo:10.10.0.12:" \
+  "ce-a1:10.10.12.1:10.10.11.1" \
+  "ce-a1:10.10.10.1:10.10.11.1" \
+  "ce-a2:10.10.10.1:10.10.12.1" \
+  "custA-colo:10.10.11.1:10.10.10.1" \
+  "custA-colo:10.10.12.1:10.10.10.1"; do
+  IFS=':' read -r src_node dst_ip src_ip <<< "${pair}"
+  label="${src_node} -> ${dst_ip}${src_ip:+ (src ${src_ip})}"
+  if frr_ping_ok "${src_node}" "${dst_ip}" "${src_ip}"; then
+    pass "Cust-A L2 E-LAN: ${label} = 0% loss"
+  else
+    fail "Cust-A L2 E-LAN: ${label} FAILED"
+  fi
+done
+
+# Customer B (10.20.0.0/24 + loopbacks 10.20.10/11/12.1)
+for pair in \
+  "ce-b1:10.20.0.12:" \
+  "ce-b1:10.20.0.10:" \
+  "ce-b2:10.20.0.10:" \
+  "custB-colo:10.20.0.11:" \
+  "custB-colo:10.20.0.12:" \
+  "ce-b1:10.20.12.1:10.20.11.1" \
+  "ce-b1:10.20.10.1:10.20.11.1" \
+  "ce-b2:10.20.10.1:10.20.12.1" \
+  "custB-colo:10.20.11.1:10.20.10.1" \
+  "custB-colo:10.20.12.1:10.20.10.1"; do
+  IFS=':' read -r src_node dst_ip src_ip <<< "${pair}"
+  label="${src_node} -> ${dst_ip}${src_ip:+ (src ${src_ip})}"
+  if frr_ping_ok "${src_node}" "${dst_ip}" "${src_ip}"; then
+    pass "Cust-B L2 E-LAN: ${label} = 0% loss"
+  else
+    fail "Cust-B L2 E-LAN: ${label} FAILED"
+  fi
+done
+
+# EVPN Type-2 MAC routes populated across Headend & remote IXR-e2n PEs
+for n in sr1a sr1b ixr-a1 ixr-b1; do
+  mac_out="$(sros_cmd "${n}" "show router bgp routes evpn mac" || true)"
+  if echo "${mac_out}" | grep -E -q "65000:(1011|1012|1031|1032|2011|2012|2041|2042)"; then
+    pass "${n}: EVPN Type-2 MAC routes learned across SR-ISIS fabric"
+  else
+    fail "${n}: EVPN Type-2 MAC routes missing"
+  fi
+done
+
+# Strict Customer A <-> Customer B Isolation
+if frr_ping_fails ce-a1 "10.20.0.11" && frr_ping_fails ce-a1 "10.20.0.10" && \
+   frr_ping_fails ce-b1 "10.10.0.11" && frr_ping_fails ce-b1 "10.10.0.10"; then
+  pass "Tenant isolation: Customer A <-> Customer B traffic strictly blocked"
+else
+  fail "Tenant isolation BREACH between Customer A and Customer B!"
+fi
+
+arp_a="$(linux_cmd custA-colo "ip neigh show dev bond0" || true)"
+arp_b="$(linux_cmd custB-colo "ip neigh show dev bond0" || true)"
+if ! echo "${arp_a}" | grep -q "^10\.20\." && ! echo "${arp_b}" | grep -q "^10\.10\."; then
+  pass "Broadcast-domain isolation: clean ARP tables on custA-colo & custB-colo"
+else
+  fail "Broadcast-domain isolation: cross-tenant ARP detected!"
+fi
+
+# ============================================================================
+# 7. Optional Failover Test (--failover): sr1a Colo Ports 1/1/c3/1 & 1/1/c4/1 Shut
+# ============================================================================
+if [[ "${RUN_FAILOVER}" -eq 1 ]]; then
+  log_section "7. Headend Colo ESI Failover (sr1a 1/1/c3/1 & 1/1/c4/1 Shut -> sr1b)"
+
+  info "Shutting sr1a colo ports 1/1/c3/1 (custA-colo) & 1/1/c4/1 (custB-colo)..."
+  sros_cfg sr1a "port 1/1/c3/1 admin-state disable
+port 1/1/c4/1 admin-state disable" >/dev/null
+
+  # Wait for fast LACP (~6-8s on virtual veths) & EVPN Type-1 AD-per-ES withdrawal
+  for _ in $(seq 1 20); do
+    pa="$(bond_active_ports custA-colo)"
+    pb="$(bond_active_ports custB-colo)"
+    if [[ "${pa}" == "1" ]] && [[ "${pb}" == "1" ]]; then
+      break
+    fi
+    sleep 1
+  done
+  sleep 2
+
+  sr1a_es_fo="$(sros_cmd sr1a "show service system bgp-evpn ethernet-segment" || true)"
+  sr1b_es_fo="$(sros_cmd sr1b "show service system bgp-evpn ethernet-segment" || true)"
+  if echo "${sr1a_es_fo}" | grep -E -q "ESI-CUSTA-COLO.*Down" && \
+     echo "${sr1a_es_fo}" | grep -E -q "ESI-CUSTB-COLO.*Down" && \
+     echo "${sr1b_es_fo}" | grep -E -q "ESI-CUSTA-COLO.*Enabled[[:space:]]+Up" && \
+     echo "${sr1b_es_fo}" | grep -E -q "ESI-CUSTB-COLO.*Enabled[[:space:]]+Up"; then
+    pass "ESI failover state: sr1a ESIs Down while sr1b ESI-CUSTA/B-COLO stay Up"
+  else
+    fail "ESI failover state check failed on sr1a/sr1b"
+  fi
+
+  if [[ "$(bond_active_ports custA-colo)" == "1" ]] && [[ "$(bond_active_ports custB-colo)" == "1" ]]; then
+    pass "custA-colo & custB-colo bond0 converged cleanly to 1 active link (sr1b)"
+  else
+    fail "custA-colo/custB-colo bond0 did not converge to 1 active link"
+  fi
+
+  # Warm up MAC path on surviving PE sr1b then verify 0% loss across all 4 remote CEs
+  linux_cmd custA-colo "ping -c 1 -W 1 10.10.0.11 >/dev/null 2>&1 || true"
+  linux_cmd custB-colo "ping -c 1 -W 1 10.20.0.11 >/dev/null 2>&1 || true"
+
+  for pair in \
+    "ce-a1:10.10.0.10:" \
+    "ce-a2:10.10.0.10:" \
+    "ce-a1:10.10.10.1:10.10.11.1" \
+    "ce-a2:10.10.10.1:10.10.12.1" \
+    "ce-b1:10.20.0.10:" \
+    "ce-b2:10.20.0.10:" \
+    "ce-b1:10.20.10.1:10.20.11.1" \
+    "ce-b2:10.20.10.1:10.20.12.1"; do
+    IFS=':' read -r src_node dst_ip src_ip <<< "${pair}"
+    label="${src_node} -> ${dst_ip}${src_ip:+ (src ${src_ip})}"
+    if frr_ping_ok "${src_node}" "${dst_ip}" "${src_ip}"; then
+      pass "Failover 0% loss via sr1b: ${label}"
+    else
+      fail "Failover FAILED via sr1b: ${label}"
+    fi
+  done
+
+  info "Restoring sr1a colo ports 1/1/c3/1 & 1/1/c4/1..."
+  sros_cfg sr1a "port 1/1/c3/1 admin-state enable
+port 1/1/c4/1 admin-state enable" >/dev/null
+
+  rec_ok=0
+  for _ in $(seq 1 25); do
+    pa="$(bond_active_ports custA-colo)"
+    pb="$(bond_active_ports custB-colo)"
+    sr1a_es_rec="$(sros_cmd sr1a "show service system bgp-evpn ethernet-segment" || true)"
+    if [[ "${pa}" == "2" ]] && [[ "${pb}" == "2" ]] && \
+       echo "${sr1a_es_rec}" | grep -E -q "ESI-CUSTA-COLO.*Enabled[[:space:]]+Up" && \
+       echo "${sr1a_es_rec}" | grep -E -q "ESI-CUSTB-COLO.*Enabled[[:space:]]+Up"; then
+      rec_ok=1
+      break
+    fi
+    sleep 2
+  done
+
+  if [[ "${rec_ok}" -eq 1 ]]; then
+    pass "Recovery OK: sr1a ESI-CUSTA/B-COLO Up/allActive & custA/B-colo bond0 back to 2 active links"
+  else
+    fail "Recovery FAILED: sr1a ESIs or bond0 did not return to dual-active"
+  fi
+
+  if frr_ping_ok ce-a1 "10.10.10.1" "10.10.11.1" && frr_ping_ok ce-b2 "10.20.10.1" "10.20.12.1"; then
+    pass "Post-recovery pings 0% loss for Customer A & Customer B"
+  else
+    fail "Post-recovery pings FAILED"
+  fi
+fi
+
+# ============================================================================
+# Summary
+# ============================================================================
+echo -e "\n${BLUE}========================================================================${NC}"
+echo -e "  Lab 5 Verification Summary: ${GREEN}${PASS} PASSED${NC}, ${RED}${FAIL} FAILED${NC}"
+echo -e "${BLUE}========================================================================${NC}"
+
+if [[ "${FAIL}" -gt 0 ]]; then
+  exit 1
+fi
+exit 0

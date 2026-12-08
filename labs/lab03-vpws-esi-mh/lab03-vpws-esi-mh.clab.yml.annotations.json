@@ -1,0 +1,592 @@
+{
+  "freeTextAnnotations": [
+    {
+      "id": "title-main",
+      "text": "Lab 3 — 1-Sided vs. 2-Sided EVPN-VPWS All-Active ESI Multihoming (RFC 8214)",
+      "position": {
+        "x": 40,
+        "y": -92
+      },
+      "fontSize": 20,
+      "fontColor": "#38bdf8",
+      "backgroundColor": "transparent",
+      "fontWeight": "bold",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 1060
+    },
+    {
+      "id": "subtitle-arch",
+      "text": "Underlay: IS-IS L2 (49.0001) + SR-ISIS (16000–23999, TI-LFA)  |  Overlay: iBGP EVPN Full Mesh (AS 65000)  |  Cust-A: 1-Sided Virtual ES  vs.  Cust-B: 2-Sided LACP ESI",
+      "position": {
+        "x": 40,
+        "y": -48
+      },
+      "fontSize": 12,
+      "fontColor": "#94a3b8",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 1340
+    },
+    {
+      "id": "note-custA-colo",
+      "text": "**custA-colo (FRR 10.7.1)**\nSingle-homed dot1q (NO ESI)\neth1.11: 10.10.1.1/30 · Lo: 10.10.10.1/32\nStatic → 10.10.11.1/32 via 10.10.1.2",
+      "position": {
+        "x": 60,
+        "y": 42
+      },
+      "fontSize": 9.5,
+      "fontColor": "#e0f2fe",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 270,
+      "groupId": "colo-cust-a"
+    },
+    {
+      "id": "note-custB-colo",
+      "text": "**custB-colo (FRR 10.7.1)**\n802.3ad LACP bond0 (eth1 + eth2)\nbond0.11: 10.20.1.1/30 · bond0.12: 10.20.2.1/30\nLo: 10.20.10.1/32 (hub for ce-b1 ↔ ce-b2)",
+      "position": {
+        "x": 1070,
+        "y": 42
+      },
+      "fontSize": 9.5,
+      "fontColor": "#f3e8ff",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 290,
+      "groupId": "colo-cust-b"
+    },
+    {
+      "id": "note-sr2a",
+      "text": "**sr2a · 10.255.0.21/32 · SID 16021**\nc4/1:11 → custA-colo (single-homed)\nc5/1 (lag-2): ESI-CUSTB-COLO\nECMP 2 → {sr1a, sr1b} · CORE-EVPN",
+      "position": {
+        "x": 60,
+        "y": 244
+      },
+      "fontSize": 9.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 270,
+      "groupId": "colo-pe-pair"
+    },
+    {
+      "id": "note-sr2b",
+      "text": "**sr2b · 10.255.0.22/32 · SID 16022**\nNo Epipe 101 (Cust-A on sr2a only)\nc5/1 (lag-2): ESI-CUSTB-COLO\nLACP sys-id ...:22 · key 200 · CORE-EVPN",
+      "position": {
+        "x": 1080,
+        "y": 244
+      },
+      "fontSize": 9.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 280,
+      "groupId": "colo-pe-pair"
+    },
+    {
+      "id": "note-sr1a",
+      "text": "**sr1a · 10.255.0.11/32 · SID 16011**\nc4/1:111 → ESI-CUSTA-ACC (Virtual)\nc5/1 (lag-1) → ESI-CUSTB-ACC (LACP)\nLACP sys-id ...:11 · key 100 · CORE-EVPN",
+      "position": {
+        "x": 60,
+        "y": 506
+      },
+      "fontSize": 9.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 270,
+      "groupId": "access-pe-pair"
+    },
+    {
+      "id": "note-sr1b",
+      "text": "**sr1b · 10.255.0.12/32 · SID 16012**\nc4/1:112 → ESI-CUSTA-ACC (Virtual)\nc5/1 (lag-1) → ESI-CUSTB-ACC (LACP)\nECMP 2 → {sr2a, sr2b} · CORE-EVPN",
+      "position": {
+        "x": 1080,
+        "y": 506
+      },
+      "fontSize": 9.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 280,
+      "groupId": "access-pe-pair"
+    },
+    {
+      "id": "note-agg-custa",
+      "text": "**Cust-A Trunks (Virtual ES)**\ne1-1 (VLAN 111) ↔ e1-3 (ixr-a1 u1)\ne1-2 (VLAN 112) ↔ e1-4 (ixr-a1 u2)\nSR Linux oper-group link-fault prop.",
+      "position": {
+        "x": 60,
+        "y": 758
+      },
+      "fontSize": 9.5,
+      "fontColor": "#fef3c7",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 270,
+      "groupId": "aggregation"
+    },
+    {
+      "id": "note-agg-custb",
+      "text": "**Cust-B lag1 (LACP Active, 25G)**\ne1-7 → sr1a · e1-8 → sr1b (key 100)\nlag1.201 ↔ e1-5 (ixr-b1 · Site 1)\nlag1.202 ↔ e1-6 (ixr-b2 · Site 2)",
+      "position": {
+        "x": 1080,
+        "y": 758
+      },
+      "fontSize": 9.5,
+      "fontColor": "#fef3c7",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 280,
+      "groupId": "aggregation"
+    },
+    {
+      "id": "note-ixr-a1",
+      "text": "**ixr-a1 (7250 IXR-e2n)**\nMPLS-free Epipe 101\nStatic lag-1 (c1/1 + c2/1)\nc3/1 untagged ↔ ce-a1",
+      "position": {
+        "x": 60,
+        "y": 982
+      },
+      "fontSize": 9.5,
+      "fontColor": "#e0f2fe",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 210,
+      "groupId": "remote-cust-a"
+    },
+    {
+      "id": "note-ixr-b-pair",
+      "text": "**ixr-b1 & ixr-b2 (IXR-e2n)**\nMPLS-free Epipes 201 & 202\nc1/1 → agg1 (VLAN 201 / 202)\nc2/1 untagged ↔ ce-b1 / ce-b2",
+      "position": {
+        "x": 1150,
+        "y": 982
+      },
+      "fontSize": 9.5,
+      "fontColor": "#f3e8ff",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 210,
+      "groupId": "remote-cust-b"
+    },
+    {
+      "id": "note-ce-a1",
+      "text": "**ce-a1 (FRR 10.7.1)**\neth1: 10.10.1.2/30 (gw .1)\nLo: 10.10.11.1/32 · Epipe 101",
+      "position": {
+        "x": 245,
+        "y": 1272
+      },
+      "fontSize": 9.5,
+      "fontColor": "#e0f2fe",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 250,
+      "groupId": "remote-cust-a"
+    },
+    {
+      "id": "note-ce-b1",
+      "text": "**ce-b1 (FRR 10.7.1)**\neth1: 10.20.1.2/30 (gw .1)\nLo: 10.20.11.1/32 · Epipe 201",
+      "position": {
+        "x": 655,
+        "y": 1272
+      },
+      "fontSize": 9.5,
+      "fontColor": "#f3e8ff",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 230,
+      "groupId": "remote-cust-b"
+    },
+    {
+      "id": "note-ce-b2",
+      "text": "**ce-b2 (FRR 10.7.1)**\neth1: 10.20.2.2/30 (gw .1)\nLo: 10.20.12.1/32 · Epipe 202",
+      "position": {
+        "x": 945,
+        "y": 1272
+      },
+      "fontSize": 9.5,
+      "fontColor": "#f3e8ff",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 230,
+      "groupId": "remote-cust-b"
+    },
+    {
+      "id": "note-evpn-legend",
+      "text": "**EVPN-VPWS Services**: Epipe 101 (Cust-A 1-Sided: ESI-CUSTA-ACC Virtual ↔ sr2a single-homed)  |  Epipe 201 & 202 (Cust-B 2-Sided: ESI-CUSTB-ACC LACP ↔ ESI-CUSTB-COLO LACP)  |  **Core**: 6-link IS-IS L2 + SR-ISIS + TI-LFA full mesh",
+      "position": {
+        "x": 40,
+        "y": 1378
+      },
+      "fontSize": 10,
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 1340
+    }
+  ],
+  "freeShapeAnnotations": [],
+  "trafficRateAnnotations": [],
+  "scriptButtonAnnotations": [],
+  "groupStyleAnnotations": [
+    {
+      "id": "colo-cust-a",
+      "name": "Customer A Colo — Single-Homed (No ESI)",
+      "level": "1",
+      "position": {
+        "x": 40,
+        "y": 16
+      },
+      "width": 560,
+      "height": 146,
+      "backgroundColor": "#06b6d4",
+      "backgroundOpacity": 8,
+      "borderColor": "#06b6d4",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#22d3ee",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "colo-cust-b",
+      "name": "Customer B Colo — Dual-Homed 802.3ad LACP (bond0)",
+      "level": "1",
+      "position": {
+        "x": 640,
+        "y": 16
+      },
+      "width": 740,
+      "height": 146,
+      "backgroundColor": "#a855f7",
+      "backgroundOpacity": 8,
+      "borderColor": "#c084fc",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#c084fc",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "colo-pe-pair",
+      "name": "Headend / Colo PE Pair — 2x 7750 SR-1 (ESI-CUSTB-COLO · 01:...:02:00:00:02:00)",
+      "level": "1",
+      "position": {
+        "x": 40,
+        "y": 216
+      },
+      "width": 1340,
+      "height": 152,
+      "backgroundColor": "#0ea5e9",
+      "backgroundOpacity": 8,
+      "borderColor": "#38bdf8",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#38bdf8",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "access-pe-pair",
+      "name": "Access PE Pair — 2x 7750 SR-1 (ESI-CUSTA-ACC Virtual + ESI-CUSTB-ACC LACP)",
+      "level": "1",
+      "position": {
+        "x": 40,
+        "y": 476
+      },
+      "width": 1340,
+      "height": 154,
+      "backgroundColor": "#10b981",
+      "backgroundOpacity": 8,
+      "borderColor": "#10b981",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#34d399",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "aggregation",
+      "name": "Access Aggregation — Nokia SR Linux (ixrd2l)",
+      "level": "1",
+      "position": {
+        "x": 40,
+        "y": 730
+      },
+      "width": 1340,
+      "height": 146,
+      "backgroundColor": "#f59e0b",
+      "backgroundOpacity": 8,
+      "borderColor": "#f59e0b",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#fbbf24",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "remote-cust-a",
+      "name": "Customer A Remote — 1-Sided Virtual ES (Epipe 101)",
+      "level": "1",
+      "position": {
+        "x": 40,
+        "y": 950
+      },
+      "width": 520,
+      "height": 402,
+      "backgroundColor": "#06b6d4",
+      "backgroundOpacity": 8,
+      "borderColor": "#06b6d4",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#22d3ee",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "remote-cust-b",
+      "name": "Customer B Remote — 2-Sided End-to-End ESI (Epipes 201 & 202)",
+      "level": "1",
+      "position": {
+        "x": 600,
+        "y": 950
+      },
+      "width": 780,
+      "height": 402,
+      "backgroundColor": "#a855f7",
+      "backgroundOpacity": 8,
+      "borderColor": "#c084fc",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#c084fc",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    }
+  ],
+  "networkNodeAnnotations": [],
+  "nodeAnnotations": [
+    {
+      "id": "custA-colo",
+      "icon": "router",
+      "interfacePattern": "eth{n}",
+      "groupId": "colo-cust-a",
+      "position": {
+        "x": 480,
+        "y": 64
+      }
+    },
+    {
+      "id": "custB-colo",
+      "icon": "router",
+      "interfacePattern": "eth{n}",
+      "groupId": "colo-cust-b",
+      "position": {
+        "x": 860,
+        "y": 64
+      }
+    },
+    {
+      "id": "sr2a",
+      "icon": "pe",
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "colo-pe-pair",
+      "position": {
+        "x": 480,
+        "y": 268
+      }
+    },
+    {
+      "id": "sr2b",
+      "icon": "pe",
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "colo-pe-pair",
+      "position": {
+        "x": 920,
+        "y": 268
+      }
+    },
+    {
+      "id": "sr1a",
+      "icon": "pe",
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "access-pe-pair",
+      "position": {
+        "x": 480,
+        "y": 530
+      }
+    },
+    {
+      "id": "sr1b",
+      "icon": "pe",
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "access-pe-pair",
+      "position": {
+        "x": 920,
+        "y": 530
+      }
+    },
+    {
+      "id": "agg1",
+      "icon": "switch",
+      "interfacePattern": "e1-{n}",
+      "groupId": "aggregation",
+      "position": {
+        "x": 700,
+        "y": 780
+      }
+    },
+    {
+      "id": "ixr-a1",
+      "icon": "pe",
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "remote-cust-a",
+      "position": {
+        "x": 350,
+        "y": 996
+      }
+    },
+    {
+      "id": "ixr-b1",
+      "icon": "pe",
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "remote-cust-b",
+      "position": {
+        "x": 750,
+        "y": 996
+      }
+    },
+    {
+      "id": "ixr-b2",
+      "icon": "pe",
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "remote-cust-b",
+      "position": {
+        "x": 1040,
+        "y": 996
+      }
+    },
+    {
+      "id": "ce-a1",
+      "icon": "router",
+      "interfacePattern": "eth{n}",
+      "groupId": "remote-cust-a",
+      "position": {
+        "x": 350,
+        "y": 1190
+      }
+    },
+    {
+      "id": "ce-b1",
+      "icon": "router",
+      "interfacePattern": "eth{n}",
+      "groupId": "remote-cust-b",
+      "position": {
+        "x": 750,
+        "y": 1190
+      }
+    },
+    {
+      "id": "ce-b2",
+      "icon": "router",
+      "interfacePattern": "eth{n}",
+      "groupId": "remote-cust-b",
+      "position": {
+        "x": 1040,
+        "y": 1190
+      }
+    }
+  ],
+  "edgeAnnotations": [],
+  "aliasEndpointAnnotations": [],
+  "viewerSettings": {
+    "nodeStyle": "boxed",
+    "linkStyle": "curve",
+    "linkCurvature": 0.45,
+    "gridLineWidth": 0.5,
+    "gridStyle": "dotted"
+  }
+}

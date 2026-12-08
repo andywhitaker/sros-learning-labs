@@ -1,0 +1,596 @@
+{
+  "freeTextAnnotations": [
+    {
+      "id": "title-main",
+      "text": "Lab 2 — Full QinQ L2 VPWS (Epipe) Preserving Inner VLANs to Colo Trunks",
+      "position": {
+        "x": 60,
+        "y": -84
+      },
+      "fontSize": 20,
+      "fontColor": "#38bdf8",
+      "backgroundColor": "transparent",
+      "fontWeight": "bold",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 980
+    },
+    {
+      "id": "subtitle-arch",
+      "text": "12-Node Double-Tagged QinQ (0x8100 / 0x8100)  |  7250 IXR-e2n Transparent L2 (MTU 9212)  |  SR Linux S-Tag Stacking  |  7750 SR-1 8x S.C Epipes",
+      "position": {
+        "x": 60,
+        "y": -42
+      },
+      "fontSize": 12,
+      "fontColor": "#94a3b8",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 1360
+    },
+    {
+      "id": "note-custA-colo",
+      "text": "**custA-colo (FRR QinQ Hub)**\nLo: 10.10.10.1/32 · QinQ Trunk: eth1\neth1.101.{10,20}: 10.10.{101,201}.1/30\neth1.102.{10,20}: 10.10.{102,202}.1/30",
+      "position": {
+        "x": 84,
+        "y": 66
+      },
+      "fontSize": 10,
+      "fontColor": "#d1fae5",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 290,
+      "groupId": "colo-a"
+    },
+    {
+      "id": "note-custB-colo",
+      "text": "**custB-colo (FRR QinQ Hub)**\nLo: 10.20.10.1/32 · QinQ Trunk: eth1\neth1.201.{10,20}: 10.20.{101,201}.1/30\neth1.202.{10,20}: 10.20.{102,202}.1/30",
+      "position": {
+        "x": 1146,
+        "y": 66
+      },
+      "fontSize": 10,
+      "fontColor": "#fef3c7",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 290,
+      "groupId": "colo-b"
+    },
+    {
+      "id": "note-epipe-a",
+      "text": "**Customer A QinQ Epipes on sr1a (c1/1 ↔ c2/1, 0x8100)**\n1010 (CUST-A-R1-V10): 101.10 ↔ 101.10  |  1020 (V20): 101.20 ↔ 101.20\n1030 (CUST-A-R2-V10): 102.10 ↔ 102.10  |  1040 (V20): 102.20 ↔ 102.20\nPreserves full double-tagged QinQ (S.C) end-to-end to custA-colo",
+      "position": {
+        "x": 84,
+        "y": 356
+      },
+      "fontSize": 10,
+      "fontColor": "#d1fae5",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 440,
+      "groupId": "core-pe"
+    },
+    {
+      "id": "note-epipe-b",
+      "text": "**Customer B QinQ Epipes on sr1a (c1/1 ↔ c3/1, 0x8100)**\n2010 (CUST-B-R1-V10): 201.10 ↔ 201.10  |  2020 (V20): 201.20 ↔ 201.20\n2030 (CUST-B-R2-V10): 202.10 ↔ 202.10  |  2040 (V20): 202.20 ↔ 202.20\nPorts c1/1, c2/1, c3/1: mode access · encap qinq · qinq-etype 0x8100",
+      "position": {
+        "x": 996,
+        "y": 356
+      },
+      "fontSize": 10,
+      "fontColor": "#fef3c7",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 440,
+      "groupId": "core-pe"
+    },
+    {
+      "id": "note-trunk",
+      "text": "**SP QinQ Trunk (sr1a:1/1/c1/1 ↔ agg1:e1-1 · TPID 0x8100)**\nOuter S-Tags: 101 · 102 · 201 · 202  |  Inner C-Tags: 10 · 20",
+      "position": {
+        "x": 860,
+        "y": 536
+      },
+      "fontSize": 10,
+      "fontColor": "#7dd3fc",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 410
+    },
+    {
+      "id": "note-agg-custA",
+      "text": "**SR Linux QinQ Stacking (Customer A)**\nmac-vrf-custA-site1: e1-2.0 [C 1..4094] ↔ e1-1.101 [S-Tag 101]\nmac-vrf-custA-site2: e1-3.0 [C 1..4094] ↔ e1-1.102 [S-Tag 102]\nsingle-tagged-range preserves inner C-Tags 10 & 20 intact",
+      "position": {
+        "x": 84,
+        "y": 656
+      },
+      "fontSize": 10,
+      "fontColor": "#d1fae5",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 430,
+      "groupId": "aggregation"
+    },
+    {
+      "id": "note-agg-custB",
+      "text": "**SR Linux QinQ Stacking (Customer B)**\nmac-vrf-custB-site1: e1-4.0 [C 1..4094] ↔ e1-1.201 [S-Tag 201]\nmac-vrf-custB-site2: e1-5.0 [C 1..4094] ↔ e1-1.202 [S-Tag 202]\nSR Linux 26.7.2 (ixrd2l) · e1-1 TPID_0X8100 (matches sr1a)",
+      "position": {
+        "x": 1006,
+        "y": 656
+      },
+      "fontSize": 10,
+      "fontColor": "#fef3c7",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 430,
+      "groupId": "aggregation"
+    },
+    {
+      "id": "note-ce-a1",
+      "text": "**ce-a1 (FRR Site 1 · S-Tag 101)**\neth1.10 (V10): 10.10.101.2/30\neth1.20 (V20): 10.10.201.2/30",
+      "position": {
+        "x": 90,
+        "y": 1300
+      },
+      "fontSize": 9.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 260,
+      "groupId": "customer-a"
+    },
+    {
+      "id": "note-ce-a2",
+      "text": "**ce-a2 (FRR Site 2 · S-Tag 102)**\neth1.10 (V10): 10.10.102.2/30\neth1.20 (V20): 10.10.202.2/30",
+      "position": {
+        "x": 450,
+        "y": 1300
+      },
+      "fontSize": 9.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 260,
+      "groupId": "customer-a"
+    },
+    {
+      "id": "note-ce-b1",
+      "text": "**ce-b1 (FRR Site 1 · S-Tag 201)**\neth1.10 (V10): 10.20.101.2/30\neth1.20 (V20): 10.20.201.2/30",
+      "position": {
+        "x": 810,
+        "y": 1300
+      },
+      "fontSize": 9.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 260,
+      "groupId": "customer-b"
+    },
+    {
+      "id": "note-ce-b2",
+      "text": "**ce-b2 (FRR Site 2 · S-Tag 202)**\neth1.10 (V10): 10.20.102.2/30\neth1.20 (V20): 10.20.202.2/30",
+      "position": {
+        "x": 1170,
+        "y": 1300
+      },
+      "fontSize": 9.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 260,
+      "groupId": "customer-b"
+    },
+    {
+      "id": "legend-qinq",
+      "text": "**End-to-End QinQ Frame Walk (ce-a1 VLAN 10 → custA-colo)**\n1. ce-a1 sends 802.1Q C-Tag 10 out eth1.10 → ixr-a1 null epipe (MTU 9212) passes C-Tag untouched\n2. agg1 e1-2.0 (single-tagged-range 1..4094) preserves C-Tag 10 & e1-1.101 pushes S-Tag 101\n3. sr1a epipe 1010 matches sap c1/1:101.10 & forwards out sap c2/1:101.10 (full QinQ preserved)\n4. custA-colo terminates [S-Tag 101][C-Tag 10] directly on Linux subinterface eth1.101.10",
+      "position": {
+        "x": 76,
+        "y": 1444
+      },
+      "fontSize": 10.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 628
+    },
+    {
+      "id": "legend-tpid",
+      "text": "**Per-VLAN Service Separation & TPID Matching**\nBoth customers reuse overlapping inner C-VLANs 10 & 20 across all 4 remote sites.\nEvery (Site, C-VLAN) pair gets its own independent sr1a QinQ epipe (1010..1040, 2010..2040).\nOuter/Inner TPID is 0x8100 / 0x8100 across agg1, sr1a (c1/1, c2/1, c3/1), and Linux colo hubs.\nMgmt Subnet: 172.20.42.0/24 (lab02-vpws-qinq-mgmt)",
+      "position": {
+        "x": 816,
+        "y": 1444
+      },
+      "fontSize": 10.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 628
+    }
+  ],
+  "freeShapeAnnotations": [
+    {
+      "id": "card-qinq-bg",
+      "shapeType": "rectangle",
+      "position": {
+        "x": 60,
+        "y": 1430
+      },
+      "width": 660,
+      "height": 130,
+      "fillColor": "#0f172a",
+      "fillOpacity": 0.88,
+      "borderColor": "#10b981",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "cornerRadius": 10,
+      "zIndex": -1
+    },
+    {
+      "id": "card-tpid-bg",
+      "shapeType": "rectangle",
+      "position": {
+        "x": 800,
+        "y": 1430
+      },
+      "width": 660,
+      "height": 130,
+      "fillColor": "#0f172a",
+      "fillOpacity": 0.88,
+      "borderColor": "#38bdf8",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "cornerRadius": 10,
+      "zIndex": -1
+    }
+  ],
+  "trafficRateAnnotations": [],
+  "scriptButtonAnnotations": [],
+  "groupStyleAnnotations": [
+    {
+      "id": "colo-a",
+      "name": "Customer A — Colocated QinQ Hub",
+      "level": "1",
+      "position": {
+        "x": 60,
+        "y": 20
+      },
+      "width": 660,
+      "height": 200,
+      "backgroundColor": "#10b981",
+      "backgroundOpacity": 8,
+      "borderColor": "#10b981",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#34d399",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "colo-b",
+      "name": "Customer B — Colocated QinQ Hub",
+      "level": "1",
+      "position": {
+        "x": 800,
+        "y": 20
+      },
+      "width": 660,
+      "height": 200,
+      "backgroundColor": "#f59e0b",
+      "backgroundOpacity": 8,
+      "borderColor": "#f59e0b",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#fbbf24",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "core-pe",
+      "name": "SP Core PE — Nokia 7750 SR-1 (8x QinQ Epipes)",
+      "level": "1",
+      "position": {
+        "x": 60,
+        "y": 290
+      },
+      "width": 1400,
+      "height": 230,
+      "backgroundColor": "#0ea5e9",
+      "backgroundOpacity": 10,
+      "borderColor": "#38bdf8",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#38bdf8",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "aggregation",
+      "name": "SP Access Aggregation — Nokia SR Linux (QinQ S-Tag Stacking)",
+      "level": "1",
+      "position": {
+        "x": 60,
+        "y": 600
+      },
+      "width": 1400,
+      "height": 210,
+      "backgroundColor": "#06b6d4",
+      "backgroundOpacity": 10,
+      "borderColor": "#22d3ee",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#22d3ee",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "sp-access",
+      "name": "SP Access Demarcation — 4x Nokia 7250 IXR-e2n (Transparent L2, MTU 9212)",
+      "level": "1",
+      "position": {
+        "x": 60,
+        "y": 890
+      },
+      "width": 1400,
+      "height": 180,
+      "backgroundColor": "#6366f1",
+      "backgroundOpacity": 10,
+      "borderColor": "#818cf8",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#a5b4fc",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "customer-a",
+      "name": "Customer A — Remote CEs (FRR, C-VLANs 10 & 20)",
+      "level": "1",
+      "position": {
+        "x": 60,
+        "y": 1150
+      },
+      "width": 660,
+      "height": 240,
+      "backgroundColor": "#10b981",
+      "backgroundOpacity": 8,
+      "borderColor": "#10b981",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#34d399",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "customer-b",
+      "name": "Customer B — Remote CEs (FRR, C-VLANs 10 & 20)",
+      "level": "1",
+      "position": {
+        "x": 800,
+        "y": 1150
+      },
+      "width": 660,
+      "height": 240,
+      "backgroundColor": "#f59e0b",
+      "backgroundOpacity": 8,
+      "borderColor": "#f59e0b",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#fbbf24",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    }
+  ],
+  "networkNodeAnnotations": [],
+  "nodeAnnotations": [
+    {
+      "id": "custA-colo",
+      "icon": "router",
+      "interfacePattern": "eth{n}",
+      "groupId": "colo-a",
+      "position": {
+        "x": 420,
+        "y": 100
+      }
+    },
+    {
+      "id": "custB-colo",
+      "icon": "router",
+      "interfacePattern": "eth{n}",
+      "groupId": "colo-b",
+      "position": {
+        "x": 1060,
+        "y": 100
+      }
+    },
+    {
+      "id": "sr1a",
+      "icon": "pe",
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "core-pe",
+      "position": {
+        "x": 740,
+        "y": 380
+      }
+    },
+    {
+      "id": "agg1",
+      "icon": "switch",
+      "interfacePattern": "e1-{n}",
+      "groupId": "aggregation",
+      "position": {
+        "x": 740,
+        "y": 680
+      }
+    },
+    {
+      "id": "ixr-a1",
+      "icon": "pe",
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "sp-access",
+      "position": {
+        "x": 200,
+        "y": 950
+      }
+    },
+    {
+      "id": "ixr-a2",
+      "icon": "pe",
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "sp-access",
+      "position": {
+        "x": 560,
+        "y": 950
+      }
+    },
+    {
+      "id": "ixr-b1",
+      "icon": "pe",
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "sp-access",
+      "position": {
+        "x": 920,
+        "y": 950
+      }
+    },
+    {
+      "id": "ixr-b2",
+      "icon": "pe",
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "sp-access",
+      "position": {
+        "x": 1280,
+        "y": 950
+      }
+    },
+    {
+      "id": "ce-a1",
+      "icon": "router",
+      "interfacePattern": "eth{n}",
+      "groupId": "customer-a",
+      "position": {
+        "x": 200,
+        "y": 1200
+      }
+    },
+    {
+      "id": "ce-a2",
+      "icon": "router",
+      "interfacePattern": "eth{n}",
+      "groupId": "customer-a",
+      "position": {
+        "x": 560,
+        "y": 1200
+      }
+    },
+    {
+      "id": "ce-b1",
+      "icon": "router",
+      "interfacePattern": "eth{n}",
+      "groupId": "customer-b",
+      "position": {
+        "x": 920,
+        "y": 1200
+      }
+    },
+    {
+      "id": "ce-b2",
+      "icon": "router",
+      "interfacePattern": "eth{n}",
+      "groupId": "customer-b",
+      "position": {
+        "x": 1280,
+        "y": 1200
+      }
+    }
+  ],
+  "edgeAnnotations": [],
+  "aliasEndpointAnnotations": [],
+  "viewerSettings": {
+    "nodeStyle": "boxed",
+    "linkStyle": "curve",
+    "linkCurvature": 0.45,
+    "gridLineWidth": 0.5,
+    "gridStyle": "dotted"
+  }
+}

@@ -1,0 +1,197 @@
+name: lab03-vpws-esi-mh
+
+mgmt:
+  network: lab03-vpws-esi-mh-mgmt
+  ipv4-subnet: 172.20.43.0/24
+
+topology:
+  kinds:
+    nokia_srsim:
+      image: srsim:26.10.R1
+      license: ~/licenses/srsim26.lic
+    nokia_srlinux:
+      image: ghcr.io/nokia/srlinux:26.7.2
+      type: ixrd2l
+    linux:
+      image: quay.io/frrouting/frr:10.7.1
+
+  nodes:
+    # =========================================================================
+    # SP Core - Access PE Pair (2x 7750 SR-1)
+    #   sr1a/sr1b form:
+    #     - ESI-CUSTA-ACC (Virtual ES, All-Active, VLAN 111 on sr1a / 112 on sr1b)
+    #     - ESI-CUSTB-ACC (LACP lag-1, All-Active, VLAN 201 & 202 via agg1:lag1)
+    # =========================================================================
+    sr1a:
+      kind: nokia_srsim
+      type: sr-1
+      startup-config: configs/sros/sr1a.partial.sros.cfg
+      components:
+        - slot: A
+          type: cpm-1
+          mda:
+            - slot: 1
+              type: me12-100gb-qsfp28
+
+    sr1b:
+      kind: nokia_srsim
+      type: sr-1
+      startup-config: configs/sros/sr1b.partial.sros.cfg
+      components:
+        - slot: A
+          type: cpm-1
+          mda:
+            - slot: 1
+              type: me12-100gb-qsfp28
+
+    # =========================================================================
+    # SP Core - Headend / Colo PE Pair (2x 7750 SR-1)
+    #   sr2a: Single-homed Cust-A colo trunk (1/1/c4/1:11, NO ESI)
+    #   sr2a/sr2b: Dual-homed Cust-B colo LACP lag-2 (ESI-CUSTB-COLO, All-Active)
+    # =========================================================================
+    sr2a:
+      kind: nokia_srsim
+      type: sr-1
+      startup-config: configs/sros/sr2a.partial.sros.cfg
+      components:
+        - slot: A
+          type: cpm-1
+          mda:
+            - slot: 1
+              type: me12-100gb-qsfp28
+
+    sr2b:
+      kind: nokia_srsim
+      type: sr-1
+      startup-config: configs/sros/sr2b.partial.sros.cfg
+      components:
+        - slot: A
+          type: cpm-1
+          mda:
+            - slot: 1
+              type: me12-100gb-qsfp28
+
+    # =========================================================================
+    # Access Aggregation Switch (Nokia SR Linux 26.7.2 - ixrd2l)
+    #   e1-1 / e1-2 -> sr1a / sr1b 1/1/c4/1 (Cust-A VLAN 111 / 112 + oper-group)
+    #   e1-7 / e1-8 -> lag1 (LACP Active) -> sr1a / sr1b 1/1/c5/1 (Cust-B 201/202)
+    #   e1-3 / e1-4 -> ixr-a1 dual uplinks; e1-5 -> ixr-b1; e1-6 -> ixr-b2
+    # =========================================================================
+    agg1:
+      kind: nokia_srlinux
+      startup-config: configs/agg/agg1.srl.cfg
+
+    # =========================================================================
+    # Remote SP Access PEs (3x Nokia 7250 IXR-e2n, MPLS-free local Epipes)
+    # =========================================================================
+    ixr-a1:
+      kind: nokia_srsim
+      type: ixr-e2n
+      startup-config: configs/sros/ixr-a1.partial.sros.cfg
+
+    ixr-b1:
+      kind: nokia_srsim
+      type: ixr-e2n
+      startup-config: configs/sros/ixr-b1.partial.sros.cfg
+
+    ixr-b2:
+      kind: nokia_srsim
+      type: ixr-e2n
+      startup-config: configs/sros/ixr-b2.partial.sros.cfg
+
+    # =========================================================================
+    # Customer-Managed Routers (5x FRR 10.7.1)
+    # =========================================================================
+    ce-a1:
+      kind: linux
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons:ro
+        - configs/frr/ce-a1.conf:/etc/frr/frr.conf:ro
+        - configs/frr/init-ce.sh:/usr/local/bin/init-ce.sh:ro
+      exec:
+        - /usr/local/bin/init-ce.sh
+
+    custA-colo:
+      kind: linux
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons:ro
+        - configs/frr/custA-colo.conf:/etc/frr/frr.conf:ro
+        - configs/frr/init-custA-colo.sh:/usr/local/bin/init-custA-colo.sh:ro
+      exec:
+        - /usr/local/bin/init-custA-colo.sh
+
+    ce-b1:
+      kind: linux
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons:ro
+        - configs/frr/ce-b1.conf:/etc/frr/frr.conf:ro
+        - configs/frr/init-ce.sh:/usr/local/bin/init-ce.sh:ro
+      exec:
+        - /usr/local/bin/init-ce.sh
+
+    ce-b2:
+      kind: linux
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons:ro
+        - configs/frr/ce-b2.conf:/etc/frr/frr.conf:ro
+        - configs/frr/init-ce.sh:/usr/local/bin/init-ce.sh:ro
+      exec:
+        - /usr/local/bin/init-ce.sh
+
+    custB-colo:
+      kind: linux
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons:ro
+        - configs/frr/custB-colo.conf:/etc/frr/frr.conf:ro
+        - configs/frr/init-custB-colo.sh:/usr/local/bin/init-custB-colo.sh:ro
+      exec:
+        - /usr/local/bin/init-custB-colo.sh
+
+  links:
+    # -------------------------------------------------------------------------
+    # 1. SP Core Full Mesh (IS-IS L2 + SR-ISIS + TI-LFA)
+    # -------------------------------------------------------------------------
+    # Intra-pair links (metric 10)
+    - endpoints: ["sr1a:1/1/c1/1", "sr1b:1/1/c1/1"]
+    - endpoints: ["sr2a:1/1/c1/1", "sr2b:1/1/c1/1"]
+    # Access <-> Headend/Colo square + cross links (metric 100)
+    - endpoints: ["sr1a:1/1/c2/1", "sr2a:1/1/c2/1"]
+    - endpoints: ["sr1b:1/1/c2/1", "sr2b:1/1/c2/1"]
+    - endpoints: ["sr1a:1/1/c3/1", "sr2b:1/1/c3/1"]
+    - endpoints: ["sr1b:1/1/c3/1", "sr2a:1/1/c3/1"]
+
+    # -------------------------------------------------------------------------
+    # 2. Access PE Pair <-> agg1 (Cust-A Virtual ES + Cust-B LACP ESI)
+    # -------------------------------------------------------------------------
+    # Cust-A standalone dot1q trunks (VLAN 111 on sr1a, VLAN 112 on sr1b)
+    - endpoints: ["sr1a:1/1/c4/1", "agg1:e1-1"]
+    - endpoints: ["sr1b:1/1/c4/1", "agg1:e1-2"]
+    # Cust-B LACP All-Active ESI LAG (sr1a/sr1b lag-1 <-> agg1:lag1)
+    - endpoints: ["sr1a:1/1/c5/1", "agg1:e1-7"]
+    - endpoints: ["sr1b:1/1/c5/1", "agg1:e1-8"]
+
+    # -------------------------------------------------------------------------
+    # 3. agg1 <-> Remote SP Access PEs (7250 IXR-e2n)
+    # -------------------------------------------------------------------------
+    # Cust-A dual-uplink static lag-1 (e1-3 -> VLAN 111, e1-4 -> VLAN 112)
+    - endpoints: ["agg1:e1-3", "ixr-a1:1/1/c1/1"]
+    - endpoints: ["agg1:e1-4", "ixr-a1:1/1/c2/1"]
+    # Cust-B single-uplink IXR access PEs (e1-5 -> lag1.201, e1-6 -> lag1.202)
+    - endpoints: ["agg1:e1-5", "ixr-b1:1/1/c1/1"]
+    - endpoints: ["agg1:e1-6", "ixr-b2:1/1/c1/1"]
+
+    # -------------------------------------------------------------------------
+    # 4. Remote SP Access PEs <-> Customer CEs (pure L2 untagged)
+    # -------------------------------------------------------------------------
+    - endpoints: ["ixr-a1:1/1/c3/1", "ce-a1:eth1"]
+    - endpoints: ["ixr-b1:1/1/c2/1", "ce-b1:eth1"]
+    - endpoints: ["ixr-b2:1/1/c2/1", "ce-b2:eth1"]
+
+    # -------------------------------------------------------------------------
+    # 5. Headend / Colo PEs <-> Customer Colocated Routers
+    # -------------------------------------------------------------------------
+    # Cust-A single-homed on sr2a ONLY (dot1q VLAN 11, NO ESI)
+    - endpoints: ["sr2a:1/1/c4/1", "custA-colo:eth1"]
+    # Cust-B dual-homed LACP bond0 to sr2a + sr2b (ESI-CUSTB-COLO, VLAN 11 & 12)
+    - endpoints: ["sr2a:1/1/c5/1", "custB-colo:eth1"]
+    - endpoints: ["sr2b:1/1/c5/1", "custB-colo:eth2"]

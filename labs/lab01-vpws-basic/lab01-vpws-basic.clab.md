@@ -1,0 +1,298 @@
+---
+title: "Lab 1 — Basic L2 VPWS (Epipe) to Colocated Customer Trunks"
+duration: 30m
+---
+
+This lab builds four isolated Layer 2 virtual wires (`epipe` services) on a single Nokia 7750 SR-1 PE ([sr1a](node:sr1a)), connecting remote customer branch CEs to each customer's colocated hub router ([custA-colo](node:custA-colo) and [custB-colo](node:custB-colo)).
+
+Each remote CE sends untagged Ethernet frames into an SP-owned Nokia 7250 IXR-e2n access PE ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)). The aggregation switch ([agg1](node:agg1)) stamps a unique SP outer VLAN (`101`, `102`, `201`, `202`) on each circuit northbound. On [sr1a](node:sr1a), each `epipe` translates the SP outer VLAN into the customer's own chosen trunk VLAN (`11` for Site 1, `12` for Site 2) on that customer's colocated handoff port — so both customers independently reuse VLANs `11` and `12` without colliding. Because every virtual wire terminates on one PE chassis, no IGP, SR-MPLS, or BGP control plane is needed here.
+
+### What is pre-configured vs. what you will build
+
+- **Already working (live reference)**: All of Customer A ([ce-a1](node:ce-a1), [ce-a2](node:ce-a2), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [sr1a](node:sr1a) Epipes `101` & `102`, [custA-colo](node:custA-colo)), the entire aggregation switch [agg1](node:agg1), all Customer B customer-side FRR routers ([ce-b1](node:ce-b1), [ce-b2](node:ce-b2), [custB-colo](node:custB-colo)), and the physical dot1q trunk port `1/1/c3/1` on [sr1a](node:sr1a).
+- **Your hands-on task**: Provision Customer B across the SP PE routers — configure breakout ports and local access `epipe` services from scratch on [ixr-b1](node:ixr-b1) and [ixr-b2](node:ixr-b2), then build the VLAN-translating `epipe` services (`201` and `202`) on [sr1a](node:sr1a).
+
+> **Connecting to nodes**: Right-click any SR OS router ([sr1a](node:sr1a), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`). Blocks targeting [agg1](node:agg1) and the FRR routers can be run directly from this guide.
+
+## 1. Review the topology and addressing
+
+Follow how a loopback-to-loopback ping moves from [ce-a1](node:ce-a1) (`10.10.11.1`) to [ce-a2](node:ce-a2) (`10.10.12.1`) via [custA-colo](node:custA-colo):
+
+1. [ce-a1](node:ce-a1) sends an **untagged** Ethernet frame out `eth1` (`10.10.1.2/30`) toward its default gateway `10.10.1.1`.
+2. [ixr-a1](node:ixr-a1) bridges the frame transparently at Layer 2 through local `epipe "CUST-A-ACCESS"` (ID `100`: `sap 1/1/c2/1` <-> `sap 1/1/c1/1`) to [agg1](node:agg1).
+3. [agg1](node:agg1) receives the untagged frame on `ethernet-1/2.0`, forwards it across `mac-vrf-custA-site1` to `ethernet-1/1.101`, and **pushes SP outer VLAN 101**.
+4. [sr1a](node:sr1a) receives VLAN `101` on `sap 1/1/c1/1:101` in `epipe "CUST-A-SITE1"` (ID `101`), **strips VLAN 101 and pushes VLAN 11**, and transmits out `sap 1/1/c2/1:11` to [custA-colo](node:custA-colo).
+5. [custA-colo](node:custA-colo) routes the packet at Layer 3 from `eth1.11` out `eth1.12` tagged **VLAN 12**.
+6. [sr1a](node:sr1a) matches `sap 1/1/c2/1:12` in `epipe "CUST-A-SITE2"` (ID `102`), **swaps VLAN 12 -> 102**, and sends it down through [agg1](node:agg1) (`mac-vrf-custA-site2`, pops `102`) and [ixr-a2](node:ixr-a2) to [ce-a2](node:ce-a2).
+
+Customer B follows the exact same architecture with SP outer VLANs `201`/`202` and `sr1a` colo handoff port `1/1/c3/1`.
+
+### Addressing and VLAN cheat sheet
+
+| Customer | Remote CE | CE Transit / Loopback | SP Access PE | `agg1` Port & MAC-VRF | SP Outer VLAN | `sr1a` Epipe | Colo Trunk SAP & IP | Status |
+|---|---|---|---|---|---|---|---|---|
+| **Cust-A** | [ce-a1](node:ce-a1) | `10.10.1.2/30` · `10.10.11.1/32` | [ixr-a1](node:ixr-a1) (`100`) | `e1-2.0` (`mac-vrf-custA-site1`) | `101` | `101` (`CUST-A-SITE1`) | `c2/1:11` -> [custA-colo](node:custA-colo) `10.10.1.1/30` | Pre-configured |
+| **Cust-A** | [ce-a2](node:ce-a2) | `10.10.2.2/30` · `10.10.12.1/32` | [ixr-a2](node:ixr-a2) (`100`) | `e1-3.0` (`mac-vrf-custA-site2`) | `102` | `102` (`CUST-A-SITE2`) | `c2/1:12` -> [custA-colo](node:custA-colo) `10.10.2.1/30` | Pre-configured |
+| **Cust-B** | [ce-b1](node:ce-b1) | `10.20.1.2/30` · `10.20.11.1/32` | [ixr-b1](node:ixr-b1) (`200`) | `e1-4.0` (`mac-vrf-custB-site1`) | `201` | `201` (`CUST-B-SITE1`) | `c3/1:11` -> [custB-colo](node:custB-colo) `10.20.1.1/30` | **You build** |
+| **Cust-B** | [ce-b2](node:ce-b2) | `10.20.2.2/30` · `10.20.12.1/32` | [ixr-b2](node:ixr-b2) (`200`) | `e1-5.0` (`mac-vrf-custB-site2`) | `202` | `202` (`CUST-B-SITE2`) | `c3/1:12` -> [custB-colo](node:custB-colo) `10.20.2.1/30` | **You build** |
+
+## 2. Verify Customer A as a working reference
+
+Before configuring Customer B, verify that Customer A is working end-to-end and inspect its PE configuration as a live blueprint.
+
+Ping from [ce-a1](node:ce-a1)'s loopback (`10.10.11.1`) to [custA-colo](node:custA-colo) (`10.10.10.1`) and across [custA-colo](node:custA-colo) to [ce-a2](node:ce-a2) (`10.10.12.1`):
+
+```sh exec=ce-a1
+ping -c 3 -W 2 -I 10.10.11.1 10.10.10.1
+```
+
+```sh exec=ce-a1
+ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1
+```
+
+Check [agg1](node:agg1) to see that all four point-to-point `mac-vrf` instances (`mac-vrf-custA-site1/2` and `mac-vrf-custB-site1/2`) and trunk VLANs `101`, `102`, `201`, and `202` are already in place:
+
+```sh exec=agg1
+sr_cli -d "show network-instance summary"
+```
+
+```sh exec=agg1
+sr_cli -d "show interface ethernet-1/1 brief"
+```
+
+Next, SSH into [ixr-a1](node:ixr-a1) (`admin` / `admin`) to see how a finished access PE is structured — two `c1-1g` breakout connectors, two `mode access` / `encap-type null` ports, and a local `epipe`:
+
+```text
+admin show configuration
+show service sap-using
+```
+
+Then SSH into [sr1a](node:sr1a) (`admin` / `admin`) to inspect Customer A's working Epipes (`101` and `102`) and confirm port `1/1/c3/1` (toward [custB-colo](node:custB-colo)) is already up in `dot1q` access mode:
+
+```text
+admin show configuration
+show port 1/1/c3/1
+show service service-using
+```
+
+## 3. Confirm Customer B is currently unconfigured
+
+Customer B's FRR routers ([ce-b1](node:ce-b1), [ce-b2](node:ce-b2), [custB-colo](node:custB-colo)) are already configured with their IPs and VLAN subinterfaces, so once you provision the SP PE nodes, traffic will flow immediately.
+
+Verify [custB-colo](node:custB-colo) already has `eth1.11` (`10.20.1.1/30`), `eth1.12` (`10.20.2.1/30`), and loopback `10.20.10.1/32`:
+
+```sh exec=custB-colo
+ip -br addr show
+```
+
+Try pinging [custB-colo](node:custB-colo) from [ce-b1](node:ce-b1) — this fails with `100% packet loss` because [ixr-b1](node:ixr-b1) and [sr1a](node:sr1a) have no Customer B services yet:
+
+```sh exec=ce-b1
+ping -c 2 -W 1 10.20.1.1
+```
+
+SSH into [ixr-b1](node:ixr-b1) (`admin` / `admin`) and confirm it only has its system name configured (`card 1` / `mda 1` are auto-provisioned by Containerlab, and no access ports or services exist yet):
+
+```text
+show card
+show service service-using
+```
+
+Optional: from a host terminal in `labs/lab01-vpws-basic`, you can verify the clean baseline starting state before making changes:
+
+```sh
+make verify-baseline
+```
+
+## 4. Configure access PE ixr-b1
+
+Open an SSH session to [ixr-b1](node:ixr-b1) (`admin` / `admin`). You need two things here:
+
+1. **Break out and enable both 1G SFP access ports**: `1/1/c1` (`1/1/c1/1` northbound to `agg1:e1-4`) and `1/1/c2` (`1/1/c2/1` southbound to `ce-b1:eth1`). Setting `mode access` and `encap-type null` makes the ports accept untagged frames transparently, and `autonegotiate false` brings the virtual 1G links up cleanly against SR Linux and Linux peers.
+2. **Cross-connect them in local `epipe "CUST-B-ACCESS"` (`service-id 200`)**: A pure Layer 2 wire between `sap 1/1/c2/1` and `sap 1/1/c1/1` with no IP routing on the access PE.
+
+Paste the following configuration block into [ixr-b1](node:ixr-b1):
+
+```text
+configure global
+port 1/1/c1 description "1G SFP connector northbound to agg1:e1-4"
+port 1/1/c1 connector breakout c1-1g
+port 1/1/c1 admin-state enable
+port 1/1/c1/1 description "Northbound pure L2 uplink to agg1:e1-4 (untagged -> VLAN 201)"
+port 1/1/c1/1 ethernet mode access
+port 1/1/c1/1 ethernet encap-type null
+port 1/1/c1/1 ethernet autonegotiate false
+port 1/1/c1/1 admin-state enable
+port 1/1/c2 description "1G SFP connector southbound to ce-b1:eth1"
+port 1/1/c2 connector breakout c1-1g
+port 1/1/c2 admin-state enable
+port 1/1/c2/1 description "Southbound pure L2 UNI handoff to ce-b1:eth1 (untagged)"
+port 1/1/c2/1 ethernet mode access
+port 1/1/c2/1 ethernet encap-type null
+port 1/1/c2/1 ethernet autonegotiate false
+port 1/1/c2/1 admin-state enable
+service epipe "CUST-B-ACCESS" customer "1"
+service epipe "CUST-B-ACCESS" service-id 200
+service epipe "CUST-B-ACCESS" description "SP Access PE L2 wire (ce-b1:eth1 <-> agg1:e1-4)"
+service epipe "CUST-B-ACCESS" sap 1/1/c2/1 description "Southbound untagged UNI to ce-b1"
+service epipe "CUST-B-ACCESS" sap 1/1/c2/1 admin-state enable
+service epipe "CUST-B-ACCESS" sap 1/1/c1/1 description "Northbound untagged uplink to agg1:e1-4"
+service epipe "CUST-B-ACCESS" sap 1/1/c1/1 admin-state enable
+service epipe "CUST-B-ACCESS" admin-state enable
+commit
+exit all
+```
+
+Verify both ports and both SAPs are `Up/Up` on [ixr-b1](node:ixr-b1):
+
+```text
+show port 1/1/c1/1
+show port 1/1/c2/1
+show service id 200 base
+show service sap-using
+```
+
+## 5. Configure access PE ixr-b2
+
+Now repeat the same access demarcation setup on [ixr-b2](node:ixr-b2) (`admin` / `admin`) for Customer B Site 2 (`1/1/c1/1` northbound to `agg1:e1-5`, `1/1/c2/1` southbound to `ce-b2:eth1`). Each access PE is an independent chassis, so reusing `service-id 200` locally on both `ixr-b1` and `ixr-b2` is standard practice.
+
+Paste the following configuration block into [ixr-b2](node:ixr-b2):
+
+```text
+configure global
+port 1/1/c1 description "1G SFP connector northbound to agg1:e1-5"
+port 1/1/c1 connector breakout c1-1g
+port 1/1/c1 admin-state enable
+port 1/1/c1/1 description "Northbound pure L2 uplink to agg1:e1-5 (untagged -> VLAN 202)"
+port 1/1/c1/1 ethernet mode access
+port 1/1/c1/1 ethernet encap-type null
+port 1/1/c1/1 ethernet autonegotiate false
+port 1/1/c1/1 admin-state enable
+port 1/1/c2 description "1G SFP connector southbound to ce-b2:eth1"
+port 1/1/c2 connector breakout c1-1g
+port 1/1/c2 admin-state enable
+port 1/1/c2/1 description "Southbound pure L2 UNI handoff to ce-b2:eth1 (untagged)"
+port 1/1/c2/1 ethernet mode access
+port 1/1/c2/1 ethernet encap-type null
+port 1/1/c2/1 ethernet autonegotiate false
+port 1/1/c2/1 admin-state enable
+service epipe "CUST-B-ACCESS" customer "1"
+service epipe "CUST-B-ACCESS" service-id 200
+service epipe "CUST-B-ACCESS" description "SP Access PE L2 wire (ce-b2:eth1 <-> agg1:e1-5)"
+service epipe "CUST-B-ACCESS" sap 1/1/c2/1 description "Southbound untagged UNI to ce-b2"
+service epipe "CUST-B-ACCESS" sap 1/1/c2/1 admin-state enable
+service epipe "CUST-B-ACCESS" sap 1/1/c1/1 description "Northbound untagged uplink to agg1:e1-5"
+service epipe "CUST-B-ACCESS" sap 1/1/c1/1 admin-state enable
+service epipe "CUST-B-ACCESS" admin-state enable
+commit
+exit all
+```
+
+Verify both ports and both SAPs are `Up/Up` on [ixr-b2](node:ixr-b2):
+
+```text
+show port 1/1/c1/1
+show port 1/1/c2/1
+show service id 200 base
+show service sap-using
+```
+
+## 6. Configure Customer B Epipes on sr1a
+
+Open an SSH session to [sr1a](node:sr1a) (`admin` / `admin`). Both `1/1/c1/1` (dot1q trunk to [agg1](node:agg1)) and `1/1/c3/1` (dot1q trunk to [custB-colo](node:custB-colo)) are already provisioned and up.
+
+You will add two local `epipe` services that perform implicit VLAN translation between the two dot1q SAPs:
+
+- **`CUST-B-SITE1` (`service-id 201`)**: Swaps SP outer VLAN `201` on `1/1/c1/1:201` <-> Customer B colo VLAN `11` on `1/1/c3/1:11`.
+- **`CUST-B-SITE2` (`service-id 202`)**: Swaps SP outer VLAN `202` on `1/1/c1/1:202` <-> Customer B colo VLAN `12` on `1/1/c3/1:12`.
+
+Because Customer B's colo router sits on its own physical port (`1/1/c3/1`), reusing VLANs `11` and `12` does not conflict with Customer A's `1/1/c2/1:11` and `1/1/c2/1:12`.
+
+Paste the following configuration block into [sr1a](node:sr1a):
+
+```text
+configure global
+service epipe "CUST-B-SITE1" customer "1"
+service epipe "CUST-B-SITE1" service-id 201
+service epipe "CUST-B-SITE1" description "Customer B Site 1 VPWS (SP VLAN 201 <-> Cust-B Colo VLAN 11)"
+service epipe "CUST-B-SITE1" sap 1/1/c1/1:201 description "ce-b1 via ixr-b1 & agg1:e1-1.201 (outer SP VLAN 201)"
+service epipe "CUST-B-SITE1" sap 1/1/c1/1:201 admin-state enable
+service epipe "CUST-B-SITE1" sap 1/1/c3/1:11 description "custB-colo:eth1.11 (customer-chosen VLAN 11)"
+service epipe "CUST-B-SITE1" sap 1/1/c3/1:11 admin-state enable
+service epipe "CUST-B-SITE1" admin-state enable
+service epipe "CUST-B-SITE2" customer "1"
+service epipe "CUST-B-SITE2" service-id 202
+service epipe "CUST-B-SITE2" description "Customer B Site 2 VPWS (SP VLAN 202 <-> Cust-B Colo VLAN 12)"
+service epipe "CUST-B-SITE2" sap 1/1/c1/1:202 description "ce-b2 via ixr-b2 & agg1:e1-1.202 (outer SP VLAN 202)"
+service epipe "CUST-B-SITE2" sap 1/1/c1/1:202 admin-state enable
+service epipe "CUST-B-SITE2" sap 1/1/c3/1:12 description "custB-colo:eth1.12 (customer-chosen VLAN 12)"
+service epipe "CUST-B-SITE2" sap 1/1/c3/1:12 admin-state enable
+service epipe "CUST-B-SITE2" admin-state enable
+commit
+exit all
+```
+
+Verify all four Epipes (`101`, `102`, `201`, `202`) and all eight SAPs are `Up/Up`:
+
+```text
+show service service-using
+show service sap-using
+show service id 201 base
+show service id 202 base
+```
+
+## 7. Verify Customer B end-to-end
+
+Test reachability from [ce-b1](node:ce-b1) to [custB-colo](node:custB-colo) (`10.20.10.1`) and hub-and-spoke across [custB-colo](node:custB-colo) to [ce-b2](node:ce-b2) (`10.20.12.1`):
+
+```sh exec=ce-b1
+ping -c 3 -W 2 -I 10.20.11.1 10.20.10.1
+```
+
+```sh exec=ce-b1
+ping -c 3 -W 2 -I 10.20.11.1 10.20.12.1
+```
+
+Test the reverse path from [ce-b2](node:ce-b2) back to [ce-b1](node:ce-b1):
+
+```sh exec=ce-b2
+ping -c 3 -W 2 -I 10.20.12.1 10.20.11.1
+```
+
+Confirm strict customer isolation — Customer B cannot reach Customer A (`100% packet loss`):
+
+```sh exec=ce-b1
+ping -c 2 -W 1 -I 10.20.11.1 10.10.11.1
+```
+
+### Watch VLAN translation on the wire
+
+To see the VLAN swap happen live, open two host terminals. In the first terminal, watch SP outer VLANs `201` and `202` on `agg1:e1-1`:
+
+```sh
+docker exec -it clab-lab01-vpws-basic-agg1 tcpdump -i e1-1 -e -nn
+```
+
+In the second terminal, watch [sr1a](node:sr1a) deliver the same packets on swapped VLANs `11` and `12` toward [custB-colo](node:custB-colo):
+
+```sh
+sudo nsenter -t "$(docker inspect -f '{{.State.Pid}}' clab-lab01-vpws-basic-custB-colo)" -n tcpdump -i eth1 -e -nn
+```
+
+Generate a hub-and-spoke ping from [ce-b1](node:ce-b1) to [ce-b2](node:ce-b2):
+
+```sh exec=ce-b1
+ping -c 3 -W 2 -I 10.20.11.1 10.20.12.1
+```
+
+On `agg1:e1-1` you will see `vlan 201` and `vlan 202`, while on `custB-colo:eth1` the exact same ICMP exchange appears on `vlan 11` and `vlan 12`.
+
+### Run the automated completion check
+
+From a host terminal in `labs/lab01-vpws-basic`, run the full verification suite:
+
+```sh
+make verify
+```
+
+Complete reference configs for [sr1a](node:sr1a), [ixr-b1](node:ixr-b1), and [ixr-b2](node:ixr-b2) are saved in `solutions/` if you want to compare your running configuration.
