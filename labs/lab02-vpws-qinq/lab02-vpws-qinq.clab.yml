@@ -1,0 +1,141 @@
+name: lab02-vpws-qinq
+
+mgmt:
+  network: lab02-vpws-qinq-mgmt
+  ipv4-subnet: 172.20.42.0/24
+
+topology:
+  kinds:
+    nokia_srsim:
+      image: srsim:26.10.R1
+      license: ~/licenses/srsim26.lic
+    nokia_srlinux:
+      image: ghcr.io/nokia/srlinux:26.7.2
+      type: ixrd2l
+    linux:
+      image: quay.io/frrouting/frr:10.7.1
+
+  nodes:
+    # =========================================================================
+    # SP Core PE Router (Nokia 7750 SR-1) - 8 QinQ VPWS (epipe) Services
+    # Matches outer S-tag + inner C-tag and delivers full QinQ to colo trunks
+    # =========================================================================
+    sr1a:
+      kind: nokia_srsim
+      type: sr-1
+      startup-config: configs/sros/sr1a.partial.sros.cfg
+      components:
+        - slot: A
+          type: cpm-1
+          mda:
+            - slot: 1
+              type: me12-100gb-qsfp28
+
+    # =========================================================================
+    # SP Access Aggregation Switch (Nokia SR Linux 26.7.2 - ixrd2l)
+    # Stacks outer SP S-tags (101/102/201/202, TPID 0x8100) while preserving
+    # customer inner C-tags (10/20) via single-tagged-range 1..4094
+    # =========================================================================
+    agg1:
+      kind: nokia_srlinux
+      type: ixrd2l
+      startup-config: configs/agg/agg1.srl.cfg
+
+    # =========================================================================
+    # SP Access PE Demarcation Routers (Nokia 7250 IXR-e2n)
+    # Transparent null-to-null L2 epipe (mtu 9212) preserving inner C-tags 10/20
+    # =========================================================================
+    ixr-a1:
+      kind: nokia_srsim
+      type: ixr-e2n
+      startup-config: configs/sros/ixr-a1.partial.sros.cfg
+
+    ixr-a2:
+      kind: nokia_srsim
+      type: ixr-e2n
+      startup-config: configs/sros/ixr-a2.partial.sros.cfg
+
+    ixr-b1:
+      kind: nokia_srsim
+      type: ixr-e2n
+      startup-config: configs/sros/ixr-b1.partial.sros.cfg
+
+    ixr-b2:
+      kind: nokia_srsim
+      type: ixr-e2n
+      startup-config: configs/sros/ixr-b2.partial.sros.cfg
+
+    # =========================================================================
+    # Customer-Managed Colocated Hub Routers (FRR 10.7.1)
+    # Terminate double-tagged QinQ subinterfaces (eth1.<S>.<C>, 0x8100/0x8100)
+    # =========================================================================
+    custA-colo:
+      kind: linux
+      binds:
+        - configs/frr/custA-colo.conf:/etc/frr/frr.conf:ro
+        - configs/frr/init-colo-a.sh:/usr/local/bin/init-node.sh:ro
+      exec:
+        - /usr/local/bin/init-node.sh
+
+    custB-colo:
+      kind: linux
+      binds:
+        - configs/frr/custB-colo.conf:/etc/frr/frr.conf:ro
+        - configs/frr/init-colo-b.sh:/usr/local/bin/init-node.sh:ro
+      exec:
+        - /usr/local/bin/init-node.sh
+
+    # =========================================================================
+    # Customer-Managed Remote Site CEs (FRR 10.7.1, 802.1Q C-VLANs 10 & 20)
+    # =========================================================================
+    ce-a1:
+      kind: linux
+      binds:
+        - configs/frr/ce-a1.conf:/etc/frr/frr.conf:ro
+        - configs/frr/init-ce.sh:/usr/local/bin/init-node.sh:ro
+      exec:
+        - /usr/local/bin/init-node.sh
+
+    ce-a2:
+      kind: linux
+      binds:
+        - configs/frr/ce-a2.conf:/etc/frr/frr.conf:ro
+        - configs/frr/init-ce.sh:/usr/local/bin/init-node.sh:ro
+      exec:
+        - /usr/local/bin/init-node.sh
+
+    ce-b1:
+      kind: linux
+      binds:
+        - configs/frr/ce-b1.conf:/etc/frr/frr.conf:ro
+        - configs/frr/init-ce.sh:/usr/local/bin/init-node.sh:ro
+      exec:
+        - /usr/local/bin/init-node.sh
+
+    ce-b2:
+      kind: linux
+      binds:
+        - configs/frr/ce-b2.conf:/etc/frr/frr.conf:ro
+        - configs/frr/init-ce.sh:/usr/local/bin/init-node.sh:ro
+      exec:
+        - /usr/local/bin/init-node.sh
+
+  links:
+    # Colocated customer QinQ trunks (full S.C double-tagged 0x8100/0x8100)
+    - endpoints: ["sr1a:1/1/c2/1", "custA-colo:eth1"]
+    - endpoints: ["sr1a:1/1/c3/1", "custB-colo:eth1"]
+
+    # SP northbound QinQ trunk (S-tags 101/102/201/202 + inner C-tags 10/20)
+    - endpoints: ["sr1a:1/1/c1/1", "agg1:e1-1"]
+
+    # SP aggregation to 7250 IXR-e2n access PEs (preserves C-tags 10 & 20)
+    - endpoints: ["agg1:e1-2", "ixr-a1:1/1/c1/1"]
+    - endpoints: ["agg1:e1-3", "ixr-a2:1/1/c1/1"]
+    - endpoints: ["agg1:e1-4", "ixr-b1:1/1/c1/1"]
+    - endpoints: ["agg1:e1-5", "ixr-b2:1/1/c1/1"]
+
+    # SP 7250 IXR-e2n access PEs to remote customer CEs (C-VLANs 10 & 20)
+    - endpoints: ["ixr-a1:1/1/c2/1", "ce-a1:eth1"]
+    - endpoints: ["ixr-a2:1/1/c2/1", "ce-a2:eth1"]
+    - endpoints: ["ixr-b1:1/1/c2/1", "ce-b1:eth1"]
+    - endpoints: ["ixr-b2:1/1/c2/1", "ce-b2:eth1"]
