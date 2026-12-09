@@ -1,0 +1,248 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">Lab 2 — Full QinQ L2 VPWS (Epipe)</title>
+  <desc id="desc">Minimalist 5-layer topology of Lab 2 showing Customer A and Customer B remote FRR CEs carrying C-VLAN 10 and 20, 7250 IXR-e2n access PEs, SR Linux agg1 switch stacking outer S-Tags, 7750 SR-1 core PE switching QinQ Epipes, and colocated FRR QinQ hub routers.</desc>
+
+  <defs>
+    <style>
+      .sans { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+
+    <linearGradient id="grad-amber" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#221c15"/>
+      <stop offset="100%" stop-color="#131927"/>
+    </linearGradient>
+    <linearGradient id="grad-emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f2321"/>
+      <stop offset="100%" stop-color="#131927"/>
+    </linearGradient>
+
+    <!-- Router icon (20x20) -->
+    <g id="icon-router">
+      <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <path d="M5 10 H8 M12 10 H15 M10 5 V8 M10 12 V15" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      <circle cx="10" cy="10" r="1.6" fill="currentColor"/>
+    </g>
+
+    <!-- Core PE hexagon icon (24x24) -->
+    <g id="icon-pe">
+      <polygon points="12,1.5 21,6.7 21,17.3 12,22.5 3,17.3 3,6.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.85"/>
+      <circle cx="12" cy="12" r="1.7" fill="currentColor"/>
+    </g>
+
+    <!-- Switch icon (22x22) -->
+    <g id="icon-switch">
+      <rect x="1.5" y="4" width="19" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <path d="M6 9 H15.5 M13.2 6.8 L15.5 9 L13.2 11.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M16 13 H6.5 M8.8 10.8 L6.5 13 L8.8 15.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="1" y="1" width="958" height="598" rx="14" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="28" y="37" class="sans" font-size="18" font-weight="700" fill="#f8fafc" letter-spacing="-0.2">
+    Lab 2 — Full QinQ L2 VPWS (Epipe)
+  </text>
+
+  <!-- Inline 3-pill legend -->
+  <g id="legend">
+    <rect x="606" y="19" width="94" height="24" rx="12" fill="#1b1a1c" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="621" cy="31" r="4" fill="#f59e0b"/>
+    <text x="632" y="35" class="sans" font-size="11" font-weight="500" fill="#fde68a">Configure</text>
+
+    <rect x="708" y="19" width="94" height="24" rx="12" fill="#0f1f22" stroke="#10b981" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="723" cy="31" r="4" fill="#10b981"/>
+    <text x="734" y="35" class="sans" font-size="11" font-weight="500" fill="#6ee7b7">Reference</text>
+
+    <rect x="810" y="19" width="122" height="24" rx="12" fill="#131c31" stroke="#334155" stroke-width="1"/>
+    <circle cx="825" cy="31" r="4.2" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="2.6 1.8"/>
+    <text x="836" y="35" class="sans" font-size="11" font-weight="500" fill="#94a3b8">Pre-configured</text>
+  </g>
+
+  <line x1="28" y1="56" x2="932" y2="56" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- Left-hand layer captions -->
+  <g id="layer-captions" class="sans" font-size="11" font-weight="600" fill="#64748b" letter-spacing="0.9">
+    <text x="28" y="111">COLO HUBS</text>
+    <text x="28" y="221">CORE PE</text>
+    <text x="28" y="331">AGGREGATION</text>
+    <text x="28" y="442">ACCESS PES</text>
+    <text x="28" y="543">REMOTE CES</text>
+  </g>
+
+  <!-- Connectors (drawn behind all node cards) -->
+  <g id="connectors" fill="none" stroke="#475569" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Colo Hubs <-> Core PE -->
+    <path d="M 354 134 L 354 155 Q 354 161 360 161 L 478 161 Q 484 161 484 167 L 484 188"/>
+    <path d="M 742 134 L 742 155 Q 742 161 736 161 L 618 161 Q 612 161 612 167 L 612 188"/>
+
+    <!-- Core PE <-> Aggregation -->
+    <line x1="548" y1="246" x2="548" y2="300"/>
+
+    <!-- Aggregation <-> Access PEs -->
+    <line x1="548" y1="354" x2="548" y2="382"/>
+    <path d="M 548 382 L 270 382 Q 262 382 262 390 L 262 410"/>
+    <line x1="446" y1="382" x2="446" y2="410"/>
+    <line x1="650" y1="382" x2="650" y2="410"/>
+    <path d="M 548 382 L 826 382 Q 834 382 834 390 L 834 410"/>
+
+    <!-- Access PEs <-> Remote CEs -->
+    <line x1="262" y1="466" x2="262" y2="514"/>
+    <line x1="446" y1="466" x2="446" y2="514"/>
+    <line x1="650" y1="466" x2="650" y2="514"/>
+    <line x1="834" y1="466" x2="834" y2="514"/>
+  </g>
+
+  <!-- Concise QinQ link pills & quiet C-VLAN labels -->
+  <g id="link-labels">
+    <!-- sr1a <-> custA-colo -->
+    <rect x="329" y="150" width="180" height="22" rx="11" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+    <text x="419" y="164.5" class="mono" font-size="10.2" font-weight="600" fill="#cbd5e1" text-anchor="middle">QinQ S=101,102 · C=10,20</text>
+
+    <!-- sr1a <-> custB-colo -->
+    <rect x="587" y="150" width="180" height="22" rx="11" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+    <text x="677" y="164.5" class="mono" font-size="10.2" font-weight="600" fill="#cbd5e1" text-anchor="middle">QinQ S=201,202 · C=10,20</text>
+
+    <!-- sr1a <-> agg1 -->
+    <rect x="455" y="262" width="186" height="22" rx="11" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+    <text x="548" y="276.5" class="mono" font-size="10.2" font-weight="600" fill="#e2e8f0" text-anchor="middle">QinQ S=101–202 · C=10,20</text>
+
+    <!-- Quiet C-VLAN labels (agg1 <-> ixr-* and ixr-* <-> ce-*) -->
+    <rect x="498" y="372" width="100" height="20" rx="10" fill="#0f172a"/>
+    <text x="548" y="385.5" class="mono" font-size="10" fill="#64748b" text-anchor="middle">C-VLAN 10, 20</text>
+
+    <text x="548" y="493.5" class="mono" font-size="10" fill="#64748b" text-anchor="middle">C-VLAN 10, 20</text>
+  </g>
+
+  <!-- Layer 1: Colo Hubs -->
+  <g id="layer-colo-hubs">
+    <!-- custA-colo -->
+    <rect x="256" y="80" width="196" height="54" rx="10" fill="#131c31" stroke="#475569" stroke-width="1.4" stroke-dasharray="5 3.5"/>
+    <rect x="268" y="91" width="32" height="32" rx="7" fill="#1e293b"/>
+    <g transform="translate(274, 97)" color="#94a3b8">
+      <use href="#icon-router" width="20" height="20"/>
+    </g>
+    <text x="312" y="104" class="sans" font-size="14" font-weight="700" fill="#f8fafc">custA-colo</text>
+    <text x="312" y="121" class="sans" font-size="11" fill="#94a3b8">FRR QinQ Hub</text>
+
+    <!-- custB-colo -->
+    <rect x="644" y="80" width="196" height="54" rx="10" fill="#131c31" stroke="#475569" stroke-width="1.4" stroke-dasharray="5 3.5"/>
+    <rect x="656" y="91" width="32" height="32" rx="7" fill="#1e293b"/>
+    <g transform="translate(662, 97)" color="#94a3b8">
+      <use href="#icon-router" width="20" height="20"/>
+    </g>
+    <text x="700" y="104" class="sans" font-size="14" font-weight="700" fill="#f8fafc">custB-colo</text>
+    <text x="700" y="121" class="sans" font-size="11" fill="#94a3b8">FRR QinQ Hub</text>
+  </g>
+
+  <!-- Layer 2: Core PE -->
+  <g id="layer-core-pe">
+    <rect x="420" y="188" width="256" height="58" rx="11" fill="url(#grad-amber)" stroke="#f59e0b" stroke-width="1.8"/>
+    <rect x="434" y="199" width="36" height="36" rx="8" fill="rgba(245,158,11,0.14)" stroke="rgba(245,158,11,0.35)" stroke-width="1"/>
+    <g transform="translate(440, 205)" color="#fbbf24">
+      <use href="#icon-pe" width="24" height="24"/>
+    </g>
+    <text x="482" y="213" class="sans" font-size="15.5" font-weight="700" fill="#f8fafc">sr1a</text>
+    <text x="482" y="232" class="sans" font-size="11.5" font-weight="500" fill="#fbbf24">7750 SR-1 PE<tspan fill="#94a3b8" font-weight="400"> · QinQ Epipes</tspan></text>
+  </g>
+
+  <!-- Layer 3: Aggregation -->
+  <g id="layer-aggregation">
+    <rect x="436" y="300" width="224" height="54" rx="10" fill="#131c31" stroke="#475569" stroke-width="1.4" stroke-dasharray="5 3.5"/>
+    <rect x="450" y="311" width="32" height="32" rx="7" fill="#1e293b"/>
+    <g transform="translate(455, 316)" color="#94a3b8">
+      <use href="#icon-switch" width="22" height="22"/>
+    </g>
+    <text x="494" y="324" class="sans" font-size="14.5" font-weight="700" fill="#f8fafc">agg1</text>
+    <text x="494" y="341" class="sans" font-size="11" fill="#94a3b8">SR Linux · S-Tag stack</text>
+  </g>
+
+  <!-- Layer 4: Access PEs -->
+  <g id="layer-access-pes">
+    <!-- ixr-a1 [REF] -->
+    <rect x="180" y="410" width="164" height="56" rx="10" fill="url(#grad-emerald)" stroke="#10b981" stroke-width="1.6"/>
+    <rect x="190" y="422" width="32" height="32" rx="7" fill="rgba(16,185,129,0.14)"/>
+    <g transform="translate(196, 428)" color="#34d399">
+      <use href="#icon-router" width="20" height="20"/>
+    </g>
+    <text x="230" y="435" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">ixr-a1</text>
+    <rect x="298" y="422" width="36" height="17" rx="4" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-opacity="0.6" stroke-width="0.9"/>
+    <text x="316" y="433.5" class="mono" font-size="9" font-weight="700" fill="#34d399" text-anchor="middle">REF</text>
+    <text x="230" y="452" class="sans" font-size="10.5" fill="#94a3b8">7250 IXR-e2n</text>
+
+    <!-- ixr-a2 [REF] -->
+    <rect x="364" y="410" width="164" height="56" rx="10" fill="url(#grad-emerald)" stroke="#10b981" stroke-width="1.6"/>
+    <rect x="374" y="422" width="32" height="32" rx="7" fill="rgba(16,185,129,0.14)"/>
+    <g transform="translate(380, 428)" color="#34d399">
+      <use href="#icon-router" width="20" height="20"/>
+    </g>
+    <text x="414" y="435" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">ixr-a2</text>
+    <rect x="482" y="422" width="36" height="17" rx="4" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-opacity="0.6" stroke-width="0.9"/>
+    <text x="500" y="433.5" class="mono" font-size="9" font-weight="700" fill="#34d399" text-anchor="middle">REF</text>
+    <text x="414" y="452" class="sans" font-size="10.5" fill="#94a3b8">7250 IXR-e2n</text>
+
+    <!-- ixr-b1 [BUILD] -->
+    <rect x="568" y="410" width="164" height="56" rx="10" fill="url(#grad-amber)" stroke="#f59e0b" stroke-width="1.6"/>
+    <rect x="578" y="422" width="32" height="32" rx="7" fill="rgba(245,158,11,0.14)"/>
+    <g transform="translate(584, 428)" color="#fbbf24">
+      <use href="#icon-router" width="20" height="20"/>
+    </g>
+    <text x="618" y="435" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">ixr-b1</text>
+    <rect x="678" y="422" width="44" height="17" rx="4" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-opacity="0.65" stroke-width="0.9"/>
+    <text x="700" y="433.5" class="mono" font-size="9" font-weight="700" fill="#fbbf24" text-anchor="middle">BUILD</text>
+    <text x="618" y="452" class="sans" font-size="10.5" fill="#94a3b8">7250 IXR-e2n</text>
+
+    <!-- ixr-b2 [BUILD] -->
+    <rect x="752" y="410" width="164" height="56" rx="10" fill="url(#grad-amber)" stroke="#f59e0b" stroke-width="1.6"/>
+    <rect x="762" y="422" width="32" height="32" rx="7" fill="rgba(245,158,11,0.14)"/>
+    <g transform="translate(768, 428)" color="#fbbf24">
+      <use href="#icon-router" width="20" height="20"/>
+    </g>
+    <text x="802" y="435" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">ixr-b2</text>
+    <rect x="862" y="422" width="44" height="17" rx="4" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-opacity="0.65" stroke-width="0.9"/>
+    <text x="884" y="433.5" class="mono" font-size="9" font-weight="700" fill="#fbbf24" text-anchor="middle">BUILD</text>
+    <text x="802" y="452" class="sans" font-size="10.5" fill="#94a3b8">7250 IXR-e2n</text>
+  </g>
+
+  <!-- Layer 5: Remote CEs -->
+  <g id="layer-remote-ces">
+    <!-- ce-a1 -->
+    <rect x="180" y="514" width="164" height="50" rx="9" fill="#131c31" stroke="#475569" stroke-width="1.3" stroke-dasharray="5 3.5"/>
+    <rect x="190" y="524" width="30" height="30" rx="7" fill="#1e293b"/>
+    <g transform="translate(195, 529)" color="#94a3b8">
+      <use href="#icon-router" width="20" height="20"/>
+    </g>
+    <text x="230" y="537" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">ce-a1</text>
+    <text x="230" y="553" class="sans" font-size="10.5" fill="#94a3b8">FRR CE</text>
+
+    <!-- ce-a2 -->
+    <rect x="364" y="514" width="164" height="50" rx="9" fill="#131c31" stroke="#475569" stroke-width="1.3" stroke-dasharray="5 3.5"/>
+    <rect x="374" y="524" width="30" height="30" rx="7" fill="#1e293b"/>
+    <g transform="translate(379, 529)" color="#94a3b8">
+      <use href="#icon-router" width="20" height="20"/>
+    </g>
+    <text x="414" y="537" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">ce-a2</text>
+    <text x="414" y="553" class="sans" font-size="10.5" fill="#94a3b8">FRR CE</text>
+
+    <!-- ce-b1 -->
+    <rect x="568" y="514" width="164" height="50" rx="9" fill="#131c31" stroke="#475569" stroke-width="1.3" stroke-dasharray="5 3.5"/>
+    <rect x="578" y="524" width="30" height="30" rx="7" fill="#1e293b"/>
+    <g transform="translate(583, 529)" color="#94a3b8">
+      <use href="#icon-router" width="20" height="20"/>
+    </g>
+    <text x="618" y="537" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">ce-b1</text>
+    <text x="618" y="553" class="sans" font-size="10.5" fill="#94a3b8">FRR CE</text>
+
+    <!-- ce-b2 -->
+    <rect x="752" y="514" width="164" height="50" rx="9" fill="#131c31" stroke="#475569" stroke-width="1.3" stroke-dasharray="5 3.5"/>
+    <rect x="762" y="524" width="30" height="30" rx="7" fill="#1e293b"/>
+    <g transform="translate(767, 529)" color="#94a3b8">
+      <use href="#icon-router" width="20" height="20"/>
+    </g>
+    <text x="802" y="537" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">ce-b2</text>
+    <text x="802" y="553" class="sans" font-size="10.5" fill="#94a3b8">FRR CE</text>
+  </g>
+</svg>

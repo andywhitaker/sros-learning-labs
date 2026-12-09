@@ -3,26 +3,45 @@ title: "Lab 2 — Full QinQ L2 VPWS (Epipe) Preserving Inner VLANs to Colo Trunk
 duration: 35m
 ---
 
-This lab extends Lab 1 to end-to-end IEEE 802.1Q-in-802.1Q (**QinQ**). Every remote customer CE ([ce-a1](node:ce-a1), [ce-a2](node:ce-a2), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2)) sends the same overlapping inner customer VLANs — **VLAN 10** (corporate data) and **VLAN 20** (voice/management) — across the shared provider access network.
+This lab extends Lab 1 to end-to-end IEEE 802.1Q-in-802.1Q (**QinQ**), carrying overlapping customer inner VLANs (**VLAN 10** and **VLAN 20**) from every remote site across the shared SP access network. Both tags (`S-Tag.C-Tag`) are preserved all the way into [custA-colo](node:custA-colo) and [custB-colo](node:custB-colo) via eight dedicated QinQ `epipe` services (`1010`–`2040`) on [sr1a](node:sr1a).
 
-Each SP-owned 7250 IXR-e2n access PE ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) passes the customer's inner 802.1Q tags transparently through a `null`-encapsulated `epipe` (`mtu 9212`). On [agg1](node:agg1), `single-tagged-range 1..4094` preserves the customer's **C-Tag** while pushing a per-site outer **S-Tag** (`101`, `102`, `201`, `202`). Finally, [sr1a](node:sr1a) matches **both** tags (`S-Tag.C-Tag`) across **eight dedicated QinQ `epipe`s** (`1010`–`2040`) and delivers double-tagged QinQ trunks directly into [custA-colo](node:custA-colo) and [custB-colo](node:custB-colo).
+> **Connecting to nodes:** Right-click any SR OS router ([sr1a](node:sr1a), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`). Blocks targeting [agg1](node:agg1) and the FRR routers can be run directly from this guide.
+
+---
+
+## 1. Lab scope & overview
+
+Every remote customer CE ([ce-a1](node:ce-a1), [ce-a2](node:ce-a2), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2)) sends the same overlapping inner VLANs — **VLAN 10** (corporate data) and **VLAN 20** (voice/management). Each layer of the SP network handles a distinct part of the QinQ pipeline:
+
+- **Access PEs** ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)): 7250 IXR-e2n nodes pass customer 802.1Q tags transparently through a `null`-encapsulated `epipe` (`mtu 9212`).
+
+- **Aggregation** ([agg1](node:agg1)): Matches `single-tagged-range 1..4094` to preserve each customer **C-Tag** while pushing a per-site outer **S-Tag** (`101`, `102`, `201`, `202`).
+
+- **Core PE** ([sr1a](node:sr1a)): Matches **both** tags (`S-Tag.C-Tag`) across eight dedicated QinQ `epipe`s (`1010`–`2040`) and delivers double-tagged trunks directly into [custA-colo](node:custA-colo) and [custB-colo](node:custB-colo).
+
+---
 
 ### What is pre-configured vs. what you will build
 
-- **Already working (live reference)**: All of Customer A ([ce-a1](node:ce-a1), [ce-a2](node:ce-a2), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [sr1a](node:sr1a) QinQ Epipes `1010`–`1040`, [custA-colo](node:custA-colo)), the aggregation switch [agg1](node:agg1), all Customer B customer-side FRR routers ([ce-b1](node:ce-b1), [ce-b2](node:ce-b2), [custB-colo](node:custB-colo)), and physical QinQ trunk port `1/1/c3/1` on [sr1a](node:sr1a).
-- **Your hands-on task**: Provision Customer B across the SP PE routers — configure transparent jumbo-MTU (`9212`) access ports and local `epipe` services on [ixr-b1](node:ixr-b1) and [ixr-b2](node:ixr-b2), then build all four double-tagged QinQ `epipe` services (`2010`, `2020`, `2030`, `2040`) on [sr1a](node:sr1a).
+- **Already working (live reference):** All of Customer A ([ce-a1](node:ce-a1), [ce-a2](node:ce-a2), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [sr1a](node:sr1a) QinQ Epipes `1010`–`1040`, [custA-colo](node:custA-colo)), the aggregation switch [agg1](node:agg1), all Customer B customer-side FRR routers ([ce-b1](node:ce-b1), [ce-b2](node:ce-b2), [custB-colo](node:custB-colo)), and physical QinQ trunk port `1/1/c3/1` on [sr1a](node:sr1a).
 
-> **Connecting to nodes**: Right-click any SR OS router ([sr1a](node:sr1a), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`). Blocks targeting [agg1](node:agg1) and the FRR routers can be run directly from this guide.
+- **Your hands-on task:** Provision Customer B across the SP PE routers — configure transparent jumbo-MTU (`9212`) access ports and local `epipe` services on [ixr-b1](node:ixr-b1) and [ixr-b2](node:ixr-b2), then build all four double-tagged QinQ `epipe` services (`2010`, `2020`, `2030`, `2040`) on [sr1a](node:sr1a).
 
-## 1. Review how double tagging works end-to-end
+## 2. Trace double tagging & QinQ map
 
 Follow a VLAN 10 ping from [ce-a1](node:ce-a1) (`10.10.101.2`) to [custA-colo](node:custA-colo) (`10.10.101.1`):
 
 1. [ce-a1](node:ce-a1) transmits an 802.1Q single-tagged frame carrying **C-Tag 10** (`0x8100`) out `eth1.10`.
+
 2. [ixr-a1](node:ixr-a1) receives the frame on `1/1/c2/1` (`mode access`, `encap-type null`, `mtu 9212`) and bridges it through local `epipe 100` out `1/1/c1/1` without touching C-Tag `10`.
+
 3. [agg1](node:agg1) receives the frame on `ethernet-1/2.0` (`single-tagged-range 1..4094`, keeping C-Tag `10` intact), bridges across `mac-vrf-custA-site1` to `ethernet-1/1.101`, and **pushes outer S-Tag 101** (`TPID_0X8100`).
+
 4. [sr1a](node:sr1a) matches `sap 1/1/c1/1:101.10` in `epipe "CUST-A-R1-V10"` (ID `1010`) and forwards out `sap 1/1/c2/1:101.10` on `1/1/c2/1` (`encap-type qinq`, `qinq-etype 0x8100`), preserving **both** tags `[S-Tag 101][C-Tag 10]` all the way to [custA-colo](node:custA-colo).
+
 5. [custA-colo](node:custA-colo) terminates the double-tagged frame on its nested Linux QinQ subinterface `eth1.101.10` (`10.10.101.1/30`).
+
+---
 
 ### QinQ service and addressing cheat sheet
 
@@ -37,7 +56,9 @@ Follow a VLAN 10 ping from [ce-a1](node:ce-a1) (`10.10.101.2`) to [custA-colo](n
 | `CUST-B-R2-V10` | `2030` | [ce-b2](node:ce-b2) `eth1.10` (`10.20.102.2/30`) | `c1/1:202.10` <-> `c3/1:202.10` | [custB-colo](node:custB-colo) `eth1.202.10` (`10.20.102.1/30`) | **You build** |
 | `CUST-B-R2-V20` | `2040` | [ce-b2](node:ce-b2) `eth1.20` (`10.20.202.2/30`) | `c1/1:202.20` <-> `c3/1:202.20` | [custB-colo](node:custB-colo) `eth1.202.20` (`10.20.202.1/30`) | **You build** |
 
-## 2. Verify Customer A as a working reference
+## 3. Verify Customer A as a working reference
+
+### 1. Ping across Customer A
 
 Confirm Customer A passes both VLAN 10 and VLAN 20 from [ce-a1](node:ce-a1) to [custA-colo](node:custA-colo):
 
@@ -49,7 +70,13 @@ ping -c 3 -W 2 -I 10.10.101.2 10.10.101.1
 ping -c 3 -W 2 -I 10.10.201.2 10.10.201.1
 ```
 
-Inspect [agg1](node:agg1) to confirm the QinQ trunk TPID (`TPID_0X8100`), southbound `single-tagged-range 1..4094` preservation, and all four per-site `mac-vrf` instances are already configured:
+> **Expected:** Both pings succeed with `0% packet loss`, confirming VLAN 10 and VLAN 20 traverse Customer A's QinQ Epipes cleanly.
+
+---
+
+### 2. Inspect agg1
+
+Check [agg1](node:agg1) to confirm the QinQ trunk TPID (`TPID_0X8100`), southbound `single-tagged-range 1..4094` preservation, and all four per-site `mac-vrf` instances:
 
 ```sh exec=agg1
 sr_cli -d "info from state / interface ethernet-1/1 tpid"
@@ -63,14 +90,26 @@ sr_cli -d "info / interface ethernet-1/4 subinterface 0 vlan"
 sr_cli -d "show network-instance summary"
 ```
 
-SSH into [ixr-a1](node:ixr-a1) (`admin` / `admin`) to view the working transparent access PE config — notice `encap-type null` and `mtu 9212`:
+> **Expected:** `ethernet-1/1` reports `TPID_0X8100`, `ethernet-1/4.0` preserves `single-tagged-range 1..4094`, and all four `mac-vrf` instances are already configured and `up`.
+
+---
+
+### 3. Inspect ixr-a1
+
+SSH into [ixr-a1](node:ixr-a1) (`admin` / `admin`) to view the working transparent access PE config:
 
 ```text
 admin show configuration
 show port 1/1/c2/1
 ```
 
-Then SSH into [sr1a](node:sr1a) (`admin` / `admin`) to inspect Customer A's four QinQ Epipes (`1010`–`1040`) and verify port `1/1/c3/1` (toward [custB-colo](node:custB-colo)) is already up in `qinq` mode (`qinq-etype 0x8100`, `mtu 9212`):
+> **Expected:** Both access ports use `encap-type null` and `mtu 9212`, bridged through local `epipe 100`.
+
+---
+
+### 4. Inspect sr1a
+
+SSH into [sr1a](node:sr1a) (`admin` / `admin`) to inspect Customer A's four QinQ Epipes (`1010`–`1040`) and verify port `1/1/c3/1` toward [custB-colo](node:custB-colo):
 
 ```text
 show port 1/1/c3/1
@@ -78,19 +117,35 @@ admin show configuration
 show service sap-using
 ```
 
-## 3. Confirm Customer B is currently unconfigured
+> **Expected:** Port `1/1/c3/1` is already `Up` in `qinq` mode (`qinq-etype 0x8100`, `mtu 9212`), and Customer A's eight `S.C` SAPs (`1010`–`1040`) are `Up/Up`.
 
-Inspect the nested Linux QinQ subinterfaces (`eth1.201.10`, `eth1.201.20`, `eth1.202.10`, `eth1.202.20`) already ready on [custB-colo](node:custB-colo):
+## 4. Confirm Customer B is currently unconfigured
+
+### 1. Inspect custB-colo QinQ interfaces
+
+Check the nested Linux QinQ subinterfaces (`eth1.201.10`, `eth1.201.20`, `eth1.202.10`, `eth1.202.20`) already ready on [custB-colo](node:custB-colo):
 
 ```sh exec=custB-colo
 ip -br addr show
 ```
 
-Try pinging [custB-colo](node:custB-colo) from [ce-b1](node:ce-b1) on VLAN 10 — this fails (`100% packet loss`) because [ixr-b1](node:ixr-b1) and [sr1a](node:sr1a) have no Customer B services yet:
+> **Expected:** All four double-tagged subinterfaces are `UP` with their `/30` gateway IPs configured.
+
+---
+
+### 2. Confirm Customer B pings fail
+
+Try pinging [custB-colo](node:custB-colo) from [ce-b1](node:ce-b1) on VLAN 10:
 
 ```sh exec=ce-b1
 ping -c 2 -W 1 -I 10.20.101.2 10.20.101.1
 ```
+
+> **Expected:** `100% packet loss` — [ixr-b1](node:ixr-b1) and [sr1a](node:sr1a) have no Customer B services yet.
+
+---
+
+### 3. Inspect ixr-b1
 
 SSH into [ixr-b1](node:ixr-b1) (`admin` / `admin`) and confirm it has no access ports or services configured yet:
 
@@ -99,20 +154,33 @@ show card
 show service service-using
 ```
 
+> **Expected:** Card `1` is provisioned and `up`, while `show service service-using` returns no configured Customer B services.
+
+---
+
+### 4. Run optional baseline check
+
 Optional: from a host terminal in `labs/lab02-vpws-qinq`, confirm the baseline starting state:
 
 ```sh
 make verify-baseline
 ```
 
-## 4. Configure transparent access PE ixr-b1
+> **Expected:** Customer A reference checks pass and all Customer B unconfigured baseline checks pass.
 
-Open an SSH session to [ixr-b1](node:ixr-b1) (`admin` / `admin`). Compared to Lab 1, notice two details on the access PE:
+## 5. Configure transparent access PE ixr-b1
+
+Compared to Lab 1, keep two details in mind on the access PE:
 
 - **`encap-type null`** is still the right choice even though [ce-b1](node:ce-b1) sends 802.1Q-tagged frames (VLANs `10` and `20`). In SR OS, a `null` SAP accepts all frames regardless of 802.1Q tags and forwards them without popping or rewriting the customer C-Tag.
+
 - **`mtu 9212`** gives plenty of headroom for customer C-Tags and downstream SP S-Tags without silently dropping full-size frames.
 
-Paste the following configuration block into [ixr-b1](node:ixr-b1):
+---
+
+### 1. Apply configuration on ixr-b1
+
+Open an SSH session to [ixr-b1](node:ixr-b1) (`admin` / `admin`) and paste the following configuration block:
 
 ```text
 configure global
@@ -146,7 +214,11 @@ commit
 exit all
 ```
 
-Verify both ports are up with `MTU : 9212` and both SAPs are `Up/Up`:
+---
+
+### 2. Verify on ixr-b1
+
+Check both ports and SAPs on [ixr-b1](node:ixr-b1):
 
 ```text
 show port 1/1/c1/1
@@ -154,7 +226,11 @@ show port 1/1/c2/1
 show service sap-using
 ```
 
-## 5. Configure transparent access PE ixr-b2
+> **Expected:** Both ports are `Up` with `MTU : 9212`, and both SAPs (`1/1/c1/1` and `1/1/c2/1`) in `epipe 200` are `Up/Up`.
+
+## 6. Configure transparent access PE ixr-b2
+
+### 1. Apply configuration on ixr-b2
 
 Open an SSH session to [ixr-b2](node:ixr-b2) (`admin` / `admin`) and apply the matching transparent access configuration for Customer B Site 2 (`1/1/c1/1` to `agg1:e1-5`, `1/1/c2/1` to `ce-b2:eth1`, `mtu 9212`):
 
@@ -190,6 +266,10 @@ commit
 exit all
 ```
 
+---
+
+### 2. Verify on ixr-b2
+
 Verify both ports and SAPs on [ixr-b2](node:ixr-b2):
 
 ```text
@@ -198,9 +278,11 @@ show port 1/1/c2/1
 show service sap-using
 ```
 
-## 6. Configure Customer B QinQ Epipes on sr1a
+> **Expected:** Both ports are `Up` with `MTU : 9212`, and both SAPs (`1/1/c1/1` and `1/1/c2/1`) in `epipe 200` are `Up/Up`.
 
-Open an SSH session to [sr1a](node:sr1a) (`admin` / `admin`). Ports `1/1/c1/1` (to [agg1](node:agg1)) and `1/1/c3/1` (to [custB-colo](node:custB-colo)) are already configured with `mode access`, `encap-type qinq`, `qinq-etype 0x8100`, and `mtu 9212`.
+## 7. Configure Customer B QinQ Epipes on sr1a
+
+Ports `1/1/c1/1` (to [agg1](node:agg1)) and `1/1/c3/1` (to [custB-colo](node:custB-colo)) on [sr1a](node:sr1a) are already configured with `mode access`, `encap-type qinq`, `qinq-etype 0x8100`, and `mtu 9212`.
 
 Because each `(Site, C-VLAN)` pair gets its own independent virtual wire, you will create four QinQ `epipe` services matching explicit `S-Tag.C-Tag` SAPs on both sides:
 
@@ -209,9 +291,13 @@ Because each `(Site, C-VLAN)` pair gets its own independent virtual wire, you wi
 - `CUST-B-R2-V10` (`2030`): `1/1/c1/1:202.10` <-> `1/1/c3/1:202.10`
 - `CUST-B-R2-V20` (`2040`): `1/1/c1/1:202.20` <-> `1/1/c3/1:202.20`
 
-When both SAPs carry identical `S.C` values, SR OS preserves both tags end-to-end onto [custB-colo](node:custB-colo)'s trunk.
+> **How tag preservation works:** When both SAPs carry identical `S.C` values, SR OS preserves both tags end-to-end onto [custB-colo](node:custB-colo)'s trunk.
 
-Paste the following configuration block into [sr1a](node:sr1a):
+---
+
+### 1. Apply configuration on sr1a
+
+Open an SSH session to [sr1a](node:sr1a) (`admin` / `admin`) and paste the following configuration block:
 
 ```text
 configure global
@@ -251,14 +337,22 @@ commit
 exit all
 ```
 
-Verify all eight QinQ Epipes (`1010`–`2040`) and all sixteen `S.C` SAPs are `Up/Up`:
+---
+
+### 2. Verify on sr1a
+
+Verify all eight QinQ Epipes (`1010`–`2040`) and all sixteen `S.C` SAPs:
 
 ```text
 show service service-using
 show service sap-using
 ```
 
-## 7. Verify Customer B QinQ end-to-end
+> **Expected:** All eight QinQ Epipes (`1010`–`1040` and `2010`–`2040`) and all sixteen `S.C` SAPs show `Up/Up`.
+
+## 8. Verify Customer B QinQ end-to-end
+
+### 1. Ping across Customer B
 
 Test both VLAN 10 and VLAN 20 from [ce-b1](node:ce-b1) and [ce-b2](node:ce-b2) to [custB-colo](node:custB-colo):
 
@@ -278,13 +372,23 @@ ping -c 3 -W 2 -I 10.20.102.2 10.20.102.1
 ping -c 3 -W 2 -I 10.20.202.2 10.20.202.1
 ```
 
-Confirm strict customer isolation — Customer B cannot reach Customer A (`100% packet loss`):
+> **Expected:** All four pings succeed with `0% packet loss`.
+
+---
+
+### 2. Confirm customer isolation
+
+Confirm Customer B cannot reach Customer A:
 
 ```sh exec=ce-b1
 ping -c 2 -W 1 -I 10.20.101.2 10.10.101.1
 ```
 
-### Capture preserved double-tagged frames on the wire
+> **Expected:** `100% packet loss` — Customer A and Customer B remain strictly isolated.
+
+---
+
+### 3. Capture preserved double-tagged frames on the wire
 
 To confirm both tags survive end-to-end, open two host terminals. In the first terminal, capture on `agg1:e1-1`:
 
@@ -316,14 +420,18 @@ ping -c 2 -W 2 -I 10.20.102.2 10.20.102.1
 ping -c 2 -W 2 -I 10.20.202.2 10.20.202.1
 ```
 
-Both captures display two sequential `802.1Q (0x8100)` tags on every frame (`vlan 201` + `vlan 10/20`, and `vlan 202` + `vlan 10/20`), confirming end-to-end QinQ preservation into [custB-colo](node:custB-colo).
+> **Expected:** Both captures display two sequential `802.1Q (0x8100)` tags on every frame (`vlan 201` + `vlan 10/20`, and `vlan 202` + `vlan 10/20`), confirming end-to-end QinQ preservation into [custB-colo](node:custB-colo).
 
-### Run the automated completion check
+---
+
+### 4. Run the automated completion check
 
 From a host terminal in `labs/lab02-vpws-qinq`, run the full verification suite (which also tests per-VLAN Epipe separation by toggling VLAN 20 independently of VLAN 10):
 
 ```sh
 make verify
 ```
+
+> **Expected:** All connectivity, isolation, and per-VLAN Epipe separation checks pass.
 
 Complete reference configs for [sr1a](node:sr1a), [ixr-b1](node:ixr-b1), and [ixr-b2](node:ixr-b2) are saved in `solutions/` if you want to compare your running configuration.
