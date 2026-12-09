@@ -21,45 +21,7 @@ Because each customer's colocated router terminates on a dedicated physical port
 
 ## Topology
 
-```text
-Legend:  [===] Configure (hands-on)   [REF] Live reference (inspect)   [---] Pre-configured (do not edit)
-
-   +------------------------+                       +------------------------+   |
-   |  custA-colo (FRR)      |                       |  custB-colo (FRR)      |   | PRE-CONFIGURED
-   |  Lo: 10.10.10.1/32     |                       |  Lo: 10.20.10.1/32     |   | (test endpoints,
-   |  eth1.11: 10.10.1.1/30 |                       |  eth1.11: 10.20.1.1/30 |   |  do not edit)
-   |  eth1.12: 10.10.2.1/30 |                       |  eth1.12: 10.20.2.1/30 |   |
-   +-----------+------------+                       +------------+-----------+   |
-               | eth1 (VLAN 11, 12)               eth1 (VLAN 11, 12) |
-               | 1/1/c2/1                                   1/1/c3/1 |
-               +--------------------+   +----------------------------+
-                                    |   |
-                       +============+===+============+                           |
-                       |      sr1a (7750 SR-1 PE)    |                           | YOUR TASK (Cust-B)
-                       |  epipe 101: c1/1:101<>c2/1:11  [REF]                    |  + REF (Cust-A)
-                       |  epipe 102: c1/1:102<>c2/1:12  [REF]                    |
-                       |  epipe 201: c1/1:201<>c3/1:11  [CONFIGURE]              |
-                       |  epipe 202: c1/1:202<>c3/1:12  [CONFIGURE]              |
-                       +==============+==============+                           |
-                                      | 1/1/c1/1 (dot1q: 101, 102, 201, 202)
-                                      | e1-1
-                       +--------------+--------------+                           |
-                       |    agg1 (SR Linux ixrd2l)   |                           | PRE-CONFIGURED
-                       |  4 strict 1:1 P2P MAC-VRFs  |                           | (do not edit)
-                       +----+------+------+------+---+                           |
-                       e1-2 | e1-3 | e1-4 | e1-5 | (untagged L2)
-                       +----+--+ +----+--+ +====+==+ +====+==+                   |
-                       |ixr-a1 | |ixr-a2 | |ixr-b1 | |ixr-b2 |  7250 IXR-e2n     | REF (a1/a2)
-                       |ep 100 | |ep 100 | |ep 200 | |ep 200 |                   | YOUR TASK (b1/b2)
-                       | [REF] | | [REF] | |[CONF] | |[CONF] |                   |
-                       +---+---+ +---+---+ +===+===+ +===+===+                   |
-                     c2/1  |   c2/1  |   c2/1  |   c2/1  |      (untagged L2)
-                       +---+---+ +---+---+ +---+---+ +---+---+                   |
-                       | ce-a1 | | ce-a2 | | ce-b1 | | ce-b2 |  Customer FRR CEs | PRE-CONFIGURED
-                       |.1.2/30| |.2.2/30| |.1.2/30| |.2.2/30|                   | (test endpoints,
-                       |Lo.11.1| |Lo.12.1| |Lo.11.1| |Lo.12.1|                   |  do not edit)
-                       +-------+ +-------+ +-------+ +-------+                   |
-```
+![Lab 1 Topology](images/topology.svg)
 
 ---
 
@@ -240,6 +202,8 @@ show service sap-using
 ### Step 5 — Configure Customer B Epipes on `sr1a`
 
 Connect via `ssh admin@clab-lab01-vpws-basic-sr1a` (`admin` / `admin`). Ports `1/1/c1/1` (`agg1`) and `1/1/c3/1` (`custB-colo`) are already up in `dot1q` access mode. Create `CUST-B-SITE1` (`201`: SP VLAN `201` <-> colo VLAN `11`) and `CUST-B-SITE2` (`202`: SP VLAN `202` <-> colo VLAN `12`):
+
+> **Note (VLAN swap vs. preservation):** Alternatively, we could have designed this service to preserve the incoming VLAN tag unchanged (for example, by using matching dot1q VLAN IDs on both SAPs or a transparent `:*` / `null` wire). In this lab, we intentionally swap tags (`101 -> 11` and `201 -> 11`) to demonstrate SR OS's VLAN translation capability.
 
 ```text
 configure global

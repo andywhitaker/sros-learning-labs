@@ -1,62 +1,94 @@
-# Incremental Nokia SR OS & SR Linux Learning Labs
+# Nokia SR OS & SR Linux Learning Labs
 
-A progressive, hands-on Containerlab series that builds modern Service Provider networking skills step by step — starting with MPLS-free Layer 2 VPWS (`epipe`) and full QinQ double-tagging into colocated customer routers.
+Welcome! This hands-on lab series teaches you how service providers connect customer branch offices back to a customer's central hub router using Nokia equipment. We start simple—with plain Layer 2 circuits and zero MPLS or BGP—and gradually build up to full MPLS, EVPN, and multi-tenant Layer 3 VPNs one concept at a time.
 
-Built on **Nokia 7750 SR-1 (`srsim:26.10.R1`)**, **Nokia SR Linux (`ixrd2l`, `26.7.2`)**, **Nokia 7250 IXR-e2n (`srsim:26.10.R1`)**, and **FRR `10.7.1`** (customer CEs and colocated hub routers).
-
-> **Interactive Containerlab GUI Lab Guides (`.clab.md`)**: Every lab ships with a native **TopoViewer** `.clab.md` interactive guide alongside its `.clab.yml` and `.annotations.json`. Open any lab in the VS Code Containerlab extension (`srl-labs.vscode-containerlab`) to follow paginated `##` walkthroughs, highlight nodes directly on the canvas, and run live one-click verification commands. All `.sros.cfg` and `.srl.cfg` files also include `# version=...` headers for the Nokia `srl-labs.sr-vscode` LSP extension.
-
-Each lab is completely self-contained with its own Containerlab topology, TopoViewer layout annotations, native `.clab.md` guide, startup configs, `solutions/` reference configs, `Makefile`, and automated end-to-end `scripts/verify.sh` suite (using isolated management subnets `172.20.41.0/24` – `172.20.42.0/24` so labs never collide).
+Every lab is self-contained inside [Containerlab](https://containerlab.dev/) with its own topology, startup configs, automated checks, and reference `solutions/`—so you can learn by doing, verify your work automatically, and never get permanently stuck.
 
 ---
 
-## Lab Series Comparison
+## How Every Lab Works
 
-| Lab | Directory & GUI Guide | Mode | Nodes | Mgmt Subnet | Access Encap | Transport / Control Plane | Key Learning Outcomes |
-|---|---|---|---|---|---|---|---|
-| **Lab 1: Basic L2 VPWS** | [`lab01-vpws-basic/`](lab01-vpws-basic/README.md) · [Lab Guide](lab01-vpws-basic/lab01-vpws-basic.clab.md) | Hands-on (Cust-B build) | 12 (`1x SR-1`, `1x SR Linux`, `4x IXR-e2n`, `6x FRR`) | `172.20.41.0/24` | Outer 802.1Q VLAN (`101/102`, `201/202`) pushed by `agg1` -> swapped to customer trunk VLANs `11`/`12` on `custA/B-colo` | Local single-PE SAP-to-SAP `epipe` (`101`, `102`, `201`, `202`) — **no MPLS/BGP** | Outer SP VLAN tagging on SR Linux P2P MAC-VRFs, SR OS `dot1q` SAP tag swap (`101/102 -> 11/12`), hub-and-spoke L3 over pure SP L2 VPWS, strict tenant isolation |
-| **Lab 2: QinQ L2 VPWS** | [`lab02-vpws-qinq/`](lab02-vpws-qinq/README.md) · [Lab Guide](lab02-vpws-qinq/lab02-vpws-qinq.clab.md) | Hands-on (Cust-B build) | 12 (`1x SR-1`, `1x SR Linux`, `4x IXR-e2n`, `6x FRR`) | `172.20.42.0/24` | Full double-tagged **QinQ** (outer S-tag `101/102/201/202` + preserved inner C-tags `10`/`20`) end-to-end to `custA/B-colo` | 8 local single-PE QinQ `epipe`s (`1010`–`2040`) — **no MPLS/BGP** | Transparent IXR-e2n pass-through, SR Linux QinQ S-tag stacking (`0x8100`), SR OS `encap-type qinq` `S.C` SAP discrimination, double-tagged QinQ subinterfaces on Linux colo routers |
+Every lab in this series follows the same side-by-side pattern so you always have a working example right next to your exercise:
+
+- **Customer A is already working.** When a lab starts, Customer A's circuits are live end to end. Inspect its Nokia routers (`ixr-a1`, `ixr-a2`, and the Customer A services on `sr1a`) whenever you want to see how a finished config looks.
+- **Customer B is your hands-on build.** Customer B's branch and hub routers are ready to pass traffic, and the shared aggregation switch (`agg1`) is already wired up—your job is to configure Customer B's Nokia PE routers (`ixr-b1`, `ixr-b2`, and `sr1a`) step by step.
+- **Reading the topology diagrams (3-color legend):**
+  - **Amber** — **Configure here:** the Customer B routers and services you will build.
+  - **Green** — **Working reference:** Customer A's live setup, ready to inspect and compare against.
+  - **Gray (dashed)** — **Pre-configured infrastructure & test endpoints:** `agg1` and the customer branch/hub routers (no edits needed).
+
+> **Tip — Try the Interactive VS Code Guides (`.clab.md`):**
+> Each lab includes an interactive guide alongside its `README.md`. Open the lab's `.clab.yml` in VS Code with the **Containerlab** extension (`srl-labs.vscode-containerlab`) to follow step-by-step pages, highlight routers right on the canvas, and run verification commands with a click. Installing `srl-labs.sr-vscode` also adds Nokia SR OS / SR Linux syntax highlighting for the config files.
 
 ---
 
-## How Labs 1 & 2 Build Together
+## Quick Glossary (Plain English)
 
-- **Lab 1 (MPLS-Free L2 VPWS & VLAN Translation)**: Every remote `7250 IXR-e2n` runs a local untagged L2 `epipe`, `agg1` tags each site with a unique outer SP VLAN (`101/102/201/202`) inside strict 1-to-1 P2P MAC-VRFs, and `sr1a` terminates all four circuits onto per-customer colo trunks while translating SP outer VLANs to customer-chosen trunk VLANs (`11`/`12`). Customer A is pre-configured as a live reference; you build Customer B on `ixr-b1`, `ixr-b2`, and `sr1a`.
-- **Lab 2 (End-to-End QinQ Double-Tagging)**: Preserves overlapping inner customer VLANs (`10` and `20`) untouched through `mtu 9212` `encap-type null` `7250 IXR-e2n` access PEs, stacks outer SP S-tags (`101/102/201/202`, TPID `0x8100`) on `agg1`, and switches eight explicit `S-Tag.C-Tag` QinQ `epipe`s (`1010`–`2040`) on `sr1a` directly to double-tagged QinQ subinterfaces on `custA-colo` and `custB-colo`. Again, Customer A starts working and you provision Customer B step-by-step.
+New to Nokia SR OS or service provider networking? Here are the six terms you'll see most often in Labs 1 and 2:
+
+| Term | What It Means in Plain English |
+| :--- | :--- |
+| **PE vs. CE** | **PE** (*Provider Edge*) is a service provider router you configure (our Nokia `ixr-*` and `sr1a` routers). **CE** (*Customer Edge*) is the customer's own router at a branch or data center (`ce-*` and `cust*-colo`). |
+| **Epipe / VPWS** | A virtual Ethernet cable across the provider's network. Traffic enters one end and comes straight out the other, linking exactly two endpoints at Layer 2. *VPWS* is the industry term; `epipe` is Nokia SR OS's name for it. |
+| **SAP** | *Service Access Point*—the exact port (and optional VLAN tag) where customer traffic enters or leaves a service on a Nokia SR OS router, such as `1/1/c3/1:11`. |
+| **VLAN Translation** | Swapping one VLAN tag for another as frames pass through a router. It lets the service provider use its own internal VLANs while each customer picks whatever VLAN numbers they want on their hub link. |
+| **QinQ (S-Tag & C-Tag)** | Double VLAN tagging ("VLAN inside a VLAN"). The provider wraps an outer **S-Tag** (*Service tag*) around the customer's inner **C-Tag** (*Customer tag*) so multiple branches can reuse the same inner VLANs (like `10` and `20`) without clashing. |
+| **MAC-VRF** | A virtual Layer 2 switch on Nokia SR Linux. Here, `agg1` uses one small point-to-point MAC-VRF per branch site to keep every customer and branch strictly isolated. |
 
 ---
 
-## Quickstart Commands
+## Available Labs
 
-Deploy and verify one lab at a time (destroy each lab before moving to the next to keep host RAM tidy):
+Both labs run 12 containers (`1× Nokia 7750 SR-1`, `1× Nokia SR Linux`, `4× Nokia 7250 IXR-e2n`, and `6× FRR` customer routers) on separate management subnets (`172.20.41.0/24` and `172.20.42.0/24`) so they never conflict.
+
+| Lab | What You'll Build | What's New | Links |
+| :--- | :--- | :--- | :--- |
+| **Lab 1: Basic L2 VPWS** | Point-to-point Layer 2 circuits from two branch offices to a customer hub router | Nokia `epipe` basics, SR Linux aggregation `mac-vrf`s, and VLAN tag translation (`201`/`202` → `11`/`12`) | [README](lab01-vpws-basic/README.md) · [Interactive Guide](lab01-vpws-basic/lab01-vpws-basic.clab.md) |
+| **Lab 2: QinQ L2 VPWS** | Double-tagged Layer 2 circuits that carry each branch's own VLANs untouched to the hub | Transparent `null` access PEs (`mtu 9212`), outer S-Tag stacking on `agg1`, and `S-Tag.C-Tag` QinQ `epipe`s (`2010`–`2040`) | [README](lab02-vpws-qinq/README.md) · [Interactive Guide](lab02-vpws-qinq/lab02-vpws-qinq.clab.md) |
+
+### Lab 1 — Basic L2 VPWS (VLAN Translation)
+Start here if this is your first Nokia SR OS lab. You'll connect Customer B's two branch routers (`ce-b1` and `ce-b2`) across the provider network to Customer B's colocated hub router (`custB-colo`) using plain Layer 2 circuits—no MPLS or BGP required. You configure `ixr-b1` and `ixr-b2` to hand branch traffic to `agg1` (which tags each site with provider VLAN `201` or `202`), then configure `sr1a` to translate those provider VLANs into Customer B's chosen hub VLANs (`11` and `12`). Even though Customer A uses the exact same hub VLANs (`11` and `12`), both customers remain completely isolated.
+
+### Lab 2 — QinQ L2 VPWS (Preserving Customer VLANs)
+In the real world, customers often run multiple VLANs inside every branch (here, VLAN `10` and VLAN `20` at every site) and want those tags delivered intact to their hub router. In Lab 2, you configure Customer B's access routers (`ixr-b1`, `ixr-b2`) to pass tagged traffic straight through untouched, while `agg1` stacks an outer provider S-Tag (`201` or `202`) on top. On `sr1a`, you build four QinQ `epipe` services (`2010`–`2040`) that match both outer and inner tags (`S-Tag.C-Tag`) and deliver double-tagged frames all the way to `custB-colo`.
+
+---
+
+## Quickstart (Step-by-Step)
+
+Run these commands from the **repository root**.
+
+> **Memory tip:** Run one lab at a time and run `make destroy` before starting the next lab so your host RAM stays free.
 
 ### Lab 1 — Basic L2 VPWS
+
 ```bash
 cd labs/lab01-vpws-basic
-make deploy
-make verify-baseline   # Verify Customer A reference is up & Customer B PEs are unconfigured
-# Complete the Customer B exercise in README.md or lab01-vpws-basic.clab.md
-make verify            # Run full completion verification (Customer A + Customer B + isolation + tcpdump)
-make destroy
+make deploy            # Start all 12 lab containers and load startup configs
+make verify-baseline   # Confirm Customer A works and Customer B is ready for you to build
+# Follow README.md or lab01-vpws-basic.clab.md to configure Customer B on ixr-b1, ixr-b2, and sr1a
+make verify            # Test Customer A + Customer B connectivity, tenant isolation, and VLAN tags
+make destroy           # Tear down the lab cleanly when you're done
 ```
 
 ### Lab 2 — QinQ L2 VPWS
+
 ```bash
 cd labs/lab02-vpws-qinq
-make deploy
-make verify-baseline   # Verify Customer A QinQ reference is up & Customer B PEs are unconfigured
-# Complete the Customer B QinQ exercise in README.md or lab02-vpws-qinq.clab.md
-make verify            # Run full completion verification (all 8 QinQ Epipes + toggle + tcpdump)
-make destroy
+make deploy            # Start all 12 lab containers with the QinQ startup configs
+make verify-baseline   # Confirm Customer A's QinQ circuits work and Customer B is ready to build
+# Follow README.md or lab02-vpws-qinq.clab.md to configure Customer B on ixr-b1, ixr-b2, and sr1a
+make verify            # Test all 8 QinQ Epipes, live service toggle, and double-tagged packet capture
+make destroy           # Tear down the lab cleanly when you're done
 ```
 
 ---
 
-## Roadmap / Upcoming Labs
+## What's Coming Next (Roadmap)
 
-Additional labs extending this architecture are in development and coming soon:
+Four upcoming labs build directly on these Layer 2 foundations, solving one real-world service provider scaling problem at a time:
 
-- **Lab 3 — EVPN-VPWS + 1-Sided vs. 2-Sided All-Active ESI**: IS-IS L2 + SR-ISIS (TI-LFA) + RFC 8214 EVPN-VPWS across four `7750 SR-1` routers comparing Virtual ES vs. LACP All-Active ESI multihoming.
-- **Lab 4 — End-to-End SR-MPLS to Remote `7250 IXR-e2n` Access PEs**: Extending IS-IS/SR-ISIS and EVPN-VPWS out to remote access PEs with inline iBGP EVPN Route Reflectors and dual-PE ECMP aliasing.
-- **Lab 5 — Pure L2 EVPN-MPLS E-LAN**: Upgrading point-to-point VPWS to multipoint `VPLS-100`/`VPLS-200` E-LAN with EVPN Type-1/2/3/4 routes.
-- **Lab 6 — EVPN-IRB + Customer VPRNs + FW NAT Hairpin + Internet VPRN**: Distributed Anycast IRB gateways, MP-BGP VPN-IPv4 multi-tenant VPRNs, stateful SNAT firewall hairpinning, and an isolated Internet VPRN with automated failover.
+- **Lab 3 — Redundant Dual-Homed Circuits:** Keep customer traffic flowing automatically when a core router or link fails by connecting sites to multiple core routers at once and comparing single-sided vs. dual-sided multihoming *(IS-IS L2, SR-ISIS with TI-LFA, RFC 8214 EVPN-VPWS, and Virtual ES vs. LACP All-Active ESI across four `7750 SR-1` routers)*.
+- **Lab 4 — MPLS All the Way to the Edge:** Remove the static Layer 2 aggregation bottleneck by bringing routed MPLS transport and active/active load balancing directly to the remote `7250 IXR-e2n` access routers *(end-to-end IS-IS/SR-ISIS, EVPN-VPWS, inline iBGP EVPN Route Reflectors, and dual-PE ECMP aliasing)*.
+- **Lab 5 — Any-to-Any Multipoint Ethernet:** Move beyond point-to-point wires so all of a customer's branch offices can talk directly to one another over a shared virtual LAN without routing through a central hub *(multipoint EVPN-MPLS E-LAN using `VPLS-100`/`VPLS-200` and EVPN Type-1/2/3/4 routes)*.
+- **Lab 6 — Managed Layer 3 VPNs, Firewalls & Internet Access:** Turn the provider network into a complete multi-tenant routed service with distributed gateways, isolated customer routing tables, stateful firewall traffic steering, and redundant Internet breakout *(EVPN-IRB Anycast gateways, MP-BGP VPN-IPv4 multi-tenant VPRNs, stateful SNAT firewall hairpinning, and an isolated Internet VPRN with automated failover)*.
