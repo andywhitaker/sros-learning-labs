@@ -5,7 +5,7 @@ duration: 35m
 
 This lab extends Lab 1 to end-to-end IEEE 802.1Q-in-802.1Q (**QinQ**), carrying overlapping customer inner VLANs (**VLAN 10** and **VLAN 20**) from every remote site across the shared SP access network. Both tags (`S-Tag.C-Tag`) are preserved all the way into [custA-colo](node:custA-colo) and [custB-colo](node:custB-colo) via eight dedicated QinQ `epipe` services (`1010`–`2040`) on [sr1a](node:sr1a).
 
-> **Connecting to nodes:** Right-click any SR OS router ([sr1a](node:sr1a), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`). Blocks targeting [agg1](node:agg1) and the FRR routers can be run directly from this guide.
+> **Connecting to nodes:** Right-click any Nokia node on the canvas and choose **SSH** — SR OS routers ([sr1a](node:sr1a), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) use `admin` / `admin`, and SR Linux ([agg1](node:agg1)) uses `admin` / `NokiaSrl1!`. Blocks targeting the FRR customer routers can still be run directly from this guide.
 
 ---
 
@@ -76,18 +76,12 @@ ping -c 3 -W 2 -I 10.10.201.2 10.10.201.1
 
 ### 2. Inspect agg1
 
-Check [agg1](node:agg1) to confirm the QinQ trunk TPID (`TPID_0X8100`), southbound `single-tagged-range 1..4094` preservation, and all four per-site `mac-vrf` instances:
+SSH into [agg1](node:agg1) (`admin` / `NokiaSrl1!`) to confirm the QinQ trunk TPID (`TPID_0X8100`), southbound `single-tagged-range 1..4094` preservation, and all four per-site `mac-vrf` instances:
 
-```sh exec=agg1
-sr_cli -d "info from state / interface ethernet-1/1 tpid"
-```
-
-```sh exec=agg1
-sr_cli -d "info / interface ethernet-1/4 subinterface 0 vlan"
-```
-
-```sh exec=agg1
-sr_cli -d "show network-instance summary"
+```text
+info from state / interface ethernet-1/1 tpid
+info / interface ethernet-1/4 subinterface 0 vlan
+show network-instance summary
 ```
 
 > **Expected:** `ethernet-1/1` reports `TPID_0X8100`, `ethernet-1/4.0` preserves `single-tagged-range 1..4094`, and all four `mac-vrf` instances are already configured and `up`.
@@ -390,13 +384,15 @@ ping -c 2 -W 1 -I 10.20.101.2 10.10.101.1
 
 ### 3. Capture preserved double-tagged frames on the wire
 
-To confirm both tags survive end-to-end, open two host terminals. In the first terminal, capture on `agg1:e1-1`:
+To confirm both tags survive end-to-end, start captures on both trunks. (In VS Code Containerlab, you can also right-click the `agg1:e1-1 <-> sr1a:1/1/c1/1` and `sr1a:1/1/c3/1 <-> custB-colo:eth1` links on the canvas to open live Wireshark packet captures directly.)
 
-```sh
-docker exec -it clab-lab02-vpws-qinq-agg1 tcpdump -nn -e -i e1-1
+On [agg1](node:agg1) (SSH as `admin` / `NokiaSrl1!`), capture on `e1-1`:
+
+```text
+bash sudo tcpdump -nn -e -i e1-1
 ```
 
-In the second terminal, capture on `custB-colo:eth1`:
+In a host terminal, capture on `custB-colo:eth1` (the FRR container does not bundle `tcpdump`, so run `tcpdump` from the host inside its network namespace):
 
 ```sh
 sudo nsenter -t "$(docker inspect -f '{{.State.Pid}}' clab-lab02-vpws-qinq-custB-colo)" -n tcpdump -nn -e -i eth1

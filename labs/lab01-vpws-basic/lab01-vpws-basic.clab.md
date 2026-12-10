@@ -5,7 +5,7 @@ duration: 30m
 
 This lab builds four isolated Layer 2 virtual wires (`epipe` services) on a single Nokia 7750 SR-1 PE ([sr1a](node:sr1a)), connecting remote customer branch CEs to each customer's colocated hub router ([custA-colo](node:custA-colo) and [custB-colo](node:custB-colo)). Because every virtual wire terminates on one PE chassis, no IGP, SR-MPLS, or BGP control plane is needed here.
 
-> **Connecting to nodes:** Right-click any SR OS router ([sr1a](node:sr1a), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`). Blocks targeting [agg1](node:agg1) and the FRR routers can be run directly from this guide.
+> **Connecting to nodes:** Right-click any Nokia SR OS router ([sr1a](node:sr1a), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`), or right-click SR Linux ([agg1](node:agg1)) and choose **SSH** (`admin` / `NokiaSrl1!`). Blocks targeting the FRR customer routers ([ce-a1](node:ce-a1), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2), [custB-colo](node:custB-colo)) can still be run directly from this guide.
 
 ---
 
@@ -78,14 +78,11 @@ ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1
 
 ### 2. Inspect agg1
 
-Check [agg1](node:agg1) to confirm all four point-to-point `mac-vrf` instances (`mac-vrf-custA-site1/2` and `mac-vrf-custB-site1/2`) and trunk VLANs `101`, `102`, `201`, and `202` are already in place:
+SSH into [agg1](node:agg1) (`admin` / `NokiaSrl1!`) to confirm all four point-to-point `mac-vrf` instances (`mac-vrf-custA-site1/2` and `mac-vrf-custB-site1/2`) and trunk VLANs `101`, `102`, `201`, and `202` are already in place:
 
-```sh exec=agg1
-sr_cli -d "show network-instance summary"
-```
-
-```sh exec=agg1
-sr_cli -d "show interface ethernet-1/1 brief"
+```text
+show network-instance summary
+show interface ethernet-1/1 brief
 ```
 
 > **Expected:** All four `mac-vrf` instances are `up`, and `ethernet-1/1` shows subinterfaces `.101`, `.102`, `.201`, and `.202` operational.
@@ -387,13 +384,17 @@ ping -c 2 -W 1 -I 10.20.11.1 10.10.11.1
 
 ### 4. Watch VLAN translation on the wire
 
-To see the VLAN swap happen live, open two host terminals. In the first terminal, watch SP outer VLANs `201` and `202` on `agg1:e1-1`:
+To see the VLAN swap happen live, capture traffic on both sides of [sr1a](node:sr1a).
 
-```sh
-docker exec -it clab-lab01-vpws-basic-agg1 tcpdump -i e1-1 -e -nn
+> **Tip (VS Code Wireshark):** In the VS Code Containerlab topology view, you can also right-click the links (`agg1:e1-1 <-> sr1a:1/1/c1/1` and `sr1a:1/1/c3/1 <-> custB-colo:eth1`) to open live Wireshark packet captures directly on the canvas.
+
+From your SSH session on [agg1](node:agg1) (`admin` / `NokiaSrl1!`), watch SP outer VLANs `201` and `202` on `e1-1`:
+
+```text
+bash sudo tcpdump -i e1-1 -e -nn
 ```
 
-In the second terminal, watch [sr1a](node:sr1a) deliver the same packets on swapped VLANs `11` and `12` toward [custB-colo](node:custB-colo):
+In a host terminal, watch [sr1a](node:sr1a) deliver the same packets on swapped VLANs `11` and `12` toward [custB-colo](node:custB-colo) (using `nsenter` from the host since the FRR container does not bundle `tcpdump`):
 
 ```sh
 sudo nsenter -t "$(docker inspect -f '{{.State.Pid}}' clab-lab01-vpws-basic-custB-colo)" -n tcpdump -i eth1 -e -nn

@@ -1298,16 +1298,24 @@
     }
 
     /* =========================================================================
-       Step 2: Packet Walk & Full-Width Addressing Table
+       Step 2: Packet Walk, Vertical Flow SVG & Full-Width Addressing Table
        ========================================================================= */
+
+    .packet-walk-split {
+      display: grid;
+      grid-template-columns: minmax(320px, 47%) minmax(0, 53%);
+      gap: clamp(28px, 3.5vw, 56px);
+      align-items: start;
+    }
 
     .packet-walk-wrap {
       max-width: 65ch;
+      min-width: 0;
     }
 
     .packet-walk {
       list-style: none;
-      margin: 20px 0;
+      margin: 0 0 20px;
       padding: 0;
       counter-reset: hop;
     }
@@ -1321,6 +1329,62 @@
       padding: 10px 0;
       font-size: var(--text-body);
       color: var(--ink-secondary);
+    }
+
+    .packet-walk li:first-child {
+      padding-top: 0;
+    }
+
+    /* Vertical Packet Flow SVG Helpers (reuses --topo-* tokens) */
+    .topo-svg .flow-arrow-line {
+      fill: none;
+      stroke: var(--topo-line);
+      stroke-width: 1.75;
+      stroke-linecap: round;
+    }
+
+    .topo-svg .flow-arrow-head,
+    .topo-svg .flow-port-dot {
+      fill: var(--topo-line);
+    }
+
+    .topo-svg .flow-if-label {
+      fill: var(--topo-muted);
+    }
+
+    .topo-svg .flow-return-bar {
+      fill: var(--accent);
+    }
+
+    .topo-svg .flow-return-title {
+      fill: var(--topo-text);
+    }
+
+    .topo-svg .flow-return-text {
+      fill: var(--topo-muted);
+    }
+
+    .topo-svg .flow-pill--untagged {
+      fill: var(--topo-surface);
+      stroke: var(--topo-pill-border);
+      stroke-opacity: 0.85;
+      stroke-width: 1;
+      stroke-dasharray: 3 2.5;
+    }
+
+    .topo-svg .flow-pill--untagged-text {
+      fill: var(--topo-muted);
+    }
+
+    .topo-svg .flow-action-bg--fixed {
+      fill: var(--topo-fixed-icon-bg);
+      stroke: var(--topo-fixed-stroke);
+      stroke-opacity: 0.45;
+      stroke-width: 0.9;
+    }
+
+    .topo-svg .flow-action-text--fixed {
+      fill: var(--topo-text);
     }
 
     .packet-walk li + li {
@@ -2051,12 +2115,14 @@
 
     @media (max-width: 1099px) {
       .overview-split,
+      .packet-walk-split,
       .substep {
         grid-template-columns: minmax(0, 1fr);
         gap: 24px;
       }
 
       .overview-prose,
+      .packet-walk-wrap,
       .substep-left {
         max-width: 65ch;
       }
@@ -2233,6 +2299,7 @@
       }
 
       .overview-split,
+      .packet-walk-split,
       .substep {
         grid-template-columns: minmax(0, 1fr);
         gap: 16px;
@@ -2414,7 +2481,7 @@
               </p>
 
               <div class="callout-note">
-                <strong>Connecting to nodes:</strong> Right-click any SR OS router (<code>sr1a</code>, <code>ixr-a1</code>, <code>ixr-a2</code>, <code>ixr-b1</code>, <code>ixr-b2</code>) on the canvas and choose <strong>SSH</strong> (<code>admin</code> / <code>admin</code>). Blocks targeting <code>agg1</code> and the FRR routers can be run directly from this guide. Use the Copy button on any terminal block to paste commands directly into your SSH or host session.
+                <strong>Connecting to nodes:</strong> Connect to Nokia SR OS routers (<code>sr1a</code>, <code>ixr-a1</code>, <code>ixr-a2</code>, <code>ixr-b1</code>, <code>ixr-b2</code> — <code>admin</code> / <code>admin</code>) and SR Linux <code>agg1</code> (<code>admin</code> / <code>NokiaSrl1!</code>) via <strong>SSH</strong>, and open FRR customer routers (<code>ce-a1</code>, <code>ce-b1</code>, <code>ce-b2</code>, <code>custB-colo</code>) via their shell (<strong>Shell</strong> button). Use the <strong>SSH</strong> / <strong>Shell</strong> and <strong>Copy</strong> buttons on any terminal block to connect and paste commands directly into your session.
               </div>
 
               <hr class="rule-section">
@@ -2667,36 +2734,184 @@
           </p>
           <hr class="rule-full">
 
-          <div class="packet-walk-wrap">
-            <ol class="packet-walk">
-              <li>
-                <span><code>ce-a1</code> sends an <strong>untagged</strong> Ethernet frame out <code>eth1</code> (<code>10.10.1.2/30</code>) toward its default gateway <code>10.10.1.1</code>.</span>
-              </li>
-              <li>
-                <span><code>ixr-a1</code> bridges the frame transparently at Layer 2 through local <code>epipe "CUST-A-ACCESS"</code> (ID <code>100</code>: <code>sap 1/1/c2/1</code> &lt;-&gt; <code>sap 1/1/c1/1</code>) to <code>agg1</code>.</span>
-              </li>
-              <li>
-                <span><code>agg1</code> receives the untagged frame on <code>ethernet-1/2.0</code>, forwards it across <code>mac-vrf-custA-site1</code> to <code>ethernet-1/1.101</code>, and <strong>pushes SP outer VLAN 101</strong>.</span>
-              </li>
-              <li>
-                <div>
-                  <span><code>sr1a</code> receives VLAN <code>101</code> on <code>sap 1/1/c1/1:101</code> in <code>epipe "CUST-A-SITE1"</code> (ID <code>101</code>), <strong>strips VLAN 101 and pushes VLAN 11</strong>, and transmits out <code>sap 1/1/c2/1:11</code> to <code>custA-colo</code>.</span>
-                  <div class="callout-note packet-walk-note">
-                    <strong>Note (VLAN swap vs. preservation):</strong> Alternatively, we could have designed this service to preserve the incoming VLAN tag unchanged (for example, by using matching dot1q VLAN IDs on both SAPs or a transparent <code>:*</code> / <code>null</code> wire). In this lab, we intentionally swap tags (<code>101</code>&nbsp;&rarr;&nbsp;<code>11</code> and <code>201</code>&nbsp;&rarr;&nbsp;<code>11</code>) to demonstrate SR OS's VLAN translation capability.
+          <div class="packet-walk-split">
+            <div class="packet-walk-wrap">
+              <ol class="packet-walk">
+                <li>
+                  <span><code>ce-a1</code> sends an <strong>untagged</strong> Ethernet frame out <code>eth1</code> (<code>10.10.1.2/30</code>) toward its default gateway <code>10.10.1.1</code>.</span>
+                </li>
+                <li>
+                  <span><code>ixr-a1</code> bridges the frame transparently at Layer 2 through local <code>epipe "CUST-A-ACCESS"</code> (ID <code>100</code>: <code>sap 1/1/c2/1</code> &lt;-&gt; <code>sap 1/1/c1/1</code>) to <code>agg1</code>.</span>
+                </li>
+                <li>
+                  <span><code>agg1</code> receives the untagged frame on <code>ethernet-1/2.0</code>, forwards it across <code>mac-vrf-custA-site1</code> to <code>ethernet-1/1.101</code>, and <strong>pushes SP outer VLAN 101</strong>.</span>
+                </li>
+                <li>
+                  <div>
+                    <span><code>sr1a</code> receives VLAN <code>101</code> on <code>sap 1/1/c1/1:101</code> in <code>epipe "CUST-A-SITE1"</code> (ID <code>101</code>), <strong>strips VLAN 101 and pushes VLAN 11</strong>, and transmits out <code>sap 1/1/c2/1:11</code> to <code>custA-colo</code>.</span>
+                    <div class="callout-note packet-walk-note">
+                      <strong>Note (VLAN swap vs. preservation):</strong> Alternatively, we could have designed this service to preserve the incoming VLAN tag unchanged (for example, by using matching dot1q VLAN IDs on both SAPs or a transparent <code>:*</code> / <code>null</code> wire). In this lab, we intentionally swap tags (<code>101</code>&nbsp;&rarr;&nbsp;<code>11</code> and <code>201</code>&nbsp;&rarr;&nbsp;<code>11</code>) to demonstrate SR OS's VLAN translation capability.
+                    </div>
                   </div>
-                </div>
-              </li>
-              <li>
-                <span><code>custA-colo</code> routes the packet at Layer 3 from <code>eth1.11</code> out <code>eth1.12</code> tagged <strong>VLAN 12</strong>.</span>
-              </li>
-              <li>
-                <span><code>sr1a</code> matches <code>sap 1/1/c2/1:12</code> in <code>epipe "CUST-A-SITE2"</code> (ID <code>102</code>), <strong>swaps VLAN 12 -&gt; 102</strong>, and sends it down through <code>agg1</code> (<code>mac-vrf-custA-site2</code>, pops <code>102</code>) and <code>ixr-a2</code> to <code>ce-a2</code>.</span>
-              </li>
-            </ol>
+                </li>
+                <li>
+                  <span><code>custA-colo</code> routes the packet at Layer 3 from <code>eth1.11</code> out <code>eth1.12</code> tagged <strong>VLAN 12</strong>.</span>
+                </li>
+                <li>
+                  <span><code>sr1a</code> matches <code>sap 1/1/c2/1:12</code> in <code>epipe "CUST-A-SITE2"</code> (ID <code>102</code>), <strong>swaps VLAN 12 -&gt; 102</strong>, and sends it down through <code>agg1</code> (<code>mac-vrf-custA-site2</code>, pops <code>102</code>) and <code>ixr-a2</code> to <code>ce-a2</code>.</span>
+                </li>
+              </ol>
 
-            <p class="packet-walk-closing">
-              Customer B follows the exact same architecture with SP outer VLANs <code>201</code>/<code>202</code> and <code>sr1a</code> colo handoff port <code>1/1/c3/1</code>.
-            </p>
+              <p class="packet-walk-closing">
+                Customer B follows the exact same architecture with SP outer VLANs <code>201</code>/<code>202</code> and <code>sr1a</code> colo handoff port <code>1/1/c3/1</code>.
+              </p>
+            </div>
+
+            <div class="topology-stage">
+              <div class="topology-frame" id="packetFlowMount">
+                <svg class="topo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 640" width="680" height="640" role="img" aria-labelledby="flow-svg-title flow-svg-desc">
+                  <title id="flow-svg-title">Packet flow from ce-a1 to custA-colo</title>
+                  <desc id="flow-svg-desc">Bottom-to-top vertical packet flow showing Ethernet frame VLAN tag state from ce-a1 through ixr-a1, agg1, and sr1a to custA-colo, plus the hub return path to ce-a2.</desc>
+                  <defs>
+                    <g id="flow-icon-router">
+                      <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+                      <path d="M5 10 H8 M12 10 H15 M10 5 V8 M10 12 V15" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                      <circle cx="10" cy="10" r="1.6" fill="currentColor"/>
+                    </g>
+                    <g id="flow-icon-pe">
+                      <polygon points="12,1.5 21,6.7 21,17.3 12,22.5 3,17.3 3,6.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                      <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.85"/>
+                      <circle cx="12" cy="12" r="1.7" fill="currentColor"/>
+                    </g>
+                    <g id="flow-icon-switch">
+                      <rect x="1.5" y="4" width="19" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.4"/>
+                      <path d="M6 9 H15.5 M13.2 6.8 L15.5 9 L13.2 11.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M16 13 H6.5 M8.8 10.8 L6.5 13 L8.8 15.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+                  </defs>
+
+                  <rect x="0" y="0" width="680" height="640" class="topo-canvas" stroke="none"/>
+
+                  <!-- Diagram Header -->
+                  <text x="28" y="34" class="t-sans topo-title" font-size="15.5" font-weight="700" letter-spacing="-0.2">
+                    Packet flow &middot; ce-a1 &rarr; custA-colo
+                  </text>
+                  <text x="652" y="34" class="t-sans topo-layer-label" font-size="11.5" font-weight="500" text-anchor="end">
+                    &uarr; Bottom to top
+                  </text>
+                  <line x1="28" y1="50" x2="652" y2="50" class="topo-divider" stroke-width="1"/>
+
+                  <!-- Quiet Hub Return Leg Note -->
+                  <g>
+                    <rect x="32" y="62" width="2" height="30" rx="1" class="flow-return-bar"/>
+                    <text x="42" y="73" class="t-sans flow-return-title" font-size="11" font-weight="600">Hub return leg (Site 1 &rarr; Site 2)</text>
+                    <text x="42" y="89" class="t-sans flow-return-text" font-size="11">Routes L3 out eth1.12 (VLAN 12) &rarr; sr1a swaps 12 &rarr; 102 &rarr; agg1 pops 102 &rarr; ixr-a2 &rarr; ce-a2</text>
+                  </g>
+
+                  <!-- Vertical Upward Hop Arrows, Frame Badges & Interface Pairs -->
+                  <!-- Hop 4 -> 5: sr1a -> custA-colo (VLAN 11) -->
+                  <g>
+                    <circle cx="340" cy="220" r="2.8" class="flow-port-dot"/>
+                    <line x1="340" y1="220" x2="340" y2="173" class="flow-arrow-line"/>
+                    <polygon points="340,165 335,174 345,174" class="flow-arrow-head"/>
+                    <rect x="242" y="181" width="78" height="22" rx="5" class="topo-vlan-pill"/>
+                    <text x="281" y="195.5" class="t-mono topo-vlan-text" font-size="10.5" font-weight="600" text-anchor="middle">VLAN 11</text>
+                    <text x="358" y="195.5" class="t-mono flow-if-label" font-size="11" font-weight="500">1/1/c2/1:11 &rarr; eth1.11</text>
+                  </g>
+
+                  <!-- Hop 3 -> 4: agg1 -> sr1a (SP VLAN 101) -->
+                  <g>
+                    <circle cx="340" cy="336" r="2.8" class="flow-port-dot"/>
+                    <line x1="340" y1="336" x2="340" y2="289" class="flow-arrow-line"/>
+                    <polygon points="340,281 335,290 345,290" class="flow-arrow-head"/>
+                    <rect x="218" y="297" width="102" height="22" rx="5" class="topo-vlan-pill"/>
+                    <text x="269" y="311.5" class="t-mono topo-vlan-text" font-size="10.5" font-weight="600" text-anchor="middle">SP VLAN 101</text>
+                    <text x="358" y="311.5" class="t-mono flow-if-label" font-size="11" font-weight="500">e1-1.101 &rarr; 1/1/c1/1:101</text>
+                  </g>
+
+                  <!-- Hop 2 -> 3: ixr-a1 -> agg1 (Untagged) -->
+                  <g>
+                    <circle cx="340" cy="448" r="2.8" class="flow-port-dot"/>
+                    <line x1="340" y1="448" x2="340" y2="401" class="flow-arrow-line"/>
+                    <polygon points="340,393 335,402 345,402" class="flow-arrow-head"/>
+                    <rect x="240" y="409" width="80" height="22" rx="5" class="flow-pill--untagged"/>
+                    <text x="280" y="423.5" class="t-mono flow-pill--untagged-text" font-size="10.5" font-weight="500" text-anchor="middle">Untagged</text>
+                    <text x="358" y="423.5" class="t-mono flow-if-label" font-size="11" font-weight="500">1/1/c1/1 &rarr; e1-2.0</text>
+                  </g>
+
+                  <!-- Hop 1 -> 2: ce-a1 -> ixr-a1 (Untagged) -->
+                  <g>
+                    <circle cx="340" cy="560" r="2.8" class="flow-port-dot"/>
+                    <line x1="340" y1="560" x2="340" y2="513" class="flow-arrow-line"/>
+                    <polygon points="340,505 335,514 345,514" class="flow-arrow-head"/>
+                    <rect x="240" y="521" width="80" height="22" rx="5" class="flow-pill--untagged"/>
+                    <text x="280" y="535.5" class="t-mono flow-pill--untagged-text" font-size="10.5" font-weight="500" text-anchor="middle">Untagged</text>
+                    <text x="358" y="535.5" class="t-mono flow-if-label" font-size="11" font-weight="500">eth1 &rarr; 1/1/c2/1</text>
+                  </g>
+
+                  <!-- Node 5 (Top): custA-colo -->
+                  <g class="topo-node topo-node--fixed" data-node="custA-colo" tabindex="0" role="button" aria-label="custA-colo FRR Colo Hub — Click to inspect device and links">
+                    <rect x="32" y="108" width="616" height="56" rx="8" class="topo-node-box"/>
+                    <rect x="46" y="120" width="32" height="32" rx="6" class="topo-node-icon-bg"/>
+                    <g transform="translate(52, 126)" class="topo-node-icon"><use href="#flow-icon-router" width="20" height="20"/></g>
+                    <text x="90" y="133" class="t-sans topo-node-name" font-size="14" font-weight="700">custA-colo</text>
+                    <text x="90" y="150" class="t-sans topo-node-sub" font-size="11.5">FRR Colo Hub &middot; eth1.11 10.10.1.1/30</text>
+                    <rect x="498" y="125" width="136" height="22" rx="5" class="flow-action-bg--fixed"/>
+                    <text x="566" y="139.5" class="t-sans flow-action-text--fixed" font-size="10.5" font-weight="600" text-anchor="middle">L3 route &rarr; VLAN 12</text>
+                  </g>
+
+                  <!-- Node 4: sr1a -->
+                  <g class="topo-node topo-node--configure topo-node--core" data-node="sr1a" tabindex="0" role="button" aria-label="sr1a 7750 SR-1 PE — Click to inspect device and links">
+                    <rect x="32" y="220" width="616" height="60" rx="9" class="topo-node-box"/>
+                    <rect x="46" y="232" width="36" height="36" rx="7" class="topo-node-icon-bg"/>
+                    <g transform="translate(52, 238)" class="topo-node-icon"><use href="#flow-icon-pe" width="24" height="24"/></g>
+                    <text x="94" y="246" class="t-sans topo-node-name" font-size="14.5" font-weight="700">sr1a</text>
+                    <text x="94" y="264" class="t-sans topo-node-accent" font-size="11.5" font-weight="600">7750 SR-1 PE<tspan class="topo-node-sub" font-weight="400"> &middot; epipe 101</tspan></text>
+                    <rect x="470" y="229" width="164" height="22" rx="5" class="topo-node-tag-bg"/>
+                    <text x="552" y="243.5" class="t-sans topo-node-tag-text" font-size="11" font-weight="600" text-anchor="middle">Swap VLAN 101 &rarr; 11</text>
+                    <text x="552" y="267" class="t-sans topo-node-sub" font-size="10.5" text-anchor="middle">strip 101, push 11</text>
+                  </g>
+
+                  <!-- Node 3: agg1 -->
+                  <g class="topo-node topo-node--fixed" data-node="agg1" tabindex="0" role="button" aria-label="agg1 SR Linux Aggregation Switch — Click to inspect device and links">
+                    <rect x="32" y="336" width="616" height="56" rx="8" class="topo-node-box"/>
+                    <rect x="46" y="348" width="32" height="32" rx="6" class="topo-node-icon-bg"/>
+                    <g transform="translate(51, 353)" class="topo-node-icon"><use href="#flow-icon-switch" width="22" height="22"/></g>
+                    <text x="90" y="361" class="t-sans topo-node-name" font-size="14" font-weight="700">agg1</text>
+                    <text x="90" y="378" class="t-sans topo-node-sub" font-size="11.5">SR Linux &middot; mac-vrf-custA-site1</text>
+                    <rect x="490" y="353" width="144" height="22" rx="5" class="flow-action-bg--fixed"/>
+                    <text x="562" y="367.5" class="t-sans flow-action-text--fixed" font-size="11" font-weight="600" text-anchor="middle">Push SP VLAN 101</text>
+                  </g>
+
+                  <!-- Node 2: ixr-a1 -->
+                  <g class="topo-node topo-node--ref" data-node="ixr-a1" tabindex="0" role="button" aria-label="ixr-a1 7250 IXR-e2n Reference PE — Click to inspect device and links">
+                    <rect x="32" y="448" width="616" height="56" rx="8" class="topo-node-box"/>
+                    <rect x="46" y="460" width="32" height="32" rx="6" class="topo-node-icon-bg"/>
+                    <g transform="translate(52, 466)" class="topo-node-icon"><use href="#flow-icon-router" width="20" height="20"/></g>
+                    <text x="90" y="473" class="t-sans topo-node-name" font-size="14" font-weight="700">ixr-a1</text>
+                    <text x="90" y="490" class="t-sans topo-node-sub" font-size="11.5">7250 IXR-e2n &middot; epipe 100 &middot; null</text>
+                    <rect x="424" y="465" width="210" height="22" rx="5" class="topo-node-tag-bg"/>
+                    <text x="529" y="479.5" class="t-sans topo-node-tag-text" font-size="11" font-weight="600" text-anchor="middle">Bridge untouched (null &harr; null)</text>
+                  </g>
+
+                  <!-- Node 1 (Bottom): ce-a1 -->
+                  <g class="topo-node topo-node--fixed" data-node="ce-a1" tabindex="0" role="button" aria-label="ce-a1 FRR Site 1 CE — Click to inspect device and links">
+                    <rect x="32" y="560" width="616" height="56" rx="8" class="topo-node-box"/>
+                    <rect x="46" y="572" width="32" height="32" rx="6" class="topo-node-icon-bg"/>
+                    <g transform="translate(52, 578)" class="topo-node-icon"><use href="#flow-icon-router" width="20" height="20"/></g>
+                    <text x="90" y="585" class="t-sans topo-node-name" font-size="14" font-weight="700">ce-a1</text>
+                    <text x="90" y="602" class="t-sans topo-node-sub" font-size="11.5">FRR Site 1 CE &middot; eth1 10.10.1.2/30 &middot; Lo 10.10.11.1/32</text>
+                    <rect x="546" y="577" width="88" height="22" rx="5" class="flow-action-bg--fixed"/>
+                    <text x="590" y="591.5" class="t-sans flow-action-text--fixed" font-size="10.5" font-weight="600" text-anchor="middle">Origin CE</text>
+                  </g>
+                </svg>
+              </div>
+              <div class="topo-inspector" id="packetFlowInspector" aria-live="polite">
+                <span class="semantic-dot semantic-dot--fixed" data-inspector-dot></span>
+                <span class="topo-inspector-text" data-inspector-text>Hover any node to preview &middot; Click any node to inspect device &amp; links</span>
+                <span class="topo-inspector-jump" data-inspector-jump></span>
+              </div>
+            </div>
           </div>
 
           <hr class="rule-section">
@@ -2841,14 +3056,14 @@
                 <h3 class="substep-title">2. Inspect agg1</h3>
               </label>
               <p class="substep-prose">
-                Check <code>agg1</code> to confirm all four point-to-point <code>mac-vrf</code> instances (<code>mac-vrf-custA-site1/2</code> and <code>mac-vrf-custB-site1/2</code>) and trunk VLANs <code>101</code>, <code>102</code>, <code>201</code>, and <code>202</code> are already in place:
+                SSH into <code>agg1</code> (<code>admin</code> / <code>NokiaSrl1!</code>) to confirm all four point-to-point <code>mac-vrf</code> instances (<code>mac-vrf-custA-site1/2</code> and <code>mac-vrf-custB-site1/2</code>) and trunk VLANs <code>101</code>, <code>102</code>, <code>201</code>, and <code>202</code> are already in place:
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All four <code>mac-vrf</code> instances are <code>up</code>, and <code>ethernet-1/1</code> shows subinterfaces <code>.101</code>, <code>.102</code>, <code>.201</code>, and <code>.202</code> operational.
               </div>
             </div>
             <div class="substep-right">
-              <div class="terminal">
+              <div class="terminal" data-node="agg1">
                 <div class="terminal-header">
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--fixed" title="Pre-configured node"></span>
@@ -2857,20 +3072,8 @@
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">sr_cli -d "show network-instance summary"</code></pre>
-                </div>
-              </div>
-
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--fixed" title="Pre-configured node"></span>
-                    <span class="terminal-node">agg1</span>
-                  </div>
-                  <button type="button" class="copy-btn">Copy</button>
-                </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">sr_cli -d "show interface ethernet-1/1 brief"</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">show network-instance summary
+show interface ethernet-1/1 brief</code></pre>
                 </div>
               </div>
             </div>
@@ -3581,11 +3784,14 @@ show service id 202 base</code></pre>
                 <h3 class="substep-title">4. Watch VLAN translation on the wire</h3>
               </label>
               <p class="substep-prose">
-                To see the VLAN swap happen live, open two host terminals. In the first terminal, watch SP outer VLANs <code>201</code> and <code>202</code> on <code>agg1:e1-1</code>.
+                To see the VLAN swap happen live, capture traffic on both sides of <code>sr1a</code>. From your SSH session on <code>agg1</code> (<code>admin</code> / <code>NokiaSrl1!</code>), watch SP outer VLANs <code>201</code> and <code>202</code> on <code>e1-1</code>.
               </p>
               <p class="substep-prose">
-                In the second terminal, watch <code>sr1a</code> deliver the same packets on swapped VLANs <code>11</code> and <code>12</code> toward <code>custB-colo</code>.
+                In a host terminal, watch <code>sr1a</code> deliver the same packets on swapped VLANs <code>11</code> and <code>12</code> toward <code>custB-colo</code> (using <code>nsenter</code> from the host since the FRR container does not bundle <code>tcpdump</code>).
               </p>
+              <div class="callout-note">
+                <strong>Tip (VS Code Wireshark):</strong> In VS Code Containerlab, you can also right-click the links (<code>agg1:e1-1 &lt;-&gt; sr1a:1/1/c1/1</code> and <code>sr1a:1/1/c3/1 &lt;-&gt; custB-colo:eth1</code>) to open live Wireshark packet captures directly on the canvas.
+              </div>
               <p class="substep-prose">
                 Generate a hub-and-spoke ping from <code>ce-b1</code> to <code>ce-b2</code>:
               </p>
@@ -3594,17 +3800,17 @@ show service id 202 base</code></pre>
               </div>
             </div>
             <div class="substep-right">
-              <div class="terminal">
+              <div class="terminal" data-node="agg1">
                 <div class="terminal-header">
                   <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
-                    <span class="terminal-node">Host</span>
-                    <span class="terminal-context">Terminal 1: agg1:e1-1</span>
+                    <span class="semantic-dot semantic-dot--fixed" title="Pre-configured node"></span>
+                    <span class="terminal-node">agg1</span>
+                    <span class="terminal-context">e1-1 (SP outer VLANs)</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">docker exec -it clab-lab01-vpws-basic-agg1 tcpdump -i e1-1 -e -nn</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">bash sudo tcpdump -i e1-1 -e -nn</code></pre>
                 </div>
               </div>
 
@@ -3613,7 +3819,7 @@ show service id 202 base</code></pre>
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
                     <span class="terminal-node">Host</span>
-                    <span class="terminal-context">Terminal 2: custB-colo:eth1</span>
+                    <span class="terminal-context">custB-colo:eth1 (swapped VLANs)</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
@@ -3892,8 +4098,8 @@ show service id 202 base</code></pre>
           loopback: 'L2 only (mgmt)',
           detail: '4 point-to-point MAC-VRFs pushing SP outer VLANs 101, 102, 201, 202',
           step: 3,
-          connectLabel: 'Shell',
-          connectCmd: 'docker exec -it ' + LAB_PREFIX + '-agg1 sr_cli',
+          connectLabel: 'SSH',
+          connectCmd: 'ssh admin@' + LAB_PREFIX + '-agg1',
           links: [
             {
               dir: 'north',
@@ -4315,6 +4521,8 @@ show service id 202 base</code></pre>
       var inlineTopologyMount = document.getElementById('inlineTopologyMount');
       var inlineTopoInspector = document.getElementById('inlineTopoInspector');
       var modalTopoInspector = document.getElementById('modalTopoInspector');
+      var packetFlowMount = document.getElementById('packetFlowMount');
+      var packetFlowInspector = document.getElementById('packetFlowInspector');
 
       var cheatsheetModal = document.getElementById('cheatsheetModal');
       var openCheatsheetBtn = document.getElementById('openCheatsheetBtn');
@@ -4428,6 +4636,7 @@ show service id 202 base</code></pre>
 
       bindTopologyInteractivity(inlineTopologyMount, inlineTopoInspector, false);
       bindTopologyInteractivity(modalTopologyMount, modalTopoInspector, true);
+      bindTopologyInteractivity(packetFlowMount, packetFlowInspector, false);
 
       // Focused Neighbor Connection SVG Renderer (theme-adaptive --topo-* tokens)
       function roleSvgClass(role) {
@@ -4918,11 +5127,11 @@ show service id 202 base</code></pre>
 
         if (lang === 'sros') {
           work = work.replace(/^(configure|commit|exit|show|admin)\b/, '<span class="syn-kw">$1</span>');
-          work = work.replace(/\b(service-using|service-id|sap-using|admin-state|encap-type|autonegotiate|configuration|description|connector|breakout|customer|ethernet|service|global|epipe|mode|port|card|base|sap|all|id)\b(?![-\w])/g, '<span class="syn-cmd">$1</span>');
-          work = work.replace(/\b(c1-1g|enable|false|true|access|null|dot1q|\d+\/\d+\/c\d+(?:\/\d+)?(?::\d+)?|\d{2,4})\b(?![-\w])/g, '<span class="syn-val">$1</span>');
+          work = work.replace(/\b(service-using|service-id|sap-using|admin-state|encap-type|autonegotiate|network-instance|configuration|description|connector|interface|breakout|customer|ethernet|summary|service|global|epipe|brief|mode|port|card|base|sap|all|id)\b(?![-\w])/g, '<span class="syn-cmd">$1</span>');
+          work = work.replace(/\b(c1-1g|enable|false|true|access|null|dot1q|ethernet-\d+\/\d+|\d+\/\d+\/c\d+(?:\/\d+)?(?::\d+)?|\d{2,4})\b(?![-\w])/g, '<span class="syn-val">$1</span>');
         } else {
-          work = work.replace(/^(ping|sr_cli|ip|make|docker|sudo)\b/, '<span class="syn-kw">$1</span>');
-          work = work.replace(/\b(nsenter|tcpdump|exec|inspect|addr|show)\b/g, '<span class="syn-cmd">$1</span>');
+          work = work.replace(/^(ping|bash|ip|make|docker|sudo)\b/, '<span class="syn-kw">$1</span>');
+          work = work.replace(/\b(nsenter|tcpdump|exec|inspect|addr|show|sudo)\b/g, '<span class="syn-cmd">$1</span>');
           work = work.replace(/(\s|^)(-{1,2}[a-zA-Z0-9-]+)/g, '$1<span class="syn-flag">$2</span>');
           work = work.replace(/\b(\d{1,3}(?:\.\d{1,3}){3}(?:\/\d+)?)\b/g, '<span class="syn-val">$1</span>');
         }
