@@ -69,27 +69,35 @@ Reference solution configs for `sr1a`, `ixr-b1`, and `ixr-b2` are available in [
 
 ## Lab Instructions
 
-SR OS nodes (`sr1a`, `ixr-a1`, `ixr-a2`, `ixr-b1`, `ixr-b2`) use SSH credentials `admin` / `admin`.
+- **Nokia routers:** Connect via SSH to SR OS routers (`sr1a`, `ixr-*` — `admin` / `admin`) and SR Linux (`agg1` — `admin` / `NokiaSrl1!`), e.g. `ssh admin@clab-lab01-vpws-basic-<node>`.
+- **FRR customer routers:** Open `ce-*` and `cust*-colo` via right-click → **Shell** in VS Code Containerlab (or `docker exec -it clab-lab01-vpws-basic-<node> sh`).
 
 ### Step 1 — Verify Customer A as a working reference
 
-Confirm Customer A has full hub-and-spoke reachability (`ce-a1` -> `custA-colo` -> `ce-a2`) and inspect `agg1`:
+Confirm Customer A has full hub-and-spoke reachability (`ce-a1` -> `custA-colo` -> `ce-a2`).
 
-```bash
-docker exec clab-lab01-vpws-basic-ce-a1 ping -c 3 -W 2 -I 10.10.11.1 10.10.10.1
-docker exec clab-lab01-vpws-basic-ce-a1 ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1
-docker exec clab-lab01-vpws-basic-agg1 sr_cli -d "show network-instance summary"
-docker exec clab-lab01-vpws-basic-agg1 sr_cli -d "show interface ethernet-1/1 brief"
+On `ce-a1`:
+
+```sh
+ping -c 3 -W 2 -I 10.10.11.1 10.10.10.1
+ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1
 ```
 
-Inspect `ixr-a1` (`ssh admin@clab-lab01-vpws-basic-ixr-a1`) to see the working access PE template:
+On `agg1` (`ssh admin@clab-lab01-vpws-basic-agg1`, `admin` / `NokiaSrl1!`), confirm all four `mac-vrf` instances and trunk subinterfaces are up:
+
+```text
+show network-instance summary
+show interface ethernet-1/1 brief
+```
+
+On `ixr-a1` (`ssh admin@clab-lab01-vpws-basic-ixr-a1`), inspect the working access PE template:
 
 ```text
 admin show configuration
 show service sap-using
 ```
 
-Inspect `sr1a` (`ssh admin@clab-lab01-vpws-basic-sr1a`) to see Customer A's Epipes (`101`, `102`) and verify that Customer B's colo trunk port `1/1/c3/1` is already provisioned and up:
+On `sr1a` (`ssh admin@clab-lab01-vpws-basic-sr1a`), inspect Customer A's Epipes (`101`, `102`) and verify that Customer B's colo trunk port `1/1/c3/1` is already provisioned and up:
 
 ```text
 admin show configuration
@@ -99,14 +107,21 @@ show service service-using
 
 ### Step 2 — Confirm Customer B is currently unconfigured
 
-Customer B's FRR routers are already configured, so pings fail only because `ixr-b1`, `ixr-b2`, and `sr1a` have no Customer B services yet:
+Customer B's FRR routers are already configured, so pings fail only because `ixr-b1`, `ixr-b2`, and `sr1a` have no Customer B services yet.
 
-```bash
-docker exec clab-lab01-vpws-basic-custB-colo ip -br addr show
-docker exec clab-lab01-vpws-basic-ce-b1 ping -c 2 -W 1 10.20.1.1
+On `custB-colo`, verify `lo`, `eth1.11`, and `eth1.12` are configured:
+
+```sh
+ip -br addr show
 ```
 
-SSH into `ixr-b1` (`ssh admin@clab-lab01-vpws-basic-ixr-b1`) and confirm `card 1` / `mda 1` are auto-provisioned while no access ports or services exist yet:
+On `ce-b1`, confirm pings to `custB-colo` currently fail (`100% packet loss`):
+
+```sh
+ping -c 2 -W 1 10.20.1.1
+```
+
+On `ixr-b1` (`ssh admin@clab-lab01-vpws-basic-ixr-b1`), confirm `card 1` / `mda 1` are auto-provisioned while no access ports or services exist yet:
 
 ```text
 show card
@@ -238,31 +253,47 @@ show service id 202 base
 
 ### Step 6 — Verify Customer B end-to-end
 
-Test Customer B hub-and-spoke reachability and isolation against Customer A:
+Test Customer B hub-and-spoke reachability and isolation against Customer A.
 
-```bash
+On `ce-b1`:
+
+```sh
 # Site 1 -> custB-colo loopback
-docker exec clab-lab01-vpws-basic-ce-b1 ping -c 3 -W 2 -I 10.20.11.1 10.20.10.1
+ping -c 3 -W 2 -I 10.20.11.1 10.20.10.1
 
-# Hub-and-spoke Site 1 <-> Site 2 via custB-colo
-docker exec clab-lab01-vpws-basic-ce-b1 ping -c 3 -W 2 -I 10.20.11.1 10.20.12.1
-docker exec clab-lab01-vpws-basic-ce-b2 ping -c 3 -W 2 -I 10.20.12.1 10.20.11.1
+# Hub-and-spoke Site 1 -> Site 2 via custB-colo
+ping -c 3 -W 2 -I 10.20.11.1 10.20.12.1
 
-# Confirm isolation (100% packet loss expected)
-docker exec clab-lab01-vpws-basic-ce-b1 ping -c 2 -W 1 -I 10.20.11.1 10.10.11.1
+# Confirm isolation from Customer A (100% packet loss expected)
+ping -c 2 -W 1 -I 10.20.11.1 10.10.11.1
 ```
 
-Watch the VLAN swap live in two terminals (SP outer VLANs `201`/`202` on `agg1:e1-1` vs. swapped VLANs `11`/`12` on `custB-colo:eth1`):
+On `ce-b2`:
+
+```sh
+# Reverse path Site 2 -> Site 1 via custB-colo
+ping -c 3 -W 2 -I 10.20.12.1 10.20.11.1
+```
+
+Watch the VLAN swap live on both sides of `sr1a` (SP outer VLANs `201`/`202` on `agg1:e1-1` vs. swapped VLANs `11`/`12` on `custB-colo:eth1`).
+
+> **Tip (VS Code Wireshark):** In the VS Code Containerlab topology view, you can also right-click the links (`agg1:e1-1 <-> sr1a:1/1/c1/1` and `sr1a:1/1/c3/1 <-> custB-colo:eth1`) to open live Wireshark packet captures directly on the canvas.
+
+On `agg1` (`ssh admin@clab-lab01-vpws-basic-agg1`, `admin` / `NokiaSrl1!`):
+
+```text
+bash sudo tcpdump -i e1-1 -e -nn
+```
+
+On the host terminal (watching `custB-colo:eth1` via `nsenter`, since the FRR container does not bundle `tcpdump`):
 
 ```bash
-# Terminal 1 — SP trunk
-docker exec -it clab-lab01-vpws-basic-agg1 tcpdump -i e1-1 -e -nn
-
-# Terminal 2 — Customer B colo trunk
 sudo nsenter -t "$(docker inspect -f '{{.State.Pid}}' clab-lab01-vpws-basic-custB-colo)" -n tcpdump -i eth1 -e -nn
 ```
 
-Finally, run the automated grading suite:
+Then run `ping -c 3 -W 2 -I 10.20.11.1 10.20.12.1` on `ce-b1` to observe `vlan 201`/`202` on `agg1:e1-1` and `vlan 11`/`12` on `custB-colo:eth1`.
+
+Finally, run the automated grading suite from a host terminal:
 
 ```bash
 make verify

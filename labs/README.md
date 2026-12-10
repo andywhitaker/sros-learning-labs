@@ -4,6 +4,8 @@ Welcome! This hands-on lab series teaches you how service providers connect cust
 
 Every lab is self-contained inside [Containerlab](https://containerlab.dev/) with its own topology, startup configs, automated checks, and reference `solutions/`—so you can learn by doing, verify your work automatically, and never get permanently stuck.
 
+> **First time using VS Code with Containerlab?** Open the visual [**Getting Started Walkthrough (`../getting-started.html`)**](../getting-started.html) in any browser—or right inside VS Code with Microsoft's **Live Preview** extension (`ms-vscode.live-server`)—for a step-by-step tour of Remote-SSH, Containerlab, SSH/Shell access, Wireshark packet captures, and the lab lifecycle.
+
 ---
 
 ## How Every Lab Works
@@ -17,8 +19,8 @@ Every lab in this series follows the same side-by-side pattern so you always hav
   - **Green** — **Working reference:** Customer A's live setup, ready to inspect and compare against.
   - **Gray (dashed)** — **Pre-configured infrastructure & test endpoints:** `agg1` and the customer branch/hub routers (no edits needed).
 
-> **Tip — Try the Interactive VS Code Guides (`.clab.md`):**
-> Each lab includes an interactive guide alongside its `README.md`. Open the lab's `.clab.yml` in VS Code with the **Containerlab** extension (`srl-labs.vscode-containerlab`) to follow step-by-step pages, highlight routers right on the canvas, and run verification commands with a click. Installing `srl-labs.sr-vscode` also adds Nokia SR OS / SR Linux syntax highlighting for the config files.
+> **Tip — Try the Standalone HTML (`guide.html`) or Interactive TopoViewer (`.clab.md`) Guides:**
+> Each lab ships with both a standalone **`guide.html`** (viewable in any browser or inside VS Code with Microsoft's **Live Preview** extension, `ms-vscode.live-server`) and an interactive **`.clab.md`** guide alongside its `README.md`. Open the lab's `.clab.yml` in VS Code with the **Containerlab** extension (`srl-labs.vscode-containerlab`) to follow step-by-step pages, highlight routers right on the canvas, and run verification commands with a click. Installing `srl-labs.sr-vscode` also adds Nokia SR OS / SR Linux syntax highlighting for the config files.
 
 ---
 
@@ -43,8 +45,8 @@ Both labs run 12 containers (`1× Nokia 7750 SR-1`, `1× Nokia SR Linux`, `4× N
 
 | Lab | What You'll Build | What's New | Links |
 | :--- | :--- | :--- | :--- |
-| **Lab 1: Basic L2 VPWS** | Point-to-point Layer 2 circuits from two branch offices to a customer hub router | Nokia `epipe` basics, SR Linux aggregation `mac-vrf`s, and VLAN tag translation (`201`/`202` → `11`/`12`) | [README](lab01-vpws-basic/README.md) · [Interactive Guide](lab01-vpws-basic/lab01-vpws-basic.clab.md) |
-| **Lab 2: QinQ L2 VPWS** | Double-tagged Layer 2 circuits that carry each branch's own VLANs untouched to the hub | Transparent `null` access PEs (`mtu 9212`), outer S-Tag stacking on `agg1`, and `S-Tag.C-Tag` QinQ `epipe`s (`2010`–`2040`) | [README](lab02-vpws-qinq/README.md) · [Interactive Guide](lab02-vpws-qinq/lab02-vpws-qinq.clab.md) |
+| **Lab 1: Basic L2 VPWS** | Point-to-point Layer 2 circuits from two branch offices to a customer hub router | Nokia `epipe` basics, SR Linux aggregation `mac-vrf`s, and VLAN tag translation (`201`/`202` → `11`/`12`) | [README](lab01-vpws-basic/README.md) · [HTML Guide](lab01-vpws-basic/guide.html) · [Interactive Guide](lab01-vpws-basic/lab01-vpws-basic.clab.md) |
+| **Lab 2: QinQ L2 VPWS** | Double-tagged Layer 2 circuits that carry each branch's own VLANs untouched to the hub | Transparent `null` access PEs (`mtu 9212`), outer S-Tag stacking on `agg1`, and `S-Tag.C-Tag` QinQ `epipe`s (`2010`–`2040`) | [README](lab02-vpws-qinq/README.md) · [HTML Guide](lab02-vpws-qinq/guide.html) · [Interactive Guide](lab02-vpws-qinq/lab02-vpws-qinq.clab.md) |
 
 ### Lab 1 — Basic L2 VPWS (VLAN Translation)
 Start here if this is your first Nokia SR OS lab. You'll connect Customer B's two branch routers (`ce-b1` and `ce-b2`) across the provider network to Customer B's colocated hub router (`custB-colo`) using plain Layer 2 circuits—no MPLS or BGP required. You configure `ixr-b1` and `ixr-b2` to hand branch traffic to `agg1` (which tags each site with provider VLAN `201` or `202`), then configure `sr1a` to translate those provider VLANs into Customer B's chosen hub VLANs (`11` and `12`). Even though Customer A uses the exact same hub VLANs (`11` and `12`), both customers remain completely isolated.
@@ -66,7 +68,7 @@ Run these commands from the **repository root**.
 cd labs/lab01-vpws-basic
 make deploy            # Start all 12 lab containers and load startup configs
 make verify-baseline   # Confirm Customer A works and Customer B is ready for you to build
-# Follow README.md or lab01-vpws-basic.clab.md to configure Customer B on ixr-b1, ixr-b2, and sr1a
+# Follow guide.html, README.md, or lab01-vpws-basic.clab.md to configure Customer B on ixr-b1, ixr-b2, and sr1a
 make verify            # Test Customer A + Customer B connectivity, tenant isolation, and VLAN tags
 make destroy           # Tear down the lab cleanly when you're done
 ```
@@ -77,7 +79,7 @@ make destroy           # Tear down the lab cleanly when you're done
 cd labs/lab02-vpws-qinq
 make deploy            # Start all 12 lab containers with the QinQ startup configs
 make verify-baseline   # Confirm Customer A's QinQ circuits work and Customer B is ready to build
-# Follow README.md or lab02-vpws-qinq.clab.md to configure Customer B on ixr-b1, ixr-b2, and sr1a
+# Follow guide.html, README.md, or lab02-vpws-qinq.clab.md to configure Customer B on ixr-b1, ixr-b2, and sr1a
 make verify            # Test all 8 QinQ Epipes, live service toggle, and double-tagged packet capture
 make destroy           # Tear down the lab cleanly when you're done
 ```

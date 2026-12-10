@@ -4,7 +4,9 @@ A hands-on Containerlab series introducing **Nokia SR OS** service provider netw
 
 Each lab combines a **Nokia 7750 SR-1** PE router and **Nokia 7250 IXR-e2n** access demarcation PEs (running SR OS `srsim`) with a **Nokia SR Linux** (`7220 IXR-D2L`) aggregation switch and **FRR** customer-managed CEs and colocated hub routers.
 
-Every lab is self-contained: its own Containerlab topology, TopoViewer layout annotations, interactive `.clab.md` guide, startup configs, `solutions/` reference configs, `Makefile`, and automated `scripts/verify.sh` test suite, with an isolated management subnet (`172.20.41.0/24` – `172.20.42.0/24`).
+Every lab is self-contained: its own Containerlab topology, TopoViewer layout annotations, standalone `guide.html` and interactive `.clab.md` guides, startup configs, `solutions/` reference configs, `Makefile`, and automated `scripts/verify.sh` test suite, with an isolated management subnet (`172.20.41.0/24` – `172.20.42.0/24`).
+
+> **New to VS Code + Containerlab?** Open the visual [**Getting Started Walkthrough (`getting-started.html`)**](getting-started.html) in any browser—or directly inside VS Code using Microsoft's **Live Preview** extension (`ms-vscode.live-server`)—for a step-by-step guide covering Remote-SSH, Containerlab, SSH/Shell access, Wireshark packet captures, and the lab lifecycle.
 
 ---
 
@@ -20,6 +22,8 @@ Every lab is self-contained: its own Containerlab topology, TopoViewer layout an
 
 ### Recommended VS Code Extensions (Optional)
 
+- **[Remote Development (`ms-vscode-remote.vscode-remote-extensionpack`)](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.vscode-remote-extensionpack)** — connects VS Code over **Remote-SSH** directly to your Linux Containerlab host.
+- **[Live Preview (`ms-vscode.live-server`)](https://marketplace.visualstudio.com/items?itemName=ms-vscode.live-server)** — opens [`getting-started.html`](getting-started.html) and each lab's standalone `guide.html` inside a VS Code tab alongside your terminal and TopoViewer canvas.
 - **[Containerlab (`srl-labs.vscode-containerlab`)](https://marketplace.visualstudio.com/items?itemName=srl-labs.vscode-containerlab)** — opens any `.clab.yml` in the interactive **TopoViewer** canvas with the built-in `.clab.md` **Guide** tab (paginated walkthroughs, canvas node highlighting, and one-click commands).
 - **[Nokia SR OS / SR Linux (`srl-labs.sr-vscode`)](https://marketplace.visualstudio.com/items?itemName=srl-labs.sr-vscode)** — provides automatic syntax highlighting, validation, and LSP schema awareness for all `.sros.cfg` and `.srl.cfg` startup configs via the `# version=...` headers at the top of each file.
 
@@ -31,8 +35,8 @@ Every lab is self-contained: its own Containerlab topology, TopoViewer layout an
 
 | Lab | Directory & Links | Mode | Nodes | Mgmt Subnet | Core Protocols & Concepts |
 |---|---|---|---|---|---|
-| **Lab 1: Basic L2 VPWS** | [`labs/lab01-vpws-basic/`](labs/lab01-vpws-basic/) · [README](labs/lab01-vpws-basic/README.md) · [Guide](labs/lab01-vpws-basic/lab01-vpws-basic.clab.md) | Hands-on (Cust-B build) | 12 (`1× SR-1`, `1× SR Linux`, `4× IXR-e2n`, `6× FRR`) | `172.20.41.0/24` | Local single-PE `epipe` (`101`, `102`, `201`, `202`), SR Linux P2P MAC-VRFs, outer SP VLANs (`101/102/201/202`) swapped to customer trunk VLANs (`11`/`12`) — no MPLS or BGP |
-| **Lab 2: QinQ L2 VPWS** | [`labs/lab02-vpws-qinq/`](labs/lab02-vpws-qinq/) · [README](labs/lab02-vpws-qinq/README.md) · [Guide](labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.md) | Hands-on (Cust-B build) | 12 (`1× SR-1`, `1× SR Linux`, `4× IXR-e2n`, `6× FRR`) | `172.20.42.0/24` | End-to-end 802.1Q-in-802.1Q (`0x8100`), transparent IXR-e2n pass-through, SR Linux S-tag stacking, 8 SR OS `encap-type qinq` `S.C` `epipe`s (`1010`–`2040`) — no MPLS or BGP |
+| **Lab 1: Basic L2 VPWS** | [`labs/lab01-vpws-basic/`](labs/lab01-vpws-basic/) · [README](labs/lab01-vpws-basic/README.md) · [HTML Guide](labs/lab01-vpws-basic/guide.html) · [Interactive Guide](labs/lab01-vpws-basic/lab01-vpws-basic.clab.md) | Hands-on (Cust-B build) | 12 (`1× SR-1`, `1× SR Linux`, `4× IXR-e2n`, `6× FRR`) | `172.20.41.0/24` | Local single-PE `epipe` (`101`, `102`, `201`, `202`), SR Linux P2P MAC-VRFs, outer SP VLANs (`101/102/201/202`) swapped to customer trunk VLANs (`11`/`12`) — no MPLS or BGP |
+| **Lab 2: QinQ L2 VPWS** | [`labs/lab02-vpws-qinq/`](labs/lab02-vpws-qinq/) · [README](labs/lab02-vpws-qinq/README.md) · [HTML Guide](labs/lab02-vpws-qinq/guide.html) · [Interactive Guide](labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.md) | Hands-on (Cust-B build) | 12 (`1× SR-1`, `1× SR Linux`, `4× IXR-e2n`, `6× FRR`) | `172.20.42.0/24` | End-to-end 802.1Q-in-802.1Q (`0x8100`), transparent IXR-e2n pass-through, SR Linux S-tag stacking, 8 SR OS `encap-type qinq` `S.C` `epipe`s (`1010`–`2040`) — no MPLS or BGP |
 
 See [`labs/README.md`](labs/README.md) for a side-by-side comparison matrix and per-lab command cheatsheet.
 
@@ -51,7 +55,7 @@ make deploy
    ```bash
    make verify-baseline   # Confirms Customer A is up and Customer B PE routers are ready to configure
    ```
-2. **Follow the interactive guide**: Open `labs/<lab>/<lab>.clab.yml` in VS Code with the Containerlab extension and switch to the **Guide** tab in TopoViewer (or read the `.clab.md` / `README.md` directly) to configure Customer B.
+2. **Follow the interactive guide**: Open `labs/<lab>/guide.html` in a browser or VS Code **Live Preview**, or open `labs/<lab>/<lab>.clab.yml` in VS Code with the Containerlab extension and switch to the **Guide** tab in TopoViewer (or read `.clab.md` / `README.md` directly) to configure Customer B.
 3. **Verify end-to-end completion**:
    ```bash
    make verify            # Automated control-plane, data-plane, isolation, and wire-level checks
@@ -79,8 +83,11 @@ The series continues on top of these Layer 2 foundations with four additional la
 ```text
 sros-learning-labs/
 ├── README.md                          # Repository overview, quickstart, and roadmap
+├── getting-started.html               # Visual VS Code + Containerlab onboarding walkthrough
 └── labs/
     ├── README.md                      # Lab comparison matrix and quickstart commands
     ├── lab01-vpws-basic/              # Lab 1: Basic L2 VPWS (single-PE epipe, dot1q tag swap)
+    │   └── guide.html                 # Standalone HTML lab guide
     └── lab02-vpws-qinq/               # Lab 2: End-to-end QinQ L2 VPWS (S.C epipe)
+        └── guide.html                 # Standalone HTML lab guide
 ```

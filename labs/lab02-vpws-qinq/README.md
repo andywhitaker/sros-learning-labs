@@ -68,18 +68,24 @@ Reference solution configs for `sr1a`, `ixr-b1`, and `ixr-b2` are available in [
 
 ## Lab Instructions
 
-SR OS nodes (`sr1a`, `ixr-a1`, `ixr-a2`, `ixr-b1`, `ixr-b2`) use SSH credentials `admin` / `admin`.
+- **Nokia devices (SSH):** SR OS routers (`sr1a`, `ixr-*`) use `ssh admin@clab-lab02-vpws-qinq-<node>` (`admin` / `admin`); SR Linux (`agg1`) uses `ssh admin@clab-lab02-vpws-qinq-agg1` (`admin` / `NokiaSrl1!`).
+- **FRR customer routers (`ce-*`, `cust*-colo`):** Open via right-click → **Shell** in VS Code Containerlab (or `docker exec -it clab-lab02-vpws-qinq-<node> sh`).
 
 ### Step 1 — Verify Customer A as a working reference
 
-Confirm Customer A passes VLAN 10 and VLAN 20 from `ce-a1` to `custA-colo`, and inspect `agg1`'s QinQ settings:
+On `ce-a1`, confirm Customer A passes VLAN 10 and VLAN 20 to `custA-colo`:
 
 ```bash
-docker exec clab-lab02-vpws-qinq-ce-a1 ping -c 3 -W 2 -I 10.10.101.2 10.10.101.1
-docker exec clab-lab02-vpws-qinq-ce-a1 ping -c 3 -W 2 -I 10.10.201.2 10.10.201.1
-docker exec clab-lab02-vpws-qinq-agg1 sr_cli -d "info from state / interface ethernet-1/1 tpid"
-docker exec clab-lab02-vpws-qinq-agg1 sr_cli -d "info / interface ethernet-1/4 subinterface 0 vlan"
-docker exec clab-lab02-vpws-qinq-agg1 sr_cli -d "show network-instance summary"
+ping -c 3 -W 2 -I 10.10.101.2 10.10.101.1
+ping -c 3 -W 2 -I 10.10.201.2 10.10.201.1
+```
+
+On `agg1` (`ssh admin@clab-lab02-vpws-qinq-agg1`, `admin` / `NokiaSrl1!`), inspect the QinQ trunk TPID, southbound `single-tagged-range 1..4094` preservation, and `mac-vrf` instances:
+
+```text
+info from state / interface ethernet-1/1 tpid
+info / interface ethernet-1/4 subinterface 0 vlan
+show network-instance summary
 ```
 
 Inspect `ixr-a1` (`ssh admin@clab-lab02-vpws-qinq-ixr-a1`) to view the transparent `encap-type null` + `mtu 9212` template:
@@ -99,11 +105,16 @@ show service sap-using
 
 ### Step 2 — Confirm Customer B is currently unconfigured
 
-Confirm `custB-colo` already has its nested QinQ subinterfaces (`eth1.201.10`, `eth1.201.20`, `eth1.202.10`, `eth1.202.20`) and that pings from `ce-b1` currently fail:
+On `custB-colo`, confirm its nested QinQ subinterfaces (`eth1.201.10`, `eth1.201.20`, `eth1.202.10`, `eth1.202.20`) are already configured and `UP`:
 
 ```bash
-docker exec clab-lab02-vpws-qinq-custB-colo ip -br addr show
-docker exec clab-lab02-vpws-qinq-ce-b1 ping -c 2 -W 1 -I 10.20.101.2 10.20.101.1
+ip -br addr show
+```
+
+On `ce-b1`, confirm pings to `custB-colo` currently fail (`100% packet loss`):
+
+```bash
+ping -c 2 -W 1 -I 10.20.101.2 10.20.101.1
 ```
 
 SSH into `ixr-b1` (`ssh admin@clab-lab02-vpws-qinq-ixr-b1`) and confirm no access ports or services exist yet:
@@ -252,28 +263,34 @@ show service sap-using
 
 ### Step 6 — Verify Customer B QinQ end-to-end
 
-Test both VLAN 10 and VLAN 20 across both Customer B sites and confirm isolation from Customer A:
+Test both VLAN 10 and VLAN 20 across both Customer B sites and confirm isolation from Customer A.
+
+On `ce-b1` (Site 1 VLAN 10 & VLAN 20, plus isolation check expecting `100% packet loss`):
 
 ```bash
-# Site 1 VLAN 10 & VLAN 20
-docker exec clab-lab02-vpws-qinq-ce-b1 ping -c 3 -W 2 -I 10.20.101.2 10.20.101.1
-docker exec clab-lab02-vpws-qinq-ce-b1 ping -c 3 -W 2 -I 10.20.201.2 10.20.201.1
-
-# Site 2 VLAN 10 & VLAN 20
-docker exec clab-lab02-vpws-qinq-ce-b2 ping -c 3 -W 2 -I 10.20.102.2 10.20.102.1
-docker exec clab-lab02-vpws-qinq-ce-b2 ping -c 3 -W 2 -I 10.20.202.2 10.20.202.1
-
-# Confirm isolation (100% packet loss expected)
-docker exec clab-lab02-vpws-qinq-ce-b1 ping -c 2 -W 1 -I 10.20.101.2 10.10.101.1
+ping -c 3 -W 2 -I 10.20.101.2 10.20.101.1
+ping -c 3 -W 2 -I 10.20.201.2 10.20.201.1
+ping -c 2 -W 1 -I 10.20.101.2 10.10.101.1
 ```
 
-Watch preserved double-tagged QinQ frames (`201.10/20` and `202.10/20`) on both trunks in two terminals:
+On `ce-b2` (Site 2 VLAN 10 & VLAN 20):
 
 ```bash
-# Terminal 1 — SP trunk (agg1:e1-1 -> sr1a:1/1/c1/1)
-docker exec -it clab-lab02-vpws-qinq-agg1 tcpdump -nn -e -i e1-1
+ping -c 3 -W 2 -I 10.20.102.2 10.20.102.1
+ping -c 3 -W 2 -I 10.20.202.2 10.20.202.1
+```
 
-# Terminal 2 — Customer B colo QinQ trunk (sr1a:1/1/c3/1 -> custB-colo:eth1)
+Watch preserved double-tagged QinQ frames (`201.10/20` and `202.10/20`) on both trunks. (In VS Code Containerlab, you can also right-click the `agg1:e1-1 <-> sr1a:1/1/c1/1` and `sr1a:1/1/c3/1 <-> custB-colo:eth1` links on the canvas to open live Wireshark packet captures directly.)
+
+On `agg1` (SP trunk `agg1:e1-1 -> sr1a:1/1/c1/1`):
+
+```text
+bash sudo tcpdump -nn -e -i e1-1
+```
+
+In a host terminal (Customer B colo QinQ trunk `sr1a:1/1/c3/1 -> custB-colo:eth1`, since the FRR container does not bundle `tcpdump`):
+
+```bash
 sudo nsenter -t "$(docker inspect -f '{{.State.Pid}}' clab-lab02-vpws-qinq-custB-colo)" -n tcpdump -nn -e -i eth1
 ```
 
