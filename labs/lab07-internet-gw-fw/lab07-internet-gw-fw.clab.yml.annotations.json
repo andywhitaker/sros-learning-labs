@@ -109,11 +109,30 @@
       "width": 196
     },
     {
+      "id": "note-isp1",
+      "text": "**isp1 (FRR · AS 65501 · Pre-configured)**\neth1/2: 192.0.2.{2,6}/30 ↔ sr1a/b c7/1\nOrig: 0/0 · 1.1.1.1 · 8.8.8.8 · 198.18.10/24",
+      "position": {
+        "x": 636,
+        "y": 54
+      },
+      "fontSize": 9.5,
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 328,
+      "groupId": "upstream-internet"
+    },
+    {
       "id": "note-custA-colo",
       "text": "**custA-colo (FRR · LACP bond0 · Pre-configured)**\nbond0: 10.10.0.10/24 · Lo: 10.10.10.1/32\nGW: 10.10.0.1 · ESI-CUSTA-COLO",
       "position": {
-        "x": 76,
-        "y": 54
+        "x": 82,
+        "y": 374
       },
       "fontSize": 9.5,
       "fontColor": "#cbd5e1",
@@ -128,49 +147,11 @@
       "groupId": "colo-custA"
     },
     {
-      "id": "note-isp1",
-      "text": "**isp1 (FRR · AS 65501 · Pre-configured)**\neth1/2: 192.0.2.{2,6}/30 ↔ sr1a/b c7/1\nOrig: 0/0 · 1.1.1.1 · 8.8.8.8 · 198.18.10/24",
-      "position": {
-        "x": 448,
-        "y": 54
-      },
-      "fontSize": 9.5,
-      "fontColor": "#cbd5e1",
-      "backgroundColor": "rgba(15, 23, 42, 0.90)",
-      "fontWeight": "normal",
-      "fontStyle": "normal",
-      "textDecoration": "none",
-      "textAlign": "center",
-      "fontFamily": "Arial",
-      "roundedBackground": true,
-      "width": 320,
-      "groupId": "upstream-internet"
-    },
-    {
-      "id": "note-fw1",
-      "text": "**fw1 (nftables SNAT · Pre-configured)**\nIn: eth1/2 (V1000/V2000) · Out: eth3/4 (VPRN-999)\nSNAT: Cust-A → .10 · Cust-B → .20 · Lateral Drop",
-      "position": {
-        "x": 832,
-        "y": 54
-      },
-      "fontSize": 9.5,
-      "fontColor": "#cbd5e1",
-      "backgroundColor": "rgba(15, 23, 42, 0.90)",
-      "fontWeight": "normal",
-      "fontStyle": "normal",
-      "textDecoration": "none",
-      "textAlign": "center",
-      "fontFamily": "Arial",
-      "roundedBackground": true,
-      "width": 320,
-      "groupId": "firewall"
-    },
-    {
       "id": "note-custB-colo",
       "text": "**custB-colo (FRR · LACP bond0 · Pre-configured)**\nbond0: 10.20.0.10/24 · Lo: 10.20.10.1/32\nGW: 10.20.0.1 · ESI-CUSTB-COLO",
       "position": {
-        "x": 1208,
-        "y": 54
+        "x": 1202,
+        "y": 374
       },
       "fontSize": 9.5,
       "fontColor": "#cbd5e1",
@@ -189,7 +170,7 @@
       "text": "**[YOUR TASK] sr1a · 10.255.0.11/32 (SID 16011)**\nREF: VPRN-100 (V1000) + VPRN-999 (eBGP isp1, Base=0)\nBUILD in VPRN-200: to-fw-custB (10.20.250.1/30, c5/1:2000)\n+ 0.0.0.0/0 → 10.20.250.2 w/ cpe-check (1s / drop 2)",
       "position": {
         "x": 86,
-        "y": 580
+        "y": 748
       },
       "fontSize": 9.5,
       "fontColor": "#fef3c7",
@@ -208,7 +189,7 @@
       "text": "**[YOUR TASK] sr1b · 10.255.0.12/32 (SID 16012)**\nREF: VPRN-100 (V1000) + VPRN-999 (eBGP isp1, Base=0)\nBUILD in VPRN-200: to-fw-custB (10.20.250.5/30, c5/1:2000)\n+ 0.0.0.0/0 → 10.20.250.6 w/ cpe-check (1s / drop 2)",
       "position": {
         "x": 1166,
-        "y": 580
+        "y": 748
       },
       "fontSize": 9.5,
       "fontColor": "#fef3c7",
@@ -223,11 +204,30 @@
       "groupId": "sp-headend"
     },
     {
+      "id": "note-fw1",
+      "text": "**fw1 (nftables SNAT · Side Hairpin · Pre-configured)**\nIn: eth1/2 (V1000/V2000) · Out: eth3/4 (VPRN-999)\nSNAT: Cust-A → .10 · Cust-B → .20 · Lateral Drop",
+      "position": {
+        "x": 1614,
+        "y": 748
+      },
+      "fontSize": 9.5,
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 320,
+      "groupId": "firewall"
+    },
+    {
       "id": "note-agg1-left",
       "text": "**Underlay Trunks (Pre-configured · MTU 9212)**\ne1-1 → sr1a:c2/1 (VLAN 101, 201)\ne1-2 → sr1b:c2/1 (VLAN 102, 202)",
       "position": {
         "x": 86,
-        "y": 876
+        "y": 1076
       },
       "fontSize": 9.5,
       "fontColor": "#cbd5e1",
@@ -246,7 +246,7 @@
       "text": "**4x P2P MPLS Underlay MAC-VRFs (Fixed)**\ne1-3 (ixr-a1) ↔ V101 · e1-4 (ixr-a2) ↔ V102\ne1-5 (ixr-b1) ↔ V201 · e1-6 (ixr-b2) ↔ V202",
       "position": {
         "x": 1202,
-        "y": 876
+        "y": 1076
       },
       "fontSize": 9.5,
       "fontColor": "#cbd5e1",
@@ -265,7 +265,7 @@
       "text": "**ce-a1 (FRR) → ixr-a1 (SID 16031)**\neth1: 10.10.0.11/24 · Lo: 10.10.11.1/32\nGW: 10.10.0.1 (VPRN-100 · Live Internet Ref)",
       "position": {
         "x": 100,
-        "y": 1556
+        "y": 1756
       },
       "fontSize": 9.5,
       "fontColor": "#e2e8f0",
@@ -284,7 +284,7 @@
       "text": "**ce-a2 (FRR) → ixr-a2 (SID 16032)**\neth1: 10.10.0.12/24 · Lo: 10.10.12.1/32\nGW: 10.10.0.1 (VPRN-100 · Live Internet Ref)",
       "position": {
         "x": 465,
-        "y": 1556
+        "y": 1756
       },
       "fontSize": 9.5,
       "fontColor": "#e2e8f0",
@@ -303,7 +303,7 @@
       "text": "**ce-b1 (FRR) → ixr-b1 (SID 16041)**\neth1: 10.20.0.11/24 · Lo: 10.20.11.1/32\nGW: 10.20.0.1 (VPRN-200 · Hands-on Internet)",
       "position": {
         "x": 845,
-        "y": 1556
+        "y": 1756
       },
       "fontSize": 9.5,
       "fontColor": "#e2e8f0",
@@ -322,7 +322,7 @@
       "text": "**ce-b2 (FRR) → ixr-b2 (SID 16042)**\neth1: 10.20.0.12/24 · Lo: 10.20.12.1/32\nGW: 10.20.0.1 (VPRN-200 · Hands-on Internet)",
       "position": {
         "x": 1210,
-        "y": 1556
+        "y": 1756
       },
       "fontSize": 9.5,
       "fontColor": "#e2e8f0",
@@ -341,7 +341,7 @@
       "text": "**Customer A (Ref) vs. Customer B (Hands-On)**\nVPRN-100: Live Internet via c5/1:1000 → fw1 (SNAT .10) → VPRN-999\nVPRN-200: Internal routing works; attach c5/1:2000 + 0/0 + cpe-check",
       "position": {
         "x": 60,
-        "y": 1678
+        "y": 1878
       },
       "fontSize": 9.5,
       "fontColor": "#cbd5e1",
@@ -359,7 +359,7 @@
       "text": "**Managed Internet Gateway (VPRN-999) & Isolation**\nVPRN-999 peers eBGP AS 65501 to isp1 & advertises 198.51.100.0/24\nBase Router carries 0 Internet routes; VPRN-999 carries 0 private routes",
       "position": {
         "x": 565,
-        "y": 1678
+        "y": 1878
       },
       "fontSize": 9.5,
       "fontColor": "#cbd5e1",
@@ -377,7 +377,7 @@
       "text": "**cpe-check & Active PE Failover (Mgmt 172.20.47.0/24)**\nShutting sr1a c5/1 & c6/1 withdraws 0.0.0.0/0 & 198.51.100.0/24\nAll 6 customer routers shift cleanly via sr1b ↔ fw1 (eth2/eth4) ↔ isp1",
       "position": {
         "x": 1070,
-        "y": 1678
+        "y": 1878
       },
       "fontSize": 9.5,
       "fontColor": "#cbd5e1",
@@ -465,55 +465,35 @@
   "scriptButtonAnnotations": [],
   "groupStyleAnnotations": [
     {
+      "id": "upstream-internet",
+      "name": "Upstream Internet — isp1  [PRE-CONFIGURED · FIXED]",
+      "level": "1",
+      "position": {
+        "x": 610,
+        "y": 16
+      },
+      "width": 380,
+      "height": 250,
+      "backgroundColor": "#475569",
+      "backgroundOpacity": 5,
+      "borderColor": "#475569",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 12,
+      "labelColor": "#94a3b8",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
       "id": "colo-custA",
       "name": "Customer A Colo  [PRE-CONFIGURED · TEST ENDPOINT]",
       "level": "1",
       "position": {
         "x": 60,
-        "y": 16
+        "y": 336
       },
-      "width": 348,
-      "height": 268,
-      "backgroundColor": "#475569",
-      "backgroundOpacity": 5,
-      "borderColor": "#475569",
-      "borderWidth": 1,
-      "borderStyle": "dashed",
-      "borderRadius": 12,
-      "labelColor": "#94a3b8",
-      "labelPosition": "top-left",
-      "zIndex": -1
-    },
-    {
-      "id": "upstream-internet",
-      "name": "Upstream Internet — isp1  [PRE-CONFIGURED · FIXED]",
-      "level": "1",
-      "position": {
-        "x": 432,
-        "y": 16
-      },
-      "width": 352,
-      "height": 268,
-      "backgroundColor": "#475569",
-      "backgroundOpacity": 5,
-      "borderColor": "#475569",
-      "borderWidth": 1,
-      "borderStyle": "dashed",
-      "borderRadius": 12,
-      "labelColor": "#94a3b8",
-      "labelPosition": "top-left",
-      "zIndex": -1
-    },
-    {
-      "id": "firewall",
-      "name": "Stateful NAT Firewall — fw1  [PRE-CONFIGURED · FIXED]",
-      "level": "1",
-      "position": {
-        "x": 816,
-        "y": 16
-      },
-      "width": 352,
-      "height": 268,
+      "width": 360,
+      "height": 250,
       "backgroundColor": "#475569",
       "backgroundOpacity": 5,
       "borderColor": "#475569",
@@ -529,11 +509,11 @@
       "name": "Customer B Colo  [PRE-CONFIGURED · TEST ENDPOINT]",
       "level": "1",
       "position": {
-        "x": 1192,
-        "y": 16
+        "x": 1180,
+        "y": 336
       },
-      "width": 348,
-      "height": 268,
+      "width": 360,
+      "height": 250,
       "backgroundColor": "#475569",
       "backgroundOpacity": 5,
       "borderColor": "#475569",
@@ -550,10 +530,10 @@
       "level": "1",
       "position": {
         "x": 60,
-        "y": 512
+        "y": 696
       },
       "width": 1480,
-      "height": 240,
+      "height": 268,
       "backgroundColor": "#f59e0b",
       "backgroundOpacity": 10,
       "borderColor": "#f59e0b",
@@ -565,12 +545,32 @@
       "zIndex": -1
     },
     {
+      "id": "firewall",
+      "name": "Stateful Firewall — fw1 (SNAT)  [PRE-CONFIGURED]",
+      "level": "1",
+      "position": {
+        "x": 1584,
+        "y": 696
+      },
+      "width": 380,
+      "height": 268,
+      "backgroundColor": "#475569",
+      "backgroundOpacity": 5,
+      "borderColor": "#475569",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 12,
+      "labelColor": "#94a3b8",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
       "id": "sp-agg",
       "name": "SP Underlay Aggregation — Nokia SR Linux  [PRE-CONFIGURED · DO NOT EDIT]",
       "level": "1",
       "position": {
         "x": 60,
-        "y": 816
+        "y": 1016
       },
       "width": 1480,
       "height": 196,
@@ -590,7 +590,7 @@
       "level": "1",
       "position": {
         "x": 60,
-        "y": 1088
+        "y": 1288
       },
       "width": 1480,
       "height": 200,
@@ -610,7 +610,7 @@
       "level": "1",
       "position": {
         "x": 60,
-        "y": 1356
+        "y": 1556
       },
       "width": 725,
       "height": 292,
@@ -630,7 +630,7 @@
       "level": "1",
       "position": {
         "x": 815,
-        "y": 1356
+        "y": 1556
       },
       "width": 725,
       "height": 292,
@@ -648,25 +648,6 @@
   "networkNodeAnnotations": [],
   "nodeAnnotations": [
     {
-      "id": "custA-colo",
-      "icon": "router",
-      "iconColor": "#64748b",
-      "box": {
-        "color": "#0f172a",
-        "opacity": 78,
-        "borderColor": "#475569",
-        "borderWidth": 1,
-        "textColor": "#94a3b8",
-        "shadow": false
-      },
-      "interfacePattern": "eth{n}",
-      "groupId": "colo-custA",
-      "position": {
-        "x": 234,
-        "y": 200
-      }
-    },
-    {
       "id": "isp1",
       "icon": "router",
       "iconColor": "#64748b",
@@ -681,13 +662,13 @@
       "interfacePattern": "eth{n}",
       "groupId": "upstream-internet",
       "position": {
-        "x": 608,
-        "y": 200
+        "x": 800,
+        "y": 188
       }
     },
     {
-      "id": "fw1",
-      "icon": "firewall",
+      "id": "custA-colo",
+      "icon": "router",
       "iconColor": "#64748b",
       "box": {
         "color": "#0f172a",
@@ -698,10 +679,10 @@
         "shadow": false
       },
       "interfacePattern": "eth{n}",
-      "groupId": "firewall",
+      "groupId": "colo-custA",
       "position": {
-        "x": 992,
-        "y": 200
+        "x": 240,
+        "y": 510
       }
     },
     {
@@ -719,8 +700,8 @@
       "interfacePattern": "eth{n}",
       "groupId": "colo-custB",
       "position": {
-        "x": 1366,
-        "y": 200
+        "x": 1360,
+        "y": 510
       }
     },
     {
@@ -738,7 +719,7 @@
       "groupId": "sp-headend",
       "position": {
         "x": 540,
-        "y": 640
+        "y": 832
       }
     },
     {
@@ -756,7 +737,26 @@
       "groupId": "sp-headend",
       "position": {
         "x": 1060,
-        "y": 640
+        "y": 832
+      }
+    },
+    {
+      "id": "fw1",
+      "icon": "firewall",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
+      "interfacePattern": "eth{n}",
+      "groupId": "firewall",
+      "position": {
+        "x": 1774,
+        "y": 918
       }
     },
     {
@@ -775,7 +775,7 @@
       "groupId": "sp-agg",
       "position": {
         "x": 800,
-        "y": 918
+        "y": 1118
       }
     },
     {
@@ -793,7 +793,7 @@
       "groupId": "sp-access-pe",
       "position": {
         "x": 245,
-        "y": 1196
+        "y": 1396
       }
     },
     {
@@ -811,7 +811,7 @@
       "groupId": "sp-access-pe",
       "position": {
         "x": 610,
-        "y": 1196
+        "y": 1396
       }
     },
     {
@@ -829,7 +829,7 @@
       "groupId": "sp-access-pe",
       "position": {
         "x": 990,
-        "y": 1196
+        "y": 1396
       }
     },
     {
@@ -847,7 +847,7 @@
       "groupId": "sp-access-pe",
       "position": {
         "x": 1355,
-        "y": 1196
+        "y": 1396
       }
     },
     {
@@ -866,7 +866,7 @@
       "groupId": "cust-a-ces",
       "position": {
         "x": 245,
-        "y": 1456
+        "y": 1656
       }
     },
     {
@@ -885,7 +885,7 @@
       "groupId": "cust-a-ces",
       "position": {
         "x": 610,
-        "y": 1456
+        "y": 1656
       }
     },
     {
@@ -904,7 +904,7 @@
       "groupId": "cust-b-ces",
       "position": {
         "x": 990,
-        "y": 1456
+        "y": 1656
       }
     },
     {
@@ -923,7 +923,7 @@
       "groupId": "cust-b-ces",
       "position": {
         "x": 1355,
-        "y": 1456
+        "y": 1656
       }
     }
   ],
