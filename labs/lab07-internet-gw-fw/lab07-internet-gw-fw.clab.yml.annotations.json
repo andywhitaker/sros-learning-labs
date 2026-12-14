@@ -1,0 +1,939 @@
+{
+  "freeTextAnnotations": [
+    {
+      "id": "title-main",
+      "text": "Lab 7 — Managed Internet Gateway & Stateful Firewall (VPRN-999)",
+      "position": {
+        "x": 60,
+        "y": -98
+      },
+      "fontSize": 20,
+      "fontColor": "#38bdf8",
+      "backgroundColor": "transparent",
+      "fontWeight": "bold",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 1200
+    },
+    {
+      "id": "subtitle-arch",
+      "text": "15-Node EVPN-IRB + VPRN-100/200  |  Stateful nftables SNAT Firewall (fw1)  |  Isolated Internet VPRN-999 (eBGP AS 65501, Base = 0)  |  cpe-check Failover",
+      "position": {
+        "x": 60,
+        "y": -52
+      },
+      "fontSize": 12,
+      "fontColor": "#94a3b8",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 1440
+    },
+    {
+      "id": "legend-scope-title",
+      "text": "**LAB SCOPE LEGEND**",
+      "position": {
+        "x": -202,
+        "y": 34
+      },
+      "fontSize": 11.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "transparent",
+      "fontWeight": "bold",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 216
+    },
+    {
+      "id": "legend-scope-configure",
+      "text": "**Configure (Hands-on)**\nAttach Cust-B VPRN-200 to fw1",
+      "position": {
+        "x": -176,
+        "y": 64
+      },
+      "fontSize": 10.5,
+      "fontColor": "#fbbf24",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 196
+    },
+    {
+      "id": "legend-scope-reference",
+      "text": "**Reference (Inspect)**\nWorking EVPN-IRB/VPRN PEs",
+      "position": {
+        "x": -176,
+        "y": 114
+      },
+      "fontSize": 10.5,
+      "fontColor": "#34d399",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 196
+    },
+    {
+      "id": "legend-scope-fixed",
+      "text": "**Pre-configured (Fixed)**\nDo not edit — infra & endpoints",
+      "position": {
+        "x": -176,
+        "y": 164
+      },
+      "fontSize": 10.5,
+      "fontColor": "#94a3b8",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 196
+    },
+    {
+      "id": "note-custA-colo",
+      "text": "**custA-colo (FRR · LACP bond0 · Pre-configured)**\nbond0: 10.10.0.10/24 · Lo: 10.10.10.1/32\nGW: 10.10.0.1 · ESI-CUSTA-COLO",
+      "position": {
+        "x": 76,
+        "y": 54
+      },
+      "fontSize": 9.5,
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 316,
+      "groupId": "colo-custA"
+    },
+    {
+      "id": "note-isp1",
+      "text": "**isp1 (FRR · AS 65501 · Pre-configured)**\neth1/2: 192.0.2.{2,6}/30 ↔ sr1a/b c7/1\nOrig: 0/0 · 1.1.1.1 · 8.8.8.8 · 198.18.10/24",
+      "position": {
+        "x": 448,
+        "y": 54
+      },
+      "fontSize": 9.5,
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 320,
+      "groupId": "upstream-internet"
+    },
+    {
+      "id": "note-fw1",
+      "text": "**fw1 (nftables SNAT · Pre-configured)**\nIn: eth1/2 (V1000/V2000) · Out: eth3/4 (VPRN-999)\nSNAT: Cust-A → .10 · Cust-B → .20 · Lateral Drop",
+      "position": {
+        "x": 832,
+        "y": 54
+      },
+      "fontSize": 9.5,
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 320,
+      "groupId": "firewall"
+    },
+    {
+      "id": "note-custB-colo",
+      "text": "**custB-colo (FRR · LACP bond0 · Pre-configured)**\nbond0: 10.20.0.10/24 · Lo: 10.20.10.1/32\nGW: 10.20.0.1 · ESI-CUSTB-COLO",
+      "position": {
+        "x": 1208,
+        "y": 54
+      },
+      "fontSize": 9.5,
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 316,
+      "groupId": "colo-custB"
+    },
+    {
+      "id": "note-sr1a",
+      "text": "**[YOUR TASK] sr1a · 10.255.0.11/32 (SID 16011)**\nREF: VPRN-100 (V1000) + VPRN-999 (eBGP isp1, Base=0)\nBUILD in VPRN-200: to-fw-custB (10.20.250.1/30, c5/1:2000)\n+ 0.0.0.0/0 → 10.20.250.2 w/ cpe-check (1s / drop 2)",
+      "position": {
+        "x": 86,
+        "y": 580
+      },
+      "fontSize": 9.5,
+      "fontColor": "#fef3c7",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 348,
+      "groupId": "sp-headend"
+    },
+    {
+      "id": "note-sr1b",
+      "text": "**[YOUR TASK] sr1b · 10.255.0.12/32 (SID 16012)**\nREF: VPRN-100 (V1000) + VPRN-999 (eBGP isp1, Base=0)\nBUILD in VPRN-200: to-fw-custB (10.20.250.5/30, c5/1:2000)\n+ 0.0.0.0/0 → 10.20.250.6 w/ cpe-check (1s / drop 2)",
+      "position": {
+        "x": 1166,
+        "y": 580
+      },
+      "fontSize": 9.5,
+      "fontColor": "#fef3c7",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 348,
+      "groupId": "sp-headend"
+    },
+    {
+      "id": "note-agg1-left",
+      "text": "**Underlay Trunks (Pre-configured · MTU 9212)**\ne1-1 → sr1a:c2/1 (VLAN 101, 201)\ne1-2 → sr1b:c2/1 (VLAN 102, 202)",
+      "position": {
+        "x": 86,
+        "y": 876
+      },
+      "fontSize": 9.5,
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 312,
+      "groupId": "sp-agg"
+    },
+    {
+      "id": "note-agg1-right",
+      "text": "**4x P2P MPLS Underlay MAC-VRFs (Fixed)**\ne1-3 (ixr-a1) ↔ V101 · e1-4 (ixr-a2) ↔ V102\ne1-5 (ixr-b1) ↔ V201 · e1-6 (ixr-b2) ↔ V202",
+      "position": {
+        "x": 1202,
+        "y": 876
+      },
+      "fontSize": 9.5,
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 312,
+      "groupId": "sp-agg"
+    },
+    {
+      "id": "note-ce-a1",
+      "text": "**ce-a1 (FRR) → ixr-a1 (SID 16031)**\neth1: 10.10.0.11/24 · Lo: 10.10.11.1/32\nGW: 10.10.0.1 (VPRN-100 · Live Internet Ref)",
+      "position": {
+        "x": 100,
+        "y": 1556
+      },
+      "fontSize": 9.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 290,
+      "groupId": "cust-a-ces"
+    },
+    {
+      "id": "note-ce-a2",
+      "text": "**ce-a2 (FRR) → ixr-a2 (SID 16032)**\neth1: 10.10.0.12/24 · Lo: 10.10.12.1/32\nGW: 10.10.0.1 (VPRN-100 · Live Internet Ref)",
+      "position": {
+        "x": 465,
+        "y": 1556
+      },
+      "fontSize": 9.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 290,
+      "groupId": "cust-a-ces"
+    },
+    {
+      "id": "note-ce-b1",
+      "text": "**ce-b1 (FRR) → ixr-b1 (SID 16041)**\neth1: 10.20.0.11/24 · Lo: 10.20.11.1/32\nGW: 10.20.0.1 (VPRN-200 · Hands-on Internet)",
+      "position": {
+        "x": 845,
+        "y": 1556
+      },
+      "fontSize": 9.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 290,
+      "groupId": "cust-b-ces"
+    },
+    {
+      "id": "note-ce-b2",
+      "text": "**ce-b2 (FRR) → ixr-b2 (SID 16042)**\neth1: 10.20.0.12/24 · Lo: 10.20.12.1/32\nGW: 10.20.0.1 (VPRN-200 · Hands-on Internet)",
+      "position": {
+        "x": 1210,
+        "y": 1556
+      },
+      "fontSize": 9.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 290,
+      "groupId": "cust-b-ces"
+    },
+    {
+      "id": "legend-irb",
+      "text": "**Customer A (Ref) vs. Customer B (Hands-On)**\nVPRN-100: Live Internet via c5/1:1000 → fw1 (SNAT .10) → VPRN-999\nVPRN-200: Internal routing works; attach c5/1:2000 + 0/0 + cpe-check",
+      "position": {
+        "x": 60,
+        "y": 1678
+      },
+      "fontSize": 9.5,
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 470
+    },
+    {
+      "id": "legend-hairpin",
+      "text": "**Managed Internet Gateway (VPRN-999) & Isolation**\nVPRN-999 peers eBGP AS 65501 to isp1 & advertises 198.51.100.0/24\nBase Router carries 0 Internet routes; VPRN-999 carries 0 private routes",
+      "position": {
+        "x": 565,
+        "y": 1678
+      },
+      "fontSize": 9.5,
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 470
+    },
+    {
+      "id": "legend-failover",
+      "text": "**cpe-check & Active PE Failover (Mgmt 172.20.47.0/24)**\nShutting sr1a c5/1 & c6/1 withdraws 0.0.0.0/0 & 198.51.100.0/24\nAll 6 customer routers shift cleanly via sr1b ↔ fw1 (eth2/eth4) ↔ isp1",
+      "position": {
+        "x": 1070,
+        "y": 1678
+      },
+      "fontSize": 9.5,
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 470
+    }
+  ],
+  "freeShapeAnnotations": [
+    {
+      "id": "legend-scope-bg",
+      "shapeType": "rectangle",
+      "position": {
+        "x": -220,
+        "y": 20
+      },
+      "width": 250,
+      "height": 200,
+      "fillColor": "#0f172a",
+      "fillOpacity": 0.92,
+      "borderColor": "#334155",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "cornerRadius": 12,
+      "zIndex": -1
+    },
+    {
+      "id": "legend-swatch-configure",
+      "shapeType": "rectangle",
+      "position": {
+        "x": -202,
+        "y": 70
+      },
+      "width": 16,
+      "height": 16,
+      "fillColor": "#f59e0b",
+      "fillOpacity": 1,
+      "borderColor": "#fbbf24",
+      "borderWidth": 2,
+      "borderStyle": "solid",
+      "cornerRadius": 4,
+      "zIndex": 0
+    },
+    {
+      "id": "legend-swatch-reference",
+      "shapeType": "rectangle",
+      "position": {
+        "x": -202,
+        "y": 120
+      },
+      "width": 16,
+      "height": 16,
+      "fillColor": "#10b981",
+      "fillOpacity": 1,
+      "borderColor": "#34d399",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "cornerRadius": 4,
+      "zIndex": 0
+    },
+    {
+      "id": "legend-swatch-fixed",
+      "shapeType": "rectangle",
+      "position": {
+        "x": -202,
+        "y": 170
+      },
+      "width": 16,
+      "height": 16,
+      "fillColor": "#1e293b",
+      "fillOpacity": 1,
+      "borderColor": "#64748b",
+      "borderWidth": 1.5,
+      "borderStyle": "dashed",
+      "cornerRadius": 4,
+      "zIndex": 0
+    }
+  ],
+  "trafficRateAnnotations": [],
+  "scriptButtonAnnotations": [],
+  "groupStyleAnnotations": [
+    {
+      "id": "colo-custA",
+      "name": "Customer A Colo  [PRE-CONFIGURED · TEST ENDPOINT]",
+      "level": "1",
+      "position": {
+        "x": 60,
+        "y": 16
+      },
+      "width": 348,
+      "height": 268,
+      "backgroundColor": "#475569",
+      "backgroundOpacity": 5,
+      "borderColor": "#475569",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 12,
+      "labelColor": "#94a3b8",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "upstream-internet",
+      "name": "Upstream Internet — isp1  [PRE-CONFIGURED · FIXED]",
+      "level": "1",
+      "position": {
+        "x": 432,
+        "y": 16
+      },
+      "width": 352,
+      "height": 268,
+      "backgroundColor": "#475569",
+      "backgroundOpacity": 5,
+      "borderColor": "#475569",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 12,
+      "labelColor": "#94a3b8",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "firewall",
+      "name": "Stateful NAT Firewall — fw1  [PRE-CONFIGURED · FIXED]",
+      "level": "1",
+      "position": {
+        "x": 816,
+        "y": 16
+      },
+      "width": 352,
+      "height": 268,
+      "backgroundColor": "#475569",
+      "backgroundOpacity": 5,
+      "borderColor": "#475569",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 12,
+      "labelColor": "#94a3b8",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "colo-custB",
+      "name": "Customer B Colo  [PRE-CONFIGURED · TEST ENDPOINT]",
+      "level": "1",
+      "position": {
+        "x": 1192,
+        "y": 16
+      },
+      "width": 348,
+      "height": 268,
+      "backgroundColor": "#475569",
+      "backgroundOpacity": 5,
+      "borderColor": "#475569",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 12,
+      "labelColor": "#94a3b8",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "sp-headend",
+      "name": "SP Headend PE / IGW Pair — 2x Nokia 7750 SR-1  [REF: VPRN-100/999 | YOUR TASK: VPRN-200 FW]",
+      "level": "1",
+      "position": {
+        "x": 60,
+        "y": 512
+      },
+      "width": 1480,
+      "height": 240,
+      "backgroundColor": "#f59e0b",
+      "backgroundOpacity": 10,
+      "borderColor": "#f59e0b",
+      "borderWidth": 2.5,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#fbbf24",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "sp-agg",
+      "name": "SP Underlay Aggregation — Nokia SR Linux  [PRE-CONFIGURED · DO NOT EDIT]",
+      "level": "1",
+      "position": {
+        "x": 60,
+        "y": 816
+      },
+      "width": 1480,
+      "height": 196,
+      "backgroundColor": "#475569",
+      "backgroundOpacity": 5,
+      "borderColor": "#475569",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 12,
+      "labelColor": "#94a3b8",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "sp-access-pe",
+      "name": "Remote SP Access PEs — 4x Nokia 7250 IXR-e2n  [REFERENCE · INSPECT ONLY]",
+      "level": "1",
+      "position": {
+        "x": 60,
+        "y": 1088
+      },
+      "width": 1480,
+      "height": 200,
+      "backgroundColor": "#10b981",
+      "backgroundOpacity": 8,
+      "borderColor": "#10b981",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#34d399",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "cust-a-ces",
+      "name": "Customer A Remote CEs — VPRN-100  [PRE-CONFIGURED · TEST ENDPOINTS]",
+      "level": "1",
+      "position": {
+        "x": 60,
+        "y": 1356
+      },
+      "width": 725,
+      "height": 292,
+      "backgroundColor": "#475569",
+      "backgroundOpacity": 5,
+      "borderColor": "#475569",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 12,
+      "labelColor": "#94a3b8",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "cust-b-ces",
+      "name": "Customer B Remote CEs — VPRN-200  [PRE-CONFIGURED · TEST ENDPOINTS]",
+      "level": "1",
+      "position": {
+        "x": 815,
+        "y": 1356
+      },
+      "width": 725,
+      "height": 292,
+      "backgroundColor": "#475569",
+      "backgroundOpacity": 5,
+      "borderColor": "#475569",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 12,
+      "labelColor": "#94a3b8",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    }
+  ],
+  "networkNodeAnnotations": [],
+  "nodeAnnotations": [
+    {
+      "id": "custA-colo",
+      "icon": "router",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
+      "interfacePattern": "eth{n}",
+      "groupId": "colo-custA",
+      "position": {
+        "x": 234,
+        "y": 200
+      }
+    },
+    {
+      "id": "isp1",
+      "icon": "router",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
+      "interfacePattern": "eth{n}",
+      "groupId": "upstream-internet",
+      "position": {
+        "x": 608,
+        "y": 200
+      }
+    },
+    {
+      "id": "fw1",
+      "icon": "firewall",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
+      "interfacePattern": "eth{n}",
+      "groupId": "firewall",
+      "position": {
+        "x": 992,
+        "y": 200
+      }
+    },
+    {
+      "id": "custB-colo",
+      "icon": "router",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
+      "interfacePattern": "eth{n}",
+      "groupId": "colo-custB",
+      "position": {
+        "x": 1366,
+        "y": 200
+      }
+    },
+    {
+      "id": "sr1a",
+      "icon": "pe",
+      "iconColor": "#f59e0b",
+      "box": {
+        "color": "#451a03",
+        "opacity": 92,
+        "borderColor": "#f59e0b",
+        "borderWidth": 2.5,
+        "textColor": "#fef3c7"
+      },
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "sp-headend",
+      "position": {
+        "x": 540,
+        "y": 640
+      }
+    },
+    {
+      "id": "sr1b",
+      "icon": "pe",
+      "iconColor": "#f59e0b",
+      "box": {
+        "color": "#451a03",
+        "opacity": 92,
+        "borderColor": "#f59e0b",
+        "borderWidth": 2.5,
+        "textColor": "#fef3c7"
+      },
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "sp-headend",
+      "position": {
+        "x": 1060,
+        "y": 640
+      }
+    },
+    {
+      "id": "agg1",
+      "icon": "switch",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
+      "interfacePattern": "e1-{n}",
+      "groupId": "sp-agg",
+      "position": {
+        "x": 800,
+        "y": 918
+      }
+    },
+    {
+      "id": "ixr-a1",
+      "icon": "pe",
+      "iconColor": "#10b981",
+      "box": {
+        "color": "#022c22",
+        "opacity": 88,
+        "borderColor": "#10b981",
+        "borderWidth": 1.5,
+        "textColor": "#d1fae5"
+      },
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "sp-access-pe",
+      "position": {
+        "x": 245,
+        "y": 1196
+      }
+    },
+    {
+      "id": "ixr-a2",
+      "icon": "pe",
+      "iconColor": "#10b981",
+      "box": {
+        "color": "#022c22",
+        "opacity": 88,
+        "borderColor": "#10b981",
+        "borderWidth": 1.5,
+        "textColor": "#d1fae5"
+      },
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "sp-access-pe",
+      "position": {
+        "x": 610,
+        "y": 1196
+      }
+    },
+    {
+      "id": "ixr-b1",
+      "icon": "pe",
+      "iconColor": "#10b981",
+      "box": {
+        "color": "#022c22",
+        "opacity": 88,
+        "borderColor": "#10b981",
+        "borderWidth": 1.5,
+        "textColor": "#d1fae5"
+      },
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "sp-access-pe",
+      "position": {
+        "x": 990,
+        "y": 1196
+      }
+    },
+    {
+      "id": "ixr-b2",
+      "icon": "pe",
+      "iconColor": "#10b981",
+      "box": {
+        "color": "#022c22",
+        "opacity": 88,
+        "borderColor": "#10b981",
+        "borderWidth": 1.5,
+        "textColor": "#d1fae5"
+      },
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "sp-access-pe",
+      "position": {
+        "x": 1355,
+        "y": 1196
+      }
+    },
+    {
+      "id": "ce-a1",
+      "icon": "router",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
+      "interfacePattern": "eth{n}",
+      "groupId": "cust-a-ces",
+      "position": {
+        "x": 245,
+        "y": 1456
+      }
+    },
+    {
+      "id": "ce-a2",
+      "icon": "router",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
+      "interfacePattern": "eth{n}",
+      "groupId": "cust-a-ces",
+      "position": {
+        "x": 610,
+        "y": 1456
+      }
+    },
+    {
+      "id": "ce-b1",
+      "icon": "router",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
+      "interfacePattern": "eth{n}",
+      "groupId": "cust-b-ces",
+      "position": {
+        "x": 990,
+        "y": 1456
+      }
+    },
+    {
+      "id": "ce-b2",
+      "icon": "router",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
+      "interfacePattern": "eth{n}",
+      "groupId": "cust-b-ces",
+      "position": {
+        "x": 1355,
+        "y": 1456
+      }
+    }
+  ],
+  "edgeAnnotations": [],
+  "aliasEndpointAnnotations": [],
+  "viewerSettings": {
+    "nodeStyle": "boxed",
+    "linkStyle": "curve",
+    "linkCurvature": 0.45,
+    "gridLineWidth": 0.5,
+    "gridStyle": "dotted"
+  }
+}

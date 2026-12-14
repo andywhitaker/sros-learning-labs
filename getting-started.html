@@ -1352,11 +1352,10 @@
     .semantic-dot--fixed { background-color: #94a3b8; }
     .semantic-dot--accent { background-color: var(--accent); }
 
-    /* Lab Launch Grid (Step 9 — flat architectural hairline columns, zero card cages) */
+    /* Lab Launch List (Step 9 — flat architectural hairline rows, zero card cages) */
     .lab-launch-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0 36px;
+      display: flex;
+      flex-direction: column;
       margin: 14px 0 0;
       padding: 0;
       list-style: none;
@@ -1366,19 +1365,19 @@
 
     .lab-launch-item {
       display: flex;
-      flex-direction: column;
+      align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      padding: 20px 0;
+      gap: 16px 28px;
+      padding: 18px 0;
       min-width: 0;
     }
 
     .lab-launch-item + .lab-launch-item {
-      border-left: 1px solid var(--border);
-      padding-left: 36px;
+      border-top: 1px solid var(--border);
     }
 
     .lab-launch-info {
+      flex: 1;
       min-width: 0;
     }
 
@@ -1391,15 +1390,31 @@
     }
 
     .lab-launch-desc {
-      margin: 6px 0 0;
+      margin: 5px 0 0;
       font-size: var(--text-body);
       color: var(--ink-secondary);
+    }
+
+    .lab-launch-meta {
+      margin: 4px 0 0;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
     }
 
     .lab-launch-actions {
       display: flex;
       align-items: center;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .lab-launch-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
     }
 
     /* =========================================================================
@@ -1722,15 +1737,9 @@
         position: static;
       }
 
-      .lab-launch-grid {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 0;
-      }
-
-      .lab-launch-item + .lab-launch-item {
-        border-left: 0;
-        border-top: 1px solid var(--border);
-        padding-left: 0;
+      .lab-launch-item {
+        flex-direction: column;
+        align-items: flex-start;
       }
 
       .cheatsheet-grid {
@@ -1911,14 +1920,9 @@
         gap: 16px;
       }
 
-      .lab-launch-grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
-
-      .lab-launch-item + .lab-launch-item {
-        border-left: 0;
-        border-top: 1px solid var(--border);
-        padding-left: 0;
+      .lab-launch-item {
+        flex-direction: column;
+        align-items: flex-start;
       }
 
       .visual-stage {
@@ -3723,7 +3727,7 @@ make verify</code></pre>
             </div>
           </div>
           <p class="step-intro">
-            When you finish a lab—or before switching from Lab 1 to Lab 2—always shut it down cleanly. Containerlab offers two stop actions, and choosing the right one keeps future runs predictable.
+            When you finish a lab—or before switching to the next lab in the series—always shut it down cleanly. Containerlab offers two stop actions, and choosing the right one keeps future runs predictable.
           </p>
           <hr class="rule-full">
 
@@ -3742,16 +3746,16 @@ make verify</code></pre>
                 <li class="task-item" data-substep="8-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-2" data-parent-step="8">
-                    <h2 class="substep-title">2. Always destroy Lab 1 before deploying Lab 2</h2>
+                    <h2 class="substep-title">2. Always destroy one lab before deploying the next</h2>
                   </label>
                   <p class="substep-prose">
-                    Run only one SR OS lab at a time so your lab host keeps plenty of free RAM for all five virtual SR OS routers.
+                    Run only one SR OS lab at a time so your lab host keeps plenty of free RAM for all virtual SR OS routers.
                   </p>
                 </li>
               </ul>
 
               <div class="callout-warn">
-                <span class="callout-warn-label">Host RAM tip:</span> Each SR OS lab runs <strong>5 <code>srsim</code> VMs + 1 SR Linux switch + 6 FRR containers</strong> (12 nodes total). Always run <strong><code>Destroy (cleanup)</code></strong> or <code>make destroy</code> on Lab 1 before starting Lab 2 so your server doesn't run out of memory.
+                <span class="callout-warn-label">Host RAM tip:</span> Labs 1–2 run <strong>5 <code>srsim</code> VMs</strong> (~10 GiB RAM, 12 nodes), while Labs 3–7 run <strong>6 <code>srsim</code> VMs</strong> (~12–15 GiB RAM, 13–15 nodes). We recommend <strong>16 GiB RAM minimum</strong> (24–32 GiB comfortable) and running one lab at a time—always run <strong><code>Destroy (cleanup)</code></strong> or <code>make destroy</code> before starting the next lab.
               </div>
 
               <div class="terminal">
@@ -3826,10 +3830,10 @@ make verify</code></pre>
                     <text x="560" y="116" class="t-sans u-highlight-text" font-size="10.5" font-weight="700" text-anchor="middle">Cleanup</text>
                     <line x1="278" y1="124" x2="604" y2="124" class="u-divider"/>
 
-                    <!-- Row 1: 12 Containers -->
+                    <!-- Row 1: 12-15 Containers -->
                     <rect x="278" y="134" width="326" height="44" rx="6" class="u-fixed-solid"/>
-                    <text x="292" y="153" class="t-sans u-text" font-size="11.5" font-weight="600">12 lab containers</text>
-                    <text x="292" y="169" class="t-sans u-muted" font-size="9.5">5 SR OS, 1 SR Linux, 6 FRR</text>
+                    <text x="292" y="153" class="t-sans u-text" font-size="11.5" font-weight="600">12–15 lab containers</text>
+                    <text x="292" y="169" class="t-sans u-muted" font-size="9.5">5–6 SR OS · 1 SR Linux · 6–8 FRR</text>
                     <text x="480" y="160" class="t-sans u-emerald-text" font-size="10.5" font-weight="600" text-anchor="middle">Removed</text>
                     <text x="560" y="160" class="t-sans u-emerald-text" font-size="10.5" font-weight="600" text-anchor="middle">Removed</text>
 
@@ -3855,7 +3859,7 @@ make verify</code></pre>
                     <!-- RAM reminder strip -->
                     <rect x="278" y="314" width="326" height="46" rx="6" class="u-amber-box"/>
                     <text x="292" y="334" class="t-sans u-amber-text" font-size="11" font-weight="700">Switch labs safely:</text>
-                    <text x="292" y="350" class="t-sans u-text" font-size="10">Destroy (cleanup) Lab 1 before deploying Lab 2</text>
+                    <text x="292" y="350" class="t-sans u-text" font-size="10">Destroy (cleanup) current lab before starting the next</text>
 
                     <!-- Legend Strip -->
                     <circle cx="30" cy="404" r="8.5" class="u-pin-amber"/>
@@ -3961,13 +3965,13 @@ make verify</code></pre>
                     <h2 class="substep-title">2. Launch Lab 1 to build your first SR OS Epipes</h2>
                   </label>
                   <p class="substep-prose">
-                    Start with <strong>Lab 1</strong> to learn Nokia SR OS breakout ports and single-PE Layer 2 VPWS (<code>epipe</code>) VLAN translation, then continue to <strong>Lab 2</strong> for end-to-end QinQ double-tagging.
+                    Start with <strong>Lab 1</strong> to learn Nokia SR OS breakout ports and Layer 2 VPWS (<code>epipe</code>) VLAN translation, then progress through all <strong>7 labs</strong>—QinQ double-tagging, SR-MPLS &amp; EVPN-VPWS, All-Active ESI multihoming, multipoint EVPN-MPLS E-LAN, EVPN-IRB with multi-tenant VPRNs, and the Managed Internet Gateway &amp; Stateful Firewall (<code>VPRN-999</code>). Every lab uses the same <strong>Customer A (live reference) / Customer B (hands-on build)</strong> model.
                   </p>
                 </li>
               </ul>
 
               <div class="callout-expected">
-                <span class="callout-expected-label">5-step lab loop:</span> Repeat <strong>Deploy &rarr; Wait 60–90s &rarr; Build &amp; capture &rarr; Verify &rarr; Destroy (cleanup)</strong> for every lab. Remember to destroy Lab 1 before starting Lab 2.
+                <span class="callout-expected-label">5-step lab loop:</span> Repeat <strong>Deploy &rarr; Wait 60–90s &rarr; Build &amp; capture &rarr; Verify &rarr; Destroy (cleanup)</strong> for every lab. Run one lab at a time (~10 GiB RAM for Labs 1–2; ~12–15 GiB for Labs 3–7; 16 GiB minimum / 24–32 GiB comfortable).
               </div>
             </div>
 
@@ -3976,7 +3980,7 @@ make verify</code></pre>
                 <div class="topology-frame" data-diagram-frame="9">
                   <svg class="ui-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="svg9-title svg9-desc">
                     <title id="svg9-title">Complete five-stage Nokia SR OS lab workflow</title>
-                    <desc id="svg9-desc">Five-step visual workflow summarizing Deploy, Wait 60 to 90 seconds, Configure and Capture, Verify with make verify, and Destroy (cleanup) before moving from Lab 1 to Lab 2.</desc>
+                    <desc id="svg9-desc">Five-step visual workflow summarizing Deploy, Wait 60 to 90 seconds, Configure and Capture, Verify with make verify, and Destroy (cleanup) across the 7-lab progression.</desc>
                     <rect x="0" y="0" width="640" height="440" class="u-canvas"/>
 
                     <rect x="18" y="16" width="604" height="360" rx="8" class="u-window"/>
@@ -4039,24 +4043,30 @@ make verify</code></pre>
                     <text x="354" y="246" class="t-mono u-text" font-size="10.5">make destroy</text>
                     <text x="354" y="264" class="t-sans u-muted" font-size="9.5">Frees host RAM before next lab</text>
 
-                    <!-- Bottom Lab Progression Bar -->
+                    <!-- Bottom Lab Progression Bar (7-Lab Series) -->
                     <line x1="38" y1="302" x2="602" y2="302" class="u-divider"/>
-                    <rect x="38" y="316" width="256" height="44" rx="6" class="u-emerald-box"/>
-                    <text x="52" y="335" class="t-sans u-emerald-text" font-size="11.5" font-weight="700">Lab 1 · Basic L2 VPWS (Epipe)</text>
-                    <text x="52" y="350" class="t-mono u-muted" font-size="9.5">labs/lab01-vpws-basic/guide.html</text>
+                    <rect x="38" y="316" width="172" height="44" rx="6" class="u-emerald-box"/>
+                    <text x="50" y="335" class="t-sans u-emerald-text" font-size="11" font-weight="700">Labs 1–2 · L2 VPWS</text>
+                    <text x="50" y="350" class="t-sans u-muted" font-size="9.5">Epipe, VLAN swap &amp; QinQ</text>
 
-                    <path d="M294 338 H340 M335 333 L340 338 L335 343" class="u-line"/>
+                    <path d="M210 338 H234 M229 333 L234 338 L229 343" class="u-line"/>
 
-                    <rect x="346" y="316" width="256" height="44" rx="6" class="u-fixed-solid"/>
-                    <text x="360" y="335" class="t-sans u-text" font-size="11.5" font-weight="700">Lab 2 · Full QinQ L2 VPWS</text>
-                    <text x="360" y="350" class="t-mono u-muted" font-size="9.5">labs/lab02-vpws-qinq/guide.html</text>
+                    <rect x="234" y="316" width="172" height="44" rx="6" class="u-fixed-solid"/>
+                    <text x="246" y="335" class="t-sans u-text" font-size="11" font-weight="700">Labs 3–5 · SR-MPLS EVPN</text>
+                    <text x="246" y="350" class="t-sans u-muted" font-size="9.5">VPWS, ESI MH &amp; E-LAN</text>
+
+                    <path d="M406 338 H430 M425 333 L430 338 L425 343" class="u-line"/>
+
+                    <rect x="430" y="316" width="172" height="44" rx="6" class="u-fixed-solid"/>
+                    <text x="442" y="335" class="t-sans u-text" font-size="11" font-weight="700">Labs 6–7 · L3VPN &amp; IGW</text>
+                    <text x="442" y="350" class="t-sans u-muted" font-size="9.5">EVPN-IRB, VPRN &amp; FW</text>
 
                     <!-- Footer Hint -->
                     <text x="320" y="406" class="t-sans u-muted" font-size="11" text-anchor="middle">Press c at any time to open the Quick Reference cheatsheet · Press d to toggle dark mode</text>
                   </svg>
                 </div>
                 <div class="topology-caption-bar">
-                  <span class="topology-caption">End-to-end lab lifecycle and progression from Lab 1 to Lab 2</span>
+                  <span class="topology-caption">End-to-end lab lifecycle and 7-lab progression from L2 VPWS to Managed Internet Gateway</span>
                   <button type="button" class="text-action-btn" data-expand-diagram="9" data-diagram-title="Step 9 — Your lab workflow at a glance">
                     <span>Expand diagram</span>
                     <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -4071,24 +4081,114 @@ make verify</code></pre>
           <hr class="rule-full">
 
           <div class="full-band">
-            <h2 class="band-heading">Available learning labs</h2>
+            <h2 class="band-heading">Available learning labs (7-lab progression)</h2>
+            <p class="substep-prose">
+              Every lab boots <strong>Customer A</strong> as a live working reference while you build <strong>Customer B</strong> step by step. Run one lab at a time (<strong>~10 GiB RAM</strong> for Labs 1–2; <strong>~12–15 GiB RAM</strong> for Labs 3–7; <strong>16 GiB minimum</strong> / <strong>24–32 GiB comfortable</strong>).
+            </p>
             <ul class="lab-launch-grid">
               <li class="lab-launch-item">
                 <div class="lab-launch-info">
-                  <h3 class="lab-launch-title">Lab 1 — Basic L2 VPWS (Epipe)</h3>
-                  <p class="lab-launch-desc">Start here · Single-PE local <code>epipe</code>, dot1q VLAN swap, 12 nodes · ~30 min</p>
+                  <h3 class="lab-launch-title">Lab 1 — Basic L2 VPWS (<code>epipe</code>) &amp; VLAN Translation</h3>
+                  <p class="lab-launch-desc">Single-PE local <code>epipe</code>, SR Linux P2P MAC-VRFs, and SP-to-customer dot1q VLAN swap (no MPLS or BGP).</p>
+                  <p class="lab-launch-meta"><code>labs/lab01-vpws-basic</code> · 12 nodes · ~10 GiB RAM</p>
                 </div>
                 <div class="lab-launch-actions">
+                  <span class="lab-launch-links">
+                    <a href="./labs/lab01-vpws-basic/README.md">README</a>
+                    <span aria-hidden="true">&middot;</span>
+                    <a href="./labs/lab01-vpws-basic/lab01-vpws-basic.clab.md">.clab.md</a>
+                  </span>
                   <a class="nav-btn-primary" href="./labs/lab01-vpws-basic/guide.html">Open Lab 1 guide &rarr;</a>
                 </div>
               </li>
               <li class="lab-launch-item">
                 <div class="lab-launch-info">
-                  <h3 class="lab-launch-title">Lab 2 — Full QinQ L2 VPWS (Epipe)</h3>
-                  <p class="lab-launch-desc">Next · End-to-end 802.1Q-in-802.1Q double-tagging &amp; <code>S.C</code> SAPs · ~35 min</p>
+                  <h3 class="lab-launch-title">Lab 2 — QinQ L2 VPWS (Double-Tagging)</h3>
+                  <p class="lab-launch-desc">End-to-end 802.1Q-in-802.1Q double-tagging, transparent IXR-e2n pass-through, S-Tag stacking, and <code>S.C</code> SAPs.</p>
+                  <p class="lab-launch-meta"><code>labs/lab02-vpws-qinq</code> · 12 nodes · ~10 GiB RAM</p>
                 </div>
                 <div class="lab-launch-actions">
+                  <span class="lab-launch-links">
+                    <a href="./labs/lab02-vpws-qinq/README.md">README</a>
+                    <span aria-hidden="true">&middot;</span>
+                    <a href="./labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.md">.clab.md</a>
+                  </span>
                   <a class="nav-btn-secondary" href="./labs/lab02-vpws-qinq/guide.html">Open Lab 2 guide &rarr;</a>
+                </div>
+              </li>
+              <li class="lab-launch-item">
+                <div class="lab-launch-info">
+                  <h3 class="lab-launch-title">Lab 3 — SR-MPLS Underlay &amp; Basic EVPN-VPWS</h3>
+                  <p class="lab-launch-desc">IS-IS + Segment Routing Node-SIDs, MP-BGP EVPN Route Reflectors, and single-homed RFC 8214 EVPN-VPWS.</p>
+                  <p class="lab-launch-meta"><code>labs/lab03-sr-mpls-evpn-vpws</code> · 13 nodes · ~12–15 GiB RAM</p>
+                </div>
+                <div class="lab-launch-actions">
+                  <span class="lab-launch-links">
+                    <a href="./labs/lab03-sr-mpls-evpn-vpws/README.md">README</a>
+                    <span aria-hidden="true">&middot;</span>
+                    <a href="./labs/lab03-sr-mpls-evpn-vpws/lab03-sr-mpls-evpn-vpws.clab.md">.clab.md</a>
+                  </span>
+                  <a class="nav-btn-secondary" href="./labs/lab03-sr-mpls-evpn-vpws/guide.html">Open Lab 3 guide &rarr;</a>
+                </div>
+              </li>
+              <li class="lab-launch-item">
+                <div class="lab-launch-info">
+                  <h3 class="lab-launch-title">Lab 4 — EVPN Multihoming (All-Active ESI, LACP &amp; Aliasing)</h3>
+                  <p class="lab-launch-desc">802.3ad dual-homed colo, EVPN Type-1/Type-4 routes, ECMP aliasing, <code>CORE-EVPN</code> oper-group, and live PE failover.</p>
+                  <p class="lab-launch-meta"><code>labs/lab04-evpn-multihoming</code> · 13 nodes · ~12–15 GiB RAM</p>
+                </div>
+                <div class="lab-launch-actions">
+                  <span class="lab-launch-links">
+                    <a href="./labs/lab04-evpn-multihoming/README.md">README</a>
+                    <span aria-hidden="true">&middot;</span>
+                    <a href="./labs/lab04-evpn-multihoming/lab04-evpn-multihoming.clab.md">.clab.md</a>
+                  </span>
+                  <a class="nav-btn-secondary" href="./labs/lab04-evpn-multihoming/guide.html">Open Lab 4 guide &rarr;</a>
+                </div>
+              </li>
+              <li class="lab-launch-item">
+                <div class="lab-launch-info">
+                  <h3 class="lab-launch-title">Lab 5 — EVPN-MPLS E-LAN (Multipoint <code>vpls</code>)</h3>
+                  <p class="lab-launch-desc">Type-2 MAC learning, Type-3 IMET BUM flooding, Designated Forwarder election, and flat <code>/24</code> site-to-site L2 switching.</p>
+                  <p class="lab-launch-meta"><code>labs/lab05-evpn-elan</code> · 13 nodes · ~12–15 GiB RAM</p>
+                </div>
+                <div class="lab-launch-actions">
+                  <span class="lab-launch-links">
+                    <a href="./labs/lab05-evpn-elan/README.md">README</a>
+                    <span aria-hidden="true">&middot;</span>
+                    <a href="./labs/lab05-evpn-elan/lab05-evpn-elan.clab.md">.clab.md</a>
+                  </span>
+                  <a class="nav-btn-secondary" href="./labs/lab05-evpn-elan/guide.html">Open Lab 5 guide &rarr;</a>
+                </div>
+              </li>
+              <li class="lab-launch-item">
+                <div class="lab-launch-info">
+                  <h3 class="lab-launch-title">Lab 6 — EVPN-IRB &amp; Multi-Tenant Customer VPRNs</h3>
+                  <p class="lab-launch-desc"><code>routed-vpls</code>, distributed Anycast IRB gateways with <code>EvL[I]</code> ARP sync, and MP-BGP <code>vpn-ipv4</code> L3VPNs (<code>VPRN-100</code> &amp; <code>VPRN-200</code>).</p>
+                  <p class="lab-launch-meta"><code>labs/lab06-evpn-irb-vprn</code> · 13 nodes · ~12–15 GiB RAM</p>
+                </div>
+                <div class="lab-launch-actions">
+                  <span class="lab-launch-links">
+                    <a href="./labs/lab06-evpn-irb-vprn/README.md">README</a>
+                    <span aria-hidden="true">&middot;</span>
+                    <a href="./labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.md">.clab.md</a>
+                  </span>
+                  <a class="nav-btn-secondary" href="./labs/lab06-evpn-irb-vprn/guide.html">Open Lab 6 guide &rarr;</a>
+                </div>
+              </li>
+              <li class="lab-launch-item">
+                <div class="lab-launch-info">
+                  <h3 class="lab-launch-title">Lab 7 — Managed Internet Gateway &amp; Stateful Firewall (<code>VPRN-999</code>)</h3>
+                  <p class="lab-launch-desc">Dedicated Internet <code>VPRN-999</code>, eBGP to <code>isp1</code>, stateful <code>nftables</code> SNAT firewall <code>fw1</code>, and <code>cpe-check</code> failover.</p>
+                  <p class="lab-launch-meta"><code>labs/lab07-internet-gw-fw</code> · 15 nodes · ~12–15 GiB RAM</p>
+                </div>
+                <div class="lab-launch-actions">
+                  <span class="lab-launch-links">
+                    <a href="./labs/lab07-internet-gw-fw/README.md">README</a>
+                    <span aria-hidden="true">&middot;</span>
+                    <a href="./labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.md">.clab.md</a>
+                  </span>
+                  <a class="nav-btn-secondary" href="./labs/lab07-internet-gw-fw/guide.html">Open Lab 7 guide &rarr;</a>
                 </div>
               </li>
             </ul>
@@ -4109,7 +4209,7 @@ make verify</code></pre>
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="cell-nowrap"><strong>Nokia SR OS</strong> (<code>sr1a</code>, <code>ixr-*</code>)</td>
+                    <td class="cell-nowrap"><strong>Nokia SR OS</strong> (<code>sr1a</code>, <code>sr1b</code>, <code>ixr-*</code>)</td>
                     <td class="cell-nowrap"><code>Connect (SSH)</code></td>
                     <td class="cell-nowrap"><code>admin</code> / <code>admin</code></td>
                   </tr>
@@ -4119,7 +4219,7 @@ make verify</code></pre>
                     <td class="cell-nowrap"><code>admin</code> / <code>NokiaSrl1!</code></td>
                   </tr>
                   <tr>
-                    <td class="cell-nowrap"><strong>Customer FRR</strong> (<code>ce-*</code>, <code>cust*-colo</code>)</td>
+                    <td class="cell-nowrap"><strong>Linux / FRR</strong> (<code>ce-*</code>, <code>cust*-colo</code>, <code>isp1</code>, <code>fw1</code>)</td>
                     <td class="cell-nowrap"><code>Attach shell</code></td>
                     <td>Root shell (no password)</td>
                   </tr>
@@ -4183,7 +4283,7 @@ make verify</code></pre>
                 </thead>
                 <tbody>
                   <tr>
-                    <td><strong>Nokia SR OS</strong> (<code>sr1a</code>, <code>ixr-*</code>)</td>
+                    <td><strong>Nokia SR OS</strong> (<code>sr1a</code>, <code>sr1b</code>, <code>ixr-*</code>)</td>
                     <td><code>Connect (SSH)</code></td>
                     <td><code>admin</code> / <code>admin</code></td>
                   </tr>
@@ -4193,7 +4293,7 @@ make verify</code></pre>
                     <td><code>admin</code> / <code>NokiaSrl1!</code></td>
                   </tr>
                   <tr>
-                    <td><strong>Customer FRR</strong> (<code>ce-*</code>, <code>cust*-colo</code>)</td>
+                    <td><strong>Linux / FRR</strong> (<code>ce-*</code>, <code>cust*-colo</code>, <code>isp1</code>, <code>fw1</code>)</td>
                     <td><code>Attach shell</code></td>
                     <td>Root shell (no password)</td>
                   </tr>

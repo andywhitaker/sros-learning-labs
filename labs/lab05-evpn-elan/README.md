@@ -1,33 +1,46 @@
-# Lab 5 — Pure L2 EVPN-MPLS E-LAN (Remote `7250 IXR-e2n` PEs + Dual-Homed Colo Routers)
+# Lab 5 — Pure L2 EVPN-MPLS E-LAN (`vpls`) with All-Active Colo Multihoming
 
-Lab 5 upgrades Lab 4's point-to-point EVPN-VPWS circuits into multipoint **Pure Layer 2 EVPN-MPLS E-LAN (`VPLS-100` & `VPLS-200`)** — putting each customer's colocated router (`custA-colo` / `custB-colo`) and both remote CE sites (`ce-a1`/`ce-a2`, `ce-b1`/`ce-b2`) onto **one flat L2 broadcast domain** over an end-to-end **IS-IS Level-2 + SR-ISIS** fabric, with **zero SP Layer 3 IRB or VPRN** yet.
+A 13-node Nokia Containerlab topology upgrading Lab 4's point-to-point EVPN-VPWS circuits into multipoint **Pure Layer 2 EVPN-MPLS E-LAN (`VPLS-100` & `VPLS-200`)** over an end-to-end **IS-IS Level-2 + SR-ISIS** fabric. Each customer's dual-homed colocated router (`custA-colo`, `custB-colo`) and both remote CE sites (`ce-a1`/`ce-a2`, `ce-b1`/`ce-b2`) sit on **one flat L2 broadcast domain** (`10.10.0.0/24` and `10.20.0.0/24`), with **zero SP Layer 3 IRB or VPRN** yet.
 
-> **Interactive Containerlab GUI Lab Guide**: Open [`lab05-evpn-elan.clab.md`](lab05-evpn-elan.clab.md) in the VS Code Containerlab extension (TopoViewer 0.28.1) for a paginated walkthrough with canvas node highlighting and one-click commands on `agg1` and all 6 FRR customer routers.
+**Hands-on design**: The entire SR-ISIS underlay, iBGP EVPN Route Reflection (`sr1a`, `sr1b`), `agg1`, `oper-group "CORE-EVPN"`, dual-homed All-Active LACP ESIs (`ESI-CUSTA-COLO` & `ESI-CUSTB-COLO`), all FRR customer routers, and **Customer A's `VPLS-100` (`evi 100`)** start pre-configured so Customer A works out of the box as a live reference. **Customer B's `VPLS-200` (`evi 200`)** starts unconfigured across `ixr-b1`, `ixr-b2`, `sr1a`, and `sr1b` so you can provision it step-by-step. Complete reference configs live in [`solutions/`](solutions/).
+
+> **Interactive Lab Guides**:
+> - **Browser Guide (recommended)**: Open [`guide.html`](guide.html) directly in any browser for an interactive walkthrough with clickable device inspection, vertical EVPN packet-flow diagram, progress tracking, and copyable native CLI blocks.
+> - **VS Code TopoViewer Guide**: Open [`lab05-evpn-elan.clab.md`](lab05-evpn-elan.clab.md) in the VS Code Containerlab extension for paginated steps with canvas node highlighting and clickable FRR execution controls.
 
 ---
 
-## Topology & Architecture (13 Nodes)
+## Learning Objectives
 
-| Layer | Nodes | Platform / Image | Addressing & Role |
-|---|---|---|---|
-| **SP Headend ESI Pair & RRs** | `sr1a`, `sr1b` | Nokia `7750 SR-1` (`srsim:26.10.R1`) | `10.255.0.11`/`.12` (SIDs `16011`/`16012`), IS-IS L2 + SR-ISIS + TI-LFA, BGP EVPN RRs (`AS 65000`), `ESI-CUSTA-COLO` & `ESI-CUSTB-COLO` (`all-active` LACP), `oper-group "CORE-EVPN"` |
-| **SP Underlay Switch** | `agg1` | Nokia SR Linux `ixrd2l` (`26.7.2`) | Pure L2 MPLS underlay transport (`mtu 9212`), switching remote IXR links onto VLANs `101`/`102`/`201`/`202` |
-| **Remote SP Access PEs** | `ixr-a1`, `ixr-a2`, `ixr-b1`, `ixr-b2` | Nokia `7250 IXR-e2n` (`srsim:26.10.R1`) | `10.255.0.31`/`.32`/`.41`/`.42` (SIDs `16031`/`16032`/`16041`/`16042`), full IS-IS L2 + SR-ISIS + EVPN-MPLS `VPLS-100`/`VPLS-200` |
-| **Colocated Customer Routers** | `custA-colo`, `custB-colo` | FRR `10.7.1` | 802.3ad LACP `bond0` (`eth1` -> `sr1a`, `eth2` -> `sr1b`), `10.10.0.10/24` (Lo `10.10.10.1/32`) & `10.20.0.10/24` (Lo `10.20.10.1/32`) |
-| **Remote Customer CEs** | `ce-a1`, `ce-a2`, `ce-b1`, `ce-b2` | FRR `10.7.1` | Untagged `eth1` directly in the customer's flat L2 broadcast domain (`10.10.0.11`/`.12`, `10.20.0.11`/`.12`) + site loopbacks |
+1. **Move from Point-to-Point VPWS to Multipoint E-LAN**: Understand how EVPN-MPLS `vpls` eliminates hub hairpinning by allowing remote sites (`ce-b1` <-> `ce-b2`) to switch directly PE-to-PE over SR-ISIS tunnels using **EVPN Type-2 MAC/IP Advertisement** routes.
+2. **Provision EVPN-MPLS `VPLS-200` Across 4 PEs**: Build `vpls "VPLS-200"` (`service-id 10200`, `evi 200`, RT `target:65000:200`) on `ixr-b1`, `ixr-b2`, `sr1a`, and `sr1b`, binding untagged remote access SAPs (`1/1/c2/1`) and the dual-homed All-Active colo LAG (`sap lag-2`).
+3. **Observe BUM Flooding, DF Election & Split-Horizon**: Inspect **EVPN Type-3 Inclusive Multicast Ethernet Tag (IMET)** routes for Ingress Replication, verify single **Designated Forwarder (DF)** election on `ESI-CUSTB-COLO` for `evi 200`, and understand why `ingress-replication-bum-label true` prevents broadcast loops on dual-homed ESIs.
+4. **Prove Tenant Isolation & Live All-Active ESI Failover**: Confirm Customer A (`10.10.0.0/24`) and Customer B (`10.20.0.0/24`) remain strictly isolated at Layer 2, then shut `sr1a`'s colo ports to watch Type-1 AD-per-ES mass-withdrawal and fast LACP failover keep traffic at 0% loss via `sr1b`.
 
-### Pure L2 EVPN-MPLS E-LAN Services
+---
 
-| Service | Service ID | EVI | Route Target | Member PEs & SAPs | Customer Broadcast Domain |
+## Topology
+
+![Lab 5 Topology](images/topology.svg)
+
+---
+
+## Addressing, SID & EVPN E-LAN Mapping
+
+Management network: `lab05-evpn-elan-mgmt` (`172.20.45.0/24`).
+
+| Layer / Role | Nodes | System IP / Node-SID | Underlay / Access Ports | EVPN Service & Identifiers | Starting State |
 |---|---|---|---|---|---|
-| **`VPLS-100`** | `10100` | `100` | `target:65000:100` | `sr1a`/`sr1b` (`sap lag-1`, `ESI-CUSTA-COLO`), `ixr-a1` (`sap 1/1/c2/1`), `ixr-a2` (`sap 1/1/c2/1`) | **`10.10.0.0/24`** (`custA-colo` `.10`, `ce-a1` `.11`, `ce-a2` `.12`) |
-| **`VPLS-200`** | `10200` | `200` | `target:65000:200` | `sr1a`/`sr1b` (`sap lag-2`, `ESI-CUSTB-COLO`), `ixr-b1` (`sap 1/1/c2/1`), `ixr-b2` (`sap 1/1/c2/1`) | **`10.20.0.0/24`** (`custB-colo` `.10`, `ce-b1` `.11`, `ce-b2` `.12`) |
+| **SP Headend ESI Pair & RRs** | `sr1a`, `sr1b` | `10.255.0.11` (`16011`), `10.255.0.12` (`16012`) | `1/1/c1/1` (`10.0.11.0/31`), `1/1/c2/1` (`dot1q` MTU `9004`), `lag-1`/`lag-2` | `VPLS-100` (Ref, RD `65000:1011/1012`) · `VPLS-200` (**Build**, RD `65000:2011/2012`) | **Hands-on (`VPLS-200`)** |
+| **SP Underlay Switch** | `agg1` | SR Linux `ixrd2l` (`26.7.2`, MTU `9212`) | `e1-1` (`sr1a`: V101/201), `e1-2` (`sr1b`: V102/202), `e1-3..6` (`ixr-*`) | 4x P2P MPLS underlay `mac-vrf` bridges | Pre-configured |
+| **Remote Access PEs (Cust-A)** | `ixr-a1`, `ixr-a2` | `10.255.0.31` (`16031`), `10.255.0.32` (`16032`) | `1/1/c1/1` (MTU `9000`), `1/1/c2/1` (`ce-a1`/`ce-a2`) | `VPLS-100` (`10100`, EVI `100`, RT `65000:100`, RD `65000:1031/1032`) | **Reference (Live)** |
+| **Remote Access PEs (Cust-B)** | `ixr-b1`, `ixr-b2` | `10.255.0.41` (`16041`), `10.255.0.42` (`16042`) | `1/1/c1/1` (MTU `9000`), `1/1/c2/1` (`ce-b1`/`ce-b2`) | `VPLS-200` (`10200`, EVI `200`, RT `65000:200`, RD `65000:2041/2042`) | **Hands-on (`VPLS-200`)** |
+| **Customer A Endpoints (FRR)** | `custA-colo`, `ce-a1`, `ce-a2` | Flat L2 `10.10.0.10`/`.11`/`.12` (`/24`) | `bond0` (`ESI-CUSTA-COLO`), `eth1` (untagged) | Loopbacks `10.10.10.1`, `10.10.11.1`, `10.10.12.1` | Pre-configured |
+| **Customer B Endpoints (FRR)** | `custB-colo`, `ce-b1`, `ce-b2` | Flat L2 `10.20.0.10`/`.11`/`.12` (`/24`) | `bond0` (`ESI-CUSTB-COLO`), `eth1` (untagged) | Loopbacks `10.20.10.1`, `10.20.11.1`, `10.20.12.1` | Pre-configured |
 
-### What Changed from Lab 4?
-
-- In **Lab 4**, each remote CE had its own dedicated point-to-point **EVPN-VPWS (`epipe`)** circuit (`101`, `102`, `201`, `202`) back to the colo router, so `ce-a1` and `ce-a2` had to hairpin through `custA-colo` on separate VLANs to reach each other.
-- In **Lab 5**, the SP replaces those point-to-point `epipe`s with multipoint **EVPN-MPLS E-LAN (`VPLS-100` & `VPLS-200`)** using **EVPN Type-2 MAC routes** and **Type-3 IMET (Ingress Replication)** over SR-ISIS. Now `ce-a1`, `ce-a2`, and `custA-colo` sit directly on `10.10.0.0/24` (and `ce-b1`, `ce-b2`, `custB-colo` on `10.20.0.0/24`) — remote CEs talk directly PE-to-PE over SR-ISIS while `custA/B-colo` stay dual-homed All-Active via `ESI-CUSTA/B-COLO`.
-- Still **zero SP L3 routing** (`VPRN` count = 0) — Lab 6 adds Anycast IRB, Customer VPRNs, stateful NAT firewall hairpinning, and Internet `VPRN-999` on top of this exact broadcast domain.
+Ethernet Segments on `sr1a` & `sr1b` (pre-configured `all-active`, `service-carving-mode auto`):
+- `ESI-CUSTA-COLO`: `01:00:00:00:00:01:00:00:01:00` (`lag-1`, LACP `system-id 00:00:00:00:00:11`, key `100`)
+- `ESI-CUSTB-COLO`: `01:00:00:00:00:02:00:00:02:00` (`lag-2`, LACP `system-id 00:00:00:00:00:22`, key `200`)
 
 ---
 
@@ -35,26 +48,219 @@ Lab 5 upgrades Lab 4's point-to-point EVPN-VPWS circuits into multipoint **Pure 
 
 ```bash
 cd labs/lab05-evpn-elan
-make deploy            # Deploy all 13 nodes (mgmt 172.20.45.0/24)
-make verify            # Run baseline underlay, EVPN E-LAN, full-mesh & isolation checks
-make verify-failover   # Include live sr1a colo port failover (1/1/c3/1 & 1/1/c4/1) & recovery
-make destroy           # Clean up containers and runtime state
+
+# 1. Deploy the 13-node Containerlab topology
+make deploy
+
+# 2. Inspect running nodes & management IPs
+make inspect
+
+# 3. Verify the baseline starting state (Cust-A VPLS-100 live, Cust-B VPLS-200 unconfigured)
+make verify-baseline
+
+# 4. Complete the Lab Instructions below to provision VPLS-200 on ixr-b1, ixr-b2, sr1a, and sr1b
+
+# 5. Run the full completion verification suite (Cust-A + Cust-B, MAC/IMET, DF election, isolation)
+make verify
+
+# 6. Run full verification + live Headend ESI colo failover & automatic recovery
+make verify-failover
+
+# 7. Tear down cleanly when finished
+make destroy
 ```
+
+Reference solution configs for `sr1a`, `sr1b`, `ixr-b1`, and `ixr-b2` are available in [`solutions/`](solutions/).
 
 ---
 
-## Useful CLI Verification Commands
+## Lab Instructions
 
-- **SR OS (`sr1a` / `sr1b` / `ixr-a1`, SSH `admin`/`admin`)**:
-  - `show router isis adjacency`
-  - `show router isis prefix-sids`
-  - `show router tunnel-table protocol isis`
-  - `show router bgp summary family evpn`
-  - `show service system bgp-evpn ethernet-segment`
-  - `show service id 10100 fdb detail`
-  - `show router bgp routes evpn mac`
-  - `show router bgp routes evpn incl-mcast`
-- **FRR Colo Routers (`custA-colo` / `custB-colo`)**:
-  - `cat /proc/net/bonding/bond0`
-  - `ip neigh show dev bond0`
-  - `ping -c 3 -I 10.10.10.1 10.10.11.1`
+- **Nokia routers**: Connect via SSH to SR OS nodes (`sr1a`, `sr1b`, `ixr-a1`, `ixr-a2`, `ixr-b1`, `ixr-b2` — `admin` / `admin`) and SR Linux (`agg1` — `admin` / `NokiaSrl1!`), e.g. `ssh admin@clab-lab05-evpn-elan-<node>`.
+- **FRR customer routers**: Open `custA-colo`, `custB-colo`, `ce-a1`, `ce-a2`, `ce-b1`, or `ce-b2` via right-click -> **Shell** in VS Code Containerlab (or `docker exec -it clab-lab05-evpn-elan-<node> sh`).
+
+### Step 1 — Inspect the SR-ISIS underlay & Customer A reference (`VPLS-100`)
+
+On `agg1` (`ssh admin@clab-lab05-evpn-elan-agg1`, `admin` / `NokiaSrl1!`), confirm all four MPLS underlay `mac-vrf` instances are `up` with jumbo `mtu 9212`:
+
+```text
+show network-instance summary
+info from state interface ethernet-1/1 mtu
+```
+
+On `sr1a` (`ssh admin@clab-lab05-evpn-elan-sr1a`), confirm IS-IS adjacencies, SR-ISIS Prefix-SIDs (`16011/12/31/32/41/42`), SR-ISIS tunnels, iBGP EVPN sessions, All-Active ESIs, and reference `VPLS-100`:
+
+```text
+show router isis adjacency
+show router isis prefix-sids
+show router tunnel-table protocol isis
+show router bgp summary family evpn
+show service system bgp-evpn ethernet-segment
+show service service-using vpls
+```
+
+On `ixr-a1` (`ssh admin@clab-lab05-evpn-elan-ixr-a1`), inspect the working remote PE template for `VPLS-100`:
+
+```text
+admin show configuration service
+show service id 10100 fdb detail
+```
+
+On `ce-a1`, confirm Customer A's direct site-to-site (`ce-a1` <-> `ce-a2`) and colo (`ce-a1` <-> `custA-colo`) connectivity works out of the box:
+
+```sh
+ping -c 3 10.10.0.12
+ping -c 3 10.10.0.10
+ping -c 3 -I 10.10.11.1 10.10.12.1
+```
+
+### Step 2 — Confirm Customer B baseline is ready
+
+On `custB-colo`, confirm 802.3ad LACP `bond0` already has 2 active links (`eth1` -> `sr1a`, `eth2` -> `sr1b`) and IP `10.20.0.10/24`:
+
+```sh
+cat /proc/net/bonding/bond0 | grep -E "Bonding Mode|MII Status|Slave Interface|Number of ports"
+ip -br addr show
+```
+
+On `ce-b1`, confirm pings fail (`100% packet loss`) because `VPLS-200` has not been created yet:
+
+```sh
+ping -c 2 -W 1 10.20.0.12
+ping -c 2 -W 1 10.20.0.10
+```
+
+On `ixr-b1` (`ssh admin@clab-lab05-evpn-elan-ixr-b1`), confirm SR-ISIS and iBGP EVPN are up while `show service service-using vpls` returns no services yet:
+
+```text
+show router bgp summary family evpn
+show service service-using vpls
+```
+
+### Step 3 — Configure `VPLS-200` on remote Access PEs (`ixr-b1` & `ixr-b2`)
+
+On `ixr-b1` (`ssh admin@clab-lab05-evpn-elan-ixr-b1`), build `vpls "VPLS-200"` (`service-id 10200`, `evi 200`, RD `65000:2041`, RT `target:65000:200`, `sr-isis` tunnel resolution, `sap 1/1/c2/1`):
+
+```text
+configure global
+service vpls "VPLS-200" customer "1"
+service vpls "VPLS-200" service-id 10200
+service vpls "VPLS-200" description "Customer B Pure L2 EVPN-MPLS E-LAN (Site 1 ce-b1)"
+service vpls "VPLS-200" bgp 1 route-distinguisher "65000:2041"
+service vpls "VPLS-200" bgp 1 route-target export "target:65000:200"
+service vpls "VPLS-200" bgp 1 route-target import "target:65000:200"
+service vpls "VPLS-200" bgp-evpn evi 200
+service vpls "VPLS-200" bgp-evpn mpls 1 ecmp 2
+service vpls "VPLS-200" bgp-evpn mpls 1 auto-bind-tunnel resolution filter
+service vpls "VPLS-200" bgp-evpn mpls 1 auto-bind-tunnel resolution-filter sr-isis true
+service vpls "VPLS-200" bgp-evpn mpls 1 admin-state enable
+service vpls "VPLS-200" sap 1/1/c2/1 description "Customer B Site 1 CE (ce-b1:eth1)"
+service vpls "VPLS-200" sap 1/1/c2/1 admin-state enable
+service vpls "VPLS-200" stp admin-state disable
+service vpls "VPLS-200" admin-state enable
+commit
+exit all
+```
+
+On `ixr-b2` (`ssh admin@clab-lab05-evpn-elan-ixr-b2`), build `vpls "VPLS-200"` with RD `65000:2042`:
+
+```text
+configure global
+service vpls "VPLS-200" customer "1"
+service vpls "VPLS-200" service-id 10200
+service vpls "VPLS-200" description "Customer B Pure L2 EVPN-MPLS E-LAN (Site 2 ce-b2)"
+service vpls "VPLS-200" bgp 1 route-distinguisher "65000:2042"
+service vpls "VPLS-200" bgp 1 route-target export "target:65000:200"
+service vpls "VPLS-200" bgp 1 route-target import "target:65000:200"
+service vpls "VPLS-200" bgp-evpn evi 200
+service vpls "VPLS-200" bgp-evpn mpls 1 ecmp 2
+service vpls "VPLS-200" bgp-evpn mpls 1 auto-bind-tunnel resolution filter
+service vpls "VPLS-200" bgp-evpn mpls 1 auto-bind-tunnel resolution-filter sr-isis true
+service vpls "VPLS-200" bgp-evpn mpls 1 admin-state enable
+service vpls "VPLS-200" sap 1/1/c2/1 description "Customer B Site 2 CE (ce-b2:eth1)"
+service vpls "VPLS-200" sap 1/1/c2/1 admin-state enable
+service vpls "VPLS-200" stp admin-state disable
+service vpls "VPLS-200" admin-state enable
+commit
+exit all
+```
+
+Notice that on `ce-b1`, direct site-to-site switching to `ce-b2` (`ping -c 3 10.20.0.12`) ALREADY works over SR-ISIS even before `sr1a` and `sr1b` join `VPLS-200`!
+
+### Step 4 — Configure `VPLS-200` on Headend PEs (`sr1a` & `sr1b`)
+
+On `sr1a` (`ssh admin@clab-lab05-evpn-elan-sr1a`), add `VPLS-200` with RD `65000:2011`, `ingress-replication-bum-label true` (required for All-Active ESI split-horizon BUM handling), and `sap lag-2`:
+
+```text
+configure global
+service vpls "VPLS-200" customer "1"
+service vpls "VPLS-200" service-id 10200
+service vpls "VPLS-200" description "Customer B Pure L2 EVPN-MPLS E-LAN (ce-b1, ce-b2, custB-colo)"
+service vpls "VPLS-200" bgp 1 route-distinguisher "65000:2011"
+service vpls "VPLS-200" bgp 1 route-target export "target:65000:200"
+service vpls "VPLS-200" bgp 1 route-target import "target:65000:200"
+service vpls "VPLS-200" bgp-evpn evi 200
+service vpls "VPLS-200" bgp-evpn mpls 1 ecmp 2
+service vpls "VPLS-200" bgp-evpn mpls 1 ingress-replication-bum-label true
+service vpls "VPLS-200" bgp-evpn mpls 1 auto-bind-tunnel resolution filter
+service vpls "VPLS-200" bgp-evpn mpls 1 auto-bind-tunnel resolution-filter sr-isis true
+service vpls "VPLS-200" bgp-evpn mpls 1 admin-state enable
+service vpls "VPLS-200" sap lag-2 description "Cust-B Colo Dual-Homed LACP (ESI-CUSTB-COLO)"
+service vpls "VPLS-200" sap lag-2 admin-state enable
+service vpls "VPLS-200" stp admin-state disable
+service vpls "VPLS-200" admin-state enable
+commit
+exit all
+```
+
+On `sr1b` (`ssh admin@clab-lab05-evpn-elan-sr1b`), add `VPLS-200` with RD `65000:2012`:
+
+```text
+configure global
+service vpls "VPLS-200" customer "1"
+service vpls "VPLS-200" service-id 10200
+service vpls "VPLS-200" description "Customer B Pure L2 EVPN-MPLS E-LAN (ce-b1, ce-b2, custB-colo)"
+service vpls "VPLS-200" bgp 1 route-distinguisher "65000:2012"
+service vpls "VPLS-200" bgp 1 route-target export "target:65000:200"
+service vpls "VPLS-200" bgp 1 route-target import "target:65000:200"
+service vpls "VPLS-200" bgp-evpn evi 200
+service vpls "VPLS-200" bgp-evpn mpls 1 ecmp 2
+service vpls "VPLS-200" bgp-evpn mpls 1 ingress-replication-bum-label true
+service vpls "VPLS-200" bgp-evpn mpls 1 auto-bind-tunnel resolution filter
+service vpls "VPLS-200" bgp-evpn mpls 1 auto-bind-tunnel resolution-filter sr-isis true
+service vpls "VPLS-200" bgp-evpn mpls 1 admin-state enable
+service vpls "VPLS-200" sap lag-2 description "Cust-B Colo Dual-Homed LACP (ESI-CUSTB-COLO)"
+service vpls "VPLS-200" sap lag-2 admin-state enable
+service vpls "VPLS-200" stp admin-state disable
+service vpls "VPLS-200" admin-state enable
+commit
+exit all
+```
+
+### Step 5 — Verify EVPN Type-2 MAC, Type-3 IMET, DF Election, Isolation & Failover
+
+On `sr1a` and `sr1b`, inspect DF election on `ESI-CUSTB-COLO`, EVPN Type-2 MAC routes, Type-3 IMET routes, and the live `VPLS-200` FDB:
+
+```text
+show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO" evi 200
+show router bgp routes evpn incl-mcast
+show router bgp routes evpn mac
+show service id 10200 fdb detail
+```
+
+On `ce-b1`, test full-mesh L2 switching, loopback reachability, and strict isolation from Customer A:
+
+```sh
+ping -c 3 10.20.0.12
+ping -c 3 10.20.0.10
+ping -c 3 -I 10.20.11.1 10.20.12.1
+ping -c 3 -I 10.20.11.1 10.20.10.1
+ping -c 2 -W 1 10.10.0.11 || echo "Isolated as expected"
+```
+
+Finally, run the automated grading and failover tests from a host terminal:
+
+```bash
+make verify
+make verify-failover
+```

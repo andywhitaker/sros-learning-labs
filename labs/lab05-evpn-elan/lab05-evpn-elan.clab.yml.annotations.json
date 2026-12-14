@@ -2,10 +2,10 @@
   "freeTextAnnotations": [
     {
       "id": "title-main",
-      "text": "Lab 5 — Pure L2 EVPN-MPLS E-LAN (Remote 7250 IXR-e2n PEs + Dual-Homed Colo Routers)",
+      "text": "Lab 5 — Pure L2 EVPN-MPLS E-LAN (Cust-A VPLS-100 Reference / Cust-B VPLS-200 Build)",
       "position": {
         "x": 60,
-        "y": -98
+        "y": -92
       },
       "fontSize": 20,
       "fontColor": "#38bdf8",
@@ -16,14 +16,14 @@
       "textAlign": "left",
       "fontFamily": "Arial",
       "roundedBackground": false,
-      "width": 1180
+      "width": 1240
     },
     {
       "id": "subtitle-arch",
-      "text": "Underlay: End-to-End IS-IS L2 (49.0001) + SR-ISIS (SIDs 16011/12/31/32/41/42, TI-LFA)  |  Overlay: iBGP EVPN RRs (AS 65000)  |  VPLS-100 & VPLS-200 (No SP IRB/VPRN)",
+      "text": "Underlay: End-to-End IS-IS L2 (49.0001) + SR-ISIS (SIDs 16011/12/31/32/41/42)  |  Overlay: iBGP EVPN RRs (AS 65000)  |  VPLS-100 (Ref) & VPLS-200 (Your Task)  |  Zero SP IRB/VPRN",
       "position": {
         "x": 60,
-        "y": -52
+        "y": -48
       },
       "fontSize": 12,
       "fontColor": "#94a3b8",
@@ -34,18 +34,90 @@
       "textAlign": "left",
       "fontFamily": "Arial",
       "roundedBackground": false,
-      "width": 1340
+      "width": 1440
+    },
+    {
+      "id": "legend-scope-title",
+      "text": "**LAB SCOPE LEGEND**",
+      "position": {
+        "x": -202,
+        "y": 34
+      },
+      "fontSize": 11.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "transparent",
+      "fontWeight": "bold",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 216
+    },
+    {
+      "id": "legend-scope-configure",
+      "text": "**Configure (Hands-on)**\nBuild VPLS-200 & verify here",
+      "position": {
+        "x": -176,
+        "y": 64
+      },
+      "fontSize": 10.5,
+      "fontColor": "#fbbf24",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 196
+    },
+    {
+      "id": "legend-scope-reference",
+      "text": "**Reference (Inspect)**\nCust-A VPLS-100 live blueprint",
+      "position": {
+        "x": -176,
+        "y": 114
+      },
+      "fontSize": 10.5,
+      "fontColor": "#34d399",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 196
+    },
+    {
+      "id": "legend-scope-fixed",
+      "text": "**Pre-configured (Fixed)**\nDo not edit — infra & endpoints",
+      "position": {
+        "x": -176,
+        "y": 164
+      },
+      "fontSize": 10.5,
+      "fontColor": "#94a3b8",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 196
     },
     {
       "id": "note-custA-colo",
-      "text": "**custA-colo (FRR · 802.3ad bond0)**\nbond0: 10.10.0.10/24 (untagged L2)\nLoopback: 10.10.10.1/32\nESI-CUSTA-COLO (eth1 → sr1a, eth2 → sr1b)",
+      "text": "**custA-colo (FRR · Pre-configured)**\n802.3ad bond0: 10.10.0.10/24 (untagged L2)\nLoopback: 10.10.10.1/32 · VPLS-100 (Live)\nESI-CUSTA-COLO (eth1 → sr1a, eth2 → sr1b)",
       "position": {
-        "x": 96,
-        "y": 98
+        "x": 92,
+        "y": 76
       },
       "fontSize": 9.5,
-      "fontColor": "#cffafe",
-      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
       "fontWeight": "normal",
       "fontStyle": "normal",
       "textDecoration": "none",
@@ -53,18 +125,18 @@
       "fontFamily": "Arial",
       "roundedBackground": true,
       "width": 310,
-      "groupId": "colo-routers"
+      "groupId": "colo-a"
     },
     {
       "id": "note-custB-colo",
-      "text": "**custB-colo (FRR · 802.3ad bond0)**\nbond0: 10.20.0.10/24 (untagged L2)\nLoopback: 10.20.10.1/32\nESI-CUSTB-COLO (eth1 → sr1a, eth2 → sr1b)",
+      "text": "**custB-colo (FRR · Pre-configured)**\n802.3ad bond0: 10.20.0.10/24 (untagged L2)\nLoopback: 10.20.10.1/32 · VPLS-200 (Target)\nESI-CUSTB-COLO (eth1 → sr1a, eth2 → sr1b)",
       "position": {
-        "x": 1194,
-        "y": 98
+        "x": 1198,
+        "y": 76
       },
       "fontSize": 9.5,
-      "fontColor": "#f3e8ff",
-      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
       "fontWeight": "normal",
       "fontStyle": "normal",
       "textDecoration": "none",
@@ -72,17 +144,17 @@
       "fontFamily": "Arial",
       "roundedBackground": true,
       "width": 310,
-      "groupId": "colo-routers"
+      "groupId": "colo-b"
     },
     {
       "id": "note-sr1a",
-      "text": "**sr1a · 10.255.0.11/32 (SID 16011)**\nRR Cluster 10.255.0.11 · CORE-EVPN (c1/1, c2/1)\nc2/1 dot1q: V101 → ixr-a1 · V201 → ixr-b1\nlag-1: ESI-CUSTA-COLO · lag-2: ESI-CUSTB-COLO",
+      "text": "**sr1a · 10.255.0.11/32 (SID 16011)**\n[REF] Underlay, iBGP RR, CORE-EVPN, VPLS-100\n[REF] lag-1 (ESI-A) & lag-2 (ESI-B) Up/All-Active\n[YOUR TASK] Add VPLS-200 (EVI 200, RD 65000:2011)",
       "position": {
-        "x": 96,
-        "y": 384
+        "x": 92,
+        "y": 374
       },
       "fontSize": 9.5,
-      "fontColor": "#d1fae5",
+      "fontColor": "#fef3c7",
       "backgroundColor": "rgba(15, 23, 42, 0.90)",
       "fontWeight": "normal",
       "fontStyle": "normal",
@@ -90,18 +162,18 @@
       "textAlign": "left",
       "fontFamily": "Arial",
       "roundedBackground": true,
-      "width": 310,
+      "width": 345,
       "groupId": "sp-headend"
     },
     {
       "id": "note-sr1b",
-      "text": "**sr1b · 10.255.0.12/32 (SID 16012)**\nRR Cluster 10.255.0.12 · CORE-EVPN (c1/1, c2/1)\nc2/1 dot1q: V102 → ixr-a2 · V202 → ixr-b2\nlag-1: ESI-CUSTA-COLO · lag-2: ESI-CUSTB-COLO",
+      "text": "**sr1b · 10.255.0.12/32 (SID 16012)**\n[REF] Underlay, iBGP RR, CORE-EVPN, VPLS-100\n[REF] lag-1 (ESI-A) & lag-2 (ESI-B) Up/All-Active\n[YOUR TASK] Add VPLS-200 (EVI 200, RD 65000:2012)",
       "position": {
-        "x": 1194,
-        "y": 384
+        "x": 1163,
+        "y": 374
       },
       "fontSize": 9.5,
-      "fontColor": "#d1fae5",
+      "fontColor": "#fef3c7",
       "backgroundColor": "rgba(15, 23, 42, 0.90)",
       "fontWeight": "normal",
       "fontStyle": "normal",
@@ -109,57 +181,57 @@
       "textAlign": "left",
       "fontFamily": "Arial",
       "roundedBackground": true,
-      "width": 310,
+      "width": 345,
       "groupId": "sp-headend"
     },
     {
       "id": "note-agg1-left",
-      "text": "**Underlay Trunks (MTU 9212)**\ne1-1 → sr1a:c2/1 (VLAN 101, 201)\ne1-2 → sr1b:c2/1 (VLAN 102, 202)",
+      "text": "**Underlay Trunks (Pre-configured · MTU 9212)**\ne1-1 → sr1a:c2/1 (VLAN 101 ixr-a1, 201 ixr-b1)\ne1-2 → sr1b:c2/1 (VLAN 102 ixr-a2, 202 ixr-b2)",
       "position": {
-        "x": 96,
+        "x": 92,
         "y": 664
       },
       "fontSize": 9.5,
-      "fontColor": "#fef3c7",
-      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
       "fontWeight": "normal",
       "fontStyle": "normal",
       "textDecoration": "none",
       "textAlign": "left",
       "fontFamily": "Arial",
       "roundedBackground": true,
-      "width": 310,
+      "width": 330,
       "groupId": "sp-agg"
     },
     {
       "id": "note-agg1-right",
-      "text": "**4x P2P MPLS Underlay MAC-VRFs**\ne1-3 (ixr-a1) ↔ V101 · e1-4 (ixr-a2) ↔ V102\ne1-5 (ixr-b1) ↔ V201 · e1-6 (ixr-b2) ↔ V202",
+      "text": "**4x P2P MPLS Underlay MAC-VRFs (Fixed)**\ne1-3 (ixr-a1) ↔ V101 · e1-4 (ixr-a2) ↔ V102\ne1-5 (ixr-b1) ↔ V201 · e1-6 (ixr-b2) ↔ V202",
       "position": {
-        "x": 1194,
+        "x": 1178,
         "y": 664
       },
       "fontSize": 9.5,
-      "fontColor": "#fef3c7",
-      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
       "fontWeight": "normal",
       "fontStyle": "normal",
       "textDecoration": "none",
       "textAlign": "left",
       "fontFamily": "Arial",
       "roundedBackground": true,
-      "width": 310,
+      "width": 330,
       "groupId": "sp-agg"
     },
     {
       "id": "note-ce-a1",
-      "text": "**ce-a1 (FRR) → ixr-a1 (SID 16031)**\neth1: 10.10.0.11/24 · Lo: 10.10.11.1/32\nVPLS-100 (EVI 100) · Direct L2 E-LAN",
+      "text": "**ce-a1 (FRR) → ixr-a1 (SID 16031)**\neth1: 10.10.0.11/24 · Lo: 10.10.11.1/32\nVPLS-100 (EVI 100) · Live Reference",
       "position": {
         "x": 100,
         "y": 1344
       },
       "fontSize": 9.5,
-      "fontColor": "#cffafe",
-      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
       "fontWeight": "normal",
       "fontStyle": "normal",
       "textDecoration": "none",
@@ -171,14 +243,14 @@
     },
     {
       "id": "note-ce-a2",
-      "text": "**ce-a2 (FRR) → ixr-a2 (SID 16032)**\neth1: 10.10.0.12/24 · Lo: 10.10.12.1/32\nVPLS-100 (EVI 100) · Direct L2 E-LAN",
+      "text": "**ce-a2 (FRR) → ixr-a2 (SID 16032)**\neth1: 10.10.0.12/24 · Lo: 10.10.12.1/32\nVPLS-100 (EVI 100) · Live Reference",
       "position": {
         "x": 465,
         "y": 1344
       },
       "fontSize": 9.5,
-      "fontColor": "#cffafe",
-      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
       "fontWeight": "normal",
       "fontStyle": "normal",
       "textDecoration": "none",
@@ -190,14 +262,14 @@
     },
     {
       "id": "note-ce-b1",
-      "text": "**ce-b1 (FRR) → ixr-b1 (SID 16041)**\neth1: 10.20.0.11/24 · Lo: 10.20.11.1/32\nVPLS-200 (EVI 200) · Direct L2 E-LAN",
+      "text": "**ce-b1 (FRR) → ixr-b1 (SID 16041)**\neth1: 10.20.0.11/24 · Lo: 10.20.11.1/32\nVPLS-200 (EVI 200) · Build on ixr-b1",
       "position": {
         "x": 845,
         "y": 1344
       },
       "fontSize": 9.5,
-      "fontColor": "#f3e8ff",
-      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
       "fontWeight": "normal",
       "fontStyle": "normal",
       "textDecoration": "none",
@@ -209,14 +281,14 @@
     },
     {
       "id": "note-ce-b2",
-      "text": "**ce-b2 (FRR) → ixr-b2 (SID 16042)**\neth1: 10.20.0.12/24 · Lo: 10.20.12.1/32\nVPLS-200 (EVI 200) · Direct L2 E-LAN",
+      "text": "**ce-b2 (FRR) → ixr-b2 (SID 16042)**\neth1: 10.20.0.12/24 · Lo: 10.20.12.1/32\nVPLS-200 (EVI 200) · Build on ixr-b2",
       "position": {
         "x": 1210,
         "y": 1344
       },
       "fontSize": 9.5,
-      "fontColor": "#f3e8ff",
-      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
       "fontWeight": "normal",
       "fontStyle": "normal",
       "textDecoration": "none",
@@ -227,87 +299,192 @@
       "groupId": "cust-b-ces"
     },
     {
-      "id": "legend-underlay",
-      "text": "**End-to-End SR-ISIS Underlay**\nIS-IS L2 (49.0001) + SRGB 16000–23999 + TI-LFA\nsr1a/b: 16011/16012 · ixr-a1/a2: 16031/16032 · ixr-b1/b2: 16041/16042",
+      "id": "legend-elan",
+      "text": "**Pure L2 EVPN-MPLS E-LAN (Type-2 MAC + Type-3 IMET)**\nVPLS-100 (10100, EVI 100, RT 65000:100): 10.10.0.0/24 — Pre-configured live reference\nVPLS-200 (10200, EVI 200, RT 65000:200): 10.20.0.0/24 — Build on sr1a, sr1b, ixr-b1, ixr-b2\nDirect PE-to-PE switching (ce-b1 ↔ ce-b2) over SR-ISIS — zero SP IRB or VPRN yet",
+      "position": {
+        "x": 78,
+        "y": 1484
+      },
+      "fontSize": 10,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 690
+    },
+    {
+      "id": "legend-failover",
+      "text": "**All-Active Colo Multihoming, DF Election & Failover**\nESI-CUSTA-COLO (..:01:00) & ESI-CUSTB-COLO (..:02:00) via 802.3ad LACP (auto DF carving)\nSplit-horizon ESI label prevents BUM loops; Type-1 AD-per-ES mass-withdrawal → 0% loss\nMgmt Subnet: 172.20.45.0/24 (lab05-evpn-elan-mgmt)",
+      "position": {
+        "x": 833,
+        "y": 1484
+      },
+      "fontSize": 10,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 690
+    }
+  ],
+  "freeShapeAnnotations": [
+    {
+      "id": "legend-scope-bg",
+      "shapeType": "rectangle",
+      "position": {
+        "x": -220,
+        "y": 20
+      },
+      "width": 250,
+      "height": 200,
+      "fillColor": "#0f172a",
+      "fillOpacity": 0.92,
+      "borderColor": "#334155",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "cornerRadius": 12,
+      "zIndex": -1
+    },
+    {
+      "id": "legend-swatch-configure",
+      "shapeType": "rectangle",
+      "position": {
+        "x": -202,
+        "y": 70
+      },
+      "width": 16,
+      "height": 16,
+      "fillColor": "#f59e0b",
+      "fillOpacity": 1,
+      "borderColor": "#fbbf24",
+      "borderWidth": 2,
+      "borderStyle": "solid",
+      "cornerRadius": 4,
+      "zIndex": 0
+    },
+    {
+      "id": "legend-swatch-reference",
+      "shapeType": "rectangle",
+      "position": {
+        "x": -202,
+        "y": 120
+      },
+      "width": 16,
+      "height": 16,
+      "fillColor": "#10b981",
+      "fillOpacity": 1,
+      "borderColor": "#34d399",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "cornerRadius": 4,
+      "zIndex": 0
+    },
+    {
+      "id": "legend-swatch-fixed",
+      "shapeType": "rectangle",
+      "position": {
+        "x": -202,
+        "y": 170
+      },
+      "width": 16,
+      "height": 16,
+      "fillColor": "#1e293b",
+      "fillOpacity": 1,
+      "borderColor": "#64748b",
+      "borderWidth": 1.5,
+      "borderStyle": "dashed",
+      "cornerRadius": 4,
+      "zIndex": 0
+    },
+    {
+      "id": "card-elan-bg",
+      "shapeType": "rectangle",
       "position": {
         "x": 60,
         "y": 1468
       },
-      "fontSize": 9.5,
-      "fontColor": "#cbd5e1",
-      "backgroundColor": "rgba(15, 23, 42, 0.90)",
-      "fontWeight": "normal",
-      "fontStyle": "normal",
-      "textDecoration": "none",
-      "textAlign": "left",
-      "fontFamily": "Arial",
-      "roundedBackground": true,
-      "width": 470
+      "width": 725,
+      "height": 116,
+      "fillColor": "#0f172a",
+      "fillOpacity": 0.88,
+      "borderColor": "#10b981",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "cornerRadius": 10,
+      "zIndex": -1
     },
     {
-      "id": "legend-elan",
-      "text": "**Pure L2 EVPN-MPLS E-LAN (Zero SP IRB/VPRN)**\nVPLS-100 (10100, EVI 100): 10.10.0.0/24 (ce-a1, ce-a2, custA-colo)\nVPLS-200 (10200, EVI 200): 10.20.0.0/24 (ce-b1, ce-b2, custB-colo)",
+      "id": "card-failover-bg",
+      "shapeType": "rectangle",
       "position": {
-        "x": 565,
+        "x": 815,
         "y": 1468
       },
-      "fontSize": 9.5,
-      "fontColor": "#cbd5e1",
-      "backgroundColor": "rgba(15, 23, 42, 0.90)",
-      "fontWeight": "normal",
-      "fontStyle": "normal",
-      "textDecoration": "none",
-      "textAlign": "left",
-      "fontFamily": "Arial",
-      "roundedBackground": true,
-      "width": 470
-    },
-    {
-      "id": "legend-failover",
-      "text": "**All-Active Colo Multihoming & Failover**\nESI-CUSTA-COLO (..:01:00) & ESI-CUSTB-COLO (..:02:00) via LACP\nType-1 AD mass-withdrawal + CORE-EVPN → 0% loss via surviving SR-1",
-      "position": {
-        "x": 1070,
-        "y": 1468
-      },
-      "fontSize": 9.5,
-      "fontColor": "#cbd5e1",
-      "backgroundColor": "rgba(15, 23, 42, 0.90)",
-      "fontWeight": "normal",
-      "fontStyle": "normal",
-      "textDecoration": "none",
-      "textAlign": "left",
-      "fontFamily": "Arial",
-      "roundedBackground": true,
-      "width": 470
+      "width": 725,
+      "height": 116,
+      "fillColor": "#0f172a",
+      "fillOpacity": 0.88,
+      "borderColor": "#38bdf8",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "cornerRadius": 10,
+      "zIndex": -1
     }
   ],
-  "freeShapeAnnotations": [],
   "trafficRateAnnotations": [],
   "scriptButtonAnnotations": [],
   "groupStyleAnnotations": [
     {
-      "id": "colo-routers",
-      "name": "Colocated Customer Routers — Dual-Homed 802.3ad LACP bond0 (Untagged Flat L2)",
+      "id": "colo-a",
+      "name": "Customer A — Colocated Hub (802.3ad bond0)  [PRE-CONFIGURED · TEST ENDPOINT]",
       "level": "1",
       "position": {
         "x": 60,
         "y": 24
       },
-      "width": 1480,
+      "width": 725,
       "height": 216,
-      "backgroundColor": "#6366f1",
-      "backgroundOpacity": 8,
-      "borderColor": "#818cf8",
-      "borderWidth": 1.5,
-      "borderStyle": "solid",
+      "backgroundColor": "#475569",
+      "backgroundOpacity": 5,
+      "borderColor": "#475569",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
       "borderRadius": 12,
-      "labelColor": "#a5b4fc",
+      "labelColor": "#94a3b8",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "colo-b",
+      "name": "Customer B — Colocated Hub (802.3ad bond0)  [PRE-CONFIGURED · TEST ENDPOINT]",
+      "level": "1",
+      "position": {
+        "x": 815,
+        "y": 24
+      },
+      "width": 725,
+      "height": 216,
+      "backgroundColor": "#475569",
+      "backgroundOpacity": 5,
+      "borderColor": "#475569",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 12,
+      "labelColor": "#94a3b8",
       "labelPosition": "top-left",
       "zIndex": -1
     },
     {
       "id": "sp-headend",
-      "name": "SP Headend ESI Pair & BGP EVPN RRs — 2x Nokia 7750 SR-1 (IS-IS L2 + SR-ISIS + VPLS-100/200)",
+      "name": "SP Headend ESI Pair & BGP EVPN RRs — 2x Nokia 7750 SR-1  [REF: VPLS-100 & ESIs | YOUR TASK: VPLS-200]",
       "level": "1",
       "position": {
         "x": 60,
@@ -315,6 +492,46 @@
       },
       "width": 1480,
       "height": 236,
+      "backgroundColor": "#f59e0b",
+      "backgroundOpacity": 10,
+      "borderColor": "#f59e0b",
+      "borderWidth": 2.5,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#fbbf24",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "sp-agg",
+      "name": "SP Underlay Aggregation Switch — Nokia SR Linux ixrd2l  [PRE-CONFIGURED · DO NOT EDIT]",
+      "level": "1",
+      "position": {
+        "x": 60,
+        "y": 604
+      },
+      "width": 1480,
+      "height": 196,
+      "backgroundColor": "#475569",
+      "backgroundOpacity": 5,
+      "borderColor": "#475569",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 12,
+      "labelColor": "#94a3b8",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "sp-access-a",
+      "name": "Remote SP Access PEs (Cust A) — 7250 IXR-e2n  [REFERENCE · VPLS-100 LIVE]",
+      "level": "1",
+      "position": {
+        "x": 60,
+        "y": 876
+      },
+      "width": 725,
+      "height": 200,
       "backgroundColor": "#10b981",
       "backgroundOpacity": 8,
       "borderColor": "#10b981",
@@ -326,19 +543,19 @@
       "zIndex": -1
     },
     {
-      "id": "sp-agg",
-      "name": "SP Underlay Aggregation Switch — Nokia SR Linux ixrd2l (Per-Site MPLS Underlay VLANs, MTU 9212)",
+      "id": "sp-access-b",
+      "name": "Remote SP Access PEs (Cust B) — 7250 IXR-e2n  [YOUR TASK · CONFIGURE VPLS-200]",
       "level": "1",
       "position": {
-        "x": 60,
-        "y": 604
+        "x": 815,
+        "y": 876
       },
-      "width": 1480,
-      "height": 196,
+      "width": 725,
+      "height": 200,
       "backgroundColor": "#f59e0b",
-      "backgroundOpacity": 8,
+      "backgroundOpacity": 12,
       "borderColor": "#f59e0b",
-      "borderWidth": 1.5,
+      "borderWidth": 2.5,
       "borderStyle": "solid",
       "borderRadius": 12,
       "labelColor": "#fbbf24",
@@ -346,28 +563,8 @@
       "zIndex": -1
     },
     {
-      "id": "sp-access-pe",
-      "name": "Remote SP Access PEs — 4x Nokia 7250 IXR-e2n (IS-IS L2 + SR-ISIS + EVPN-MPLS VPLS-100/200)",
-      "level": "1",
-      "position": {
-        "x": 60,
-        "y": 876
-      },
-      "width": 1480,
-      "height": 200,
-      "backgroundColor": "#0ea5e9",
-      "backgroundOpacity": 8,
-      "borderColor": "#38bdf8",
-      "borderWidth": 1.5,
-      "borderStyle": "solid",
-      "borderRadius": 12,
-      "labelColor": "#38bdf8",
-      "labelPosition": "top-left",
-      "zIndex": -1
-    },
-    {
       "id": "cust-a-ces",
-      "name": "Customer A Remote CEs — VPLS-100 (10.10.0.0/24)",
+      "name": "Customer A Remote CEs (FRR) — VPLS-100 (10.10.0.0/24)  [PRE-CONFIGURED · TEST ENDPOINTS]",
       "level": "1",
       "position": {
         "x": 60,
@@ -375,19 +572,19 @@
       },
       "width": 725,
       "height": 292,
-      "backgroundColor": "#06b6d4",
-      "backgroundOpacity": 8,
-      "borderColor": "#06b6d4",
-      "borderWidth": 1.5,
-      "borderStyle": "solid",
+      "backgroundColor": "#475569",
+      "backgroundOpacity": 5,
+      "borderColor": "#475569",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
       "borderRadius": 12,
-      "labelColor": "#22d3ee",
+      "labelColor": "#94a3b8",
       "labelPosition": "top-left",
       "zIndex": -1
     },
     {
       "id": "cust-b-ces",
-      "name": "Customer B Remote CEs — VPLS-200 (10.20.0.0/24)",
+      "name": "Customer B Remote CEs (FRR) — VPLS-200 (10.20.0.0/24)  [PRE-CONFIGURED · TEST ENDPOINTS]",
       "level": "1",
       "position": {
         "x": 815,
@@ -395,23 +592,33 @@
       },
       "width": 725,
       "height": 292,
-      "backgroundColor": "#a855f7",
-      "backgroundOpacity": 8,
-      "borderColor": "#a855f7",
-      "borderWidth": 1.5,
-      "borderStyle": "solid",
+      "backgroundColor": "#475569",
+      "backgroundOpacity": 5,
+      "borderColor": "#475569",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
       "borderRadius": 12,
-      "labelColor": "#c084fc",
+      "labelColor": "#94a3b8",
       "labelPosition": "top-left",
       "zIndex": -1
     }
   ],
+  "networkNodeAnnotations": [],
   "nodeAnnotations": [
     {
       "id": "custA-colo",
       "icon": "router",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
       "interfacePattern": "eth{n}",
-      "groupId": "colo-routers",
+      "groupId": "colo-a",
       "position": {
         "x": 540,
         "y": 144
@@ -420,8 +627,17 @@
     {
       "id": "custB-colo",
       "icon": "router",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
       "interfacePattern": "eth{n}",
-      "groupId": "colo-routers",
+      "groupId": "colo-b",
       "position": {
         "x": 1060,
         "y": 144
@@ -430,6 +646,14 @@
     {
       "id": "sr1a",
       "icon": "pe",
+      "iconColor": "#f59e0b",
+      "box": {
+        "color": "#451a03",
+        "opacity": 92,
+        "borderColor": "#f59e0b",
+        "borderWidth": 2.5,
+        "textColor": "#fef3c7"
+      },
       "interfacePattern": "1/1/c{n}/1",
       "groupId": "sp-headend",
       "position": {
@@ -440,6 +664,14 @@
     {
       "id": "sr1b",
       "icon": "pe",
+      "iconColor": "#f59e0b",
+      "box": {
+        "color": "#451a03",
+        "opacity": 92,
+        "borderColor": "#f59e0b",
+        "borderWidth": 2.5,
+        "textColor": "#fef3c7"
+      },
       "interfacePattern": "1/1/c{n}/1",
       "groupId": "sp-headend",
       "position": {
@@ -450,6 +682,15 @@
     {
       "id": "agg1",
       "icon": "switch",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
       "interfacePattern": "e1-{n}",
       "groupId": "sp-agg",
       "position": {
@@ -460,8 +701,16 @@
     {
       "id": "ixr-a1",
       "icon": "pe",
+      "iconColor": "#10b981",
+      "box": {
+        "color": "#022c22",
+        "opacity": 88,
+        "borderColor": "#10b981",
+        "borderWidth": 1.5,
+        "textColor": "#d1fae5"
+      },
       "interfacePattern": "1/1/c{n}/1",
-      "groupId": "sp-access-pe",
+      "groupId": "sp-access-a",
       "position": {
         "x": 245,
         "y": 984
@@ -470,8 +719,16 @@
     {
       "id": "ixr-a2",
       "icon": "pe",
+      "iconColor": "#10b981",
+      "box": {
+        "color": "#022c22",
+        "opacity": 88,
+        "borderColor": "#10b981",
+        "borderWidth": 1.5,
+        "textColor": "#d1fae5"
+      },
       "interfacePattern": "1/1/c{n}/1",
-      "groupId": "sp-access-pe",
+      "groupId": "sp-access-a",
       "position": {
         "x": 610,
         "y": 984
@@ -480,8 +737,16 @@
     {
       "id": "ixr-b1",
       "icon": "pe",
+      "iconColor": "#f59e0b",
+      "box": {
+        "color": "#451a03",
+        "opacity": 92,
+        "borderColor": "#f59e0b",
+        "borderWidth": 2.5,
+        "textColor": "#fef3c7"
+      },
       "interfacePattern": "1/1/c{n}/1",
-      "groupId": "sp-access-pe",
+      "groupId": "sp-access-b",
       "position": {
         "x": 990,
         "y": 984
@@ -490,8 +755,16 @@
     {
       "id": "ixr-b2",
       "icon": "pe",
+      "iconColor": "#f59e0b",
+      "box": {
+        "color": "#451a03",
+        "opacity": 92,
+        "borderColor": "#f59e0b",
+        "borderWidth": 2.5,
+        "textColor": "#fef3c7"
+      },
       "interfacePattern": "1/1/c{n}/1",
-      "groupId": "sp-access-pe",
+      "groupId": "sp-access-b",
       "position": {
         "x": 1355,
         "y": 984
@@ -500,6 +773,15 @@
     {
       "id": "ce-a1",
       "icon": "router",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
       "interfacePattern": "eth{n}",
       "groupId": "cust-a-ces",
       "position": {
@@ -510,6 +792,15 @@
     {
       "id": "ce-a2",
       "icon": "router",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
       "interfacePattern": "eth{n}",
       "groupId": "cust-a-ces",
       "position": {
@@ -520,6 +811,15 @@
     {
       "id": "ce-b1",
       "icon": "router",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
       "interfacePattern": "eth{n}",
       "groupId": "cust-b-ces",
       "position": {
@@ -530,6 +830,15 @@
     {
       "id": "ce-b2",
       "icon": "router",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
       "interfacePattern": "eth{n}",
       "groupId": "cust-b-ces",
       "position": {
