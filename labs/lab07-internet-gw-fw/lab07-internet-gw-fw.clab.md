@@ -15,6 +15,15 @@ Every customer router ([custA-colo](node:custA-colo), [ce-a1](node:ce-a1), [ce-a
 
 For Internet breakout, tenant VPRNs on the headend pair ([sr1a](node:sr1a) and [sr1b](node:sr1b)) hand traffic out an 802.1Q firewall inside trunk (`1/1/c5/1`: VLAN `1000` for Customer A, VLAN `2000` for Customer B) into [fw1](node:fw1). The firewall enforces lateral tenant isolation, performs per-tenant **stateful SNAT** (`10.10.0.0/16 -> 198.51.100.10`, `10.20.0.0/16 -> 198.51.100.20`), and forwards translated packets back onto dedicated outside ports (`1/1/c6/1`) in **Internet `VPRN-999`**, which peers eBGP with [isp1](node:isp1) (`AS 65501`).
 
+### Key concepts in this lab
+
+- **Why a separate `VPRN-999` Internet VRF exists**: Keeping full Internet eBGP routes out of `router "Base"` protects the MPLS underlay/core from Internet routing churn and outside exposure, while also keeping public routes strictly separated from private customer VPRNs (`VPRN-100`, `VPRN-200`).
+- **The Stateful Firewall SNAT Hairpin (3 plain steps)**:
+  1. **Private exit**: Customer B Internet traffic leaves `VPRN-200` on [sr1a](node:sr1a)/[sr1b](node:sr1b) and enters [fw1](node:fw1) on VLAN `2000`.
+  2. **Stateful SNAT & policy on `fw1`**: `nftables` blocks lateral tenant-to-tenant traffic, translates private `10.20.x.x` sources to public `198.51.100.20`, and tracks connection state in `conntrack`.
+  3. **Public return**: Translated traffic returns to [sr1a](node:sr1a)/[sr1b](node:sr1b) inside `VPRN-999` (on `1/1/c6/1`) and leaves to [isp1](node:isp1). Return packets reverse the hairpin so `fw1` un-NATs them back to `10.20.x.x`.
+- **Why `cpe-check` matters**: A static `0.0.0.0/0` route normally stays installed as long as the local port is up—even if the firewall behind it is unreachable, blackholing traffic. `cpe-check` continuously pings the firewall next-hop (`interval 1`) and automatically withdraws `0.0.0.0/0` if 2 probes fail, shifting all traffic cleanly to [sr1b](node:sr1b).
+
 ---
 
 ### What is pre-configured vs. what you will build
@@ -74,7 +83,7 @@ vtysh -c "show ip bgp summary" -c "show ip bgp 198.51.100.0/24"
 
 ### 2. Inspect VPRN-999 & Base router isolation on sr1a
 
-SSH into [sr1a](node:sr1a) (`admin` / `admin`) and verify `VPRN-999` eBGP, Internet routes, zero Internet routes in `router "Base"`, and zero private RFC1918 customer routes in `VPRN-999`:
+SSH into [sr1a](node:sr1a) (`admin` / `admin`) and verify why terminating eBGP in dedicated `VPRN-999` protects the network: `VPRN-999` holds all upstream Internet routes, while `router "Base"` (the MPLS underlay/core) carries zero Internet routes and `VPRN-999` carries zero private RFC1918 customer routes:
 
 ```text
 show router 999 bgp summary family ipv4
@@ -188,7 +197,7 @@ You will configure two pieces inside `VPRN-200`:
 
 1. **Inside firewall sub-interface `to-fw-custB`**: `10.20.250.1/30` bound to `sap 1/1/c5/1:2000` (VLAN `2000`).
 
-2. **Conditional default route `0.0.0.0/0 -> 10.20.250.2`**: Protected by ICMP `cpe-check 10.20.250.2` (`interval 1`, `drop-count 2`) so SR OS automatically originates `0.0.0.0/0` via MP-BGP `vpn-ipv4` only while [fw1](node:fw1) is healthy on this path.
+2. **Conditional default route `0.0.0.0/0 -> 10.20.250.2`**: Protected by ICMP `cpe-check 10.20.250.2` (`interval 1`, `drop-count 2`). Without `cpe-check`, a static `0.0.0.0/0` route stays active as long as local port `1/1/c5/1` is up—even if [fw1](node:fw1) behind it is unreachable. With `cpe-check`, SR OS continuously pings `10.20.250.2` every second and automatically withdraws `0.0.0.0/0` from `VPRN-200` (and MP-BGP `vpn-ipv4`) after 2 failed probes, shifting traffic cleanly to [sr1b](node:sr1b).
 
 ---
 

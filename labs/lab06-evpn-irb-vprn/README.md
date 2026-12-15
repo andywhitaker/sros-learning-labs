@@ -17,6 +17,15 @@ All four remote **Nokia 7250 IXR-e2n** access PEs (`ixr-a1`, `ixr-a2`, `ixr-b1`,
 3. **Verify `EvL[I]` ARP Synchronization on All-Active ESIs**: Inspect how `layer-3-neighbor-synchronization` and `evpn-local-es` keep dual-homed LACP ARP entries (`custB-colo` `10.20.0.10`) synchronized between `sr1a` and `sr1b`.
 4. **Route Across MP-BGP `vpn-ipv4` Over SR-ISIS & Enforce VRF Isolation**: Exchange per-PE VPRN loopbacks (`10.20.254.1/32` & `10.20.254.2/32`) over MP-BGP `vpn-ipv4`, verify inter-site loopback routing (`ce-b1` <-> `ce-b2` <-> `custB-colo`), confirm strict `VPRN-100` <-> `VPRN-200` isolation, and test live Anycast IRB PE failover.
 
+### Key Concepts in This Lab
+
+- **What `routed-vpls` + IRB actually does**: In Lab 5, `VPLS-200` was a pure Layer 2 virtual switch—hosts could only communicate inside `10.20.0.0/24`. Enabling `routed-vpls` and binding an **IRB (Integrated Routing and Bridging)** interface inside `VPRN-200` connects that Layer 2 EVPN switch directly to a Layer 3 customer router internally on the PE—just like a virtual SVI/RVI on a Layer 3 switch.
+- **Distributed Anycast Gateway (`anycast-mac`)**: Instead of active/standby VRRP or separate gateway IPs per PE, `sr1a` and `sr1b` share the **exact same gateway IP (`10.20.0.1/24`)** AND the **exact same virtual MAC (`00:00:5e:00:02:01`)**. Remote access PEs automatically forward to whichever headend is closest by IGP metric, and if `sr1a` fails, `sr1b` already owns the same IP and MAC—so hosts keep routing without ever needing to re-ARP.
+- **`EvL[I]` ARP/ND Synchronization**: Because `custB-colo` is dual-homed Active/Active across `sr1a` and `sr1b` over LACP `bond0` (from Lab 3), an ARP reply from `custB-colo` may arrive on `sr1a` while the next return packet routes through `sr1b`. Enabling `evpn-local-es` ARP synchronization (`EvL[I]` in `show router 200 arp`) syncs ARP entries between `sr1a` and `sr1b` using **EVPN Type-2 MAC+IP routes**, so `sr1b` already knows the host's MAC immediately.
+- **VPRN & MP-BGP `vpn-ipv4` — RD vs. RT in plain English**: A **VPRN** (Nokia's name for an MPLS L3VPN VRF) gives each tenant an isolated routing table. When PEs exchange customer routes over **MP-BGP `vpn-ipv4`**:
+  - **Route Distinguisher (RD)** (`65000:20011` on `sr1a`, `65000:20012` on `sr1b`) is a per-PE prefix tag that makes overlapping customer IP ranges unique inside BGP so two tenants can safely use identical private subnets without colliding.
+  - **Route Target (RT)** (`target:65000:100` vs. `target:65000:200`) is the BGP import/export policy tag that controls *which* VRFs share routes—keeping Customer A (`VPRN-100`) and Customer B (`VPRN-200`) strictly isolated.
+
 ---
 
 ## Topology
@@ -157,7 +166,10 @@ Optionally run the baseline check from a host terminal:
 
 ### Step 5 — Enable `routed-vpls` & Build `VPRN-200` on `sr1a`
 
-Connect via `ssh admin@clab-lab06-evpn-irb-vprn-sr1a` (`admin` / `admin`) and enable `routed-vpls` on `VPLS-200`, then build `VPRN-200` (`RD 65000:20011`, `RT target:65000:200`, Anycast IRB `10.20.0.1/24` with MAC `00:00:5e:00:02:01`, `EvL[I]` ARP sync, `lo-vprn200` `10.20.254.1/32`, and site loopback static routes):
+Connect via `ssh admin@clab-lab06-evpn-irb-vprn-sr1a` (`admin` / `admin`) and enable `routed-vpls` on `VPLS-200` (allowing the L2 virtual switch to hand packets internally to an L3 router interface, like a virtual SVI/RVI). Then build `VPRN-200` with:
+- **Unique RD (`65000:20011`)** so `sr1a`'s routes stay distinct in BGP, and **tenant RT (`target:65000:200`)** so only Customer B VRFs import/export them;
+- **Distributed Anycast IRB (`10.20.0.1/24`, MAC `00:00:5e:00:02:01`)** plus `evpn-local-es` **`EvL[I]` ARP sync** (so ARP learned on `sr1a` over dual-homed LACP `bond0` is shared with `sr1b` via EVPN Type-2 MAC+IP routes);
+- **VPRN loopback (`lo-vprn200`, `10.20.254.1/32`)** and Customer B site loopback static routes:
 
 ```text
 configure global
@@ -203,7 +215,7 @@ show router 200 route-table
 
 ### Step 6 — Enable `routed-vpls` & Build `VPRN-200` on `sr1b`
 
-Connect via `ssh admin@clab-lab06-evpn-irb-vprn-sr1b` (`admin` / `admin`) and mirror the configuration with unique RD `65000:20012` and `lo-vprn200` `10.20.254.2/32`, keeping the **exact same Anycast IRB IP (`10.20.0.1/24`) and MAC (`00:00:5e:00:02:01`)**:
+Connect via `ssh admin@clab-lab06-evpn-irb-vprn-sr1b` (`admin` / `admin`) and mirror the configuration with unique RD `65000:20012` (so `sr1b`'s BGP `vpn-ipv4` routes stay distinct from `sr1a`'s) and `lo-vprn200` `10.20.254.2/32`, while keeping the **exact same Anycast IRB IP (`10.20.0.1/24`) and MAC (`00:00:5e:00:02:01`)** so hosts never need to re-ARP if a PE fails:
 
 ```text
 configure global
@@ -268,7 +280,7 @@ ping -c 3 -W 2 -I 10.20.10.1 10.20.254.1
 ping -c 3 -W 2 -I 10.20.10.1 10.20.254.2
 ```
 
-On `sr1a` and `sr1b`, confirm `EvL[I]` ARP synchronization for `10.20.0.10` (`ESI-CUSTB-COLO`):
+On `sr1a` and `sr1b`, confirm `EvL[I]` ARP synchronization for `10.20.0.10` (`ESI-CUSTB-COLO`)—proving that even if `custB-colo`'s ARP arrives on one PE over LACP, the peer PE learns its MAC via EVPN Type-2 MAC+IP routes:
 
 ```text
 show router 200 arp

@@ -3,7 +3,7 @@ title: "Lab 5 — Pure L2 EVPN-MPLS E-LAN (Cust-A Reference / Cust-B Build)"
 duration: 45m
 ---
 
-This lab upgrades Lab 4's point-to-point EVPN-VPWS circuits into multipoint **Pure Layer 2 EVPN-MPLS E-LAN (`vpls`)** services across the 13-node end-to-end **IS-IS Level-2 + SR-ISIS** fabric. Each customer's dual-homed colocated router ([custA-colo](node:custA-colo) / [custB-colo](node:custB-colo)) and both remote CEs ([ce-a1](node:ce-a1)/[ce-a2](node:ce-a2) and [ce-b1](node:ce-b1)/[ce-b2](node:ce-b2)) share one flat L2 subnet (`10.10.0.0/24` and `10.20.0.0/24`) with **zero SP Layer 3 IRB or VPRN** yet.
+This lab builds on **Lab 3** (dual-headend Active/Active multihoming) and upgrades **Lab 4**'s point-to-point SR-MPLS + EVPN-VPWS circuits into multipoint **Pure Layer 2 EVPN-MPLS E-LAN (`vpls`)** services across the 13-node end-to-end **IS-IS Level-2 + SR-ISIS** fabric. Each customer's dual-homed colocated router ([custA-colo](node:custA-colo) / [custB-colo](node:custB-colo)) and both remote CEs ([ce-a1](node:ce-a1)/[ce-a2](node:ce-a2) and [ce-b1](node:ce-b1)/[ce-b2](node:ce-b2)) share one flat L2 subnet (`10.10.0.0/24` and `10.20.0.0/24`) with **zero SP Layer 3 IRB or VPRN** yet.
 
 > **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab TopoViewer toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `sudo containerlab deploy -t lab05-evpn-elan.clab.yml` from `labs/lab05-evpn-elan` (inspect management IPs with `sudo containerlab inspect -t lab05-evpn-elan.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in TopoViewer or run `sudo containerlab destroy -t lab05-evpn-elan.clab.yml --cleanup`.
 >
@@ -13,9 +13,18 @@ This lab upgrades Lab 4's point-to-point EVPN-VPWS circuits into multipoint **Pu
 
 ## 1. Lab scope & overview
 
-In Lab 4, each remote CE reached its colocated router over its own point-to-point **EVPN-VPWS (`epipe`)** circuit — so site-to-site traffic between branches had to hairpin through the colo router.
+In **Lab 3**, you built dual-headend Active/Active multihoming at the colo site (`sr1a`/`sr1b`), and in **Lab 4** you extended SR-MPLS and point-to-point **EVPN-VPWS (`epipe`)** with ECMP aliasing to the remote access PEs. Because an E-Line (`epipe`) works like a private two-ended wire, branch-to-branch traffic (`ce-b1` <-> `ce-b2`) still had to hairpin through the colo hub.
 
-In Lab 5, multipoint **EVPN-MPLS E-LAN (`vpls`)** lets remote Access PEs learn MAC addresses dynamically over BGP EVPN (**Type-2 MAC/IP Advertisement** routes) and flood ARP/BUM traffic via Ingress Replication (**Type-3 IMET** routes) across SR-ISIS tunnels. Remote sites talk directly PE-to-PE (`ixr-b1 <-> ixr-b2`) while colocated hubs stay dual-homed All-Active across [sr1a](node:sr1a) and [sr1b](node:sr1b).
+In **Lab 5**, multipoint **EVPN-MPLS E-LAN (`vpls`)** turns the four customer PEs into one distributed virtual Ethernet switch sharing a single `/24` subnet, so any site can talk directly to any other site without hub hairpinning.
+
+### Key concepts in this lab
+
+- **E-Line (`epipe`, Lab 4) vs. E-LAN (`vpls`, Lab 5)**: An E-Line connects exactly two ports like a point-to-point cable. An E-LAN behaves like a virtual Layer 2 switch spanning the whole MPLS fabric—remote sites (`ixr-b1` <-> `ixr-b2`) forward directly PE-to-PE while the colo hub stays dual-homed Active/Active on [sr1a](node:sr1a) and [sr1b](node:sr1b).
+- **EVPN Type-2 (MAC/IP) routes**: Instead of blindly flooding unknown unicast frames across the fabric to find hosts, each PE learns local MAC addresses on its customer SAP and advertises them into BGP as **Type-2 routes**. Remote PEs install those MACs directly in their forwarding table (FDB) so unicast frames go straight to the right PE over SR-ISIS.
+- **EVPN Type-3 (IMET) routes**: Broadcast, Unknown unicast, and Multicast (**BUM**) traffic—like ARP requests—still has to reach every PE in the broadcast domain. Each PE advertises a **Type-3 Inclusive Multicast Ethernet Tag (IMET)** route so peers automatically discover who belongs to `VPLS-200` and replicate BUM frames cleanly (Ingress Replication).
+- **DF election & Split-Horizon**: Because [custB-colo](node:custB-colo) connects Active/Active to both [sr1a](node:sr1a) and [sr1b](node:sr1b) over one LACP `bond0`:
+  - **Designated Forwarder (DF) election** picks exactly **one** headend PE (`sr1a` *or* `sr1b`) to flood BUM traffic onto `bond0`, preventing duplicate broadcasts.
+  - **Split-Horizon (`ingress-replication-bum-label true`)** tags flooded BUM frames with an ESI label so if [custB-colo](node:custB-colo) sends a broadcast to [sr1a](node:sr1a), [sr1b](node:sr1b) recognizes its own ESI label and never loops that frame back down `lag-2`.
 
 ---
 
@@ -233,7 +242,7 @@ exit all
 
 ### 3. Verify direct site-to-site switching (ce-b1 <-> ce-b2)
 
-Even before [sr1a](node:sr1a) and [sr1b](node:sr1b) join `VPLS-200`, [ce-b1](node:ce-b1) and [ce-b2](node:ce-b2) can now communicate directly PE-to-PE across SR-ISIS! Test from [ce-b1](node:ce-b1):
+Even before [sr1a](node:sr1a) and [sr1b](node:sr1b) join `VPLS-200`, [ce-b1](node:ce-b1) and [ce-b2](node:ce-b2) can already talk directly PE-to-PE across SR-ISIS! Here is why: **Type-3 IMET** routes let `ixr-b1` and `ixr-b2` discover each other to deliver the initial ARP broadcast, and once each PE sees its local CE's MAC, BGP **Type-2 MAC/IP** routes advertise it across the fabric so unicast traffic switches straight over SR-ISIS without flooding. Test from [ce-b1](node:ce-b1):
 
 ```sh exec=ce-b1
 ping -c 3 10.20.0.12 && ping -c 3 -I 10.20.11.1 10.20.12.1
@@ -250,7 +259,7 @@ show service id 10200 fdb detail
 
 ## 6. Configure VPLS-200 on Headend PE sr1a
 
-Now bring [custB-colo](node:custB-colo) into `VPLS-200` starting on [sr1a](node:sr1a). Because `sap lag-2` is associated with All-Active `ESI-CUSTB-COLO`, enable `ingress-replication-bum-label true` so [sr1a](node:sr1a) allocates a separate BUM/ESI split-horizon MPLS label for Ingress Replication.
+Now bring [custB-colo](node:custB-colo) into `VPLS-200` starting on [sr1a](node:sr1a). Because `sap lag-2` belongs to dual-homed Active/Active `ESI-CUSTB-COLO`, enable `ingress-replication-bum-label true`: when [custB-colo](node:custB-colo) sends a broadcast (like an ARP) up its LACP link to [sr1a](node:sr1a), [sr1a](node:sr1a) replicates it to peer PEs (including [sr1b](node:sr1b)) carrying an **ESI Split-Horizon MPLS label**. That label tells [sr1b](node:sr1b) "this frame originated on our shared `bond0`—do not send it back down `lag-2`," preventing a Layer 2 broadcast loop.
 
 ---
 
@@ -296,7 +305,7 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO" evi 200
 
 ## 7. Configure VPLS-200 on Headend PE sr1b
 
-Complete dual-homed All-Active EVPN multihoming for Customer B by adding `VPLS-200` on [sr1b](node:sr1b) (RD `65000:2012`, `sap lag-2`). Once committed, [sr1a](node:sr1a) and [sr1b](node:sr1b) automatically run EVPN Designated Forwarder (DF) election for `evi 200` and advertise Type-1 AD-per-EVI aliasing routes to [ixr-b1](node:ixr-b1) and [ixr-b2](node:ixr-b2).
+Complete dual-homed All-Active EVPN multihoming for Customer B by adding `VPLS-200` on [sr1b](node:sr1b) (RD `65000:2012`, `sap lag-2`). Once committed, [sr1a](node:sr1a) and [sr1b](node:sr1b) automatically run **Designated Forwarder (DF) election** for `evi 200` so only **one** headend PE floods BUM traffic down `lag-2` onto `bond0` (preventing duplicate ARP/broadcasts on [custB-colo](node:custB-colo)), while both PEs advertise Type-1 AD-per-EVI aliasing routes so [ixr-b1](node:ixr-b1) and [ixr-b2](node:ixr-b2) can load-balance unicast across both headends.
 
 ---
 

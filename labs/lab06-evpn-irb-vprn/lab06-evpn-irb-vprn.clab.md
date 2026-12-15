@@ -17,6 +17,15 @@ All four remote Nokia 7250 IXR-e2n access PEs ([ixr-a1](node:ixr-a1), [ixr-a2](n
 
 Every customer router now carries only a single default route (`0.0.0.0/0`) pointing to its tenant's Anycast IRB gateway (`10.10.0.1` for Customer A, `10.20.0.1` for Customer B). Remote access PEs never need L3 VRFs — they simply switch frames destined to the Anycast IRB MAC across EVPN-MPLS to the closest Headend PE.
 
+### Key concepts in this lab
+
+- **What `routed-vpls` + IRB actually does**: In Lab 5, `VPLS-200` was a pure Layer 2 virtual switch. Enabling `routed-vpls` and binding an **IRB (Integrated Routing and Bridging)** interface inside `VPRN-200` connects that Layer 2 EVPN switch directly to a Layer 3 customer router internally inside SR OS—just like a virtual SVI/RVI on a Layer 3 switch.
+- **Distributed Anycast Gateway (`anycast-mac`)**: Both [sr1a](node:sr1a) and [sr1b](node:sr1b) share the **exact same gateway IP (`10.20.0.1/24`)** AND the **exact same virtual MAC (`00:00:5e:00:02:01`)**. Remote access PEs automatically forward to whichever headend is closest by IGP metric, and if [sr1a](node:sr1a) fails, [sr1b](node:sr1b) already owns the identical IP and MAC—so customer hosts keep routing without ever needing to re-ARP.
+- **`EvL[I]` ARP/ND synchronization**: Because [custB-colo](node:custB-colo) connects Active/Active to both [sr1a](node:sr1a) and [sr1b](node:sr1b) via LACP `bond0` (from Lab 3), an ARP reply may land on [sr1a](node:sr1a) while the next packet hashes to [sr1b](node:sr1b). Enabling `evpn-local-es` ARP sync (`EvL[I]` in `show router 200 arp`) shares ARP entries between both PEs over **EVPN Type-2 MAC+IP routes**, so [sr1b](node:sr1b) already knows the host's MAC immediately.
+- **VPRN & MP-BGP `vpn-ipv4` (RD vs. RT in plain English)**: A **VPRN** gives each customer an isolated Layer 3 routing table (VRF). When PEs advertise routes in MP-BGP `vpn-ipv4`:
+  - **Route Distinguisher (RD)** (`65000:20011` on `sr1a`, `65000:20012` on `sr1b`) makes overlapping customer prefixes unique inside BGP so two tenants using the same private IPs never collide.
+  - **Route Target (RT)** (`target:65000:100` vs. `target:65000:200`) controls which customer VRFs import/export which routes—keeping Customer A and Customer B strictly isolated.
+
 ---
 
 ### What is pre-configured vs. what you will build
@@ -183,11 +192,11 @@ From a host terminal in `labs/lab06-evpn-irb-vprn`, run:
 
 ## 5. Enable routed-vpls & build VPRN-200 on sr1a
 
-Open an SSH session to [sr1a](node:sr1a) (`admin` / `admin`). You will upgrade `VPLS-200` to `routed-vpls` and build `VPRN-200` with:
+Open an SSH session to [sr1a](node:sr1a) (`admin` / `admin`). You will mark `VPLS-200` as `routed-vpls`—connecting the Layer 2 EVPN virtual switch internally to a Layer 3 VPRN router (like a virtual SVI/RVI)—and build `VPRN-200` with:
 
-1. **MP-BGP VPN-IPv4 (`bgp-ipvpn mpls`)**: Unique RD `65000:20011`, tenant RT `target:65000:200`, and `auto-bind-tunnel` filtered to `sr-isis`.
+1. **MP-BGP VPN-IPv4 (`bgp-ipvpn mpls`)**: Unique **Route Distinguisher** `65000:20011` (keeps `sr1a`'s BGP prefixes unique even if tenants overlap), tenant **Route Target** `target:65000:200` (controls which VRFs import/export Customer B routes, keeping Customer A isolated), and `auto-bind-tunnel` filtered to `sr-isis`.
 
-2. **Distributed Anycast IRB (`irb-custB`)**: IP `10.20.0.1/24`, Anycast MAC `00:00:5e:00:02:01`, bound to `vpls "VPLS-200"` with `evpn arp evpn-local-es` for `EvL[I]` ARP synchronization across `ESI-CUSTB-COLO`.
+2. **Distributed Anycast IRB (`irb-custB`)**: Shared gateway IP `10.20.0.1/24` and virtual Anycast MAC `00:00:5e:00:02:01`, bound to `vpls "VPLS-200"` with `evpn arp evpn-local-es` so `sr1a` and `sr1b` synchronize dual-homed LACP ARP entries (`EvL[I]`) via EVPN Type-2 MAC+IP routes.
 
 3. **VPRN Loopback (`lo-vprn200`) & Static Site Routes**: Loopback `10.20.254.1/32` (exported via MP-BGP `vpn-ipv4` to [sr1b](node:sr1b)) and static routes for Customer B's three site loopbacks (`10.20.10.1/32`, `10.20.11.1/32`, `10.20.12.1/32`).
 
@@ -249,7 +258,7 @@ show router 200 route-table
 
 Now configure the redundant Headend PE [sr1b](node:sr1b) (`admin` / `admin`) so Customer B has active-active Anycast IRB redundancy, `EvL[I]` ARP sync, and MP-BGP `vpn-ipv4` route exchange with [sr1a](node:sr1a).
 
-Notice what stays identical (`10.20.0.1/24`, `mac 00:00:5e:00:02:01`, `target:65000:200`) versus what is unique per PE (`RD 65000:20012` and `lo-vprn200` `10.20.254.2/32`).
+Notice what stays identical (`10.20.0.1/24` and `mac 00:00:5e:00:02:01` so hosts never need to re-ARP during a PE failover, plus `target:65000:200` so both PEs share Customer B's VPRN routes) versus what is unique per PE (`RD 65000:20012` so BGP tracks each PE's advertisements separately, and `lo-vprn200` `10.20.254.2/32`).
 
 ---
 
@@ -339,7 +348,7 @@ Send traffic from [custB-colo](node:custB-colo) across its dual-homed 802.3ad LA
 ping -c 3 -W 2 -I 10.20.10.1 10.20.11.1 && ping -c 3 -W 2 -I 10.20.10.1 10.20.254.1 && ping -c 3 -W 2 -I 10.20.10.1 10.20.254.2
 ```
 
-Now inspect `show router 200 arp` on both [sr1a](node:sr1a) and [sr1b](node:sr1b):
+Now inspect `show router 200 arp` on both [sr1a](node:sr1a) and [sr1b](node:sr1b). Because LACP can hash [custB-colo](node:custB-colo)'s ARP reply to one PE while the next packet hashes to the other, `EvL[I]` (EVPN Type-2 MAC+IP sync) ensures both headends already hold `10.20.0.10`'s MAC address:
 
 ```text
 show router 200 arp
@@ -377,7 +386,7 @@ From a host terminal in `labs/lab06-evpn-irb-vprn`, run:
 
 ## 8. Test Anycast IRB PE failover & recovery
 
-Because [sr1a](node:sr1a) and [sr1b](node:sr1b) both originate the same Anycast IRB IP (`10.20.0.1/24`) and MAC (`00:00:5e:00:02:01`), remote access PE [ixr-b1](node:ixr-b1) automatically shifts its forwarding entry from [sr1a](node:sr1a) to [sr1b](node:sr1b) if `VPRN-200` fails on [sr1a](node:sr1a).
+Because [sr1a](node:sr1a) and [sr1b](node:sr1b) share the **exact same Anycast IRB IP (`10.20.0.1/24`) and virtual MAC (`00:00:5e:00:02:01`)**, customer hosts never have to re-ARP or wait for gateway timers if [sr1a](node:sr1a) goes down—remote access PE [ixr-b1](node:ixr-b1) simply withdraws [sr1a](node:sr1a)'s EVPN Type-2 MAC route and forwards the same destination MAC straight to [sr1b](node:sr1b).
 
 ---
 

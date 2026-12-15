@@ -3560,7 +3560,7 @@ sudo containerlab deploy -t lab01-vpws-basic.clab.yml
                     <h2 class="substep-title">2. Run completion verification when you finish</h2>
                   </label>
                   <p class="substep-prose">
-                    Run <code>./scripts/verify.sh</code> (optional shortcut: <code>make verify</code>) after provisioning Customer B. It checks SR OS port and service states, end-to-end pings, customer isolation, and wire-level VLAN tags automatically.
+                    Run <code>./scripts/verify.sh</code> (optional shortcut: <code>make verify</code>) after provisioning Customer B. It checks SR OS port and service states, end-to-end pings, customer isolation, and wire-level VLAN tags automatically. On <strong>Labs 3–7</strong>, you can also run <code>./scripts/verify.sh --failover</code> (or <code>make verify-failover</code>) to test live PE, link, or firewall failover and recovery.
                   </p>
                 </li>
               </ul>
@@ -3997,7 +3997,7 @@ sudo containerlab deploy -t lab01-vpws-basic.clab.yml</code></pre>
                     <h2 class="substep-title">2. Launch Lab 1 to build your first SR OS Epipes</h2>
                   </label>
                   <p class="substep-prose">
-                    Start with <strong>Lab 1</strong> to learn Nokia SR OS breakout ports and Layer 2 VPWS (<code>epipe</code>) VLAN translation, then progress through all <strong>7 labs</strong>—QinQ double-tagging, SR-MPLS &amp; EVPN-VPWS, All-Active ESI multihoming, multipoint EVPN-MPLS E-LAN, EVPN-IRB with multi-tenant VPRNs, and the Managed Internet Gateway &amp; Stateful Firewall (<code>VPRN-999</code>). Every lab uses the same <strong>Customer A (live reference) / Customer B (hands-on build)</strong> model.
+                    Start with <strong>Lab 1</strong> to learn Nokia SR OS breakout ports and Layer 2 VPWS (<code>epipe</code>) VLAN translation, then progress through all <strong>7 labs</strong>—QinQ double-tagging, dual-headend Active/Active multihoming (with L2-only remote PEs), SR-MPLS &amp; EVPN-VPWS with ECMP aliasing, multipoint EVPN-MPLS E-LAN, EVPN-IRB with multi-tenant VPRNs, and the Managed Internet Gateway &amp; Stateful Firewall (<code>VPRN-999</code>). Every lab uses the same <strong>Customer A (live reference) / Customer B (hands-on build)</strong> model.
                   </p>
                 </li>
               </ul>
@@ -4084,8 +4084,8 @@ sudo containerlab deploy -t lab01-vpws-basic.clab.yml</code></pre>
                     <path d="M210 338 H234 M229 333 L234 338 L229 343" class="u-line"/>
 
                     <rect x="234" y="316" width="172" height="44" rx="6" class="u-fixed-solid"/>
-                    <text x="246" y="335" class="t-sans u-text" font-size="11" font-weight="700">Labs 3–5 · SR-MPLS EVPN</text>
-                    <text x="246" y="350" class="t-sans u-muted" font-size="9.5">VPWS, ESI MH &amp; E-LAN</text>
+                    <text x="246" y="335" class="t-sans u-text" font-size="11" font-weight="700">Labs 3–5 · EVPN &amp; MPLS</text>
+                    <text x="246" y="350" class="t-sans u-muted" font-size="9.5">Headend MH, VPWS &amp; E-LAN</text>
 
                     <path d="M406 338 H430 M425 333 L430 338 L425 343" class="u-line"/>
 
@@ -4150,39 +4150,39 @@ sudo containerlab deploy -t lab01-vpws-basic.clab.yml</code></pre>
               </li>
               <li class="lab-launch-item">
                 <div class="lab-launch-info">
-                  <h3 class="lab-launch-title">Lab 3 — SR-MPLS Underlay &amp; Basic EVPN-VPWS</h3>
-                  <p class="lab-launch-desc">IS-IS + Segment Routing Node-SIDs, MP-BGP EVPN Route Reflectors, and single-homed RFC 8214 EVPN-VPWS.</p>
-                  <p class="lab-launch-meta"><code>labs/lab03-sr-mpls-evpn-vpws</code> · 13 nodes · ~12–15 GiB RAM</p>
+                  <h3 class="lab-launch-title">Lab 3 — Dual-Headend Active/Active Multihoming (L2-Only Remote PEs)</h3>
+                  <p class="lab-launch-desc">Adds <code>sr1b</code>, All-Active LACP ESIs on <code>agg1</code> + colo <code>bond0</code>, 2-node <code>sr1a &harr; sr1b</code> EVPN-MPLS hairpin failover, and pure-L2 remote IXRs.</p>
+                  <p class="lab-launch-meta"><code>labs/lab03-headend-evpn-mh</code> · 13 nodes · ~12–15 GiB RAM · <code>--failover</code></p>
                 </div>
                 <div class="lab-launch-actions">
                   <span class="lab-launch-links">
-                    <a href="./labs/lab03-sr-mpls-evpn-vpws/README.md">README</a>
+                    <a href="./labs/lab03-headend-evpn-mh/README.md">README</a>
                     <span aria-hidden="true">&middot;</span>
-                    <a href="./labs/lab03-sr-mpls-evpn-vpws/lab03-sr-mpls-evpn-vpws.clab.md">.clab.md</a>
+                    <a href="./labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.md">.clab.md</a>
                   </span>
-                  <a class="nav-btn-secondary" href="./labs/lab03-sr-mpls-evpn-vpws/guide.html">Open Lab 3 guide &rarr;</a>
+                  <a class="nav-btn-secondary" href="./labs/lab03-headend-evpn-mh/guide.html">Open Lab 3 guide &rarr;</a>
                 </div>
               </li>
               <li class="lab-launch-item">
                 <div class="lab-launch-info">
-                  <h3 class="lab-launch-title">Lab 4 — EVPN Multihoming (All-Active ESI, LACP &amp; Aliasing)</h3>
-                  <p class="lab-launch-desc">802.3ad dual-homed colo, EVPN Type-1/Type-4 routes, ECMP aliasing, <code>CORE-EVPN</code> oper-group, and live PE failover.</p>
-                  <p class="lab-launch-meta"><code>labs/lab04-evpn-multihoming</code> · 13 nodes · ~12–15 GiB RAM</p>
+                  <h3 class="lab-launch-title">Lab 4 — Extending SR-MPLS &amp; EVPN-VPWS to Remote PEs (with ECMP Aliasing)</h3>
+                  <p class="lab-launch-desc">Extends IS-IS, SR-ISIS Node-SIDs, iBGP EVPN Route Reflectors, and RFC 8214 EVPN-VPWS with <code>ecmp 2</code> aliasing out to <code>ixr-a1..b2</code>.</p>
+                  <p class="lab-launch-meta"><code>labs/lab04-sr-mpls-remote-pe</code> · 13 nodes · ~12–15 GiB RAM · <code>--failover</code></p>
                 </div>
                 <div class="lab-launch-actions">
                   <span class="lab-launch-links">
-                    <a href="./labs/lab04-evpn-multihoming/README.md">README</a>
+                    <a href="./labs/lab04-sr-mpls-remote-pe/README.md">README</a>
                     <span aria-hidden="true">&middot;</span>
-                    <a href="./labs/lab04-evpn-multihoming/lab04-evpn-multihoming.clab.md">.clab.md</a>
+                    <a href="./labs/lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.clab.md">.clab.md</a>
                   </span>
-                  <a class="nav-btn-secondary" href="./labs/lab04-evpn-multihoming/guide.html">Open Lab 4 guide &rarr;</a>
+                  <a class="nav-btn-secondary" href="./labs/lab04-sr-mpls-remote-pe/guide.html">Open Lab 4 guide &rarr;</a>
                 </div>
               </li>
               <li class="lab-launch-item">
                 <div class="lab-launch-info">
                   <h3 class="lab-launch-title">Lab 5 — EVPN-MPLS E-LAN (Multipoint <code>vpls</code>)</h3>
                   <p class="lab-launch-desc">Type-2 MAC learning, Type-3 IMET BUM flooding, Designated Forwarder election, and flat <code>/24</code> site-to-site L2 switching.</p>
-                  <p class="lab-launch-meta"><code>labs/lab05-evpn-elan</code> · 13 nodes · ~12–15 GiB RAM</p>
+                  <p class="lab-launch-meta"><code>labs/lab05-evpn-elan</code> · 13 nodes · ~12–15 GiB RAM · <code>--failover</code></p>
                 </div>
                 <div class="lab-launch-actions">
                   <span class="lab-launch-links">
@@ -4197,7 +4197,7 @@ sudo containerlab deploy -t lab01-vpws-basic.clab.yml</code></pre>
                 <div class="lab-launch-info">
                   <h3 class="lab-launch-title">Lab 6 — EVPN-IRB &amp; Multi-Tenant Customer VPRNs</h3>
                   <p class="lab-launch-desc"><code>routed-vpls</code>, distributed Anycast IRB gateways with <code>EvL[I]</code> ARP sync, and MP-BGP <code>vpn-ipv4</code> L3VPNs (<code>VPRN-100</code> &amp; <code>VPRN-200</code>).</p>
-                  <p class="lab-launch-meta"><code>labs/lab06-evpn-irb-vprn</code> · 13 nodes · ~12–15 GiB RAM</p>
+                  <p class="lab-launch-meta"><code>labs/lab06-evpn-irb-vprn</code> · 13 nodes · ~12–15 GiB RAM · <code>--failover</code></p>
                 </div>
                 <div class="lab-launch-actions">
                   <span class="lab-launch-links">
@@ -4212,7 +4212,7 @@ sudo containerlab deploy -t lab01-vpws-basic.clab.yml</code></pre>
                 <div class="lab-launch-info">
                   <h3 class="lab-launch-title">Lab 7 — Managed Internet Gateway &amp; Stateful Firewall (<code>VPRN-999</code>)</h3>
                   <p class="lab-launch-desc">Dedicated Internet <code>VPRN-999</code>, eBGP to <code>isp1</code>, stateful <code>nftables</code> SNAT firewall <code>fw1</code> (<code>ghcr.io/nicolaka/netshoot:v0.17</code>, zero build), and <code>cpe-check</code> failover.</p>
-                  <p class="lab-launch-meta"><code>labs/lab07-internet-gw-fw</code> · 15 nodes · ~12–15 GiB RAM</p>
+                  <p class="lab-launch-meta"><code>labs/lab07-internet-gw-fw</code> · 15 nodes · ~12–15 GiB RAM · <code>--failover</code></p>
                 </div>
                 <div class="lab-launch-actions">
                   <span class="lab-launch-links">
@@ -4440,8 +4440,8 @@ sudo containerlab deploy -t lab01-vpws-basic.clab.yml</code></pre>
                     <td>Confirm Customer A works &amp; Customer B is clean (or <code>make verify-baseline</code>)</td>
                   </tr>
                   <tr>
-                    <td><code>./scripts/verify.sh</code></td>
-                    <td>Run full automated verification when finished (or <code>make verify</code>)</td>
+                    <td><code>./scripts/verify.sh</code><br><code>./scripts/verify.sh --failover</code></td>
+                    <td>Run full automated verification (plus live failover checks on Labs 3–7)</td>
                   </tr>
                   <tr>
                     <td><code>Redeploy (cleanup)</code></td>

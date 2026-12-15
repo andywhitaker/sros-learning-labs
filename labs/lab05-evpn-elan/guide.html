@@ -2132,18 +2132,34 @@
             </div>
           </div>
           <p class="step-intro">
-            This lab upgrades Lab 4's point-to-point EVPN-VPWS wires into multipoint Pure Layer 2 EVPN-MPLS E-LAN (<code>vpls</code>) services across an end-to-end IS-IS Level-2 and SR-ISIS fabric. Each customer's dual-homed colocated hub and remote branch CEs share one flat Layer 2 subnet with zero SP Layer 3 IRB or VPRN yet.
+            Building on <strong>Lab 3</strong> (dual-headend Active/Active multihoming) and upgrading <strong>Lab 4</strong>'s point-to-point SR-MPLS + EVPN-VPWS wires, this lab introduces multipoint Pure Layer 2 EVPN-MPLS E-LAN (<code>vpls</code>) over an end-to-end IS-IS Level-2 and SR-ISIS fabric. Each customer's dual-homed colocated hub and remote branch CEs share one flat Layer 2 subnet with zero SP Layer 3 IRB or VPRN yet.
           </p>
           <hr class="rule-full">
 
           <div class="overview-split">
             <div class="overview-prose">
               <p>
-                In Lab 4, remote sites talked to their colocated router over dedicated point-to-point <code>epipe</code> circuits, forcing site-to-site traffic to hairpin through the colo hub. In Lab 5, EVPN-MPLS <code>vpls</code> learns MAC addresses across the fabric via BGP EVPN Type-2 routes and handles ARP/BUM flooding via Type-3 IMET Ingress Replication.
+                In <strong>Lab 4</strong>, extending SR-MPLS and EVPN-VPWS (<code>epipe</code>) with ECMP aliasing gave each remote site a private point-to-point wire to its colocated hub—so branch-to-branch traffic had to hairpin through the hub. In <strong>Lab 5</strong>, EVPN-MPLS E-LAN (<code>vpls</code>) behaves like one distributed virtual switch spanning all four PEs on a single <code>/24</code> subnet.
               </p>
               <p>
-                Remote branches now switch directly PE-to-PE over SR-ISIS tunnels (<code>ixr-b1</code> &harr; <code>ixr-b2</code>), while <code>custA-colo</code> and <code>custB-colo</code> remain dual-homed All-Active across <code>sr1a</code> and <code>sr1b</code> via 802.3ad LACP Ethernet Segments.
+                Remote branches now switch directly PE-to-PE over SR-ISIS tunnels (<code>ixr-b1</code> &harr; <code>ixr-b2</code>), while <code>custA-colo</code> and <code>custB-colo</code> remain dual-homed Active/Active across <code>sr1a</code> and <code>sr1b</code> via the 802.3ad LACP Ethernet Segments built in Lab 3.
               </p>
+
+              <h2>Key concepts in Lab 5</h2>
+              <ul class="prose-list">
+                <li>
+                  <strong>E-Line (<code>epipe</code>, Lab 4) vs. E-LAN (<code>vpls</code>, Lab 5):</strong> An E-Line is a point-to-point virtual cable between two endpoints. An E-LAN is a multipoint virtual Ethernet switch where any site on the shared <code>/24</code> talks directly to any other site without hub hairpinning.
+                </li>
+                <li>
+                  <strong>EVPN Type-2 (MAC/IP) routes:</strong> Instead of blindly flooding unknown unicast across the network to locate hosts, each PE learns local MACs on its customer port and advertises them in BGP as Type-2 routes—so peer PEs forward unicast straight to the right PE over SR-ISIS.
+                </li>
+                <li>
+                  <strong>EVPN Type-3 (IMET) routes:</strong> Ethernet still relies on Broadcast, Unknown unicast, and Multicast (<strong>BUM</strong>) frames—especially ARP. Each PE advertises a Type-3 IMET route so peers automatically discover everyone in the broadcast domain and replicate BUM traffic cleanly (Ingress Replication).
+                </li>
+                <li>
+                  <strong>DF election &amp; Split-Horizon:</strong> On a dual-homed Active/Active LACP <code>bond0</code>, <code>sr1a</code> and <code>sr1b</code> elect exactly <strong>one Designated Forwarder (DF)</strong> to flood BUM frames down to the customer (preventing duplicate broadcasts), while an <strong>ESI Split-Horizon label</strong> stops broadcasts originated by <code>custB-colo</code> from looping back down the peer PE's link.
+                </li>
+              </ul>
 
               <div class="callout-note">
                 <strong>Launching &amp; stopping this lab:</strong> Open <code>lab05-evpn-elan.clab.yml</code> in VS Code and click the <strong>&#9654; Play (Deploy)</strong> button on the Containerlab TopoViewer toolbar (see <a href="../../getting-started.html">Getting Started</a>), or run <code>sudo containerlab deploy -t lab05-evpn-elan.clab.yml</code> from <code>labs/lab05-evpn-elan</code> (inspect management IPs with <code>sudo containerlab inspect -t lab05-evpn-elan.clab.yml</code>). When finished, click <strong>&#9632; Stop / Destroy (with cleanup)</strong> in TopoViewer or run <code>sudo containerlab destroy -t lab05-evpn-elan.clab.yml --cleanup</code>.
@@ -3120,6 +3136,9 @@ exit all</code></pre>
               <p class="substep-prose">
                 Even before <code>sr1a</code> and <code>sr1b</code> join <code>VPLS-200</code>, <code>ce-b1</code> and <code>ce-b2</code> can now reach each other directly over SR-ISIS! Ping from <code>ce-b1</code> and inspect <code>VPLS-200</code> FDB on <code>ixr-b1</code>:
               </p>
+              <div class="callout-note">
+                <strong>Type-3 IMET + Type-2 MAC in action:</strong> First, <strong>Type-3 IMET</strong> routes let <code>ixr-b1</code> and <code>ixr-b2</code> discover each other so ARP broadcasts are replicated cleanly between them. Once each PE learns its local CE's MAC, BGP <strong>Type-2 (MAC/IP)</strong> routes advertise it across the fabric—eliminating blind unknown-unicast flooding.
+              </div>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>0% packet loss</code> between <code>ce-b1</code> and <code>ce-b2</code> without hairpinning through <code>custB-colo</code>, and <code>ixr-b1</code> shows <code>ce-b2</code>'s MAC learned via <code>evpn-mpls</code> from <code>10.255.0.42</code>.
               </div>
@@ -3198,7 +3217,7 @@ show service id 10200 fdb detail</code></pre>
                 SSH into <code>sr1a</code> (<code>admin</code> / <code>admin</code>) and commit <code>VPLS-200</code> with RD <code>65000:2011</code> and <code>sap lag-2</code>:
               </p>
               <div class="callout-note">
-                <strong>Why <code>ingress-replication-bum-label true</code> matters:</strong> On a multi-homed All-Active ESI, separating the unicast EVPN label from the BUM/Ingress-Replication label lets the peer PE identify frames originated on its own ESI and enforce split-horizon loop prevention.
+                <strong>Split-Horizon &amp; <code>ingress-replication-bum-label true</code>:</strong> When dual-homed <code>custB-colo</code> sends a broadcast (like an ARP request) up one LACP link to <code>sr1a</code>, <code>sr1a</code> floods it to all peer PEs—including <code>sr1b</code>. Enabling <code>ingress-replication-bum-label true</code> attaches an <strong>ESI Split-Horizon label</strong> so <code>sr1b</code> recognizes the frame came from its own local <code>ESI-CUSTB-COLO</code> and blocks it from looping back down <code>lag-2</code> onto <code>bond0</code>.
               </div>
             </div>
             <div class="substep-right">
@@ -3356,6 +3375,9 @@ exit all</code></pre>
               <p class="substep-prose">
                 Inspect DF election on <code>ESI-CUSTB-COLO</code> for EVI <code>200</code> and verify all four <code>VPLS-200</code> PEs (<code>10.255.0.11</code>, <code>.12</code>, <code>.41</code>, <code>.42</code>) appear in EVPN Type-3 IMET routes:
               </p>
+              <div class="callout-note">
+                <strong>Why DF (Designated Forwarder) election matters:</strong> When a remote PE floods an ARP/BUM frame to both <code>sr1a</code> and <code>sr1b</code>, only the single elected <strong>DF</strong> for EVI <code>200</code> forwards it down <code>lag-2</code> onto <code>bond0</code>. The Non-DF drops its BUM copy so <code>custB-colo</code> never receives duplicate broadcasts. (Unicast frames still load-balance Active/Active across both PEs!)
+              </div>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> Exactly one of <code>sr1a</code> or <code>sr1b</code> is elected Designated Forwarder (DF) for EVI <code>200</code> while its peer is Non-DF, and Type-3 IMET routes cover all four Customer B PEs.
               </div>

@@ -1,6 +1,6 @@
 # Lab 5 — Pure L2 EVPN-MPLS E-LAN (`vpls`) with All-Active Colo Multihoming
 
-A 13-node Nokia Containerlab topology upgrading Lab 4's point-to-point EVPN-VPWS circuits into multipoint **Pure Layer 2 EVPN-MPLS E-LAN (`VPLS-100` & `VPLS-200`)** over an end-to-end **IS-IS Level-2 + SR-ISIS** fabric. Each customer's dual-homed colocated router (`custA-colo`, `custB-colo`) and both remote CE sites (`ce-a1`/`ce-a2`, `ce-b1`/`ce-b2`) sit on **one flat L2 broadcast domain** (`10.10.0.0/24` and `10.20.0.0/24`), with **zero SP Layer 3 IRB or VPRN** yet.
+A 13-node Nokia Containerlab topology building on **Lab 3** (dual-headend Active/Active multihoming) and upgrading **Lab 4**'s point-to-point SR-MPLS + EVPN-VPWS circuits into multipoint **Pure Layer 2 EVPN-MPLS E-LAN (`VPLS-100` & `VPLS-200`)** over an end-to-end **IS-IS Level-2 + SR-ISIS** fabric. Each customer's dual-homed colocated router (`custA-colo`, `custB-colo`) and both remote CE sites (`ce-a1`/`ce-a2`, `ce-b1`/`ce-b2`) now sit on **one flat L2 broadcast domain** (`10.10.0.0/24` and `10.20.0.0/24`), with **zero SP Layer 3 IRB or VPRN** yet.
 
 **Hands-on design**: The entire SR-ISIS underlay, iBGP EVPN Route Reflection (`sr1a`, `sr1b`), `agg1`, `oper-group "CORE-EVPN"`, dual-homed All-Active LACP ESIs (`ESI-CUSTA-COLO` & `ESI-CUSTB-COLO`), all FRR customer routers, and **Customer A's `VPLS-100` (`evi 100`)** start pre-configured so Customer A works out of the box as a live reference. **Customer B's `VPLS-200` (`evi 200`)** starts unconfigured across `ixr-b1`, `ixr-b2`, `sr1a`, and `sr1b` so you can provision it step-by-step. Complete reference configs live in [`solutions/`](solutions/).
 
@@ -16,6 +16,15 @@ A 13-node Nokia Containerlab topology upgrading Lab 4's point-to-point EVPN-VPWS
 2. **Provision EVPN-MPLS `VPLS-200` Across 4 PEs**: Build `vpls "VPLS-200"` (`service-id 10200`, `evi 200`, RT `target:65000:200`) on `ixr-b1`, `ixr-b2`, `sr1a`, and `sr1b`, binding untagged remote access SAPs (`1/1/c2/1`) and the dual-homed All-Active colo LAG (`sap lag-2`).
 3. **Observe BUM Flooding, DF Election & Split-Horizon**: Inspect **EVPN Type-3 Inclusive Multicast Ethernet Tag (IMET)** routes for Ingress Replication, verify single **Designated Forwarder (DF)** election on `ESI-CUSTB-COLO` for `evi 200`, and understand why `ingress-replication-bum-label true` prevents broadcast loops on dual-homed ESIs.
 4. **Prove Tenant Isolation & Live All-Active ESI Failover**: Confirm Customer A (`10.10.0.0/24`) and Customer B (`10.20.0.0/24`) remain strictly isolated at Layer 2, then shut `sr1a`'s colo ports to watch Type-1 AD-per-ES mass-withdrawal and fast LACP failover keep traffic at 0% loss via `sr1b`.
+
+### Key Concepts in This Lab
+
+- **E-Line (`epipe`, Lab 4) vs. E-LAN (`vpls`, Lab 5)**: In Lab 4, we extended SR-MPLS and EVPN-VPWS (`epipe`) with ECMP aliasing to remote PEs—giving each branch a private point-to-point virtual wire to the colo hub, which meant branch-to-branch traffic had to hairpin through the hub. In Lab 5, **EVPN-MPLS E-LAN (`vpls`)** acts like a single distributed virtual switch across all four PEs so every site shares one `/24` subnet and talks directly PE-to-PE.
+- **EVPN Type-2 (MAC/IP) Routes**: Traditional Layer 2 bridges discover remote hosts by flooding unknown unicast frames across the whole network. With EVPN, each PE learns MAC addresses locally on its customer ports and advertises them into BGP as **Type-2 routes**—so peer PEs know exactly which remote PE owns each MAC and forward unicast straight over SR-ISIS.
+- **EVPN Type-3 (IMET) Routes**: Broadcast, Unknown unicast, and Multicast (**BUM**) traffic—especially ARP—still needs to reach every site in the VLAN. Each PE advertises a **Type-3 Inclusive Multicast Ethernet Tag (IMET)** route to announce its membership in the service, automatically building a clean Ingress Replication list for BUM frames.
+- **DF Election & Split-Horizon (Dual-Homed Multihoming)**: Because `custA-colo` and `custB-colo` connect Active/Active to both `sr1a` and `sr1b` over a shared LACP `bond0` (from Lab 3), two safeguards prevent duplicates and loops:
+  - **Designated Forwarder (DF) Election**: `sr1a` and `sr1b` elect exactly **one** PE (the DF) to forward BUM traffic down `lag-2` onto `bond0`; the Non-DF drops BUM copies headed to the ESI so the customer never sees duplicate broadcasts.
+  - **Split-Horizon (`ingress-replication-bum-label true`)**: When `custB-colo` sends a broadcast up one LACP link to `sr1a`, `sr1a` floods it to peer PEs (including `sr1b`) carrying an **ESI Split-Horizon label**. `sr1b` recognizes its own local ESI label and refuses to loop the frame back down `lag-2`.
 
 ---
 
@@ -189,11 +198,11 @@ commit
 exit all
 ```
 
-Notice that on `ce-b1`, direct site-to-site switching to `ce-b2` (`ping -c 3 10.20.0.12`) ALREADY works over SR-ISIS even before `sr1a` and `sr1b` join `VPLS-200`!
+Notice that on `ce-b1`, direct site-to-site switching to `ce-b2` (`ping -c 3 10.20.0.12`) ALREADY works over SR-ISIS even before `sr1a` and `sr1b` join `VPLS-200`! Both access PEs discovered each other via **Type-3 IMET** routes (handling the initial ARP broadcast) and then exchanged each CE's MAC address via **Type-2 MAC/IP** routes so unicast flows directly PE-to-PE.
 
 ### Step 4 — Configure `VPLS-200` on Headend PEs (`sr1a` & `sr1b`)
 
-On `sr1a` (`ssh admin@clab-lab05-evpn-elan-sr1a`), add `VPLS-200` with RD `65000:2011`, `ingress-replication-bum-label true` (required for All-Active ESI split-horizon BUM handling), and `sap lag-2`:
+On `sr1a` (`ssh admin@clab-lab05-evpn-elan-sr1a`), add `VPLS-200` with RD `65000:2011`, `ingress-replication-bum-label true`, and `sap lag-2`. Enabling `ingress-replication-bum-label true` allocates a dedicated **ESI Split-Horizon MPLS label** for flooded BUM traffic so that a broadcast originating from `custB-colo` to `sr1a` is recognized and blocked by `sr1b` instead of looping back down `bond0`:
 
 ```text
 configure global
@@ -243,7 +252,7 @@ exit all
 
 ### Step 5 — Verify EVPN Type-2 MAC, Type-3 IMET, DF Election, Isolation & Failover
 
-On `sr1a` and `sr1b`, inspect DF election on `ESI-CUSTB-COLO`, EVPN Type-2 MAC routes, Type-3 IMET routes, and the live `VPLS-200` FDB:
+On `sr1a` and `sr1b`, inspect **DF election** on `ESI-CUSTB-COLO` (confirming only one headend PE forwards BUM traffic onto `bond0`), **EVPN Type-3 IMET** routes (broadcast membership across all 4 PEs), **Type-2 MAC** routes (BGP-advertised MAC addresses), and the live `VPLS-200` FDB:
 
 ```text
 show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO" evi 200

@@ -2231,6 +2231,19 @@
                 For Internet breakout, tenant VPRNs on headend routers <code>sr1a</code> and <code>sr1b</code> hand traffic out 802.1Q firewall inside trunk <code>1/1/c5/1</code> (VLAN <code>1000</code> for Customer A, VLAN <code>2000</code> for Customer B) into <code>fw1</code>. The firewall blocks lateral cross-tenant traffic, performs stateful SNAT into <code>198.51.100.0/24</code>, and returns packets onto dedicated outside ports <code>1/1/c6/1</code> in <code>VPRN-999</code>.
               </p>
 
+              <h2>Key concepts in Lab 7</h2>
+              <ul class="prose-list">
+                <li>
+                  <strong>Why a separate <code>VPRN-999</code> Internet VRF exists:</strong> Keeping full Internet eBGP routes out of <code>router "Base"</code> protects the MPLS underlay/core from external BGP churn and attack surfaces, while keeping public Internet routes completely separate from private customer VPRNs (<code>VPRN-100</code>, <code>VPRN-200</code>).
+                </li>
+                <li>
+                  <strong>The Stateful Firewall SNAT Hairpin (3 steps):</strong> (1) Private traffic exits customer <code>VPRN-200</code> &rarr; enters <code>fw1</code> on VLAN <code>2000</code>; (2) <code>fw1</code> (<code>nftables</code>) blocks lateral tenant traffic, translates private <code>10.20.x.x</code> to public <code>198.51.100.20</code>, and tracks session state in <code>conntrack</code>; (3) translated packets return to <code>sr1a</code>/<code>sr1b</code> inside <code>VPRN-999</code> &rarr; leave to <code>isp1</code>.
+                </li>
+                <li>
+                  <strong>Why <code>cpe-check</code> matters:</strong> A normal static <code>0.0.0.0/0</code> route stays installed as long as the local router port is up—even if the firewall behind it is unreachable. <code>cpe-check</code> continuously pings the firewall next-hop and automatically withdraws the default route after 2 failed probes, shifting traffic cleanly to <code>sr1b</code>.
+                </li>
+              </ul>
+
               <div class="callout-note">
                 <strong>Launching &amp; connecting:</strong> Start this lab by clicking <strong>&#9654; Play (Deploy)</strong> on the VS Code Containerlab TopoViewer toolbar, or run <code>sudo containerlab deploy -t lab07-internet-gw-fw.clab.yml</code> (no custom Docker builds — <code>fw1</code> uses <code>ghcr.io/nicolaka/netshoot:v0.17</code>). When finished, click <strong>&#9632; Stop / Cleanup</strong> or run <code>sudo containerlab destroy -t lab07-internet-gw-fw.clab.yml --cleanup</code>. Connect to Nokia SR OS routers (<code>sr1a</code>, <code>sr1b</code>, <code>ixr-*</code>; <code>admin</code> / <code>admin</code>) and SR Linux <code>agg1</code> (<code>admin</code> / <code>NokiaSrl1!</code>) via <strong>SSH</strong>, and open <code>fw1</code>, <code>isp1</code>, and FRR customer routers via <strong>Shell</strong>. Use the <strong>SSH</strong> / <strong>Shell</strong> and <strong>Copy</strong> buttons on any terminal block to connect and paste native commands directly.
               </div>
@@ -2577,6 +2590,9 @@
               <p class="packet-walk-closing">
                 Because <code>VPRN-999</code> already routes the aggregate <code>198.51.100.0/24</code> NAT pool to <code>fw1</code> and advertises it to <code>isp1</code>, both Customer A (<code>198.51.100.10</code>) and Customer B (<code>198.51.100.20</code>) share the Managed Internet Gateway without adding per-tenant routes to <code>VPRN-999</code> or <code>router "Base"</code>.
               </p>
+              <div class="callout-note">
+                <strong>The SNAT hairpin in 3 plain steps:</strong> (1) Private traffic exits <code>VPRN-200</code> into <code>fw1</code> on VLAN <code>2000</code>; (2) <code>fw1</code> translates <code>10.20.x.x</code> &rarr; <code>198.51.100.20</code> and tracks connection state in <code>conntrack</code>; (3) the public packet returns to <code>sr1a</code>/<code>sr1b</code> inside <code>VPRN-999</code> and leaves to <code>isp1</code> (reply packets reverse the same loop to un-NAT).
+              </div>
             </div>
 
             <div class="topology-stage">
@@ -2884,6 +2900,9 @@
               <p class="substep-prose">
                 SSH into <code>sr1a</code> (<code>admin</code> / <code>admin</code>) and contrast <code>VPRN-999</code> (which holds upstream eBGP Internet routes and the static <code>198.51.100.0/24</code> return pool) against <code>router "Base"</code> (zero Internet routes) and private RFC1918 customer space (zero customer routes in <code>VPRN-999</code>):
               </p>
+              <div class="callout-note">
+                <strong>Why isolate Internet transit in <code>VPRN-999</code>?</strong> Keeping eBGP Internet routes out of <code>router "Base"</code> shields the SP's MPLS underlay/core from external BGP churn and attack surfaces, while also keeping public routes strictly separated from private tenant VPRNs.
+              </div>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>VPRN-999</code> contains <code>0.0.0.0/0</code>, <code>1.1.1.1/32</code>, <code>8.8.8.8/32</code>, <code>198.18.10.0/24</code>, and <code>198.51.100.0/24</code>. Both <code>Base</code> lookup for <code>1.1.1.1/32</code> and <code>VPRN-999</code> lookup for <code>10.10.0.0/16 longer</code> return <code>No. of Routes: 0</code>.
               </div>
@@ -3195,6 +3214,9 @@ show router 200 route-table 0.0.0.0/0</code></pre>
               <p class="substep-prose">
                 Paste this flat MD-CLI block into <code>sr1a</code>:
               </p>
+              <div class="callout-note">
+                <strong>Why <code>cpe-check</code> matters:</strong> A plain static <code>0.0.0.0/0</code> route stays installed as long as local port <code>1/1/c5/1</code> stays up—even if <code>fw1</code> behind it has crashed or become unreachable, silently blackholing traffic. With <code>cpe-check</code> (<code>interval 1</code>, <code>drop-count 2</code>), SR OS pings <code>10.20.250.2</code> every second and automatically withdraws <code>0.0.0.0/0</code> after 2 missed probes so traffic shifts cleanly to <code>sr1b</code>.
+              </div>
               <div class="callout-note">
                 <strong>No changes needed in VPRN-999:</strong> Because <code>VPRN-999</code> already routes the full <code>198.51.100.0/24</code> SNAT pool back to <code>fw1</code> (which includes Customer B's <code>198.51.100.20</code>), return traffic flows automatically once <code>VPRN-200</code> is attached.
               </div>

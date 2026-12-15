@@ -19,6 +19,15 @@ Upstream eBGP transit to `isp1` (`AS 65501`) terminates exclusively inside a ded
 3. **Originate Health-Monitored Conditional Default Routes (`cpe-check`)**: Configure `0.0.0.0/0` static routes in `VPRN-200` targeting `fw1` (`10.20.250.2` / `10.20.250.6`) with ICMP `cpe-check` (`interval 1`, `drop-count 2`) so SR OS automatically advertises `0.0.0.0/0` via MP-BGP `vpn-ipv4` over SR-ISIS to `ixr-b1`/`ixr-b2` and withdraws it immediately on link or firewall failure.
 4. **Verify Stateful SNAT, Tenant Isolation & Automated Failover**: Validate per-tenant SNAT translations (`198.51.100.20`) and `conntrack` state on `fw1`, prove `VPRN-100 <-> VPRN-200` lateral blocking, and trigger a live `sr1a` firewall outage to observe zero-loss shift to `sr1b`.
 
+### Key Concepts in This Lab
+
+- **Why a separate `VPRN-999` Internet VRF exists**: Carrying public Internet eBGP routes inside `router "Base"` would expose the MPLS underlay/core to external BGP churn, huge routing tables, and outside attack surfaces. Terminating `isp1` eBGP inside a dedicated **`VPRN-999`** keeps `router "Base"` lean and protected (underlay routes only) AND completely separated from private RFC1918 customer VPRNs (`VPRN-100`, `VPRN-200`).
+- **The Stateful Firewall SNAT Hairpin (3 plain steps)**:
+  1. **Private exit (`VPRN-200` -> `fw1` on VLAN `2000`)**: Outbound Internet traffic leaves Customer B's `VPRN-200` on `sr1a`/`sr1b` via `sap 1/1/c5/1:2000` into `fw1`.
+  2. **Stateful SNAT & filtering on `fw1`**: `nftables` enforces lateral isolation (blocking VLAN `2000` <-> VLAN `1000`), translates private `10.20.x.x` sources to public `198.51.100.20`, and records the flow in `conntrack`.
+  3. **Public return (`fw1` -> `VPRN-999` -> `isp1`)**: The translated packet returns to `sr1a`/`sr1b` on outside port `1/1/c6/1` inside `VPRN-999` and leaves to `isp1`. Reply packets reverse the hairpin so `fw1` un-NATs `198.51.100.20` back to the private host.
+- **Why `cpe-check` matters**: A normal static `0.0.0.0/0` route stays installed as long as the local router port is up—even if the firewall behind it has crashed or stopped responding, silently blackholing traffic. Adding **`cpe-check`** (`interval 1`, `drop-count 2`) makes SR OS continuously ping the firewall next-hop (`10.20.250.2`/`10.20.250.6`) and automatically withdraw `0.0.0.0/0` if 2 probes fail, shifting all Customer B Internet traffic cleanly to `sr1b`.
+
 ---
 
 ## Topology
@@ -107,7 +116,7 @@ On `isp1`, confirm eBGP is Established to both `sr1a` (`192.0.2.1`) and `sr1b` (
 vtysh -c "show ip bgp summary" -c "show ip bgp 198.51.100.0/24"
 ```
 
-On `sr1a`, inspect `VPRN-999` (eBGP + routes), confirm `router "Base"` carries zero Internet routes, confirm `VPRN-999` carries zero private customer routes, and inspect Customer A's working firewall attachment in `VPRN-100`:
+On `sr1a`, inspect `VPRN-999` (eBGP + routes) and confirm why keeping Internet transit in a dedicated VRF matters: `router "Base"` stays completely free of Internet routes (protecting the MPLS underlay/core) while `VPRN-999` stays free of private customer routes. Also inspect Customer A's working firewall attachment in `VPRN-100`:
 
 ```text
 show router 999 bgp summary family ipv4
@@ -152,7 +161,7 @@ show router 200 route-table 0.0.0.0/0
 
 ### Step 3 — Attach Customer B (`VPRN-200`) to `fw1` on primary headend `sr1a`
 
-Connect via SSH to `sr1a` (`admin` / `admin`). Port `1/1/c5/1` (dot1q inside trunk to `fw1:eth1`) is already up, and `VPRN-999` already routes the entire `198.51.100.0/24` public NAT pool (which includes Customer B's SNAT IP `198.51.100.20`) back to `fw1`. Add Customer B's inside firewall sub-interface (`to-fw-custB` on VLAN `2000`) and conditional default route with `cpe-check` inside `VPRN-200`:
+Connect via SSH to `sr1a` (`admin` / `admin`). Port `1/1/c5/1` (dot1q inside trunk to `fw1:eth1`) is already up, and `VPRN-999` already routes the entire `198.51.100.0/24` public NAT pool (which includes Customer B's SNAT IP `198.51.100.20`) back to `fw1`. Add Customer B's inside firewall sub-interface (`to-fw-custB` on VLAN `2000`) and conditional default route with `cpe-check` inside `VPRN-200`—because a plain static `0.0.0.0/0` would stay installed even if `fw1` stopped responding behind an up port, `cpe-check` continuously pings `10.20.250.2` every second and withdraws the route after 2 missed probes so traffic fails over cleanly to `sr1b`:
 
 ```text
 configure global

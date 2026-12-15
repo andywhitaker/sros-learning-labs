@@ -2480,6 +2480,22 @@
                 On <code>sr1a</code> and <code>sr1b</code>, each tenant <code>routed-vpls</code> binds to a dedicated L3 <code>vprn</code> with identical Anycast IRB IP and MAC addresses, <code>EvL[I]</code> ARP synchronization across dual-homed LACP ESIs, and MP-BGP <code>vpn-ipv4</code> route exchange over SR-ISIS.
               </p>
 
+              <h2>Key concepts in Lab 6</h2>
+              <ul class="prose-list">
+                <li>
+                  <strong>What <code>routed-vpls</code> + IRB actually does:</strong> Connects a Layer 2 EVPN virtual switch (<code>VPLS</code>) internally to a Layer 3 customer router (<code>VPRN</code>) inside SR OS—acting like a virtual SVI/RVI on a Layer 3 switch.
+                </li>
+                <li>
+                  <strong>Distributed Anycast Gateway (<code>anycast-mac</code>):</strong> Both <code>sr1a</code> and <code>sr1b</code> share the exact same gateway IP (<code>10.20.0.1/24</code>) and virtual MAC (<code>00:00:5e:00:02:01</code>), so remote PEs forward to the closest headend and hosts never need to re-ARP if a PE fails.
+                </li>
+                <li>
+                  <strong><code>EvL[I]</code> ARP/ND synchronization:</strong> Because <code>custB-colo</code> is dual-homed over Active/Active LACP <code>bond0</code> (Lab 3), ARP may arrive on <code>sr1a</code> while the next packet hashes to <code>sr1b</code>. EVPN Type-2 MAC+IP routes sync ARP entries between both PEs so <code>sr1b</code> already knows the host's MAC.
+                </li>
+                <li>
+                  <strong>VPRN &amp; MP-BGP <code>vpn-ipv4</code> (RD vs. RT):</strong> A <strong>Route Distinguisher (RD)</strong> tags prefixes per PE so overlapping customer subnets stay unique in BGP. A <strong>Route Target (RT)</strong> controls which VRFs import/export which routes—keeping Customer A (<code>VPRN-100</code>) and Customer B (<code>VPRN-200</code>) strictly isolated.
+                </li>
+              </ul>
+
               <div class="callout-note">
                 <strong>Launching &amp; stopping this lab:</strong> Open <code>lab06-evpn-irb-vprn.clab.yml</code> in VS Code and click the <strong>&#9654; Play (Deploy)</strong> button on the Containerlab TopoViewer toolbar (see <a href="../../getting-started.html">Getting Started</a>), or run <code>sudo containerlab deploy -t lab06-evpn-irb-vprn.clab.yml</code> from <code>labs/lab06-evpn-irb-vprn</code> (inspect management IPs with <code>sudo containerlab inspect -t lab06-evpn-irb-vprn.clab.yml</code>). When finished, click <strong>&#9632; Stop / Destroy (with cleanup)</strong> in TopoViewer or run <code>sudo containerlab destroy -t lab06-evpn-irb-vprn.clab.yml --cleanup</code>.
               </div>
@@ -3352,6 +3368,12 @@ exit all</code></pre>
               <p class="substep-prose">
                 Paste the following MD-CLI block into <code>sr1a</code>. Note the <code>top</code> commands after empty presence containers (<code>routed-vpls</code> and <code>advertise dynamic</code>) to return to <code>/configure</code>.
               </p>
+              <div class="callout-note">
+                <strong><code>routed-vpls</code> + IRB:</strong> Adding <code>routed-vpls</code> turns the Layer 2 <code>VPLS-200</code> bridge into a routed domain, and binding <code>irb-custB</code> connects it internally to <code>VPRN-200</code>—just like an SVI/RVI linking a VLAN to a VRF on a Layer 3 switch.
+              </div>
+              <div class="callout-note">
+                <strong>RD vs. RT in plain English:</strong> <code>route-distinguisher "65000:20011"</code> makes <code>sr1a</code>'s customer prefixes unique inside BGP even if two tenants reuse the same private IPs. <code>vrf-target "target:65000:200"</code> controls which VRFs import and export those routes, isolating Customer B from Customer A (<code>target:65000:100</code>).
+              </div>
             </div>
             <div class="substep-right">
               <div class="terminal">
@@ -3477,6 +3499,9 @@ show router 200 route-table</code></pre>
               <p class="substep-prose">
                 Paste the following MD-CLI block into <code>sr1b</code> to activate distributed Anycast IRB redundancy and trigger MP-BGP <code>vpn-ipv4</code> route exchange with <code>sr1a</code>.
               </p>
+              <div class="callout-note">
+                <strong>Why the Anycast IP and MAC must match:</strong> Giving <code>sr1b</code> the exact same <code>10.20.0.1/24</code> IP and <code>00:00:5e:00:02:01</code> MAC as <code>sr1a</code> means hosts never see a gateway change—if <code>sr1a</code> fails, traffic shifts seamlessly to <code>sr1b</code> with zero host re-ARP. Only the Route Distinguisher (<code>65000:20012</code>) and PE loopback (<code>10.20.254.2/32</code>) are unique per PE.
+              </div>
             </div>
             <div class="substep-right">
               <div class="terminal">
@@ -3636,6 +3661,9 @@ ping -c 3 -W 2 -I 10.20.11.1 10.20.254.2</code></pre>
               <p class="substep-prose">
                 Generate L3 traffic from <code>custB-colo</code> across its dual-homed 802.3ad LACP <code>bond0</code>, then inspect <code>show router 200 arp</code> on both <code>sr1a</code> and <code>sr1b</code>.
               </p>
+              <div class="callout-note">
+                <strong>Why <code>EvL[I]</code> ARP sync matters:</strong> Over Active/Active LACP <code>bond0</code>, an ARP reply from <code>custB-colo</code> may land on <code>sr1a</code> while the very next packet hashes to <code>sr1b</code>. Syncing ARP via EVPN Type-2 MAC+IP routes guarantees <code>sr1b</code> already knows <code>custB-colo</code>'s MAC without packet drops or re-ARP delays.
+              </div>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>10.20.0.10</code> (<code>custB-colo</code>) appears in <code>VPRN-200</code>'s ARP table on both <code>sr1a</code> and <code>sr1b</code> synchronized as <code>EvL[I]</code> over <code>ESI-CUSTB-COLO</code>.
               </div>
