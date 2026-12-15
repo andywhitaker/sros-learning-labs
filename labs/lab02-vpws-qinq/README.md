@@ -66,7 +66,7 @@ sudo containerlab inspect -t lab02-vpws-qinq.clab.yml
 sudo containerlab destroy -t lab02-vpws-qinq.clab.yml --cleanup
 ```
 
-Optional `Makefile` shortcuts (`make verify-baseline`, `make verify`) are also available in this directory. Reference solution configs for `sr1a`, `ixr-b1`, and `ixr-b2` are available in [`solutions/`](solutions/).
+Reference solution configs for `sr1a`, `ixr-b1`, and `ixr-b2` are available in [`solutions/`](solutions/).
 
 ---
 

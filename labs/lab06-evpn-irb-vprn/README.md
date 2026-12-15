@@ -89,7 +89,7 @@ sudo containerlab inspect -t lab06-evpn-irb-vprn.clab.yml
 sudo containerlab destroy -t lab06-evpn-irb-vprn.clab.yml --cleanup
 ```
 
-Optional `Makefile` shortcuts (`make verify-baseline`, `make verify`, `make verify-failover`) are also available in this directory. Reference solution configs for `sr1a` and `sr1b` are saved in [`solutions/`](solutions/).
+Reference solution configs for `sr1a` and `sr1b` are saved in [`solutions/`](solutions/).
 
 ---
 

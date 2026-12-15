@@ -83,7 +83,7 @@ sudo containerlab inspect -t lab05-evpn-elan.clab.yml
 sudo containerlab destroy -t lab05-evpn-elan.clab.yml --cleanup
 ```
 
-Optional `Makefile` shortcuts (`make verify-baseline`, `make verify`, `make verify-failover`) are also available in this directory. Reference solution configs for `sr1a`, `sr1b`, `ixr-b1`, and `ixr-b2` are available in [`solutions/`](solutions/).
+Reference solution configs for `sr1a`, `sr1b`, `ixr-b1`, and `ixr-b2` are available in [`solutions/`](solutions/).
 
 ---
 

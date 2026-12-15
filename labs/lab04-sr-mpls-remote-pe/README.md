@@ -97,7 +97,7 @@ sudo containerlab inspect -t lab04-sr-mpls-remote-pe.clab.yml
 sudo containerlab destroy -t lab04-sr-mpls-remote-pe.clab.yml --cleanup
 ```
 
-Optional `Makefile` shortcuts (`make verify-baseline`, `make verify`, `make verify-failover`) are also available in this directory. Complete reference configs for `ixr-b1`, `ixr-b2`, `sr1a`, and `sr1b` are saved in [`solutions/`](solutions/).
+Complete reference configs for `ixr-b1`, `ixr-b2`, `sr1a`, and `sr1b` are saved in [`solutions/`](solutions/).
 
 ---
 

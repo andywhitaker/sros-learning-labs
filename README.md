@@ -4,7 +4,7 @@ A 7-lab hands-on Containerlab progression introducing **Nokia SR OS** service pr
 
 Each lab pairs **Nokia 7750 SR-1** headend PEs (`sr1a` in Labs 1–2; redundant `sr1a` + `sr1b` pair in Labs 3–7) and **Nokia 7250 IXR-e2n** access PEs (running SR OS `srsim`) with a **Nokia SR Linux** (`7220 IXR-D2L`) aggregation switch (`agg1`) and **FRR** customer routers—expanding in Lab 7 with an upstream `isp1` FRR router and a stateful `nftables` SNAT firewall (`fw1` running `ghcr.io/nicolaka/netshoot:v0.17`).
 
-Every lab is self-contained: its own Containerlab topology, TopoViewer layout annotations, standalone `guide.html` and interactive `.clab.md` guides, startup configs, `solutions/` reference configs, `Makefile`, and automated `scripts/verify.sh` test suite, with an isolated management subnet (`172.20.41.0/24` – `172.20.47.0/24`).
+Every lab is self-contained: its own Containerlab topology, TopoViewer layout annotations, standalone `guide.html` and interactive `.clab.md` guides, startup configs, `solutions/` reference configs, and automated `scripts/verify.sh` test suite, with an isolated management subnet (`172.20.41.0/24` – `172.20.47.0/24`).
 
 > **New to VS Code + Containerlab?** Open the visual [**Getting Started Walkthrough (`getting-started.html`)**](getting-started.html) in any browser—or directly inside VS Code using Microsoft's **Live Preview** extension (`ms-vscode.live-server`)—for a step-by-step guide covering Remote-SSH, Containerlab, SSH/Shell access, Wireshark packet captures, and the lab lifecycle.
 
@@ -71,18 +71,16 @@ sudo containerlab deploy -t lab01-vpws-basic.clab.yml
 sudo containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup
 ```
 
-### Automated Verification & Optional `Makefile` Shortcuts
+### Automated Verification
 
-Every lab includes an automated verification script (`./scripts/verify.sh`) and an optional convenience `Makefile`:
+Every lab includes an automated verification script (`./scripts/verify.sh`):
 
 ```bash
 cd labs/lab01-vpws-basic
-./scripts/verify.sh --baseline   # (or: make verify-baseline) Confirm Customer A is up & Customer B is clean
-./scripts/verify.sh              # (or: make verify) Automated control-plane, data-plane, and isolation checks
-./scripts/verify.sh --failover   # (or: make verify-failover) Labs 3–7: live PE/link failover & recovery tests
+./scripts/verify.sh --baseline   # Confirm Customer A is up & Customer B is clean
+./scripts/verify.sh              # Automated control-plane, data-plane, and isolation checks
+./scripts/verify.sh --failover   # Labs 3–7: live PE/link failover & recovery tests
 ```
-
-*(Optional `make deploy` and `make destroy` convenience targets are also provided as thin wrappers around `sudo containerlab deploy` and `sudo containerlab destroy --cleanup`.)*
 
 ---
 

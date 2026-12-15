@@ -3144,7 +3144,7 @@ show router 200 route-table 0.0.0.0/0</code></pre>
                 <h3 class="substep-title">4. Optional: run baseline check from host</h3>
               </label>
               <p class="substep-prose">
-                From a host terminal in <code>labs/lab07-internet-gw-fw</code>, verify the clean starting state before making changes (optional shorthand: <code>make verify-baseline</code>):
+                From a host terminal in <code>labs/lab07-internet-gw-fw</code>, verify the clean starting state before making changes:
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All baseline checks pass, confirming Customer A and <code>VPRN-999</code> are healthy while Customer B awaits firewall attachment.
@@ -3572,7 +3572,7 @@ show router route-table 8.8.8.8/32</code></pre>
                 <h3 class="substep-title">4. Run the automated verification suite</h3>
               </label>
               <p class="substep-prose">
-                Run the full completion check from your host terminal in <code>labs/lab07-internet-gw-fw</code> (optional shorthand: <code>make verify</code>):
+                Run the full completion check from your host terminal in <code>labs/lab07-internet-gw-fw</code>:
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All underlay, EVPN-IRB, <code>VPRN-999</code>, Customer B Internet, stateful SNAT <code>tcpdump</code>, and isolation checks pass.
@@ -3770,7 +3770,7 @@ exit all</code></pre>
                 <h3 class="substep-title">4. Run the automated failover verification suite</h3>
               </label>
               <p class="substep-prose">
-                Run the end-to-end automated failover and recovery verification from your host terminal in <code>labs/lab07-internet-gw-fw</code> (optional shorthand: <code>make verify-failover</code>):
+                Run the end-to-end automated failover and recovery verification from your host terminal in <code>labs/lab07-internet-gw-fw</code>:
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> Every check passes, including live <code>fw1:eth4</code> <code>tcpdump</code> proof of Customer B SNATed failover traffic via <code>sr1b</code> and clean dual-path restoration. Complete reference configs live in <code>solutions/</code>.

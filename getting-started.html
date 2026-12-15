@@ -2413,7 +2413,6 @@
 
                     <text x="80" y="216" class="t-mono u-muted" font-size="10.5">lab01-vpws-basic.clab.md</text>
                     <text x="80" y="236" class="t-mono u-muted" font-size="10.5">lab01-vpws-basic.clab.yml</text>
-                    <text x="80" y="256" class="t-mono u-muted" font-size="10.5">Makefile</text>
 
                     <!-- Context Menu over guide.html -->
                     <rect x="128" y="196" width="188" height="140" rx="7" class="u-menu"/>
@@ -3002,7 +3001,7 @@
                   <h2 class="substep-title">3. Confirm the lab is ready</h2>
                 </label>
                 <p class="substep-prose">
-                  You know the lab is ready when TopoViewer node indicators turn healthy, SSH to <code>sr1a</code> prompts for a password instead of returning <code>Connection refused</code>, or <code>./scripts/verify.sh --baseline</code> (optional alias: <code>make verify-baseline</code>) passes.
+                  You know the lab is ready when TopoViewer node indicators turn healthy, SSH to <code>sr1a</code> prompts for a password instead of returning <code>Connection refused</code>, or <code>./scripts/verify.sh --baseline</code> passes.
                 </p>
               </div>
               <div class="callout-note">
@@ -3551,7 +3550,7 @@ sudo containerlab deploy -t lab01-vpws-basic.clab.yml
                     <h2 class="substep-title">1. Run baseline verification before configuring</h2>
                   </label>
                   <p class="substep-prose">
-                    From the lab folder (for example, <code>labs/lab01-vpws-basic</code>), run <code>./scripts/verify.sh --baseline</code> (optional shortcut: <code>make verify-baseline</code>) right after boot finishes to confirm Customer A works and Customer B is clean.
+                    From the lab folder (for example, <code>labs/lab01-vpws-basic</code>), run <code>./scripts/verify.sh --baseline</code> right after boot finishes to confirm Customer A works and Customer B is clean.
                   </p>
                 </li>
                 <li class="task-item" data-substep="7-2">
@@ -3560,7 +3559,7 @@ sudo containerlab deploy -t lab01-vpws-basic.clab.yml
                     <h2 class="substep-title">2. Run completion verification when you finish</h2>
                   </label>
                   <p class="substep-prose">
-                    Run <code>./scripts/verify.sh</code> (optional shortcut: <code>make verify</code>) after provisioning Customer B. It checks SR OS port and service states, end-to-end pings, customer isolation, and wire-level VLAN tags automatically. On <strong>Labs 3–7</strong>, you can also run <code>./scripts/verify.sh --failover</code> (or <code>make verify-failover</code>) to test live PE, link, or firewall failover and recovery.
+                    Run <code>./scripts/verify.sh</code> after provisioning Customer B. It checks SR OS port and service states, end-to-end pings, customer isolation, and wire-level VLAN tags automatically. On <strong>Labs 3–7</strong>, you can also run <code>./scripts/verify.sh --failover</code> to test live PE, link, or firewall failover and recovery.
                   </p>
                 </li>
               </ul>
@@ -3578,9 +3577,9 @@ sudo containerlab deploy -t lab01-vpws-basic.clab.yml
                 </div>
                 <div class="terminal-body">
                   <pre class="term-pre"><code class="term-code" data-lang="sh">cd labs/lab01-vpws-basic
-# Before configuring Customer B (or: make verify-baseline):
+# Before configuring Customer B:
 ./scripts/verify.sh --baseline
-# After configuring Customer B (or: make verify):
+# After configuring Customer B:
 ./scripts/verify.sh</code></pre>
                 </div>
               </div>
@@ -3663,7 +3662,7 @@ sudo containerlab deploy -t lab01-vpws-basic.clab.yml</code></pre>
                     <text x="48" y="268" class="t-sans u-muted" font-size="11">Destroy</text>
                     <text x="48" y="290" class="t-sans u-muted" font-size="11">Destroy (cleanup)</text>
 
-                    <!-- Right: Dark Ink Terminal showing make verify PASS -->
+                    <!-- Right: Dark Ink Terminal showing verify.sh PASS -->
                     <rect x="274" y="64" width="328" height="236" rx="8" class="u-term-bg"/>
                     <path d="M282 64 H594 Q602 64 602 72 V94 H274 V72 Q274 64 282 64 Z" class="u-term-bar"/>
                     <circle cx="290" cy="79" r="3.5" class="u-emerald-dot"/>
@@ -4437,7 +4436,7 @@ sudo containerlab deploy -t lab01-vpws-basic.clab.yml</code></pre>
                   </tr>
                   <tr>
                     <td><code>./scripts/verify.sh --baseline</code></td>
-                    <td>Confirm Customer A works &amp; Customer B is clean (or <code>make verify-baseline</code>)</td>
+                    <td>Confirm Customer A works &amp; Customer B is clean</td>
                   </tr>
                   <tr>
                     <td><code>./scripts/verify.sh</code><br><code>./scripts/verify.sh --failover</code></td>

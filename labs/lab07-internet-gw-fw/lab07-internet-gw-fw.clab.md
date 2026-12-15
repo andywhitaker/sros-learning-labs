@@ -181,7 +181,7 @@ show router 200 route-table 0.0.0.0/0
 
 ### 4. Optional: run baseline check from host
 
-From a host terminal in `labs/lab07-internet-gw-fw`, verify the clean baseline state before editing (optional shorthand: `make verify-baseline`):
+From a host terminal in `labs/lab07-internet-gw-fw`, verify the clean baseline state before editing:
 
 ```sh
 ./scripts/verify.sh --baseline
@@ -346,7 +346,7 @@ show router route-table 8.8.8.8/32
 
 ### 4. Run the automated verification suite from host
 
-From a host terminal in `labs/lab07-internet-gw-fw`, run the full completion grade (optional shorthand: `make verify`):
+From a host terminal in `labs/lab07-internet-gw-fw`, run the full completion grade:
 
 ```sh
 ./scripts/verify.sh
@@ -426,7 +426,7 @@ vtysh -c "show ip bgp 198.51.100.0/24"
 
 ### 4. Run the automated failover verification suite from host
 
-From a host terminal in `labs/lab07-internet-gw-fw`, run the full automated failover and recovery suite (optional shorthand: `make verify-failover`):
+From a host terminal in `labs/lab07-internet-gw-fw`, run the full automated failover and recovery suite:
 
 ```sh
 ./scripts/verify.sh --failover

@@ -115,8 +115,6 @@ sudo containerlab deploy -t <lab>.clab.yml              # Start all containers (
 sudo containerlab destroy -t <lab>.clab.yml --cleanup   # Tear down containers & remove clab-<lab>/ state
 ```
 
-*(Optional `Makefile` convenience shortcuts—`make verify-baseline`, `make verify`, `make verify-failover`, `make deploy`, and `make destroy`—are also available inside every lab folder.)*
-
 | Lab | Folder | Topology File | Mgmt Subnet | Approx. RAM | Extra Verify |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Lab 1** | `labs/lab01-vpws-basic` | `lab01-vpws-basic.clab.yml` | `172.20.41.0/24` | ~10 GiB | — |

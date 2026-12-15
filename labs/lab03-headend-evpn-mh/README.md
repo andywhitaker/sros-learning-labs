@@ -100,7 +100,7 @@ sudo containerlab inspect -t lab03-headend-evpn-mh.clab.yml
 sudo containerlab destroy -t lab03-headend-evpn-mh.clab.yml --cleanup
 ```
 
-Optional `Makefile` shortcuts (`make deploy`, `make inspect`, `make verify-baseline`, `make verify`, `make verify-failover`, `make destroy`) are also available in this directory. Reference solution configs for `sr1a` and `sr1b` are saved in [`solutions/`](solutions/).
+Reference solution configs for `sr1a` and `sr1b` are saved in [`solutions/`](solutions/).
 
 ---
 

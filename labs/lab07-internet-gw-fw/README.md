@@ -98,7 +98,7 @@ sudo containerlab inspect -t lab07-internet-gw-fw.clab.yml
 sudo containerlab destroy -t lab07-internet-gw-fw.clab.yml --cleanup
 ```
 
-Optional `Makefile` shortcuts (`make verify-baseline`, `make verify`, `make verify-failover`, `make deploy`, `make destroy`) are also available in this directory. Reference solution configs for `sr1a` and `sr1b` are available in [`solutions/`](solutions/).
+Reference solution configs for `sr1a` and `sr1b` are available in [`solutions/`](solutions/).
 
 ---
 
@@ -224,7 +224,7 @@ conntrack -L 2>/dev/null | grep 198.51.100.20
 nft list ruleset
 ```
 
-Run the automated verification suite from your host terminal (or `make verify`):
+Run the automated verification suite from your host terminal:
 
 ```bash
 ./scripts/verify.sh
@@ -254,7 +254,7 @@ commit
 exit all
 ```
 
-Finally, run the automated failover verification suite from your host terminal (or `make verify-failover`):
+Finally, run the automated failover verification suite from your host terminal:
 
 ```bash
 ./scripts/verify.sh --failover
