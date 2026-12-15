@@ -2,7 +2,7 @@
 
 A 7-lab hands-on Containerlab progression introducing **Nokia SR OS** service provider networking from the ground up. Start with MPLS-free Layer 2 virtual wires (`epipe`) and end-to-end QinQ double-tagging, then advance step by step through SR-MPLS underlays, EVPN-VPWS, All-Active ESI multihoming, multipoint EVPN-MPLS E-LAN, distributed EVPN-IRB with multi-tenant customer VPRNs, and a dedicated Managed Internet Gateway & Stateful Firewall (`VPRN-999`).
 
-Each lab pairs **Nokia 7750 SR-1** headend PEs (`sr1a` in Labs 1–2; redundant `sr1a` + `sr1b` pair in Labs 3–7) and **Nokia 7250 IXR-e2n** access PEs (running SR OS `srsim`) with a **Nokia SR Linux** (`7220 IXR-D2L`) aggregation switch (`agg1`) and **FRR** customer routers—expanding in Lab 7 with an upstream `isp1` FRR router and an Alpine `nftables` stateful SNAT firewall (`fw1`).
+Each lab pairs **Nokia 7750 SR-1** headend PEs (`sr1a` in Labs 1–2; redundant `sr1a` + `sr1b` pair in Labs 3–7) and **Nokia 7250 IXR-e2n** access PEs (running SR OS `srsim`) with a **Nokia SR Linux** (`7220 IXR-D2L`) aggregation switch (`agg1`) and **FRR** customer routers—expanding in Lab 7 with an upstream `isp1` FRR router and a stateful `nftables` SNAT firewall (`fw1` running `ghcr.io/nicolaka/netshoot:v0.17`).
 
 Every lab is self-contained: its own Containerlab topology, TopoViewer layout annotations, standalone `guide.html` and interactive `.clab.md` guides, startup configs, `solutions/` reference configs, `Makefile`, and automated `scripts/verify.sh` test suite, with an isolated management subnet (`172.20.41.0/24` – `172.20.47.0/24`).
 
@@ -15,12 +15,12 @@ Every lab is self-contained: its own Containerlab topology, TopoViewer layout an
 | Requirement | Details |
 |---|---|
 | **Containerlab & Docker** | Containerlab installed with Docker running on a Linux host |
-| **Host RAM** | **16 GiB minimum** (**24–32 GiB comfortable**). Labs 1–2 use **~10 GiB** (`5× srsim`); Labs 3–7 use **~12–15 GiB** (`6× srsim`). Run one lab at a time and `make destroy` before switching. |
+| **Host RAM** | **16 GiB minimum** (**24–32 GiB comfortable**). Labs 1–2 use **~10 GiB** (`5× srsim`); Labs 3–7 use **~12–15 GiB** (`6× srsim`). Run one lab at a time and click **■ Stop (Cleanup)** in TopoViewer (or run `sudo containerlab destroy -t <lab>.clab.yml --cleanup`) before switching. |
 | **Nokia SR SIM Image** | `localhost/nokia/srsim:26.10.R1` loaded locally in Docker |
 | **SR SIM License** | Valid license placed at `~/licenses/srsim26.lic` (kept outside this repository) |
 | **Nokia SR Linux Image** | `ghcr.io/nokia/srlinux:26.7.2` |
 | **FRR Image** | `quay.io/frrouting/frr:10.7.1` |
-| **Firewall Image (Lab 7)** | `sp-lab-fw:local` (Alpine `nftables` + `conntrack`), built automatically from [`docker/firewall/`](docker/firewall/) via `make deploy` |
+| **Firewall Image (Lab 7)** | `ghcr.io/nicolaka/netshoot:v0.17` (`nftables` + `conntrack`), auto-pulled by Containerlab on Lab 7 — zero custom Docker build required |
 
 ### Recommended VS Code Extensions (Optional)
 
@@ -43,7 +43,7 @@ Every lab is self-contained: its own Containerlab topology, TopoViewer layout an
 | **Lab 4: EVPN Multihoming (All-Active ESI, LACP & Aliasing)** | [`labs/lab04-evpn-multihoming/`](labs/lab04-evpn-multihoming/) · [README](labs/lab04-evpn-multihoming/README.md) · [HTML Guide](labs/lab04-evpn-multihoming/guide.html) · [Interactive Guide](labs/lab04-evpn-multihoming/lab04-evpn-multihoming.clab.md) | 13 (`2× SR-1`, `1× SR Linux`, `4× IXR-e2n`, `6× FRR`) · ~12–15 GiB | `172.20.44.0/24` | 802.3ad dual-homed colo LAGs, EVPN Type-1 (EAD/ES & EAD/EVI) & Type-4 (ES) routes, remote PE ECMP aliasing, `CORE-EVPN` oper-group, live PE failover |
 | **Lab 5: EVPN-MPLS E-LAN (Multipoint `vpls`)** | [`labs/lab05-evpn-elan/`](labs/lab05-evpn-elan/) · [README](labs/lab05-evpn-elan/README.md) · [HTML Guide](labs/lab05-evpn-elan/guide.html) · [Interactive Guide](labs/lab05-evpn-elan/lab05-evpn-elan.clab.md) | 13 (`2× SR-1`, `1× SR Linux`, `4× IXR-e2n`, `6× FRR`) · ~12–15 GiB | `172.20.45.0/24` | Multipoint `vpls` (`VPLS-100`/`VPLS-200`), EVPN Type-2 MAC learning, Type-3 IMET BUM flooding, Designated Forwarder (DF) election, flat `/24` site-to-site L2 switching |
 | **Lab 6: EVPN-IRB & Multi-Tenant Customer VPRNs** | [`labs/lab06-evpn-irb-vprn/`](labs/lab06-evpn-irb-vprn/) · [README](labs/lab06-evpn-irb-vprn/README.md) · [HTML Guide](labs/lab06-evpn-irb-vprn/guide.html) · [Interactive Guide](labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.md) | 13 (`2× SR-1`, `1× SR Linux`, `4× IXR-e2n`, `6× FRR`) · ~12–15 GiB | `172.20.46.0/24` | `routed-vpls`, distributed Anycast IRB gateways with `EvL[I]` local-ES ARP sync, MP-BGP `vpn-ipv4` L3VPNs (`VPRN-100` & `VPRN-200`) |
-| **Lab 7: Managed Internet Gateway & Stateful Firewall (`VPRN-999`)** | [`labs/lab07-internet-gw-fw/`](labs/lab07-internet-gw-fw/) · [README](labs/lab07-internet-gw-fw/README.md) · [HTML Guide](labs/lab07-internet-gw-fw/guide.html) · [Interactive Guide](labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.md) | 15 (`2× SR-1`, `1× SR Linux`, `4× IXR-e2n`, `7× FRR`, `1× Alpine fw1`) · ~12–15 GiB | `172.20.47.0/24` | Dedicated Internet `VPRN-999` (0 Internet routes in `Base`), upstream eBGP to `isp1`, stateful `nftables` SNAT firewall `fw1`, `cpe-check` failover |
+| **Lab 7: Managed Internet Gateway & Stateful Firewall (`VPRN-999`)** | [`labs/lab07-internet-gw-fw/`](labs/lab07-internet-gw-fw/) · [README](labs/lab07-internet-gw-fw/README.md) · [HTML Guide](labs/lab07-internet-gw-fw/guide.html) · [Interactive Guide](labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.md) | 15 (`2× SR-1`, `1× SR Linux`, `4× IXR-e2n`, `7× FRR`, `1× netshoot fw1`) · ~12–15 GiB | `172.20.47.0/24` | Dedicated Internet `VPRN-999` (0 Internet routes in `Base`), upstream eBGP to `isp1`, stateful `nftables` SNAT firewall `fw1`, `cpe-check` failover |
 
 See [`labs/README.md`](labs/README.md) for a plain-English glossary, detailed per-lab walkthrough summaries, and a quickstart command reference.
 
@@ -51,27 +51,38 @@ See [`labs/README.md`](labs/README.md) for a plain-English glossary, detailed pe
 
 ## Quickstart Workflow
 
-Run **one lab at a time** and destroy it before moving to the next to keep host memory free (~10 GiB for Labs 1–2; ~12–15 GiB for Labs 3–7):
+All **7 labs** launch identically with zero custom Docker builds. Run **one lab at a time** and destroy it with cleanup before moving to the next to keep host memory free (~10 GiB for Labs 1–2; ~12–15 GiB for Labs 3–7).
+
+### Option A: VS Code Containerlab TopoViewer (Recommended)
+
+1. Open the **Containerlab** explorer in VS Code (`srl-labs.vscode-containerlab`), expand any lab folder (e.g., `labs/lab01-vpws-basic/`), and left-click its `.clab.yml` file to open **TopoViewer**.
+2. Click the **▶ Play (Deploy)** button on the top TopoViewer toolbar (or right-click the lab in the Containerlab sidebar → **Deploy**) and wait **~60–90 seconds** for the Nokia SR OS (`srsim`) routers to finish booting.
+3. Follow the built-in **Guide** tab (`.clab.md`) right beside the canvas—or open `labs/<lab>/guide.html` in a browser or VS Code **Live Preview**—to inspect Customer A and configure Customer B.
+4. When finished, click **■ Stop (Cleanup)** on the TopoViewer toolbar (or right-click the lab → **Destroy (cleanup)**) to remove containers and `clab-<lab>/` runtime state before switching labs.
+
+### Option B: Standard Containerlab CLI
 
 ```bash
 cd labs/lab01-vpws-basic
-make deploy
+sudo containerlab deploy -t lab01-vpws-basic.clab.yml
+# Wait ~60–90 seconds for SR OS routers to finish booting...
+
+# Clean up before switching labs:
+sudo containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup
 ```
 
-1. **Verify the baseline starting state**:
-   ```bash
-   make verify-baseline   # Confirms Customer A is up and Customer B is ready to configure
-   ```
-2. **Follow the interactive guide**: Open `labs/<lab>/guide.html` in a browser or VS Code **Live Preview**, or open `labs/<lab>/<lab>.clab.yml` in VS Code with the Containerlab extension and switch to the **Guide** tab in TopoViewer (or read `.clab.md` / `README.md` directly) to configure Customer B.
-3. **Verify end-to-end completion**:
-   ```bash
-   make verify            # Automated control-plane, data-plane, and isolation checks
-   make verify-failover   # Labs 4–7: also runs live PE/link failover & automatic recovery tests
-   ```
-4. **Clean up before switching labs**:
-   ```bash
-   make destroy
-   ```
+### Automated Verification & Optional `Makefile` Shortcuts
+
+Every lab includes an automated verification script (`./scripts/verify.sh`) and an optional convenience `Makefile`:
+
+```bash
+cd labs/lab01-vpws-basic
+./scripts/verify.sh --baseline   # (or: make verify-baseline) Confirm Customer A is up & Customer B is clean
+./scripts/verify.sh              # (or: make verify) Automated control-plane, data-plane, and isolation checks
+./scripts/verify.sh --failover   # (or: make verify-failover) Labs 4–7: live PE/link failover & recovery tests
+```
+
+*(Optional `make deploy` and `make destroy` convenience targets are also provided as thin wrappers around `sudo containerlab deploy` and `sudo containerlab destroy --cleanup`.)*
 
 ---
 
@@ -81,8 +92,6 @@ make deploy
 sros-learning-labs/
 ├── README.md                          # Repository overview, curriculum table, and quickstart
 ├── getting-started.html               # Visual VS Code + Containerlab onboarding walkthrough
-├── docker/
-│   └── firewall/                      # Alpine nftables/conntrack Dockerfile for Lab 7 (fw1)
 └── labs/
     ├── README.md                      # Plain-English glossary, lab summaries, and command cheatsheet
     ├── lab01-vpws-basic/              # Lab 1: Basic L2 VPWS (epipe) & VLAN Translation

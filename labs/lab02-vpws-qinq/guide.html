@@ -2489,6 +2489,10 @@
               </ul>
 
               <div class="callout-note">
+                <strong>Launching &amp; stopping this lab:</strong> Open <code>lab02-vpws-qinq.clab.yml</code> in VS Code and click the <strong>&#9654; Play (Deploy)</strong> button on the Containerlab TopoViewer toolbar (see <a href="../../getting-started.html">Getting Started</a>), or run <code>sudo containerlab deploy -t lab02-vpws-qinq.clab.yml</code> from <code>labs/lab02-vpws-qinq</code> (inspect management IPs with <code>sudo containerlab inspect -t lab02-vpws-qinq.clab.yml</code>). When finished, click <strong>&#9632; Stop / Destroy (with cleanup)</strong> in TopoViewer or run <code>sudo containerlab destroy -t lab02-vpws-qinq.clab.yml --cleanup</code>.
+              </div>
+
+              <div class="callout-note">
                 <strong>Connecting to nodes:</strong> Connect to Nokia nodes via <strong>SSH</strong> — SR OS routers (<code>sr1a</code>, <code>ixr-a1</code>, <code>ixr-a2</code>, <code>ixr-b1</code>, <code>ixr-b2</code>) use <code>admin</code> / <code>admin</code>, and SR Linux (<code>agg1</code>) uses <code>admin</code> / <code>NokiaSrl1!</code>. Open FRR customer routers via their shell (<strong>Shell</strong> button). Use each terminal block's <strong>SSH</strong> / <strong>Shell</strong> and <strong>Copy</strong> buttons to connect and paste commands directly into the device session.
               </div>
 
@@ -3298,7 +3302,7 @@ show service service-using</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">make verify-baseline</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">./scripts/verify.sh --baseline</code></pre>
                 </div>
               </div>
             </div>
@@ -3931,6 +3935,9 @@ show service sap-using</code></pre>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All connectivity, isolation, and per-VLAN Epipe separation checks pass. Complete reference configs for <code>sr1a</code>, <code>ixr-b1</code>, and <code>ixr-b2</code> are saved in <code>solutions/</code> if you want to compare your running configuration.
               </div>
+              <div class="callout-note">
+                <strong>Cleaning up:</strong> When finished, click <strong>&#9632; Stop / Destroy (with cleanup)</strong> on the VS Code Containerlab TopoViewer toolbar, or run <code>sudo containerlab destroy -t lab02-vpws-qinq.clab.yml --cleanup</code> from <code>labs/lab02-vpws-qinq</code>.
+              </div>
             </div>
             <div class="substep-right">
               <div class="terminal">
@@ -3942,7 +3949,7 @@ show service sap-using</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">make verify</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">./scripts/verify.sh</code></pre>
                 </div>
               </div>
             </div>

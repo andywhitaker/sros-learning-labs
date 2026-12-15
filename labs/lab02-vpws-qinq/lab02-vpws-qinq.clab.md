@@ -5,6 +5,8 @@ duration: 35m
 
 This lab extends Lab 1 to end-to-end IEEE 802.1Q-in-802.1Q (**QinQ**), carrying overlapping customer inner VLANs (**VLAN 10** and **VLAN 20**) from every remote site across the shared SP access network. Both tags (`S-Tag.C-Tag`) are preserved all the way into [custA-colo](node:custA-colo) and [custB-colo](node:custB-colo) via eight dedicated QinQ `epipe` services (`1010`–`2040`) on [sr1a](node:sr1a).
 
+> **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab TopoViewer toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `sudo containerlab deploy -t lab02-vpws-qinq.clab.yml` from `labs/lab02-vpws-qinq` (inspect management IPs with `sudo containerlab inspect -t lab02-vpws-qinq.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in TopoViewer or run `sudo containerlab destroy -t lab02-vpws-qinq.clab.yml --cleanup`.
+>
 > **Connecting to nodes:** Right-click any Nokia node on the canvas and choose **SSH** — SR OS routers ([sr1a](node:sr1a), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) use `admin` / `admin`, and SR Linux ([agg1](node:agg1)) uses `admin` / `NokiaSrl1!`. Blocks targeting the FRR customer routers can still be run directly from this guide.
 
 ---
@@ -157,7 +159,7 @@ show service service-using
 Optional: from a host terminal in `labs/lab02-vpws-qinq`, confirm the baseline starting state:
 
 ```sh
-make verify-baseline
+./scripts/verify.sh --baseline
 ```
 
 > **Expected:** Customer A reference checks pass and all Customer B unconfigured baseline checks pass.
@@ -425,9 +427,11 @@ ping -c 2 -W 2 -I 10.20.202.2 10.20.202.1
 From a host terminal in `labs/lab02-vpws-qinq`, run the full verification suite (which also tests per-VLAN Epipe separation by toggling VLAN 20 independently of VLAN 10):
 
 ```sh
-make verify
+./scripts/verify.sh
 ```
 
 > **Expected:** All connectivity, isolation, and per-VLAN Epipe separation checks pass.
 
 Complete reference configs for [sr1a](node:sr1a), [ixr-b1](node:ixr-b1), and [ixr-b2](node:ixr-b2) are saved in `solutions/` if you want to compare your running configuration.
+
+> **Cleaning up:** When finished, click **■ Stop / Destroy (with cleanup)** on the VS Code Containerlab TopoViewer toolbar, or run `sudo containerlab destroy -t lab02-vpws-qinq.clab.yml --cleanup` from `labs/lab02-vpws-qinq`.

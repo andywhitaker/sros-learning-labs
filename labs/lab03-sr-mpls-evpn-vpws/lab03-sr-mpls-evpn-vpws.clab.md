@@ -7,6 +7,8 @@ This lab introduces a full **Segment Routing MPLS (SR-MPLS)** underlay and **RFC
 
 Instead of terminating every virtual wire on one chassis via static VLANs (as in Labs 1–2), each remote access PE now participates directly in **IS-IS Level-2**, **SR-ISIS**, and **iBGP EVPN** to signal point-to-point Layer 2 wires dynamically across the SR-MPLS fabric. Both colocated customer hubs ([custA-colo](node:custA-colo) on [sr1a](node:sr1a) and [custB-colo](node:custB-colo) on [sr1b](node:sr1b)) stay **single-homed** over standard 802.1Q trunks — keeping this lab focused cleanly on SR-MPLS and EVPN-VPWS before Lab 4 adds dual-homed LACP ESI multihoming.
 
+> **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab TopoViewer toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `sudo containerlab deploy -t lab03-sr-mpls-evpn-vpws.clab.yml` from `labs/lab03-sr-mpls-evpn-vpws` (inspect management IPs with `sudo containerlab inspect -t lab03-sr-mpls-evpn-vpws.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in TopoViewer or run `sudo containerlab destroy -t lab03-sr-mpls-evpn-vpws.clab.yml --cleanup`.
+>
 > **Connecting to nodes:** Right-click any Nokia SR OS router ([sr1a](node:sr1a), [sr1b](node:sr1b), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`), or right-click SR Linux ([agg1](node:agg1)) and choose **SSH** (`admin` / `NokiaSrl1!`). Blocks targeting the FRR customer routers ([ce-a1](node:ce-a1), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2), [custB-colo](node:custB-colo)) can be run directly from this guide.
 
 ---
@@ -177,7 +179,7 @@ show service service-using
 From a host terminal in `labs/lab03-sr-mpls-evpn-vpws`, verify the clean baseline starting state:
 
 ```sh
-make verify-baseline
+./scripts/verify.sh --baseline
 ```
 
 > **Expected:** All baseline checks pass, confirming Customer A is healthy and Customer B is clean.
@@ -535,7 +537,9 @@ ping -c 2 -W 1 -I 10.20.11.1 10.10.11.1
 From a host terminal in `labs/lab03-sr-mpls-evpn-vpws`, run the full verification suite:
 
 ```sh
-make verify
+./scripts/verify.sh
 ```
 
 > **Expected:** All verification checks pass across all 13 nodes (IS-IS L2, SR-ISIS Prefix-SIDs & tunnels, iBGP EVPN RR sessions, EVPN-VPWS services, Customer A & Customer B pings, and tenant isolation). Complete reference configs for [sr1b](node:sr1b), [ixr-b1](node:ixr-b1), and [ixr-b2](node:ixr-b2) are saved in `solutions/`.
+
+> **Cleaning up:** When finished, click **■ Stop / Destroy (with cleanup)** on the VS Code Containerlab TopoViewer toolbar, or run `sudo containerlab destroy -t lab03-sr-mpls-evpn-vpws.clab.yml --cleanup` from `labs/lab03-sr-mpls-evpn-vpws`.

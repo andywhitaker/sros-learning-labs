@@ -5,6 +5,8 @@ duration: 30m
 
 This lab builds four isolated Layer 2 virtual wires (`epipe` services) on a single Nokia 7750 SR-1 PE ([sr1a](node:sr1a)), connecting remote customer branch CEs to each customer's colocated hub router ([custA-colo](node:custA-colo) and [custB-colo](node:custB-colo)). Because every virtual wire terminates on one PE chassis, no IGP, SR-MPLS, or BGP control plane is needed here.
 
+> **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab TopoViewer toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `sudo containerlab deploy -t lab01-vpws-basic.clab.yml` from `labs/lab01-vpws-basic` (inspect management IPs with `sudo containerlab inspect -t lab01-vpws-basic.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in TopoViewer or run `sudo containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup`.
+>
 > **Connecting to nodes:** Right-click any Nokia SR OS router ([sr1a](node:sr1a), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`), or right-click SR Linux ([agg1](node:agg1)) and choose **SSH** (`admin` / `NokiaSrl1!`). Blocks targeting the FRR customer routers ([ce-a1](node:ce-a1), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2), [custB-colo](node:custB-colo)) can still be run directly from this guide.
 
 ---
@@ -162,7 +164,7 @@ show service service-using
 From a host terminal in `labs/lab01-vpws-basic`, you can verify the clean baseline starting state before making changes:
 
 ```sh
-make verify-baseline
+./scripts/verify.sh --baseline
 ```
 
 > **Expected:** All baseline checks pass, confirming Customer A is healthy and Customer B is clean.
@@ -415,7 +417,9 @@ ping -c 3 -W 2 -I 10.20.11.1 10.20.12.1
 From a host terminal in `labs/lab01-vpws-basic`, run the full verification suite:
 
 ```sh
-make verify
+./scripts/verify.sh
 ```
 
 > **Expected:** All verification checks pass. Complete reference configs for [sr1a](node:sr1a), [ixr-b1](node:ixr-b1), and [ixr-b2](node:ixr-b2) are saved in `solutions/` if you want to compare your running configuration.
+
+> **Cleaning up:** When finished, click **■ Stop / Destroy (with cleanup)** on the VS Code Containerlab TopoViewer toolbar, or run `sudo containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup` from `labs/lab01-vpws-basic`.

@@ -2481,6 +2481,10 @@
               </p>
 
               <div class="callout-note">
+                <strong>Launching &amp; stopping this lab:</strong> Open <code>lab01-vpws-basic.clab.yml</code> in VS Code and click the <strong>&#9654; Play (Deploy)</strong> button on the Containerlab TopoViewer toolbar (see <a href="../../getting-started.html">Getting Started</a>), or run <code>sudo containerlab deploy -t lab01-vpws-basic.clab.yml</code> from <code>labs/lab01-vpws-basic</code> (inspect management IPs with <code>sudo containerlab inspect -t lab01-vpws-basic.clab.yml</code>). When finished, click <strong>&#9632; Stop / Destroy (with cleanup)</strong> in TopoViewer or run <code>sudo containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup</code>.
+              </div>
+
+              <div class="callout-note">
                 <strong>Connecting to nodes:</strong> Connect to Nokia SR OS routers (<code>sr1a</code>, <code>ixr-a1</code>, <code>ixr-a2</code>, <code>ixr-b1</code>, <code>ixr-b2</code> — <code>admin</code> / <code>admin</code>) and SR Linux <code>agg1</code> (<code>admin</code> / <code>NokiaSrl1!</code>) via <strong>SSH</strong>, and open FRR customer routers (<code>ce-a1</code>, <code>ce-b1</code>, <code>ce-b2</code>, <code>custB-colo</code>) via their shell (<strong>Shell</strong> button). Use the <strong>SSH</strong> / <strong>Shell</strong> and <strong>Copy</strong> buttons on any terminal block to connect and paste commands directly into your session.
               </div>
 
@@ -3284,7 +3288,7 @@ show service service-using</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">make verify-baseline</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">./scripts/verify.sh --baseline</code></pre>
                 </div>
               </div>
             </div>
@@ -3856,6 +3860,9 @@ show service id 202 base</code></pre>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All verification checks pass. Complete reference configs for <code>sr1a</code>, <code>ixr-b1</code>, and <code>ixr-b2</code> are saved in <code>solutions/</code> if you want to compare your running configuration.
               </div>
+              <div class="callout-note">
+                <strong>Cleaning up:</strong> When finished, click <strong>&#9632; Stop / Destroy (with cleanup)</strong> on the VS Code Containerlab TopoViewer toolbar, or run <code>sudo containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup</code> from <code>labs/lab01-vpws-basic</code>.
+              </div>
             </div>
             <div class="substep-right">
               <div class="terminal">
@@ -3867,7 +3874,7 @@ show service id 202 base</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">make verify</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">./scripts/verify.sh</code></pre>
                 </div>
               </div>
             </div>

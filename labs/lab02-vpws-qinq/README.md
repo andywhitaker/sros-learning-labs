@@ -41,28 +41,32 @@ Management network: `lab02-vpws-qinq-mgmt` (`172.20.42.0/24`).
 
 ## Quickstart
 
+**Option A — VS Code Containerlab TopoViewer (Recommended):** Open [`lab02-vpws-qinq.clab.yml`](lab02-vpws-qinq.clab.yml) in VS Code and click the **▶ Play (Deploy)** button on the TopoViewer toolbar (see [`../../getting-started.html`](../../getting-started.html) for setup). When finished, click **■ Stop / Destroy (with cleanup)** on the toolbar.
+
+**Option B — Standard Containerlab CLI:**
+
 ```bash
 cd labs/lab02-vpws-qinq
 
 # 1. Deploy the 12-node Containerlab topology
-make deploy
+sudo containerlab deploy -t lab02-vpws-qinq.clab.yml
 
 # 2. Inspect running containers & management IPs
-make status
+sudo containerlab inspect -t lab02-vpws-qinq.clab.yml
 
 # 3. Verify the baseline starting state (Customer A QinQ working, Customer B PE routers unconfigured)
-make verify-baseline
+./scripts/verify.sh --baseline
 
 # 4. Complete the Lab Instructions below to provision Customer B on ixr-b1, ixr-b2, and sr1a
 
 # 5. Run the full completion verification suite (all 8 QinQ Epipes, toggle test, tcpdump proof)
-make verify
+./scripts/verify.sh
 
 # 6. Tear down cleanly when finished
-make destroy
+sudo containerlab destroy -t lab02-vpws-qinq.clab.yml --cleanup
 ```
 
-Reference solution configs for `sr1a`, `ixr-b1`, and `ixr-b2` are available in [`solutions/`](solutions/).
+Optional `Makefile` shortcuts (`make verify-baseline`, `make verify`) are also available in this directory. Reference solution configs for `sr1a`, `ixr-b1`, and `ixr-b2` are available in [`solutions/`](solutions/).
 
 ---
 
@@ -297,5 +301,7 @@ sudo nsenter -t "$(docker inspect -f '{{.State.Pid}}' clab-lab02-vpws-qinq-custB
 Finally, run the full automated verification suite:
 
 ```bash
-make verify
+./scripts/verify.sh
 ```
+
+When finished, click **■ Stop / Destroy (with cleanup)** in VS Code TopoViewer or run `sudo containerlab destroy -t lab02-vpws-qinq.clab.yml --cleanup`.

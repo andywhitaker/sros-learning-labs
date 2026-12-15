@@ -205,7 +205,7 @@
     },
     {
       "id": "note-fw1",
-      "text": "**fw1 (nftables SNAT · Side Hairpin · Pre-configured)**\nIn: eth1/2 (V1000/V2000) · Out: eth3/4 (VPRN-999)\nSNAT: Cust-A → .10 · Cust-B → .20 · Lateral Drop",
+      "text": "**fw1 (netshoot · nftables SNAT · Pre-configured)**\nIn: eth1/2 (V1000/V2000) · Out: eth3/4 (VPRN-999)\nSNAT: Cust-A → .10 · Cust-B → .20 · Lateral Drop",
       "position": {
         "x": 1614,
         "y": 748

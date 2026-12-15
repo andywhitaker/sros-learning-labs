@@ -2188,6 +2188,10 @@
               </p>
 
               <div class="callout-note">
+                <strong>Launching &amp; stopping this lab:</strong> Open <code>lab04-evpn-multihoming.clab.yml</code> in VS Code and click the <strong>&#9654; Play (Deploy)</strong> button on the Containerlab TopoViewer toolbar (see <a href="../../getting-started.html">Getting Started</a>), or run <code>sudo containerlab deploy -t lab04-evpn-multihoming.clab.yml</code> from <code>labs/lab04-evpn-multihoming</code> (inspect management IPs with <code>sudo containerlab inspect -t lab04-evpn-multihoming.clab.yml</code>). When finished, click <strong>&#9632; Stop / Destroy (with cleanup)</strong> in TopoViewer or run <code>sudo containerlab destroy -t lab04-evpn-multihoming.clab.yml --cleanup</code>.
+              </div>
+
+              <div class="callout-note">
                 <strong>Connecting to nodes:</strong> Connect to Nokia SR OS routers (<code>sr1a</code>, <code>sr1b</code>, <code>ixr-a1</code>, <code>ixr-a2</code>, <code>ixr-b1</code>, <code>ixr-b2</code> with <code>admin</code> / <code>admin</code>) and SR Linux <code>agg1</code> (<code>admin</code> / <code>NokiaSrl1!</code>) via <strong>SSH</strong>, and open FRR customer routers (<code>custA-colo</code>, <code>custB-colo</code>, <code>ce-a1</code>, <code>ce-a2</code>, <code>ce-b1</code>, <code>ce-b2</code>) via their <strong>Shell</strong> button.
               </div>
 
@@ -3024,7 +3028,7 @@ show service service-using</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">make verify-baseline</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">./scripts/verify.sh --baseline</code></pre>
                 </div>
               </div>
             </div>
@@ -3777,6 +3781,9 @@ exit all</code></pre>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All verification and failover checks pass with <code>0 FAILED</code> (the script's <code>EXIT</code> trap guarantees any shut ports are always restored). Complete reference configs live in <code>solutions/</code>.
               </div>
+              <div class="callout-note">
+                <strong>Cleaning up:</strong> When finished, click <strong>&#9632; Stop / Destroy (with cleanup)</strong> on the VS Code Containerlab TopoViewer toolbar, or run <code>sudo containerlab destroy -t lab04-evpn-multihoming.clab.yml --cleanup</code> from <code>labs/lab04-evpn-multihoming</code>.
+              </div>
             </div>
             <div class="substep-right">
               <div class="terminal">
@@ -3788,8 +3795,8 @@ exit all</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">make verify
-make verify-failover</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">./scripts/verify.sh
+./scripts/verify.sh --failover</code></pre>
                 </div>
               </div>
             </div>

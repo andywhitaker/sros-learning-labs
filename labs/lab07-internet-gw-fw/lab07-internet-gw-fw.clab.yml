@@ -29,11 +29,12 @@ topology:
         - vtysh -b
 
     # =========================================================================
-    # Stand-In Stateful NAT Firewall (Alpine 3.23 + nftables + conntrack)
+    # Stand-In Stateful NAT Firewall (netshoot v0.17 + nftables + conntrack)
     # =========================================================================
     fw1:
       kind: linux
-      image: sp-lab-fw:local
+      image: ghcr.io/nicolaka/netshoot:v0.17
+      cmd: sleep infinity
       mgmt-ipv4: 172.20.47.18
       binds:
         - configs/fw/fw1-init.sh:/usr/local/bin/fw1-init.sh:ro

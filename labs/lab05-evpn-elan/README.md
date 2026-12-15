@@ -46,31 +46,35 @@ Ethernet Segments on `sr1a` & `sr1b` (pre-configured `all-active`, `service-carv
 
 ## Quickstart
 
+**Option A — VS Code Containerlab TopoViewer (Recommended):** Open [`lab05-evpn-elan.clab.yml`](lab05-evpn-elan.clab.yml) in VS Code and click the **▶ Play (Deploy)** button on the TopoViewer toolbar (see [`../../getting-started.html`](../../getting-started.html) for setup). When finished, click **■ Stop / Destroy (with cleanup)** on the toolbar.
+
+**Option B — Standard Containerlab CLI:**
+
 ```bash
 cd labs/lab05-evpn-elan
 
 # 1. Deploy the 13-node Containerlab topology
-make deploy
+sudo containerlab deploy -t lab05-evpn-elan.clab.yml
 
 # 2. Inspect running nodes & management IPs
-make inspect
+sudo containerlab inspect -t lab05-evpn-elan.clab.yml
 
 # 3. Verify the baseline starting state (Cust-A VPLS-100 live, Cust-B VPLS-200 unconfigured)
-make verify-baseline
+./scripts/verify.sh --baseline
 
 # 4. Complete the Lab Instructions below to provision VPLS-200 on ixr-b1, ixr-b2, sr1a, and sr1b
 
 # 5. Run the full completion verification suite (Cust-A + Cust-B, MAC/IMET, DF election, isolation)
-make verify
+./scripts/verify.sh
 
 # 6. Run full verification + live Headend ESI colo failover & automatic recovery
-make verify-failover
+./scripts/verify.sh --failover
 
 # 7. Tear down cleanly when finished
-make destroy
+sudo containerlab destroy -t lab05-evpn-elan.clab.yml --cleanup
 ```
 
-Reference solution configs for `sr1a`, `sr1b`, `ixr-b1`, and `ixr-b2` are available in [`solutions/`](solutions/).
+Optional `Makefile` shortcuts (`make verify-baseline`, `make verify`, `make verify-failover`) are also available in this directory. Reference solution configs for `sr1a`, `sr1b`, `ixr-b1`, and `ixr-b2` are available in [`solutions/`](solutions/).
 
 ---
 
@@ -261,6 +265,8 @@ ping -c 2 -W 1 10.10.0.11 || echo "Isolated as expected"
 Finally, run the automated grading and failover tests from a host terminal:
 
 ```bash
-make verify
-make verify-failover
+./scripts/verify.sh
+./scripts/verify.sh --failover
 ```
+
+When finished, click **■ Stop / Destroy (with cleanup)** in VS Code TopoViewer or run `sudo containerlab destroy -t lab05-evpn-elan.clab.yml --cleanup`.

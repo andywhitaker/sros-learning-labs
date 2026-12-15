@@ -52,31 +52,35 @@ Management network: `lab06-evpn-irb-vprn-mgmt` (`172.20.46.0/24`).
 
 ## Quickstart
 
+**Option A — VS Code Containerlab TopoViewer (Recommended):** Open [`lab06-evpn-irb-vprn.clab.yml`](lab06-evpn-irb-vprn.clab.yml) in VS Code and click the **▶ Play (Deploy)** button on the TopoViewer toolbar (see [`../../getting-started.html`](../../getting-started.html) for setup). When finished, click **■ Stop / Destroy (with cleanup)** on the toolbar.
+
+**Option B — Standard Containerlab CLI:**
+
 ```bash
 cd labs/lab06-evpn-irb-vprn
 
 # 1. Deploy the 13-node Containerlab topology
-make deploy
+sudo containerlab deploy -t lab06-evpn-irb-vprn.clab.yml
 
 # 2. Inspect running containers & management IPs
-make inspect
+sudo containerlab inspect -t lab06-evpn-irb-vprn.clab.yml
 
 # 3. Verify the baseline starting state (Cust-A VPRN-100 working, Cust-B L2-only)
-make verify-baseline
+./scripts/verify.sh --baseline
 
 # 4. Complete the Lab Instructions below to enable routed-vpls & build VPRN-200 on sr1a and sr1b
 
 # 5. Run the full completion verification suite
-make verify
+./scripts/verify.sh
 
 # 6. Run live Anycast IRB PE failover & automatic recovery verification
-make verify-failover
+./scripts/verify.sh --failover
 
 # 7. Tear down cleanly when finished
-make destroy
+sudo containerlab destroy -t lab06-evpn-irb-vprn.clab.yml --cleanup
 ```
 
-Reference solution configs for `sr1a` and `sr1b` are saved in [`solutions/`](solutions/).
+Optional `Makefile` shortcuts (`make verify-baseline`, `make verify`, `make verify-failover`) are also available in this directory. Reference solution configs for `sr1a` and `sr1b` are saved in [`solutions/`](solutions/).
 
 ---
 
@@ -148,7 +152,7 @@ exit all
 Optionally run the baseline check from a host terminal:
 
 ```bash
-make verify-baseline
+./scripts/verify.sh --baseline
 ```
 
 ### Step 5 — Enable `routed-vpls` & Build `VPRN-200` on `sr1a`
@@ -273,7 +277,7 @@ show router 200 arp
 Run the automated completion check from a host terminal:
 
 ```bash
-make verify
+./scripts/verify.sh
 ```
 
 ### Step 8 — Test Anycast IRB PE Failover & Recovery
@@ -319,5 +323,7 @@ exit all
 Or run the full automated failover & recovery suite from a host terminal:
 
 ```bash
-make verify-failover
+./scripts/verify.sh --failover
 ```
+
+When finished, click **■ Stop / Destroy (with cleanup)** in VS Code TopoViewer or run `sudo containerlab destroy -t lab06-evpn-irb-vprn.clab.yml --cleanup`.

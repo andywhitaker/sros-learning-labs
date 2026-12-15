@@ -34,7 +34,7 @@ Management network: `lab07-internet-gw-fw-mgmt` (`172.20.47.0/24`).
 | Layer / Scope | Node | Platform / Image | Mgmt IP | System IP / SID | Role & Key Addressing |
 |---|---|---|---|---|---|
 | **Upstream ISP** (Fixed) | `isp1` | FRR `10.7.1` (`AS 65501`) | `172.20.47.19` | `192.0.2.251/32` | eBGP to `sr1a`/`sr1b` `VPRN-999` (`192.0.2.{2,6}/30`); advertises `0.0.0.0/0`, `1.1.1.1/32`, `8.8.8.8/32`, `198.18.10.0/24` |
-| **Stateful Firewall** (Fixed) | `fw1` | Alpine `sp-lab-fw:local` | `172.20.47.18` | `198.51.100.{10,20}/32` | Inside `eth1`/`eth2` (`V1000`: `10.10.250.{2,6}/30`, `V2000`: `10.20.250.{2,6}/30`); outside `eth3`/`eth4` (`198.51.100.{2,6}/30`); SNAT `.10` (Cust-A) / `.20` (Cust-B) |
+| **Stateful Firewall** (Fixed) | `fw1` | `ghcr.io/nicolaka/netshoot:v0.17` | `172.20.47.18` | `198.51.100.{10,20}/32` | Inside `eth1`/`eth2` (`V1000`: `10.10.250.{2,6}/30`, `V2000`: `10.20.250.{2,6}/30`); outside `eth3`/`eth4` (`198.51.100.{2,6}/30`); SNAT `.10` (Cust-A) / `.20` (Cust-B) |
 | **SP Headend PE/IGW** (**Configure**) | `sr1a` | Nokia `7750 SR-1` (`26.10.R1`) | `172.20.47.11` | `10.255.0.11/32` (`16011`) | Pre-configured `VPRN-100` & `VPRN-999`; **hands-on**: add `to-fw-custB` (`10.20.250.1/30`, `c5/1:2000`) + `0.0.0.0/0` `cpe-check` in `VPRN-200` |
 | **SP Headend PE/IGW** (**Configure**) | `sr1b` | Nokia `7750 SR-1` (`26.10.R1`) | `172.20.47.12` | `10.255.0.12/32` (`16012`) | Pre-configured `VPRN-100` & `VPRN-999`; **hands-on**: add `to-fw-custB` (`10.20.250.5/30`, `c5/1:2000`) + `0.0.0.0/0` `cpe-check` in `VPRN-200` |
 | **Underlay Switch** (Fixed) | `agg1` | Nokia SR Linux `ixrd2l` (`26.7.2`) | `172.20.47.15` | L2 only (`mtu 9212`) | 4 P2P MPLS underlay MAC-VRFs (`VLAN 101`/`201` -> `sr1a`, `102`/`202` -> `sr1b`) |
@@ -59,31 +59,37 @@ Management network: `lab07-internet-gw-fw-mgmt` (`172.20.47.0/24`).
 
 ## Quickstart
 
+### Option A — VS Code Containerlab TopoViewer (Recommended)
+
+Open `labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.yml` in the **VS Code Containerlab** explorer and click the **▶ Play (Deploy)** button on the top toolbar (no custom Docker builds needed — `fw1` uses pinned `ghcr.io/nicolaka/netshoot:v0.17`). When finished, click **■ Stop / Destroy (with cleanup)**. See [`../../getting-started.html`](../../getting-started.html) for the full visual walkthrough.
+
+### Option B — Standard Containerlab CLI
+
 ```bash
 cd labs/lab07-internet-gw-fw
 
-# 1. Build sp-lab-fw:local (automatically if missing) and deploy all 15 nodes (mgmt 172.20.47.0/24)
-make deploy
+# 1. Deploy all 15 nodes (mgmt 172.20.47.0/24; pulls ghcr.io/nicolaka/netshoot:v0.17 automatically)
+sudo containerlab deploy -t lab07-internet-gw-fw.clab.yml
 
 # 2. Inspect running containers & management IPs
-make inspect
+sudo containerlab inspect -t lab07-internet-gw-fw.clab.yml
 
 # 3. Verify the baseline starting state (Cust-A Internet live, Cust-B VPRN-200 internal only)
-make verify-baseline
+./scripts/verify.sh --baseline
 
 # 4. Complete the Lab Instructions below (or open guide.html / lab07-internet-gw-fw.clab.md)
 
 # 5. Run the full completion verification suite (Cust-A + Cust-B Internet, SNAT & isolation)
-make verify
+./scripts/verify.sh
 
 # 6. Run live cpe-check failover & automatic recovery verification
-make verify-failover
+./scripts/verify.sh --failover
 
 # 7. Tear down cleanly when finished
-make destroy
+sudo containerlab destroy -t lab07-internet-gw-fw.clab.yml --cleanup
 ```
 
-Need to rebuild the firewall image after editing `../../docker/firewall/Dockerfile`? Run `make build-fw`. Reference solution configs for `sr1a` and `sr1b` are available in [`solutions/`](solutions/).
+Optional `Makefile` shortcuts (`make verify-baseline`, `make verify`, `make verify-failover`, `make deploy`, `make destroy`) are also available in this directory. Reference solution configs for `sr1a` and `sr1b` are available in [`solutions/`](solutions/).
 
 ---
 
@@ -209,10 +215,10 @@ conntrack -L 2>/dev/null | grep 198.51.100.20
 nft list ruleset
 ```
 
-Run the automated verification suite from your host terminal:
+Run the automated verification suite from your host terminal (or `make verify`):
 
 ```bash
-make verify
+./scripts/verify.sh
 ```
 
 ### Step 6 — Test `cpe-check` health monitoring & active PE failover (`sr1a` -> `sr1b`)
@@ -239,8 +245,10 @@ commit
 exit all
 ```
 
-Finally, run the automated failover verification suite from your host terminal:
+Finally, run the automated failover verification suite from your host terminal (or `make verify-failover`):
 
 ```bash
-make verify-failover
+./scripts/verify.sh --failover
 ```
+
+When finished, click **■ Stop / Destroy (with cleanup)** in VS Code Containerlab TopoViewer or run `sudo containerlab destroy -t lab07-internet-gw-fw.clab.yml --cleanup`.

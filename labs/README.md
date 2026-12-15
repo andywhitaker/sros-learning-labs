@@ -23,7 +23,7 @@ All 7 labs follow the same side-by-side pattern so you always have a live workin
 > Every lab ships with both a standalone **`guide.html`** (viewable in any browser or inside VS Code with Microsoft's **Live Preview** extension, `ms-vscode.live-server`) and an interactive **`.clab.md`** guide alongside its `README.md`. Open the lab's `.clab.yml` in VS Code with the **Containerlab** extension (`srl-labs.vscode-containerlab`) to follow step-by-step pages, highlight routers right on the canvas, and run verification commands with a click. Installing `srl-labs.sr-vscode` also adds Nokia SR OS / SR Linux syntax highlighting for the config files.
 
 > **Host RAM & Running One Lab at a Time:**
-> Labs 1–2 run 12 containers (`5× SR OS`, **~10 GiB RAM**); Labs 3–7 run 13–15 containers (`6× SR OS`, **~12–15 GiB RAM**). We recommend **16 GiB RAM minimum** (**24–32 GiB comfortable**) and running **one lab at a time**—always run `make destroy` before starting the next lab.
+> Labs 1–2 run 12 containers (`5× SR OS`, **~10 GiB RAM**); Labs 3–7 run 13–15 containers (`6× SR OS`, **~12–15 GiB RAM**). We recommend **16 GiB RAM minimum** (**24–32 GiB comfortable**) and running **one lab at a time**—always click **■ Stop (Cleanup)** in TopoViewer or run `sudo containerlab destroy -t <lab>.clab.yml --cleanup` before starting the next lab.
 
 ---
 
@@ -85,30 +85,42 @@ Point-to-point wires force every branch-to-branch packet to hairpin through the 
 When customers want the provider to handle Layer 3 routing across sites, EVPN-IRB connects your multipoint `routed-vpls` directly into a dedicated tenant **VPRN**. You bind Customer B's `VPLS-200` to `VPRN-200` across all four Customer B PEs using a distributed Anycast IRB gateway (`10.20.0.1/24`) with `EvL[I]` local-ES ARP sync across `sr1a`/`sr1b`, exchange tenant prefixes over MP-BGP `vpn-ipv4`, and verify strict routing isolation from Customer A's `VPRN-100`.
 
 ### Lab 7 — Managed Internet Gateway & Stateful Firewall (`VPRN-999`)
-The capstone lab adds secure, redundant Internet breakout without leaking Internet routes into the SP core. Upstream eBGP transit to `isp1` terminates inside a dedicated Internet Gateway VPRN (`VPRN-999`) so `router "Base"` carries zero Internet prefixes. You wire Customer B's `VPRN-200` into the dual-homed stateful `nftables` SNAT firewall (`fw1`) and `VPRN-999` on `sr1a` and `sr1b`, configure `cpe-check` health monitoring, verify per-tenant SNAT isolation, and validate automated failover when a headend firewall link drops.
+The capstone lab adds secure, redundant Internet breakout without leaking Internet routes into the SP core. Upstream eBGP transit to `isp1` terminates inside a dedicated Internet Gateway VPRN (`VPRN-999`) so `router "Base"` carries zero Internet prefixes. The dual-homed stateful `nftables` SNAT firewall (`fw1`) runs directly on `ghcr.io/nicolaka/netshoot:v0.17` (auto-pulled by Containerlab—no custom Docker image build required), so Lab 7 launches with the same **▶ Play (Deploy)** button or `sudo containerlab deploy` command as Labs 1–6. You wire Customer B's `VPRN-200` into `fw1` and `VPRN-999` on `sr1a` and `sr1b`, configure `cpe-check` health monitoring, verify per-tenant SNAT isolation, and validate automated failover when a headend firewall link drops.
 
 ---
 
-## Quickstart Command Reference
+## Quickstart & Command Reference
 
-Run these commands from the **repository root**—always run one lab at a time and run `make destroy` before switching labs.
+All **7 labs** launch with zero custom Docker builds. Always run **one lab at a time** and clean up before switching labs.
+
+### Option A: VS Code Containerlab TopoViewer (Recommended)
+
+1. Open the **Containerlab** explorer in VS Code (`srl-labs.vscode-containerlab`), expand any lab folder, and left-click its `.clab.yml` file to open **TopoViewer**.
+2. Click **▶ Play (Deploy)** on the top TopoViewer toolbar (or right-click the lab → **Deploy**) and wait **~60–90 seconds** for Nokia SR OS (`srsim`) to finish booting.
+3. Follow the built-in **Guide** tab (`.clab.md`) or open `guide.html` via **Live Preview** to configure Customer B.
+4. Click **■ Stop (Cleanup)** on the TopoViewer toolbar (or right-click the lab → **Destroy (cleanup)**) before switching labs.
+
+### Option B: Standard Containerlab CLI
 
 ```bash
 cd labs/<lab-folder>
-make deploy            # Start all lab containers (Lab 7 also builds sp-lab-fw:local automatically)
-make verify-baseline   # Confirm Customer A works and Customer B is clean & ready to build
+sudo containerlab deploy -t <lab>.clab.yml              # Start all containers (zero custom builds)
+# Wait ~60–90 seconds for SR OS routers to finish booting...
+./scripts/verify.sh --baseline                          # Confirm Customer A works & Customer B is clean
 # Follow guide.html, README.md, or <lab>.clab.md to configure Customer B
-make verify            # Run automated control-plane, data-plane, and isolation checks
-make verify-failover   # Labs 4–7: also test live PE / firewall failover & automatic recovery
-make destroy           # Tear down containers and clean up clab-<lab>/ runtime state
+./scripts/verify.sh                                     # Automated control-plane, data-plane & isolation checks
+./scripts/verify.sh --failover                          # Labs 4–7: live PE / firewall failover & recovery
+sudo containerlab destroy -t <lab>.clab.yml --cleanup   # Tear down containers & remove clab-<lab>/ state
 ```
 
-| Lab | Folder | Mgmt Subnet | Approx. RAM | Extra Verify Target |
-| :--- | :--- | :--- | :--- | :--- |
-| **Lab 1** | `labs/lab01-vpws-basic` | `172.20.41.0/24` | ~10 GiB | — |
-| **Lab 2** | `labs/lab02-vpws-qinq` | `172.20.42.0/24` | ~10 GiB | — |
-| **Lab 3** | `labs/lab03-sr-mpls-evpn-vpws` | `172.20.43.0/24` | ~12–15 GiB | — |
-| **Lab 4** | `labs/lab04-evpn-multihoming` | `172.20.44.0/24` | ~12–15 GiB | `make verify-failover` |
-| **Lab 5** | `labs/lab05-evpn-elan` | `172.20.45.0/24` | ~12–15 GiB | `make verify-failover` |
-| **Lab 6** | `labs/lab06-evpn-irb-vprn` | `172.20.46.0/24` | ~12–15 GiB | `make verify-failover` |
-| **Lab 7** | `labs/lab07-internet-gw-fw` | `172.20.47.0/24` | ~12–15 GiB | `make verify-failover` |
+*(Optional `Makefile` convenience shortcuts—`make verify-baseline`, `make verify`, `make verify-failover`, `make deploy`, and `make destroy`—are also available inside every lab folder.)*
+
+| Lab | Folder | Topology File | Mgmt Subnet | Approx. RAM | Extra Verify |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Lab 1** | `labs/lab01-vpws-basic` | `lab01-vpws-basic.clab.yml` | `172.20.41.0/24` | ~10 GiB | — |
+| **Lab 2** | `labs/lab02-vpws-qinq` | `lab02-vpws-qinq.clab.yml` | `172.20.42.0/24` | ~10 GiB | — |
+| **Lab 3** | `labs/lab03-sr-mpls-evpn-vpws` | `lab03-sr-mpls-evpn-vpws.clab.yml` | `172.20.43.0/24` | ~12–15 GiB | — |
+| **Lab 4** | `labs/lab04-evpn-multihoming` | `lab04-evpn-multihoming.clab.yml` | `172.20.44.0/24` | ~12–15 GiB | `./scripts/verify.sh --failover` |
+| **Lab 5** | `labs/lab05-evpn-elan` | `lab05-evpn-elan.clab.yml` | `172.20.45.0/24` | ~12–15 GiB | `./scripts/verify.sh --failover` |
+| **Lab 6** | `labs/lab06-evpn-irb-vprn` | `lab06-evpn-irb-vprn.clab.yml` | `172.20.46.0/24` | ~12–15 GiB | `./scripts/verify.sh --failover` |
+| **Lab 7** | `labs/lab07-internet-gw-fw` | `lab07-internet-gw-fw.clab.yml` | `172.20.47.0/24` | ~12–15 GiB | `./scripts/verify.sh --failover` |

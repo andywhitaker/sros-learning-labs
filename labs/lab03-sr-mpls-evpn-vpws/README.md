@@ -58,28 +58,32 @@ Colo loopbacks: `custA-colo` `10.10.10.1/32` (mgmt `172.20.43.31`), `custB-colo`
 
 ## Quickstart
 
+**Option A — VS Code Containerlab TopoViewer (Recommended):** Open [`lab03-sr-mpls-evpn-vpws.clab.yml`](lab03-sr-mpls-evpn-vpws.clab.yml) in VS Code and click the **▶ Play (Deploy)** button on the TopoViewer toolbar (see [`../../getting-started.html`](../../getting-started.html) for setup). When finished, click **■ Stop / Destroy (with cleanup)** on the toolbar.
+
+**Option B — Standard Containerlab CLI:**
+
 ```bash
 cd labs/lab03-sr-mpls-evpn-vpws
 
 # 1. Deploy the 13-node Containerlab topology
-make deploy
+sudo containerlab deploy -t lab03-sr-mpls-evpn-vpws.clab.yml
 
 # 2. Inspect running containers & management IPs
-make inspect
+sudo containerlab inspect -t lab03-sr-mpls-evpn-vpws.clab.yml
 
 # 3. Verify the baseline starting state (Customer A working, Customer B unconfigured)
-make verify-baseline
+./scripts/verify.sh --baseline
 
 # 4. Complete the Lab Instructions below (or follow guide.html / lab03-sr-mpls-evpn-vpws.clab.md)
 
 # 5. Run the full completion verification suite (SR-MPLS, iBGP EVPN, Cust-A + Cust-B, isolation)
-make verify
+./scripts/verify.sh
 
 # 6. Tear down cleanly when finished
-make destroy
+sudo containerlab destroy -t lab03-sr-mpls-evpn-vpws.clab.yml --cleanup
 ```
 
-Complete reference configs for `sr1b`, `ixr-b1`, and `ixr-b2` are available in [`solutions/`](solutions/).
+Optional `Makefile` shortcuts (`make verify-baseline`, `make verify`) are also available in this directory. Complete reference configs for `sr1b`, `ixr-b1`, and `ixr-b2` are available in [`solutions/`](solutions/).
 
 ---
 
@@ -352,5 +356,7 @@ ping -c 3 -W 2 -I 10.20.12.1 10.20.11.1
 Finally, run the full automated verification suite from a host terminal:
 
 ```bash
-make verify
+./scripts/verify.sh
 ```
+
+When finished, click **■ Stop / Destroy (with cleanup)** in VS Code TopoViewer or run `sudo containerlab destroy -t lab03-sr-mpls-evpn-vpws.clab.yml --cleanup`.
