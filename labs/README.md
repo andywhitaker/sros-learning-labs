@@ -58,30 +58,41 @@ In the real world, customers often run multiple VLANs inside every branch (here,
 
 ## Quickstart (Step-by-Step)
 
+> **Memory tip:** Run **one lab at a time** and click **■ Stop (Cleanup)** in TopoViewer (or run `sudo containerlab destroy -t <lab>.clab.yml --cleanup`) before starting the next lab so your host RAM stays free.
+
+### Option A: VS Code Containerlab TopoViewer (Recommended)
+
+1. Open the **Containerlab** explorer in VS Code (`srl-labs.vscode-containerlab`), expand `labs/lab01-vpws-basic/` or `labs/lab02-vpws-qinq/`, and left-click its `.clab.yml` file to open **TopoViewer**.
+2. Click **▶ Play (Deploy)** on the top TopoViewer toolbar (or right-click the lab → **Deploy**) and wait **~60–90 seconds** for Nokia SR OS (`srsim`) to finish booting.
+3. Follow the built-in **Guide** tab (`.clab.md`) or open `guide.html` via **Live Preview** to configure Customer B.
+4. Click **■ Stop (Cleanup)** on the TopoViewer toolbar (or right-click the lab → **Destroy (cleanup)**) before switching labs.
+
+### Option B: Standard Containerlab CLI
+
 Run these commands from the **repository root**.
 
-> **Memory tip:** Run one lab at a time and run `make destroy` before starting the next lab so your host RAM stays free.
-
-### Lab 1 — Basic L2 VPWS
+#### Lab 1 — Basic L2 VPWS
 
 ```bash
 cd labs/lab01-vpws-basic
-make deploy            # Start all 12 lab containers and load startup configs
-make verify-baseline   # Confirm Customer A works and Customer B is ready for you to build
+sudo containerlab deploy -t lab01-vpws-basic.clab.yml              # Start all 12 lab containers and load startup configs
+# Wait ~60–90 seconds for SR OS routers to finish booting...
+./scripts/verify.sh --baseline                                     # Confirm Customer A works and Customer B is ready for you to build
 # Follow guide.html, README.md, or lab01-vpws-basic.clab.md to configure Customer B on ixr-b1, ixr-b2, and sr1a
-make verify            # Test Customer A + Customer B connectivity, tenant isolation, and VLAN tags
-make destroy           # Tear down the lab cleanly when you're done
+./scripts/verify.sh                                                # Test Customer A + Customer B connectivity, tenant isolation, and VLAN tags
+sudo containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup   # Tear down the lab and remove clab-lab01-vpws-basic/ state
 ```
 
-### Lab 2 — QinQ L2 VPWS
+#### Lab 2 — QinQ L2 VPWS
 
 ```bash
 cd labs/lab02-vpws-qinq
-make deploy            # Start all 12 lab containers with the QinQ startup configs
-make verify-baseline   # Confirm Customer A's QinQ circuits work and Customer B is ready to build
+sudo containerlab deploy -t lab02-vpws-qinq.clab.yml               # Start all 12 lab containers with the QinQ startup configs
+# Wait ~60–90 seconds for SR OS routers to finish booting...
+./scripts/verify.sh --baseline                                     # Confirm Customer A's QinQ circuits work and Customer B is ready to build
 # Follow guide.html, README.md, or lab02-vpws-qinq.clab.md to configure Customer B on ixr-b1, ixr-b2, and sr1a
-make verify            # Test all 8 QinQ Epipes, live service toggle, and double-tagged packet capture
-make destroy           # Tear down the lab cleanly when you're done
+./scripts/verify.sh                                                # Test all 8 QinQ Epipes, live service toggle, and double-tagged packet capture
+sudo containerlab destroy -t lab02-vpws-qinq.clab.yml --cleanup    # Tear down the lab and remove clab-lab02-vpws-qinq/ state
 ```
 
 ---

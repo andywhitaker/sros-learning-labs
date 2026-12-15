@@ -2409,7 +2409,6 @@
 
                     <text x="80" y="216" class="t-mono u-muted" font-size="10.5">lab01-vpws-basic.clab.md</text>
                     <text x="80" y="236" class="t-mono u-muted" font-size="10.5">lab01-vpws-basic.clab.yml</text>
-                    <text x="80" y="256" class="t-mono u-muted" font-size="10.5">Makefile</text>
 
                     <!-- Context Menu over guide.html -->
                     <rect x="128" y="196" width="188" height="140" rx="7" class="u-menu"/>
@@ -2835,7 +2834,7 @@
             </div>
           </div>
           <p class="step-intro">
-            Starting a lab takes a single click—either from the Containerlab sidebar, from inside TopoViewer, or via <code>make deploy</code>. The only catch for first-timers is giving Nokia SR OS a minute to finish booting after Docker starts the containers.
+            Starting a lab takes a single click—just press the <strong>&#9654; Play (Deploy)</strong> button on the TopoViewer toolbar (or run standard <code>sudo containerlab deploy</code> in the terminal). The only catch for first-timers is giving Nokia SR OS a minute to finish booting after Docker starts the containers.
           </p>
           <hr class="rule-full">
 
@@ -2845,10 +2844,10 @@
                 <li class="task-item" data-substep="4-1">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-1" data-parent-step="4">
-                    <h2 class="substep-title">1. Deploy the lab topology</h2>
+                    <h2 class="substep-title">1. Click &#9654; Play (Deploy) on the TopoViewer toolbar</h2>
                   </label>
                   <p class="substep-prose">
-                    Right-click <code>lab01-vpws-basic</code> in the Containerlab sidebar and click <strong><code>Deploy</code></strong> (or <strong><code>Deploy (cleanup)</code></strong> if you want Containerlab to wipe any prior state first). You can also click <strong>Deploy</strong> inside TopoViewer or run <code>make deploy</code> in the lab folder.
+                    With <code>lab01-vpws-basic.clab.yml</code> open in <strong>TopoViewer</strong>, click the <strong><code>&#9654; Play (Deploy)</code></strong> button on the top toolbar to launch the topology (you can also right-click <code>lab01-vpws-basic</code> in the Containerlab sidebar &rarr; <strong><code>Deploy</code></strong> or <strong><code>Deploy (cleanup)</code></strong>).
                   </p>
                 </li>
                 <li class="task-item" data-substep="4-2">
@@ -2871,92 +2870,113 @@
               <div>
                 <div class="topology-frame" data-diagram-frame="4">
                   <svg class="ui-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="svg4-title svg4-desc">
-                    <title id="svg4-title">Deploy lab action and SR OS 60 to 90 second boot timeline</title>
-                    <desc id="svg4-desc">Containerlab sidebar highlighting Deploy next to a three-stage boot timeline showing Docker ready at 5 seconds, SR Linux and FRR ready at 15 seconds, and Nokia SR OS srsim ready at 60 to 90 seconds.</desc>
+                    <title id="svg4-title">TopoViewer Play (Deploy) toolbar button and SR OS 60 to 90 second boot timeline</title>
+                    <desc id="svg4-desc">TopoViewer top toolbar highlighting the Play (Deploy) button for lab01-vpws-basic next to a three-stage boot timeline showing Docker ready at 5 seconds, SR Linux and FRR ready at 15 seconds, and Nokia SR OS srsim ready at 60 to 90 seconds.</desc>
                     <rect x="0" y="0" width="640" height="440" class="u-canvas"/>
 
                     <!-- Window Frame -->
                     <rect x="18" y="16" width="604" height="360" rx="8" class="u-window"/>
                     <path d="M26 16 H614 Q622 16 622 24 V44 H18 V24 Q18 16 26 16 Z" class="u-titlebar"/>
                     <line x1="18" y1="44" x2="622" y2="44" class="u-divider"/>
-                    <text x="34" y="34" class="t-sans u-text" font-size="11.5" font-weight="600">Containerlab</text>
-                    <text x="116" y="34" class="t-sans u-muted" font-size="11">— Deploying lab01-vpws-basic</text>
+                    <text x="34" y="34" class="t-sans u-text" font-size="11.5" font-weight="600">TopoViewer</text>
+                    <text x="108" y="34" class="t-sans u-muted" font-size="11">— Deploying lab01-vpws-basic</text>
 
-                    <!-- Left Sidebar -->
-                    <rect x="18" y="44" width="234" height="332" class="u-sidebar"/>
-                    <line x1="252" y1="44" x2="252" y2="376" class="u-divider"/>
+                    <!-- Left Pane: TopoViewer Toolbar + Canvas -->
+                    <rect x="18" y="44" width="246" height="332" class="u-sidebar"/>
+                    <line x1="264" y1="44" x2="264" y2="376" class="u-divider"/>
 
-                    <text x="34" y="68" class="t-sans u-text" font-size="12" font-weight="600">Local Labs</text>
-                    <line x1="18" y1="80" x2="252" y2="80" class="u-divider"/>
-                    <rect x="26" y="90" width="218" height="26" rx="5" class="u-fixed-solid"/>
-                    <text x="38" y="107" class="t-mono u-text" font-size="11" font-weight="600">lab01-vpws-basic</text>
+                    <!-- TopoViewer Top Toolbar Card -->
+                    <rect x="26" y="54" width="230" height="60" rx="6" class="u-fixed-solid"/>
+                    <text x="36" y="71" class="t-sans u-text" font-size="10.5" font-weight="600">TopoViewer toolbar</text>
 
-                    <!-- Context Menu with Deploy Spotlighted -->
-                    <rect x="36" y="122" width="206" height="176" rx="7" class="u-menu"/>
-                    <!-- Spotlight 1: Deploy -->
-                    <rect x="42" y="130" width="194" height="28" rx="5" class="u-highlight"/>
-                    <text x="54" y="148" class="t-sans u-highlight-text" font-size="11.5" font-weight="600">Deploy</text>
-                    <circle cx="242" cy="144" r="10" class="u-pin-blue"/>
-                    <text x="242" y="144.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">1</text>
+                    <!-- Spotlight 1: Play (Deploy) button -->
+                    <rect x="34" y="80" width="116" height="26" rx="5" class="u-highlight"/>
+                    <polygon points="44,88 44,98 52,93" fill="var(--ui-accent-ring)"/>
+                    <text x="58" y="97" class="t-sans u-highlight-text" font-size="11" font-weight="700">Play (Deploy)</text>
+                    <circle cx="150" cy="80" r="10" class="u-pin-blue"/>
+                    <text x="150" y="80.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">1</text>
 
-                    <text x="54" y="176" class="t-sans u-text" font-size="11">Deploy (cleanup)</text>
-                    <line x1="36" y1="188" x2="242" y2="188" class="u-menu-sep"/>
-                    <text x="54" y="208" class="t-sans u-muted" font-size="11">Redeploy</text>
-                    <text x="54" y="230" class="t-sans u-muted" font-size="11">Redeploy (cleanup)</text>
-                    <line x1="36" y1="242" x2="242" y2="242" class="u-menu-sep"/>
-                    <text x="54" y="262" class="t-sans u-muted" font-size="11">Inspect</text>
-                    <text x="54" y="284" class="t-sans u-muted" font-size="11">Destroy (cleanup)</text>
+                    <!-- Secondary Toolbar Buttons -->
+                    <rect x="162" y="80" width="54" height="26" rx="5" class="u-fixed-solid"/>
+                    <rect x="170" y="89.5" width="7" height="7" rx="1" fill="var(--topo-muted)"/>
+                    <text x="182" y="97" class="t-sans u-muted" font-size="10">Stop</text>
+
+                    <rect x="222" y="80" width="26" height="26" rx="5" class="u-fixed-solid"/>
+                    <path d="M229 89 H241 M229 93 H241 M229 97 H237" class="u-icon" stroke-width="1.3" stroke-linecap="round"/>
+
+                    <!-- Mini TopoViewer Canvas -->
+                    <rect x="26" y="124" width="230" height="154" rx="6" class="u-canvas" stroke="var(--topo-border)" stroke-width="1"/>
+                    <rect x="104" y="136" width="74" height="24" rx="5" class="u-amber-box"/>
+                    <text x="141" y="152" class="t-mono u-amber-text" font-size="9.5" font-weight="600" text-anchor="middle">sr1a</text>
+                    <line x1="141" y1="160" x2="141" y2="182" class="u-line"/>
+                    <rect x="104" y="182" width="74" height="24" rx="5" class="u-fixed-box"/>
+                    <text x="141" y="198" class="t-mono u-muted" font-size="9.5" text-anchor="middle">agg1</text>
+                    <line x1="141" y1="206" x2="86" y2="232" class="u-line"/>
+                    <line x1="141" y1="206" x2="196" y2="232" class="u-line"/>
+                    <rect x="50" y="232" width="72" height="24" rx="5" class="u-emerald-box"/>
+                    <text x="86" y="248" class="t-mono u-emerald-text" font-size="9.5" font-weight="600" text-anchor="middle">ixr-a1</text>
+                    <rect x="160" y="232" width="72" height="24" rx="5" class="u-amber-box"/>
+                    <text x="196" y="248" class="t-mono u-amber-text" font-size="9.5" font-weight="600" text-anchor="middle">ixr-b1</text>
+                    <circle cx="40" cy="268" r="3.5" class="u-emerald-dot"/>
+                    <text x="49" y="271.5" class="t-sans u-muted" font-size="9">Starting 12 containers…</text>
+
+                    <!-- Alternate Launch Methods Box -->
+                    <rect x="26" y="288" width="230" height="76" rx="6" class="u-fixed-solid"/>
+                    <text x="36" y="305" class="t-sans u-text" font-size="10" font-weight="600">Also works for Labs 1 &amp; 2:</text>
+                    <text x="36" y="323" class="t-sans u-muted" font-size="9.5">&bull; Sidebar right-click &rarr; Deploy</text>
+                    <text x="36" y="340" class="t-mono u-muted" font-size="8.6">&bull; sudo containerlab deploy -t ...</text>
+                    <text x="36" y="356" class="t-sans u-emerald-text" font-size="9.2" font-weight="600">No wrapper scripts required</text>
 
                     <!-- Right Pane: 3-Stage Boot Timeline -->
-                    <text x="280" y="72" class="t-sans u-text" font-size="13" font-weight="700">Expected boot timeline</text>
-                    <circle cx="592" cy="68" r="10" class="u-pin-blue"/>
-                    <text x="592" y="68.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
+                    <text x="284" y="72" class="t-sans u-text" font-size="13" font-weight="700">Expected boot timeline</text>
+                    <circle cx="594" cy="68" r="10" class="u-pin-blue"/>
+                    <text x="594" y="68.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
 
                     <!-- Vertical Timeline Spine -->
-                    <line x1="296" y1="112" x2="296" y2="294" stroke="var(--topo-border)" stroke-width="2"/>
+                    <line x1="298" y1="112" x2="298" y2="294" stroke="var(--topo-border)" stroke-width="2"/>
 
                     <!-- Stage 1: Docker Started (~5s) -->
-                    <circle cx="296" cy="112" r="9" class="u-emerald-box"/>
-                    <path d="M292 112 L295 115 L300.5 109" stroke="var(--topo-ref-stroke)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-                    <rect x="318" y="92" width="284" height="58" rx="6" class="u-fixed-solid"/>
-                    <text x="332" y="112" class="t-sans u-text" font-size="12" font-weight="600">Docker started</text>
-                    <text x="588" y="112" class="t-mono u-emerald-text" font-size="10.5" font-weight="600" text-anchor="end">~5 s</text>
-                    <text x="332" y="132" class="t-sans u-muted" font-size="10.5">All 12 containers created &amp; virtual links wired</text>
+                    <circle cx="298" cy="112" r="9" class="u-emerald-box"/>
+                    <path d="M294 112 L297 115 L302.5 109" stroke="var(--topo-ref-stroke)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="320" y="92" width="284" height="58" rx="6" class="u-fixed-solid"/>
+                    <text x="334" y="112" class="t-sans u-text" font-size="12" font-weight="600">Docker started</text>
+                    <text x="590" y="112" class="t-mono u-emerald-text" font-size="10.5" font-weight="600" text-anchor="end">~5 s</text>
+                    <text x="334" y="132" class="t-sans u-muted" font-size="10.5">All 12 containers created &amp; links wired</text>
 
                     <!-- Stage 2: SR Linux & FRR Ready (~15s) -->
-                    <circle cx="296" cy="192" r="9" class="u-emerald-box"/>
-                    <path d="M292 192 L295 195 L300.5 189" stroke="var(--topo-ref-stroke)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-                    <rect x="318" y="170" width="284" height="58" rx="6" class="u-fixed-solid"/>
-                    <text x="332" y="190" class="t-sans u-text" font-size="12" font-weight="600">SR Linux &amp; FRR ready</text>
-                    <text x="588" y="190" class="t-mono u-emerald-text" font-size="10.5" font-weight="600" text-anchor="end">~15 s</text>
-                    <text x="332" y="210" class="t-sans u-muted" font-size="10.5">agg1, ce-*, and cust*-colo accept SSH / shell</text>
+                    <circle cx="298" cy="192" r="9" class="u-emerald-box"/>
+                    <path d="M294 192 L297 195 L302.5 189" stroke="var(--topo-ref-stroke)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="320" y="170" width="284" height="58" rx="6" class="u-fixed-solid"/>
+                    <text x="334" y="190" class="t-sans u-text" font-size="12" font-weight="600">SR Linux &amp; FRR ready</text>
+                    <text x="590" y="190" class="t-mono u-emerald-text" font-size="10.5" font-weight="600" text-anchor="end">~15 s</text>
+                    <text x="334" y="210" class="t-sans u-muted" font-size="10.5">agg1, ce-*, and cust*-colo accept SSH/shell</text>
 
                     <!-- Stage 3: SR OS srsim Ready (~60-90s) -->
-                    <circle cx="296" cy="282" r="9" class="u-amber-box"/>
-                    <circle cx="296" cy="282" r="3.5" class="u-amber-dot"/>
-                    <rect x="318" y="248" width="284" height="106" rx="6" class="u-amber-box"/>
-                    <text x="332" y="269" class="t-sans u-text" font-size="12" font-weight="700">Nokia SR OS (srsim) ready</text>
-                    <text x="588" y="269" class="t-mono u-amber-text" font-size="10.5" font-weight="700" text-anchor="end">~60–90 s</text>
-                    <text x="332" y="289" class="t-sans u-muted" font-size="10.5">TiMOS boots, provisions cards/MDAs &amp; opens SSH</text>
+                    <circle cx="298" cy="282" r="9" class="u-amber-box"/>
+                    <circle cx="298" cy="282" r="3.5" class="u-amber-dot"/>
+                    <rect x="320" y="248" width="284" height="112" rx="6" class="u-amber-box"/>
+                    <text x="334" y="269" class="t-sans u-text" font-size="12" font-weight="700">Nokia SR OS (srsim) ready</text>
+                    <text x="590" y="269" class="t-mono u-amber-text" font-size="10.5" font-weight="700" text-anchor="end">~60–90 s</text>
+                    <text x="334" y="289" class="t-sans u-muted" font-size="10.5">TiMOS boots, provisions cards/MDAs &amp; SSH</text>
                     <!-- Progress bar graphic -->
-                    <rect x="332" y="302" width="256" height="6" rx="3" fill="var(--topo-border)"/>
-                    <rect x="332" y="302" width="208" height="6" rx="3" fill="var(--topo-configure-stroke)"/>
-                    <text x="332" y="326" class="t-mono u-amber-text" font-size="9.5">SSH "Connection refused" before ~60s is normal</text>
-                    <text x="332" y="342" class="t-sans u-muted" font-size="9.5">Confirm with healthy nodes or make verify-baseline</text>
+                    <rect x="334" y="302" width="256" height="6" rx="3" fill="var(--topo-border)"/>
+                    <rect x="334" y="302" width="208" height="6" rx="3" fill="var(--topo-configure-stroke)"/>
+                    <text x="334" y="326" class="t-mono u-amber-text" font-size="9">SSH "Connection refused" before ~60s is normal</text>
+                    <text x="334" y="344" class="t-sans u-muted" font-size="9.5">Confirm via healthy nodes or verify.sh --baseline</text>
 
                     <!-- Legend Strip -->
                     <circle cx="30" cy="404" r="8.5" class="u-pin-blue"/>
                     <text x="30" y="404.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">1</text>
-                    <text x="45" y="408" class="t-sans u-text" font-size="11">Right-click lab &rarr; Deploy</text>
+                    <text x="45" y="408" class="t-sans u-text" font-size="11">Click &#9654; Play (Deploy) on TopoViewer toolbar</text>
 
-                    <circle cx="254" cy="404" r="8.5" class="u-pin-blue"/>
-                    <text x="254" y="404.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
-                    <text x="269" y="408" class="t-sans u-text" font-size="11">Allow ~60–90 seconds for all 5 SR OS nodes to finish booting</text>
+                    <circle cx="328" cy="404" r="8.5" class="u-pin-blue"/>
+                    <text x="328" y="404.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
+                    <text x="343" y="408" class="t-sans u-text" font-size="11">Wait ~60–90s for all 5 SR OS nodes to finish booting</text>
                   </svg>
                 </div>
                 <div class="topology-caption-bar">
-                  <span class="topology-caption">Deploying from the sidebar and waiting for TiMOS readiness</span>
-                  <button type="button" class="text-action-btn" data-expand-diagram="4" data-diagram-title="Step 4 — Deploy a lab and wait for SR OS boot">
+                  <span class="topology-caption">Clicking &#9654; Play (Deploy) on the TopoViewer toolbar and waiting for TiMOS readiness</span>
+                  <button type="button" class="text-action-btn" data-expand-diagram="4" data-diagram-title="Step 4 — Deploy a lab via TopoViewer Play and wait for SR OS boot">
                     <span>Expand diagram</span>
                     <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                       <path d="M9.5 2.5h4v4M13.5 2.5L8.5 7.5M6.5 13.5h-4v-4M2.5 13.5l5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2977,11 +2997,11 @@
                   <h2 class="substep-title">3. Confirm the lab is ready</h2>
                 </label>
                 <p class="substep-prose">
-                  You know the lab is ready when TopoViewer node indicators turn healthy, SSH to <code>sr1a</code> prompts for a password instead of returning <code>Connection refused</code>, or <code>make verify-baseline</code> passes.
+                  You know the lab is ready when TopoViewer node indicators turn healthy, SSH to <code>sr1a</code> prompts for a password instead of returning <code>Connection refused</code>, or <code>./scripts/verify.sh --baseline</code> passes.
                 </p>
               </div>
               <div class="callout-note">
-                <strong>Prefer the CLI?</strong> You can deploy the topology and run the readiness check directly from VS Code's integrated terminal using these <code>make</code> commands.
+                <strong>Prefer the terminal?</strong> You can deploy the topology and run the readiness check directly from VS Code's integrated terminal using the standard Containerlab CLI:
               </div>
             </div>
 
@@ -2991,15 +3011,15 @@
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
                     <span class="terminal-node">Host</span>
-                    <span class="terminal-context">CLI alternative for Deploy &amp; readiness check</span>
+                    <span class="terminal-context">Standard Containerlab CLI alternative</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
                   <pre class="term-pre"><code class="term-code" data-lang="sh">cd labs/lab01-vpws-basic
-make deploy
+sudo containerlab deploy -t lab01-vpws-basic.clab.yml
 # Wait ~60-90s for SR OS routers to finish booting, then:
-make verify-baseline</code></pre>
+./scripts/verify.sh --baseline</code></pre>
                 </div>
               </div>
             </div>
@@ -3523,19 +3543,19 @@ make verify-baseline</code></pre>
                 <li class="task-item" data-substep="7-1">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-1" data-parent-step="7">
-                    <h2 class="substep-title">1. Run make verify-baseline before configuring</h2>
+                    <h2 class="substep-title">1. Run baseline verification before configuring</h2>
                   </label>
                   <p class="substep-prose">
-                    From the lab folder (for example, <code>labs/lab01-vpws-basic</code>), run <code>make verify-baseline</code> right after boot finishes to confirm Customer A works and Customer B is clean.
+                    From the lab folder (for example, <code>labs/lab01-vpws-basic</code>), run <code>./scripts/verify.sh --baseline</code> right after boot finishes to confirm Customer A works and Customer B is clean.
                   </p>
                 </li>
                 <li class="task-item" data-substep="7-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-2" data-parent-step="7">
-                    <h2 class="substep-title">2. Run make verify when you finish</h2>
+                    <h2 class="substep-title">2. Run completion verification when you finish</h2>
                   </label>
                   <p class="substep-prose">
-                    Run <code>make verify</code> after provisioning Customer B. It checks SR OS port and service states, end-to-end pings, customer isolation, and wire-level VLAN tags automatically.
+                    Run <code>./scripts/verify.sh</code> after provisioning Customer B. It checks SR OS port and service states, end-to-end pings, customer isolation, and wire-level VLAN tags automatically.
                   </p>
                 </li>
               </ul>
@@ -3554,9 +3574,9 @@ make verify-baseline</code></pre>
                 <div class="terminal-body">
                   <pre class="term-pre"><code class="term-code" data-lang="sh">cd labs/lab01-vpws-basic
 # Before configuring Customer B:
-make verify-baseline
+./scripts/verify.sh --baseline
 # After configuring Customer B:
-make verify</code></pre>
+./scripts/verify.sh</code></pre>
                 </div>
               </div>
             </div>
@@ -3572,7 +3592,7 @@ make verify</code></pre>
                   <h2 class="substep-title">3. Compare solutions/ or reset with Redeploy (cleanup)</h2>
                 </label>
                 <p class="substep-prose">
-                  Complete working reference configs live in each lab's <code>solutions/</code> folder (for example, <code>labs/lab01-vpws-basic/solutions/</code>). If something breaks and you want a clean slate, right-click the lab in the Containerlab sidebar and click <strong><code>Redeploy (cleanup)</code></strong> (or run <code>make destroy &amp;&amp; make deploy</code>).
+                  Complete working reference configs live in each lab's <code>solutions/</code> folder (for example, <code>labs/lab01-vpws-basic/solutions/</code>). If something breaks and you want a clean slate, click <strong><code>&#9632; Stop (Cleanup)</code></strong> then <strong><code>&#9654; Play (Deploy)</code></strong> in TopoViewer, right-click the lab in the Containerlab sidebar &rarr; <strong><code>Redeploy (cleanup)</code></strong>, or run the standard Containerlab CLI reset below.
                 </p>
               </div>
 
@@ -3585,12 +3605,13 @@ make verify</code></pre>
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
                     <span class="terminal-node">Host</span>
-                    <span class="terminal-context">CLI alternative to reset to a clean slate</span>
+                    <span class="terminal-context">Standard CLI alternative to reset to a clean slate</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">make destroy &amp;&amp; make deploy</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">sudo containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup
+sudo containerlab deploy -t lab01-vpws-basic.clab.yml</code></pre>
                 </div>
               </div>
             </div>
@@ -3599,8 +3620,8 @@ make verify</code></pre>
               <div>
                 <div class="topology-frame" data-diagram-frame="7">
                   <svg class="ui-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="svg7-title svg7-desc">
-                    <title id="svg7-title">Redeploy (cleanup) menu option and automated make verify output</title>
-                    <desc id="svg7-desc">Containerlab sidebar highlighting Redeploy (cleanup) next to a dark-ink terminal displaying passing make verify checks.</desc>
+                    <title id="svg7-title">Redeploy (cleanup) menu option and automated verify.sh output</title>
+                    <desc id="svg7-desc">Containerlab sidebar highlighting Redeploy (cleanup) next to a dark-ink terminal displaying passing verify.sh checks.</desc>
                     <rect x="0" y="0" width="640" height="440" class="u-canvas"/>
 
                     <!-- Window Frame -->
@@ -3637,7 +3658,7 @@ make verify</code></pre>
                     <text x="48" y="268" class="t-sans u-muted" font-size="11">Destroy</text>
                     <text x="48" y="290" class="t-sans u-muted" font-size="11">Destroy (cleanup)</text>
 
-                    <!-- Right: Dark Ink Terminal showing make verify PASS -->
+                    <!-- Right: Dark Ink Terminal showing verify.sh PASS -->
                     <rect x="274" y="64" width="328" height="236" rx="8" class="u-term-bg"/>
                     <path d="M282 64 H594 Q602 64 602 72 V94 H274 V72 Q274 64 282 64 Z" class="u-term-bar"/>
                     <circle cx="290" cy="79" r="3.5" class="u-emerald-dot"/>
@@ -3646,7 +3667,7 @@ make verify</code></pre>
                     <circle cx="602" cy="72" r="10" class="u-pin-blue"/>
                     <text x="602" y="72.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
 
-                    <text x="288" y="118" class="t-mono u-term-kw" font-size="11">$ make verify</text>
+                    <text x="288" y="118" class="t-mono u-term-kw" font-size="11">$ ./scripts/verify.sh</text>
                     <text x="288" y="144" class="t-mono u-term-pass" font-size="10.5">[PASS]</text>
                     <text x="336" y="144" class="t-mono u-term-ink" font-size="10.5">Customer A reference Epipes</text>
 
@@ -3677,11 +3698,11 @@ make verify</code></pre>
 
                     <circle cx="348" cy="404" r="8.5" class="u-pin-blue"/>
                     <text x="348" y="404.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
-                    <text x="363" y="408" class="t-sans u-text" font-size="11">Run make verify for instant PASS checks</text>
+                    <text x="363" y="408" class="t-sans u-text" font-size="11">Run ./scripts/verify.sh for instant PASS checks</text>
                   </svg>
                 </div>
                 <div class="topology-caption-bar">
-                  <span class="topology-caption">Clean lab reset via Redeploy (cleanup) and make verify output</span>
+                  <span class="topology-caption">Clean lab reset via Redeploy (cleanup) and automated verification output</span>
                   <button type="button" class="text-action-btn" data-expand-diagram="7" data-diagram-title="Step 7 — Verify your work and reset cleanly">
                     <span>Expand diagram</span>
                     <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -3733,10 +3754,10 @@ make verify</code></pre>
                 <li class="task-item" data-substep="8-1">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-1" data-parent-step="8">
-                    <h2 class="substep-title">1. Choose Destroy (cleanup) for a guaranteed clean slate</h2>
+                    <h2 class="substep-title">1. Click &#9632; Stop (Cleanup) / Destroy (cleanup) for a guaranteed clean slate</h2>
                   </label>
                   <p class="substep-prose">
-                    Right-click the running lab in the Containerlab sidebar and select <strong><code>Destroy (cleanup)</code></strong> (or run <code>make destroy</code>, which invokes <code>containerlab destroy --cleanup</code> automatically).
+                    Click the <strong><code>&#9632; Stop (Cleanup)</code></strong> button on the TopoViewer toolbar—or right-click the running lab in the Containerlab sidebar and select <strong><code>Destroy (cleanup)</code></strong>—so Containerlab removes both the containers and the <code>clab-&lt;lab&gt;/</code> runtime folder. From the terminal, run standard <code>sudo containerlab destroy -t &lt;lab&gt;.clab.yml --cleanup</code>.
                   </p>
                 </li>
                 <li class="task-item" data-substep="8-2">
@@ -3751,7 +3772,7 @@ make verify</code></pre>
               </ul>
 
               <div class="callout-warn">
-                <span class="callout-warn-label">Host RAM tip:</span> Each SR OS lab runs <strong>5 <code>srsim</code> VMs + 1 SR Linux switch + 6 FRR containers</strong> (12 nodes total). Always run <strong><code>Destroy (cleanup)</code></strong> or <code>make destroy</code> on Lab 1 before starting Lab 2 so your server doesn't run out of memory.
+                <span class="callout-warn-label">Host RAM tip:</span> Each SR OS lab runs <strong>5 <code>srsim</code> VMs + 1 SR Linux switch + 6 FRR containers</strong> (12 nodes total, ~10 GiB RAM). Always click <strong><code>&#9632; Stop (Cleanup)</code></strong> / <strong><code>Destroy (cleanup)</code></strong> (or run <code>sudo containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup</code>) on Lab 1 before starting Lab 2 so your server doesn't run out of memory.
               </div>
 
               <div class="terminal">
@@ -3759,12 +3780,12 @@ make verify</code></pre>
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
                     <span class="terminal-node">Host</span>
-                    <span class="terminal-context">Runs containerlab destroy --cleanup</span>
+                    <span class="terminal-context">Standard Containerlab CLI cleanup</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">make destroy</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">sudo containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup</code></pre>
                 </div>
               </div>
             </div>
@@ -3773,8 +3794,8 @@ make verify</code></pre>
               <div>
                 <div class="topology-frame" data-diagram-frame="8">
                   <svg class="ui-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="svg8-title svg8-desc">
-                    <title id="svg8-title">Destroy vs Destroy (cleanup) comparison</title>
-                    <desc id="svg8-desc">Containerlab sidebar context menu comparing Destroy and Destroy (cleanup) beside a visual breakdown of removed containers, links, bridge, and the clab runtime folder.</desc>
+                    <title id="svg8-title">TopoViewer Stop (Cleanup) and Destroy vs Destroy (cleanup) comparison</title>
+                    <desc id="svg8-desc">TopoViewer toolbar highlighting Stop (Cleanup) above a Containerlab sidebar menu comparing Destroy and Destroy (cleanup), beside a visual breakdown of removed containers, links, bridge, and the clab runtime folder.</desc>
                     <rect x="0" y="0" width="640" height="440" class="u-canvas"/>
 
                     <!-- Window Frame -->
@@ -3782,44 +3803,54 @@ make verify</code></pre>
                     <path d="M26 16 H614 Q622 16 622 24 V44 H18 V24 Q18 16 26 16 Z" class="u-titlebar"/>
                     <line x1="18" y1="44" x2="622" y2="44" class="u-divider"/>
                     <text x="34" y="34" class="t-sans u-text" font-size="11.5" font-weight="600">Stopping a lab</text>
-                    <text x="128" y="34" class="t-sans u-muted" font-size="11">— Destroy vs. Destroy (cleanup)</text>
+                    <text x="128" y="34" class="t-sans u-muted" font-size="11">— &#9632; Stop (Cleanup) vs. plain Destroy</text>
 
-                    <!-- Left Sidebar -->
-                    <rect x="18" y="44" width="234" height="332" class="u-sidebar"/>
-                    <line x1="252" y1="44" x2="252" y2="376" class="u-divider"/>
+                    <!-- Left Sidebar / Toolbar Column -->
+                    <rect x="18" y="44" width="240" height="332" class="u-sidebar"/>
+                    <line x1="258" y1="44" x2="258" y2="376" class="u-divider"/>
 
-                    <text x="34" y="68" class="t-sans u-text" font-size="12" font-weight="600">Local Labs</text>
-                    <line x1="18" y1="80" x2="252" y2="80" class="u-divider"/>
-                    <rect x="26" y="90" width="218" height="26" rx="5" class="u-fixed-solid"/>
-                    <circle cx="40" cy="103" r="4" class="u-emerald-dot"/>
-                    <text x="52" y="107" class="t-mono u-text" font-size="11" font-weight="600">lab01-vpws-basic</text>
+                    <!-- TopoViewer Toolbar Card -->
+                    <rect x="26" y="54" width="224" height="56" rx="6" class="u-fixed-solid"/>
+                    <text x="36" y="70" class="t-sans u-text" font-size="10.5" font-weight="600">TopoViewer toolbar</text>
+                    <rect x="34" y="78" width="58" height="24" rx="4" class="u-fixed-solid"/>
+                    <polygon points="43,86 43,94 49,90" fill="var(--topo-muted)"/>
+                    <text x="54" y="94" class="t-sans u-muted" font-size="10">Play</text>
+
+                    <!-- Spotlight 2 (Toolbar): Stop (Cleanup) -->
+                    <rect x="98" y="78" width="144" height="24" rx="4" class="u-highlight"/>
+                    <rect x="107" y="86" width="8" height="8" rx="1" fill="var(--ui-accent-ring)"/>
+                    <text x="120" y="94" class="t-sans u-highlight-text" font-size="10.5" font-weight="700">Stop (Cleanup)</text>
+                    <circle cx="242" cy="78" r="10" class="u-pin-blue"/>
+                    <text x="242" y="78.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
+
+                    <text x="28" y="130" class="t-sans u-muted" font-size="10.5">Or sidebar right-click menu:</text>
 
                     <!-- Context Menu -->
-                    <rect x="34" y="124" width="208" height="196" rx="7" class="u-menu"/>
-                    <text x="48" y="146" class="t-sans u-muted" font-size="11">Redeploy</text>
-                    <text x="48" y="168" class="t-sans u-muted" font-size="11">Redeploy (cleanup)</text>
-                    <line x1="34" y1="180" x2="242" y2="180" class="u-menu-sep"/>
+                    <rect x="28" y="140" width="216" height="218" rx="7" class="u-menu"/>
+                    <text x="42" y="162" class="t-sans u-muted" font-size="11">Redeploy</text>
+                    <text x="42" y="184" class="t-sans u-muted" font-size="11">Redeploy (cleanup)</text>
+                    <line x1="28" y1="196" x2="244" y2="196" class="u-menu-sep"/>
 
                     <!-- Spotlight 1: Destroy -->
-                    <rect x="40" y="188" width="196" height="28" rx="5" class="u-fixed-solid"/>
-                    <text x="50" y="206" class="t-sans u-text" font-size="11.5" font-weight="600">Destroy</text>
-                    <circle cx="242" cy="202" r="10" class="u-pin-amber"/>
-                    <text x="242" y="202.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">1</text>
+                    <rect x="34" y="204" width="204" height="28" rx="5" class="u-fixed-solid"/>
+                    <text x="44" y="222" class="t-sans u-text" font-size="11.5" font-weight="600">Destroy</text>
+                    <circle cx="242" cy="218" r="10" class="u-pin-amber"/>
+                    <text x="242" y="218.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">1</text>
 
                     <!-- Spotlight 2: Destroy (cleanup) -->
-                    <rect x="40" y="224" width="196" height="34" rx="5" class="u-highlight"/>
-                    <text x="50" y="242" class="t-sans u-highlight-text" font-size="11.5" font-weight="700">Destroy (cleanup)</text>
-                    <text x="50" y="254" class="t-sans u-emerald-text" font-size="9" font-weight="600">Recommended</text>
-                    <circle cx="242" cy="240" r="10" class="u-pin-blue"/>
-                    <text x="242" y="240.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
+                    <rect x="34" y="240" width="204" height="38" rx="5" class="u-highlight"/>
+                    <text x="44" y="258" class="t-sans u-highlight-text" font-size="11.5" font-weight="700">Destroy (cleanup)</text>
+                    <text x="44" y="271" class="t-sans u-emerald-text" font-size="9" font-weight="600">Recommended</text>
+                    <circle cx="242" cy="259" r="10" class="u-pin-blue"/>
+                    <text x="242" y="259.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
 
-                    <line x1="34" y1="268" x2="242" y2="268" class="u-menu-sep"/>
-                    <text x="48" y="288" class="t-sans u-muted" font-size="11">Inspect</text>
-                    <text x="48" y="308" class="t-sans u-muted" font-size="11">Logs</text>
+                    <line x1="28" y1="288" x2="244" y2="288" class="u-menu-sep"/>
+                    <text x="42" y="310" class="t-sans u-muted" font-size="11">Inspect</text>
+                    <text x="42" y="332" class="t-sans u-muted" font-size="11">Logs</text>
 
                     <!-- Right Pane: Visual Breakdown of What Gets Removed -->
                     <text x="278" y="72" class="t-sans u-text" font-size="13" font-weight="700">What gets removed</text>
-                    <text x="278" y="90" class="t-sans u-muted" font-size="10.5">Comparing plain Destroy against Destroy (cleanup)</text>
+                    <text x="278" y="90" class="t-sans u-muted" font-size="10.5">Comparing plain Destroy against Stop / Destroy (cleanup)</text>
 
                     <!-- Column Headers -->
                     <text x="480" y="116" class="t-sans u-amber-text" font-size="10.5" font-weight="600" text-anchor="middle">Destroy</text>
@@ -3855,21 +3886,21 @@ make verify</code></pre>
                     <!-- RAM reminder strip -->
                     <rect x="278" y="314" width="326" height="46" rx="6" class="u-amber-box"/>
                     <text x="292" y="334" class="t-sans u-amber-text" font-size="11" font-weight="700">Switch labs safely:</text>
-                    <text x="292" y="350" class="t-sans u-text" font-size="10">Destroy (cleanup) Lab 1 before deploying Lab 2</text>
+                    <text x="292" y="350" class="t-sans u-text" font-size="10">&#9632; Stop (Cleanup) Lab 1 before deploying Lab 2</text>
 
                     <!-- Legend Strip -->
                     <circle cx="30" cy="404" r="8.5" class="u-pin-amber"/>
                     <text x="30" y="404.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">1</text>
-                    <text x="45" y="408" class="t-sans u-text" font-size="11">Destroy leaves clab-&lt;lab&gt;/ leftovers</text>
+                    <text x="45" y="408" class="t-sans u-text" font-size="11">Plain Destroy keeps clab-&lt;lab&gt;/ state</text>
 
-                    <circle cx="302" cy="404" r="8.5" class="u-pin-blue"/>
-                    <text x="302" y="404.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
-                    <text x="317" y="408" class="t-sans u-text" font-size="11">Destroy (cleanup) guarantees a 100% clean slate</text>
+                    <circle cx="290" cy="404" r="8.5" class="u-pin-blue"/>
+                    <text x="290" y="404.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
+                    <text x="305" y="408" class="t-sans u-text" font-size="11">&#9632; Stop (Cleanup) / Destroy (cleanup) = clean slate</text>
                   </svg>
                 </div>
                 <div class="topology-caption-bar">
-                  <span class="topology-caption">Why Destroy (cleanup) is recommended every time</span>
-                  <button type="button" class="text-action-btn" data-expand-diagram="8" data-diagram-title="Step 8 — Destroy vs. Destroy (cleanup)">
+                  <span class="topology-caption">Using &#9632; Stop (Cleanup) or Destroy (cleanup) for a clean slate</span>
+                  <button type="button" class="text-action-btn" data-expand-diagram="8" data-diagram-title="Step 8 — Stop (Cleanup) &amp; Destroy comparison">
                     <span>Expand diagram</span>
                     <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                       <path d="M9.5 2.5h4v4M13.5 2.5L8.5 7.5M6.5 13.5h-4v-4M2.5 13.5l5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -3883,7 +3914,7 @@ make verify</code></pre>
           <hr class="rule-full">
 
           <div class="full-band">
-            <h2 class="band-heading">Destroy vs. Destroy (cleanup)</h2>
+            <h2 class="band-heading">Destroy vs. &#9632; Stop (Cleanup) / Destroy (cleanup)</h2>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -3900,7 +3931,7 @@ make verify</code></pre>
                     <td><strong>Left on disk</strong> — saved router configs &amp; node state remain and can be picked up on the next deploy</td>
                   </tr>
                   <tr>
-                    <td class="cell-nowrap"><span class="status-cell status-cell--build"><span class="semantic-dot semantic-dot--reference"></span><code>Destroy (cleanup)</code></span></td>
+                    <td class="cell-nowrap"><span class="status-cell status-cell--build"><span class="semantic-dot semantic-dot--reference"></span><code>&#9632; Stop (Cleanup)</code> / <code>Destroy (cleanup)</code></span></td>
                     <td>Stops &amp; removes containers, virtual links, and management network</td>
                     <td><strong>Deleted (Recommended)</strong> — removes <code>clab-&lt;lab&gt;/</code> completely, guaranteeing a 100% fresh start next time</td>
                   </tr>
@@ -3967,7 +3998,7 @@ make verify</code></pre>
               </ul>
 
               <div class="callout-expected">
-                <span class="callout-expected-label">5-step lab loop:</span> Repeat <strong>Deploy &rarr; Wait 60–90s &rarr; Build &amp; capture &rarr; Verify &rarr; Destroy (cleanup)</strong> for every lab. Remember to destroy Lab 1 before starting Lab 2.
+                <span class="callout-expected-label">5-step lab loop:</span> Repeat <strong>&#9654; Play (Deploy) &rarr; Wait 60–90s &rarr; Build &amp; capture &rarr; Verify &rarr; &#9632; Stop (Cleanup)</strong> for every lab. Remember to destroy Lab 1 before starting Lab 2.
               </div>
             </div>
 
@@ -3976,7 +4007,7 @@ make verify</code></pre>
                 <div class="topology-frame" data-diagram-frame="9">
                   <svg class="ui-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="svg9-title svg9-desc">
                     <title id="svg9-title">Complete five-stage Nokia SR OS lab workflow</title>
-                    <desc id="svg9-desc">Five-step visual workflow summarizing Deploy, Wait 60 to 90 seconds, Configure and Capture, Verify with make verify, and Destroy (cleanup) before moving from Lab 1 to Lab 2.</desc>
+                    <desc id="svg9-desc">Five-step visual workflow summarizing Play (Deploy), Wait 60 to 90 seconds, Configure and Capture, Verify with verify.sh, and Stop (Cleanup) before moving from Lab 1 to Lab 2.</desc>
                     <rect x="0" y="0" width="640" height="440" class="u-canvas"/>
 
                     <rect x="18" y="16" width="604" height="360" rx="8" class="u-window"/>
@@ -3990,9 +4021,9 @@ make verify</code></pre>
                     <rect x="38" y="68" width="168" height="82" rx="7" class="u-highlight"/>
                     <circle cx="58" cy="88" r="10" class="u-pin-blue"/>
                     <text x="58" y="88.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">1</text>
-                    <text x="76" y="92" class="t-sans u-highlight-text" font-size="12" font-weight="700">Deploy</text>
-                    <text x="48" y="116" class="t-sans u-text" font-size="10.5">Right-click lab &rarr; Deploy</text>
-                    <text x="48" y="134" class="t-mono u-muted" font-size="9.5">or make deploy</text>
+                    <text x="74" y="92" class="t-sans u-highlight-text" font-size="11.5" font-weight="700">&#9654; Play (Deploy)</text>
+                    <text x="48" y="116" class="t-sans u-text" font-size="10.2">TopoViewer &#9654; Play button</text>
+                    <text x="48" y="134" class="t-mono u-muted" font-size="9.2">or containerlab deploy</text>
 
                     <!-- Arrow 1 -> 2 -->
                     <path d="M206 109 H230 M225 104 L230 109 L225 114" class="u-line"/>
@@ -4003,7 +4034,7 @@ make verify</code></pre>
                     <text x="256" y="88.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
                     <text x="274" y="92" class="t-sans u-amber-text" font-size="12" font-weight="700">Wait 60–90s</text>
                     <text x="246" y="116" class="t-sans u-text" font-size="10.5">Let SR OS boot TiMOS</text>
-                    <text x="246" y="134" class="t-mono u-muted" font-size="9.5">make verify-baseline</text>
+                    <text x="246" y="134" class="t-mono u-muted" font-size="9.5">verify.sh --baseline</text>
 
                     <!-- Arrow 2 -> 3 -->
                     <path d="M404 109 H428 M423 104 L428 109 L423 114" class="u-line"/>
@@ -4025,7 +4056,7 @@ make verify</code></pre>
                     <circle cx="116" cy="218" r="10" class="u-pin-emerald"/>
                     <text x="116" y="218.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">4</text>
                     <text x="134" y="222" class="t-sans u-emerald-text" font-size="12" font-weight="700">Verify completion</text>
-                    <text x="108" y="246" class="t-mono u-text" font-size="10.5">make verify</text>
+                    <text x="108" y="246" class="t-mono u-text" font-size="10.5">./scripts/verify.sh</text>
                     <text x="108" y="264" class="t-sans u-muted" font-size="9.5">Reset anytime: Redeploy (cleanup)</text>
 
                     <!-- Arrow 4 -> 5 -->
@@ -4035,8 +4066,8 @@ make verify</code></pre>
                     <rect x="342" y="198" width="212" height="82" rx="7" class="u-highlight"/>
                     <circle cx="362" cy="218" r="10" class="u-pin-blue"/>
                     <text x="362" y="218.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">5</text>
-                    <text x="380" y="222" class="t-sans u-highlight-text" font-size="12" font-weight="700">Destroy (cleanup)</text>
-                    <text x="354" y="246" class="t-mono u-text" font-size="10.5">make destroy</text>
+                    <text x="380" y="222" class="t-sans u-highlight-text" font-size="12" font-weight="700">&#9632; Stop (Cleanup)</text>
+                    <text x="354" y="246" class="t-mono u-text" font-size="9.5">containerlab destroy --cleanup</text>
                     <text x="354" y="264" class="t-sans u-muted" font-size="9.5">Frees host RAM before next lab</text>
 
                     <!-- Bottom Lab Progression Bar -->
@@ -4300,15 +4331,15 @@ make verify</code></pre>
                     <td>Open TopoViewer canvas &amp; built-in <code>Guide</code> tab</td>
                   </tr>
                   <tr>
-                    <td><code>Deploy</code> / <code>make deploy</code></td>
+                    <td><code>&#9654; Play (Deploy)</code><br><code>sudo containerlab deploy -t &lt;lab&gt;.clab.yml</code></td>
                     <td>Start the lab (wait ~60–90s for SR OS boot)</td>
                   </tr>
                   <tr>
-                    <td><code>make verify-baseline</code></td>
+                    <td><code>./scripts/verify.sh --baseline</code></td>
                     <td>Confirm Customer A works &amp; Customer B is clean</td>
                   </tr>
                   <tr>
-                    <td><code>make verify</code></td>
+                    <td><code>./scripts/verify.sh</code></td>
                     <td>Run full automated verification when finished</td>
                   </tr>
                   <tr>
@@ -4316,7 +4347,7 @@ make verify</code></pre>
                     <td>Wipe &amp; restart the lab back to a clean slate</td>
                   </tr>
                   <tr>
-                    <td><code>Destroy (cleanup)</code> / <code>make destroy</code></td>
+                    <td><code>&#9632; Stop (Cleanup)</code><br><code>sudo containerlab destroy -t &lt;lab&gt;.clab.yml --cleanup</code></td>
                     <td>Stop lab &amp; delete <code>clab-&lt;lab&gt;/</code> before switching labs</td>
                   </tr>
                 </tbody>

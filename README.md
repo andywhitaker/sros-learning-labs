@@ -4,7 +4,7 @@ A hands-on Containerlab series introducing **Nokia SR OS** service provider netw
 
 Each lab combines a **Nokia 7750 SR-1** PE router and **Nokia 7250 IXR-e2n** access demarcation PEs (running SR OS `srsim`) with a **Nokia SR Linux** (`7220 IXR-D2L`) aggregation switch and **FRR** customer-managed CEs and colocated hub routers.
 
-Every lab is self-contained: its own Containerlab topology, TopoViewer layout annotations, standalone `guide.html` and interactive `.clab.md` guides, startup configs, `solutions/` reference configs, `Makefile`, and automated `scripts/verify.sh` test suite, with an isolated management subnet (`172.20.41.0/24` – `172.20.42.0/24`).
+Every lab is self-contained: its own Containerlab topology, TopoViewer layout annotations, standalone `guide.html` and interactive `.clab.md` guides, startup configs, `solutions/` reference configs, and automated `scripts/verify.sh` test suite, with an isolated management subnet (`172.20.41.0/24` – `172.20.42.0/24`).
 
 > **New to VS Code + Containerlab?** Open the visual [**Getting Started Walkthrough (`getting-started.html`)**](getting-started.html) in any browser—or directly inside VS Code using Microsoft's **Live Preview** extension (`ms-vscode.live-server`)—for a step-by-step guide covering Remote-SSH, Containerlab, SSH/Shell access, Wireshark packet captures, and the lab lifecycle.
 
@@ -44,26 +44,35 @@ See [`labs/README.md`](labs/README.md) for a side-by-side comparison matrix and 
 
 ## Quickstart Workflow
 
-Run one lab at a time and destroy it before moving to the next to keep host memory free:
+Run **one lab at a time** and destroy it with cleanup before moving to the next to keep host memory free (~10 GiB per lab).
+
+### Option A: VS Code Containerlab TopoViewer (Recommended)
+
+1. Open the **Containerlab** explorer in VS Code (`srl-labs.vscode-containerlab`), expand a lab folder (e.g., `labs/lab01-vpws-basic/`), and left-click its `.clab.yml` file to open **TopoViewer**.
+2. Click the **▶ Play (Deploy)** button on the top TopoViewer toolbar (or right-click the lab in the Containerlab sidebar → **Deploy**) and wait **~60–90 seconds** for the Nokia SR OS (`srsim`) routers to finish booting.
+3. Follow the built-in **Guide** tab (`.clab.md`) right beside the canvas—or open `labs/<lab>/guide.html` in a browser or VS Code **Live Preview**—to inspect Customer A and configure Customer B.
+4. When finished, click **■ Stop (Cleanup)** on the TopoViewer toolbar (or right-click the lab → **Destroy (cleanup)**) to remove containers and `clab-<lab>/` runtime state before switching labs.
+
+### Option B: Standard Containerlab CLI
 
 ```bash
 cd labs/lab01-vpws-basic
-make deploy
+sudo containerlab deploy -t lab01-vpws-basic.clab.yml
+# Wait ~60–90 seconds for SR OS routers to finish booting...
+
+# Clean up before switching labs:
+sudo containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup
 ```
 
-1. **Verify the baseline starting state**:
-   ```bash
-   make verify-baseline   # Confirms Customer A is up and Customer B PE routers are ready to configure
-   ```
-2. **Follow the interactive guide**: Open `labs/<lab>/guide.html` in a browser or VS Code **Live Preview**, or open `labs/<lab>/<lab>.clab.yml` in VS Code with the Containerlab extension and switch to the **Guide** tab in TopoViewer (or read `.clab.md` / `README.md` directly) to configure Customer B.
-3. **Verify end-to-end completion**:
-   ```bash
-   make verify            # Automated control-plane, data-plane, isolation, and wire-level checks
-   ```
-4. **Clean up before switching labs**:
-   ```bash
-   make destroy
-   ```
+### Automated Verification
+
+Every lab includes an automated verification script (`./scripts/verify.sh`):
+
+```bash
+cd labs/lab01-vpws-basic
+./scripts/verify.sh --baseline   # Confirm Customer A is up and Customer B PE routers are ready to configure
+./scripts/verify.sh              # Automated control-plane, data-plane, isolation, and wire-level checks
+```
 
 ---
 
