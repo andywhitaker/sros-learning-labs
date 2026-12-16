@@ -4,7 +4,7 @@ Welcome! This 7-lab hands-on series teaches you how service providers connect cu
 
 Every lab is self-contained inside [Containerlab](https://containerlab.dev/) with its own topology, startup configs, automated checks, and reference `solutions/`—so you can learn by doing, verify your work automatically, and never get permanently stuck.
 
-> **First time using VS Code with Containerlab?** Open the visual [**Getting Started Walkthrough (`../getting-started.html`)**](../getting-started.html) in any browser—or right inside VS Code with Microsoft's **Live Preview** extension (`ms-vscode.live-server`)—for a step-by-step tour of Remote-SSH, Containerlab, SSH/Shell access, Wireshark packet captures, and the lab lifecycle.
+> **First time using VS Code with Containerlab?** Open the visual [**Getting Started Walkthrough (`../getting-started.html`)**](../getting-started.html) in any browser—or right-click it in VS Code and select **Open in Integrated Browser** (over Remote-SSH, enable `"workbench.browser.enableRemoteProxy": true` in VS Code Settings)—for a step-by-step tour of Remote-SSH, Containerlab, SSH/Shell access, Wireshark packet captures, and the lab lifecycle.
 
 ---
 
@@ -20,7 +20,7 @@ All 7 labs follow the same side-by-side pattern so you always have a live workin
   - **Gray (dashed)** — **Pre-configured infrastructure & test endpoints:** `agg1`, customer FRR routers, and Lab 7's upstream `isp1` / firewall `fw1` (no edits needed).
 
 > **Tip — Try the Standalone HTML (`guide.html`) or Interactive TopoViewer (`.clab.md`) Guides:**
-> Every lab ships with both a standalone **`guide.html`** (viewable in any browser or inside VS Code with Microsoft's **Live Preview** extension, `ms-vscode.live-server`) and an interactive **`.clab.md`** guide alongside its `README.md`. Open the lab's `.clab.yml` in VS Code with the **Containerlab** extension (`srl-labs.vscode-containerlab`) to follow step-by-step pages, highlight routers right on the canvas, and run verification commands with a click. Installing `srl-labs.sr-vscode` also adds Nokia SR OS / SR Linux syntax highlighting for the config files.
+> Every lab ships with both a standalone **`guide.html`** (viewable in any browser or directly inside VS Code via right-click → **Open in Integrated Browser**, with zero extra extensions; over Remote-SSH, enable `"workbench.browser.enableRemoteProxy": true`) and an interactive **`.clab.md`** guide alongside its `README.md`. Open the lab's `.clab.yml` in VS Code with the **Containerlab** extension (`srl-labs.vscode-containerlab`) to follow step-by-step pages, highlight routers right on the canvas, and run verification commands with a click. Installing `srl-labs.sr-vscode` also adds Nokia SR OS / SR Linux syntax highlighting for the config files.
 
 > **Host RAM & Running One Lab at a Time:**
 > Labs 1–2 run 12 containers (`5× SR OS`, **~10 GiB RAM**); Labs 3–7 run 13–15 containers (`6× SR OS`, **~12–15 GiB RAM**). We recommend **16 GiB RAM minimum** (**24–32 GiB comfortable**) and running **one lab at a time**—always click **■ Stop (Cleanup)** in TopoViewer or run `sudo containerlab destroy -t <lab>.clab.yml --cleanup` before starting the next lab.
@@ -99,7 +99,7 @@ All **7 labs** launch with zero custom Docker builds. Always run **one lab at a 
 
 1. Open the **Containerlab** explorer in VS Code (`srl-labs.vscode-containerlab`), expand any lab folder, and left-click its `.clab.yml` file to open **TopoViewer**.
 2. Click **▶ Play (Deploy)** on the top TopoViewer toolbar (or right-click the lab → **Deploy**) and wait **~60–90 seconds** for Nokia SR OS (`srsim`) to finish booting.
-3. Follow the built-in **Guide** tab (`.clab.md`) or open `guide.html` via **Live Preview** to configure Customer B.
+3. Follow the built-in **Guide** tab (`.clab.md`) or right-click `guide.html` → **Open in Integrated Browser** in VS Code to configure Customer B.
 4. Click **■ Stop (Cleanup)** on the TopoViewer toolbar (or right-click the lab → **Destroy (cleanup)**) before switching labs.
 
 ### Option B: Standard Containerlab CLI

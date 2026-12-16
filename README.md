@@ -6,7 +6,7 @@ Each lab pairs **Nokia 7750 SR-1** headend PEs (`sr1a` in Labs 1–2; redundant 
 
 Every lab is self-contained: its own Containerlab topology, TopoViewer layout annotations, standalone `guide.html` and interactive `.clab.md` guides, startup configs, `solutions/` reference configs, and automated `scripts/verify.sh` test suite, with an isolated management subnet (`172.20.41.0/24` – `172.20.47.0/24`).
 
-> **New to VS Code + Containerlab?** Open the visual [**Getting Started Walkthrough (`getting-started.html`)**](getting-started.html) in any browser—or directly inside VS Code using Microsoft's **Live Preview** extension (`ms-vscode.live-server`)—for a step-by-step guide covering Remote-SSH, Containerlab, SSH/Shell access, Wireshark packet captures, and the lab lifecycle.
+> **New to VS Code + Containerlab?** Open the visual [**Getting Started Walkthrough (`getting-started.html`)**](getting-started.html) in any browser—or right-click it in VS Code and select **Open in Integrated Browser** (over Remote-SSH, enable `"workbench.browser.enableRemoteProxy": true` in VS Code Settings)—for a step-by-step guide covering Remote-SSH, Containerlab, SSH/Shell access, Wireshark packet captures, and the lab lifecycle.
 
 ---
 
@@ -25,9 +25,10 @@ Every lab is self-contained: its own Containerlab topology, TopoViewer layout an
 ### Recommended VS Code Extensions (Optional)
 
 - **[Remote Development (`ms-vscode-remote.vscode-remote-extensionpack`)](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.vscode-remote-extensionpack)** — connects VS Code over **Remote-SSH** directly to your Linux Containerlab host.
-- **[Live Preview (`ms-vscode.live-server`)](https://marketplace.visualstudio.com/items?itemName=ms-vscode.live-server)** — opens [`getting-started.html`](getting-started.html) and each lab's standalone `guide.html` inside a VS Code tab alongside your terminal and TopoViewer canvas.
 - **[Containerlab (`srl-labs.vscode-containerlab`)](https://marketplace.visualstudio.com/items?itemName=srl-labs.vscode-containerlab)** — opens any `.clab.yml` in the interactive **TopoViewer** canvas with the built-in `.clab.md` **Guide** tab (paginated walkthroughs, canvas node highlighting, and one-click commands).
 - **[Nokia SR OS / SR Linux (`srl-labs.sr-vscode`)](https://marketplace.visualstudio.com/items?itemName=srl-labs.sr-vscode)** — provides automatic syntax highlighting, validation, and LSP schema awareness for all `.sros.cfg` and `.srl.cfg` startup configs via the `# version=...` headers at the top of each file.
+
+> **Reading HTML guides inside VS Code (zero extra extensions):** Right-click [`getting-started.html`](getting-started.html) or any lab's `guide.html` → **Open in Integrated Browser**. Over Remote-SSH, enable `"workbench.browser.enableRemoteProxy": true` in VS Code Settings (`Ctrl+,` → search `enableRemoteProxy`).
 
 ---
 
@@ -57,7 +58,7 @@ All **7 labs** launch identically with zero custom Docker builds. Run **one lab 
 
 1. Open the **Containerlab** explorer in VS Code (`srl-labs.vscode-containerlab`), expand any lab folder (e.g., `labs/lab01-vpws-basic/`), and left-click its `.clab.yml` file to open **TopoViewer**.
 2. Click the **▶ Play (Deploy)** button on the top TopoViewer toolbar (or right-click the lab in the Containerlab sidebar → **Deploy**) and wait **~60–90 seconds** for the Nokia SR OS (`srsim`) routers to finish booting.
-3. Follow the built-in **Guide** tab (`.clab.md`) right beside the canvas—or open `labs/<lab>/guide.html` in a browser or VS Code **Live Preview**—to inspect Customer A and configure Customer B.
+3. Follow the built-in **Guide** tab (`.clab.md`) right beside the canvas—or right-click `labs/<lab>/guide.html` → **Open in Integrated Browser** in VS Code (or open it in any external browser)—to inspect Customer A and configure Customer B.
 4. When finished, click **■ Stop (Cleanup)** on the TopoViewer toolbar (or right-click the lab → **Destroy (cleanup)**) to remove containers and `clab-<lab>/` runtime state before switching labs.
 
 ### Option B: Standard Containerlab CLI

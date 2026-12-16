@@ -1989,7 +1989,7 @@
       <nav class="step-nav-wrap" aria-label="Step navigation">
         <ol class="step-nav" id="stepNavList">
           <li><button type="button" class="step-nav-btn is-active" data-step-nav="1"><span class="step-nav-num">1</span><span class="step-nav-label">Install extensions &amp; connect remotely</span><span class="step-nav-meta" data-step-meta="1"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="2"><span class="step-nav-num">2</span><span class="step-nav-label">Read lab guides (Live Preview &amp; Guide tab)</span><span class="step-nav-meta" data-step-meta="2"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="2"><span class="step-nav-num">2</span><span class="step-nav-label">Read lab guides (Integrated Browser &amp; Guide tab)</span><span class="step-nav-meta" data-step-meta="2"></span></button></li>
           <li><button type="button" class="step-nav-btn" data-step-nav="3"><span class="step-nav-num">3</span><span class="step-nav-label">Open the lab topology</span><span class="step-nav-meta" data-step-meta="3"></span></button></li>
           <li><button type="button" class="step-nav-btn" data-step-nav="4"><span class="step-nav-num">4</span><span class="step-nav-label">Start (Deploy) a lab &amp; wait for SR OS boot</span><span class="step-nav-meta" data-step-meta="4"></span></button></li>
           <li><button type="button" class="step-nav-btn" data-step-nav="5"><span class="step-nav-num">5</span><span class="step-nav-label">Connect to nodes: SSH vs. Shell</span><span class="step-nav-meta" data-step-meta="5"></span></button></li>
@@ -2089,7 +2089,7 @@
               <h2 class="substep-title">1. Install the required VS Code extensions</h2>
             </label>
             <p class="substep-prose">
-              Open the <strong>Extensions</strong> panel (<code>Ctrl+Shift+X</code> / <code>Cmd+Shift+X</code>) and install the two required extensions below. Once connected to your Linux server, VS Code will also offer to install <strong>Containerlab</strong> on the remote host—click <strong>Install in SSH</strong> if prompted.
+              Open the <strong>Extensions</strong> panel (<code>Ctrl+Shift+X</code> / <code>Cmd+Shift+X</code>) and install the two required extensions below—modern VS Code includes a built-in <strong>Integrated Browser</strong>, so no Live Preview extension is needed to view the HTML lab guides. Once connected to your Linux server, VS Code will also offer to install <strong>Containerlab</strong> on the remote host—click <strong>Install in SSH</strong> if prompted.
             </p>
             <div class="table-scroll">
               <table class="data-table">
@@ -2113,12 +2113,6 @@
                     <td class="cell-nowrap"><code>ms-vscode-remote.remote-ssh</code><br><code>ms-vscode.remote-explorer</code></td>
                     <td class="cell-nowrap"><span class="status-cell status-cell--build"><span class="semantic-dot semantic-dot--accent"></span>Required</span></td>
                     <td>Connects VS Code directly to your remote Linux lab server (also bundled in <em>Remote Development</em>)</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-nowrap"><strong>Live Preview</strong></td>
-                    <td class="cell-nowrap"><code>ms-vscode.live-server</code></td>
-                    <td class="cell-nowrap"><span class="status-cell"><span class="semantic-dot semantic-dot--fixed"></span>Optional</span></td>
-                    <td>Adds <code>Show Preview</code> to view HTML guides side-by-side right inside VS Code</td>
                   </tr>
                   <tr>
                     <td class="cell-nowrap"><strong>Nokia SR OS / SR Linux</strong></td>
@@ -2147,14 +2141,17 @@
               <div class="callout-note">
                 <strong>Confirm your remote session:</strong> Look for the blue <code>&gt;&lt; SSH: lab-host</code> badge in VS Code's bottom-left status bar (pin 3). If VS Code prompts you to install <strong>Containerlab</strong> on the remote server, click <strong>Install in SSH</strong>.
               </div>
+              <div class="callout-note">
+                <strong>Remote-SSH users — enable Integrated Browser proxy:</strong> Open VS Code Settings (<code>Ctrl+,</code> / <code>Cmd+,</code>), search <code>enableRemoteProxy</code>, and check <strong>Workbench &rsaquo; Browser: Enable Remote Proxy</strong>—or add <code>"workbench.browser.enableRemoteProxy": true</code> to <code>settings.json</code> (pin 4). Right-clicking remote <code>.html</code> files then shows <strong><code>Open in Integrated Browser</code></strong> with zero extensions and zero forwarded ports. <em>Security note:</em> this tunnels only Integrated Browser tabs through your existing SSH session, so use it for trusted local guides and lab UIs rather than untrusted public websites.
+              </div>
             </div>
 
             <div class="visual-stage">
               <div>
                 <div class="topology-frame" data-diagram-frame="1">
                   <svg class="ui-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="svg1-title svg1-desc">
-                    <title id="svg1-title">VS Code Remote Explorer SSH connection</title>
-                    <desc id="svg1-desc">Annotated VS Code interface highlighting the Remote Explorer icon in the Activity Bar, the SSH host entry with connect button, and the SSH status bar indicator.</desc>
+                    <title id="svg1-title">VS Code Remote Explorer SSH connection and Integrated Browser remote proxy setting</title>
+                    <desc id="svg1-desc">Annotated VS Code interface highlighting the Remote Explorer icon in the Activity Bar, the SSH host entry with connect button, the SSH status bar indicator, and the workbench.browser.enableRemoteProxy setting.</desc>
                     <rect x="0" y="0" width="640" height="440" class="u-canvas"/>
 
                     <!-- Minimalist VS Code Window Frame (zero fake macOS dots) -->
@@ -2226,23 +2223,36 @@
                     <text x="82" y="206" class="t-sans u-muted" font-size="10.5">Recent folders on lab-host</text>
                     <rect x="78" y="216" width="210" height="26" rx="5" class="u-fixed-solid"/>
                     <text x="90" y="233" class="t-mono u-text" font-size="11">~/sros-learning-labs</text>
+                    <text x="82" y="266" class="t-sans u-muted" font-size="10">Only 2 extensions required:</text>
+                    <text x="82" y="283" class="t-sans u-text" font-size="10.5" font-weight="600">Remote - SSH &middot; Containerlab</text>
 
                     <!-- Main Editor Area -->
-                    <text x="328" y="88" class="t-sans u-text" font-size="14" font-weight="700">Connected to lab-host</text>
-                    <text x="328" y="110" class="t-sans u-muted" font-size="11.5">Next: open the lab repository folder</text>
+                    <text x="322" y="74" class="t-sans u-text" font-size="13.5" font-weight="700">Connected to lab-host</text>
+                    <text x="322" y="92" class="t-sans u-muted" font-size="10.5">Open repo &amp; enable Integrated Browser proxy</text>
 
-                    <rect x="328" y="130" width="268" height="44" rx="6" class="u-fixed-solid"/>
-                    <text x="344" y="149" class="t-sans u-text" font-size="11.5" font-weight="600">File &rarr; Open Folder…</text>
-                    <text x="344" y="165" class="t-mono u-muted" font-size="10.5">/home/&lt;user&gt;/sros-learning-labs</text>
+                    <rect x="322" y="104" width="276" height="42" rx="6" class="u-fixed-solid"/>
+                    <text x="336" y="122" class="t-sans u-text" font-size="11" font-weight="600">File &rarr; Open Folder…</text>
+                    <text x="336" y="137" class="t-mono u-muted" font-size="10">/home/&lt;user&gt;/sros-learning-labs</text>
 
-                    <rect x="328" y="192" width="268" height="122" rx="6" class="u-term-bg"/>
-                    <rect x="328" y="192" width="268" height="24" rx="6" class="u-term-bar"/>
-                    <rect x="328" y="208" width="268" height="8" class="u-term-bar"/>
-                    <text x="340" y="208" class="t-mono u-term-muted" font-size="10">Terminal — bash (lab-host)</text>
-                    <text x="340" y="234" class="t-mono u-term-kw" font-size="10.5">$ containerlab version</text>
-                    <text x="340" y="251" class="t-mono u-term-ink" font-size="10">version: 0.68.x (ready)</text>
-                    <text x="340" y="271" class="t-mono u-term-pass" font-size="10">srsim:26.10.R1  ·  srlinux:26.7.2</text>
-                    <text x="340" y="287" class="t-mono u-term-pass" font-size="10">frrouting/frr:10.7.1</text>
+                    <!-- Spotlight 4: Settings workbench.browser.enableRemoteProxy -->
+                    <rect x="322" y="158" width="276" height="68" rx="6" class="u-highlight"/>
+                    <text x="336" y="176" class="t-sans u-highlight-text" font-size="10.5" font-weight="600">Settings (Ctrl+,) — Remote-SSH Browser</text>
+                    <rect x="336" y="185" width="13" height="13" rx="3" fill="#005aff"/>
+                    <path d="M339.2 191.6 L341.4 193.8 L345.8 189.1" stroke="#ffffff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <text x="355" y="195.5" class="t-sans u-text" font-size="10.5" font-weight="600">Browser: Enable Remote Proxy</text>
+                    <text x="336" y="214" class="t-mono u-muted" font-size="9.2">workbench.browser.enableRemoteProxy: true</text>
+                    <circle cx="598" cy="160" r="10" class="u-pin-blue"/>
+                    <text x="598" y="160.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">4</text>
+
+                    <!-- Mini Terminal -->
+                    <rect x="322" y="238" width="276" height="98" rx="6" class="u-term-bg"/>
+                    <rect x="322" y="238" width="276" height="22" rx="6" class="u-term-bar"/>
+                    <rect x="322" y="252" width="276" height="8" class="u-term-bar"/>
+                    <text x="334" y="253" class="t-mono u-term-muted" font-size="9.5">Terminal — bash (lab-host)</text>
+                    <text x="334" y="276" class="t-mono u-term-kw" font-size="10">$ containerlab version</text>
+                    <text x="334" y="292" class="t-mono u-term-ink" font-size="9.5">version: 0.68.x (ready)</text>
+                    <text x="334" y="309" class="t-mono u-term-pass" font-size="9.5">srsim:26.10.R1  ·  srlinux:26.7.2</text>
+                    <text x="334" y="324" class="t-mono u-term-pass" font-size="9.5">frrouting/frr:10.7.1</text>
 
                     <!-- Status Bar -->
                     <path d="M18 350 H622 V368 Q622 376 614 376 H26 Q18 376 18 368 Z" class="u-statusbar"/>
@@ -2256,23 +2266,27 @@
 
                     <text x="530" y="367" class="t-sans u-status-text" font-size="10.5">UTF-8 · Linux</text>
 
-                    <!-- Legend Strip -->
-                    <circle cx="30" cy="402" r="8.5" class="u-pin-blue"/>
-                    <text x="30" y="402.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">1</text>
-                    <text x="45" y="406" class="t-sans u-text" font-size="11">Open Remote Explorer</text>
+                    <!-- Legend Strip (2x2 clean grid) -->
+                    <circle cx="30" cy="398" r="8.5" class="u-pin-blue"/>
+                    <text x="30" y="398.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">1</text>
+                    <text x="45" y="402" class="t-sans u-text" font-size="11">Open Remote Explorer</text>
 
-                    <circle cx="212" cy="402" r="8.5" class="u-pin-blue"/>
-                    <text x="212" y="402.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
-                    <text x="227" y="406" class="t-sans u-text" font-size="11">Add (+) &amp; connect to lab-host</text>
+                    <circle cx="316" cy="398" r="8.5" class="u-pin-blue"/>
+                    <text x="316" y="398.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
+                    <text x="331" y="402" class="t-sans u-text" font-size="11">Add (+) &amp; connect to lab-host</text>
 
-                    <circle cx="430" cy="402" r="8.5" class="u-pin-blue"/>
-                    <text x="430" y="402.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">3</text>
-                    <text x="445" y="406" class="t-sans u-text" font-size="11">Verify SSH: lab-host status</text>
+                    <circle cx="30" cy="422" r="8.5" class="u-pin-blue"/>
+                    <text x="30" y="422.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">3</text>
+                    <text x="45" y="426" class="t-sans u-text" font-size="11">Verify SSH: lab-host status</text>
+
+                    <circle cx="316" cy="422" r="8.5" class="u-pin-blue"/>
+                    <text x="316" y="422.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">4</text>
+                    <text x="331" y="426" class="t-sans u-text" font-size="11">Enable workbench.browser.enableRemoteProxy</text>
                   </svg>
                 </div>
                 <div class="topology-caption-bar">
-                  <span class="topology-caption">VS Code Remote Explorer &amp; SSH status indicator</span>
-                  <button type="button" class="text-action-btn" data-expand-diagram="1" data-diagram-title="Step 1 — Connect to your remote Linux lab host">
+                  <span class="topology-caption">VS Code Remote Explorer, SSH status &amp; Integrated Browser remote proxy</span>
+                  <button type="button" class="text-action-btn" data-expand-diagram="1" data-diagram-title="Step 1 — Connect to your remote Linux lab host &amp; enable remote proxy">
                     <span>Expand diagram</span>
                     <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                       <path d="M9.5 2.5h4v4M13.5 2.5L8.5 7.5M6.5 13.5h-4v-4M2.5 13.5l5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2325,11 +2339,11 @@
         </section>
 
         <!-- ===================================================================
-             STEP 2: Read Lab Guides (Live Preview & TopoViewer Guide Tab)
+             STEP 2: Read Lab Guides (Integrated Browser & TopoViewer Guide Tab)
              =================================================================== -->
-        <section class="step-section" id="step-2" data-step="2" data-title="Read lab guides (Live Preview &amp; Guide tab)">
+        <section class="step-section" id="step-2" data-step="2" data-title="Read lab guides (Integrated Browser &amp; Guide tab)">
           <div class="step-header">
-            <h1 class="step-title">Read lab guides (Live Preview &amp; Guide tab)</h1>
+            <h1 class="step-title">Read lab guides (Integrated Browser &amp; Guide tab)</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="2">
               <span>Mark step complete</span>
@@ -2345,7 +2359,7 @@
             </div>
           </div>
           <p class="step-intro">
-            Every lab ships with two ways to read its instructions: a standalone HTML guide (<code>guide.html</code>) viewed with Microsoft Live Preview, and a built-in TopoViewer <strong>Guide</strong> tab (<code>.clab.md</code>) docked right beside the live topology canvas. Use whichever layout fits your screen—or keep both handy.
+            Every lab ships with two ways to read its instructions: a standalone HTML guide (<code>guide.html</code>) opened in VS Code's built-in <strong>Integrated Browser</strong>, and a built-in TopoViewer <strong>Guide</strong> tab (<code>.clab.md</code>) docked right beside the live topology canvas. Use whichever layout fits your screen—or keep both handy.
           </p>
           <hr class="rule-full">
 
@@ -2355,10 +2369,10 @@
                 <li class="task-item" data-substep="2-1">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="2-1" data-parent-step="2">
-                    <h2 class="substep-title">1. Method A: Open an HTML guide with Live Preview</h2>
+                    <h2 class="substep-title">1. Method A: Open an HTML guide in Integrated Browser</h2>
                   </label>
                   <p class="substep-prose">
-                    With Microsoft's <strong>Live Preview</strong> extension (<code>ms-vscode.live-server</code>) installed, right-click <code>getting-started.html</code> or any lab's <code>labs/&lt;lab&gt;/guide.html</code> in the VS Code Explorer and select <strong><code>Show Preview</code></strong>. Drag that preview tab into a split pane or click <strong>Open in Browser</strong> to move it onto a second monitor.
+                    Right-click <code>getting-started.html</code> or any lab's <code>labs/&lt;lab&gt;/guide.html</code> in the VS Code Explorer and select <strong><code>Open in Integrated Browser</code></strong>. Built directly into modern VS Code, it works with <strong>zero extensions</strong> and <strong>zero port collisions</strong> across multiple windows—drag the tab into a split pane or pop it out onto a second monitor. Over Remote-SSH, make sure <code>workbench.browser.enableRemoteProxy</code> is enabled (see <strong>Step 1</strong>).
                   </p>
                 </li>
                 <li class="task-item" data-substep="2-2">
@@ -2375,7 +2389,7 @@
               </ul>
 
               <div class="callout-note">
-                <strong>No Live Preview extension?</strong> You can use <strong>TopoViewer's built-in Guide tab</strong> (covered next in Step 3) right inside VS Code with zero extra extensions, or open any <code>guide.html</code> directly in Chrome, Edge, or Firefox—all styles, diagrams, and interactive features work completely offline.
+                <strong>Older VS Code build without Integrated Browser?</strong> You can still use <strong>TopoViewer's built-in Guide tab</strong> (Step 3) with zero extra extensions, open any <code>guide.html</code> directly in Chrome, Edge, or Firefox (everything works completely offline), or fall back to Microsoft's Live Preview extension.
               </div>
             </div>
 
@@ -2383,8 +2397,8 @@
               <div>
                 <div class="topology-frame" data-diagram-frame="2">
                   <svg class="ui-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="svg2-title svg2-desc">
-                    <title id="svg2-title">VS Code Explorer Show Preview context menu and Live Preview pane</title>
-                    <desc id="svg2-desc">VS Code Explorer file tree highlighting Show Preview in the right-click menu for guide.html alongside a split Live Preview editor tab.</desc>
+                    <title id="svg2-title">VS Code Explorer Open in Integrated Browser context menu and browser tab</title>
+                    <desc id="svg2-desc">VS Code Explorer file tree highlighting Open in Integrated Browser in the right-click menu for guide.html alongside a split Integrated Browser editor tab.</desc>
                     <rect x="0" y="0" width="640" height="440" class="u-canvas"/>
 
                     <!-- Window Frame -->
@@ -2392,7 +2406,7 @@
                     <path d="M26 16 H614 Q622 16 622 24 V44 H18 V24 Q18 16 26 16 Z" class="u-titlebar"/>
                     <line x1="18" y1="44" x2="622" y2="44" class="u-divider"/>
                     <text x="34" y="34" class="t-sans u-text" font-size="11.5" font-weight="600">sros-learning-labs</text>
-                    <text x="150" y="34" class="t-sans u-muted" font-size="11">— Explorer &amp; Live Preview</text>
+                    <text x="150" y="34" class="t-sans u-muted" font-size="11">— Explorer &amp; Integrated Browser</text>
 
                     <!-- Explorer Sidebar -->
                     <rect x="18" y="44" width="246" height="332" class="u-sidebar"/>
@@ -2415,36 +2429,36 @@
                     <text x="80" y="236" class="t-mono u-muted" font-size="10.5">lab01-vpws-basic.clab.yml</text>
 
                     <!-- Context Menu over guide.html -->
-                    <rect x="128" y="196" width="188" height="140" rx="7" class="u-menu"/>
-                    <text x="142" y="218" class="t-sans u-muted" font-size="11">Open to the Side</text>
-                    <line x1="128" y1="228" x2="316" y2="228" class="u-menu-sep"/>
+                    <rect x="104" y="196" width="212" height="140" rx="7" class="u-menu"/>
+                    <text x="118" y="218" class="t-sans u-muted" font-size="11">Open to the Side</text>
+                    <line x1="104" y1="228" x2="316" y2="228" class="u-menu-sep"/>
 
-                    <!-- Spotlight 1: Show Preview -->
-                    <rect x="134" y="234" width="176" height="28" rx="5" class="u-highlight"/>
-                    <text x="144" y="252" class="t-sans u-highlight-text" font-size="11.5" font-weight="600">Show Preview</text>
+                    <!-- Spotlight 1: Open in Integrated Browser -->
+                    <rect x="110" y="234" width="200" height="28" rx="5" class="u-highlight"/>
+                    <text x="120" y="252" class="t-sans u-highlight-text" font-size="11" font-weight="600">Open in Integrated Browser</text>
                     <circle cx="316" cy="248" r="10" class="u-pin-blue"/>
                     <text x="316" y="248.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">1</text>
 
-                    <line x1="128" y1="268" x2="316" y2="268" class="u-menu-sep"/>
-                    <text x="142" y="288" class="t-sans u-muted" font-size="11">Copy Path</text>
-                    <text x="142" y="308" class="t-sans u-muted" font-size="11">Copy Relative Path</text>
-                    <text x="142" y="327" class="t-sans u-muted" font-size="11">Rename</text>
+                    <line x1="104" y1="268" x2="316" y2="268" class="u-menu-sep"/>
+                    <text x="118" y="288" class="t-sans u-muted" font-size="11">Copy Path</text>
+                    <text x="118" y="308" class="t-sans u-muted" font-size="11">Copy Relative Path</text>
+                    <text x="118" y="327" class="t-sans u-muted" font-size="11">Rename</text>
 
-                    <!-- Right Split: Live Preview Tab -->
+                    <!-- Right Split: Integrated Browser Tab -->
                     <rect x="264" y="44" width="358" height="32" class="u-titlebar"/>
                     <line x1="264" y1="76" x2="622" y2="76" class="u-divider"/>
-                    <!-- Active Preview Tab -->
-                    <rect x="264" y="44" width="212" height="32" class="u-editor"/>
-                    <line x1="264" y1="45" x2="476" y2="45" stroke="#005aff" stroke-width="2"/>
-                    <text x="278" y="64" class="t-sans u-text" font-size="11" font-weight="600">Preview: guide.html</text>
-                    <circle cx="486" cy="60" r="10" class="u-pin-blue"/>
-                    <text x="486" y="60.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
+                    <!-- Active Integrated Browser Tab -->
+                    <rect x="264" y="44" width="224" height="32" class="u-editor"/>
+                    <line x1="264" y1="45" x2="488" y2="45" stroke="#005aff" stroke-width="2"/>
+                    <text x="278" y="64" class="t-sans u-text" font-size="10.5" font-weight="600">Integrated Browser: guide.html</text>
+                    <circle cx="496" cy="60" r="10" class="u-pin-blue"/>
+                    <text x="496" y="60.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
 
-                    <!-- Pop-out Browser button hint -->
-                    <rect x="524" y="50" width="84" height="20" rx="4" class="u-fixed-solid"/>
-                    <text x="566" y="63.5" class="t-sans u-muted" font-size="9.5" text-anchor="middle">Open in Browser</text>
+                    <!-- Pop-out External Browser button hint -->
+                    <rect x="522" y="50" width="90" height="20" rx="4" class="u-fixed-solid"/>
+                    <text x="567" y="63.5" class="t-sans u-muted" font-size="9.5" text-anchor="middle">Open Externally</text>
 
-                    <!-- Miniature Rendered Guide inside Live Preview -->
+                    <!-- Miniature Rendered Guide inside Integrated Browser -->
                     <rect x="336" y="92" width="270" height="266" rx="6" class="u-fixed-solid"/>
                     <!-- Mini rail -->
                     <rect x="336" y="92" width="66" height="266" rx="6" class="u-sidebar"/>
@@ -2462,7 +2476,7 @@
                     <rect x="416" y="135" width="170" height="5" rx="2" class="u-activity"/>
                     <rect x="416" y="145" width="152" height="5" rx="2" class="u-activity"/>
 
-                    <!-- Mini topology preview inside Live Preview -->
+                    <!-- Mini topology preview inside Integrated Browser -->
                     <rect x="416" y="164" width="176" height="114" rx="5" class="u-canvas" stroke="var(--topo-border)" stroke-width="1"/>
                     <rect x="478" y="176" width="52" height="20" rx="4" class="u-amber-box"/>
                     <text x="504" y="189" class="t-mono u-amber-text" font-size="8.5" font-weight="600" text-anchor="middle">sr1a</text>
@@ -2476,24 +2490,24 @@
                     <rect x="528" y="250" width="52" height="18" rx="4" class="u-amber-box"/>
                     <text x="554" y="262" class="t-mono u-amber-text" font-size="8" text-anchor="middle">ixr-b1</text>
 
-                    <!-- Mini terminal inside Live Preview -->
+                    <!-- Mini terminal inside Integrated Browser -->
                     <rect x="416" y="290" width="176" height="54" rx="5" class="u-term-bg"/>
                     <text x="426" y="310" class="t-mono u-term-kw" font-size="9">configure global</text>
                     <text x="426" y="325" class="t-mono u-term-ink" font-size="9">  service epipe "CUST-B"</text>
 
-                    <!-- Legend Strip -->
-                    <circle cx="30" cy="404" r="8.5" class="u-pin-blue"/>
-                    <text x="30" y="404.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">1</text>
-                    <text x="45" y="408" class="t-sans u-text" font-size="11">Right-click guide.html &rarr; Show Preview</text>
+                    <!-- Legend Strip (2 crisp rows, zero overlap) -->
+                    <circle cx="30" cy="398" r="8.5" class="u-pin-blue"/>
+                    <text x="30" y="398.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">1</text>
+                    <text x="45" y="402" class="t-sans u-text" font-size="11">Right-click guide.html &rarr; Open in Integrated Browser (built into VS Code)</text>
 
-                    <circle cx="322" cy="404" r="8.5" class="u-pin-blue"/>
-                    <text x="322" y="404.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
-                    <text x="337" y="408" class="t-sans u-text" font-size="11">Read side-by-side or pop out to a browser</text>
+                    <circle cx="30" cy="422" r="8.5" class="u-pin-blue"/>
+                    <text x="30" y="422.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
+                    <text x="45" y="426" class="t-sans u-text" font-size="11">Read side-by-side with zero extensions or port collisions, or pop out externally</text>
                   </svg>
                 </div>
                 <div class="topology-caption-bar">
-                  <span class="topology-caption">Method A: Live Preview for guide.html (Method B: TopoViewer Guide tab opens in Step 3)</span>
-                  <button type="button" class="text-action-btn" data-expand-diagram="2" data-diagram-title="Step 2 — Preview HTML guides inside VS Code">
+                  <span class="topology-caption">Method A: Integrated Browser for guide.html (Method B: TopoViewer Guide tab opens in Step 3)</span>
+                  <button type="button" class="text-action-btn" data-expand-diagram="2" data-diagram-title="Step 2 — Open HTML guides in VS Code's Integrated Browser">
                     <span>Expand diagram</span>
                     <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                       <path d="M9.5 2.5h4v4M13.5 2.5L8.5 7.5M6.5 13.5h-4v-4M2.5 13.5l5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2520,7 +2534,7 @@
                 <tbody>
                   <tr>
                     <td class="cell-nowrap"><strong>Standalone HTML guide</strong><br><code>guide.html</code></td>
-                    <td>Right-click in Explorer &rarr; <strong><code>Show Preview</code></strong> (Live Preview), or open in any browser</td>
+                    <td>Right-click in Explorer &rarr; <strong><code>Open in Integrated Browser</code></strong> (built into VS Code; enable <code>workbench.browser.enableRemoteProxy</code> over Remote-SSH), or open in any external browser</td>
                     <td>Wide editorial layout, clickable topology node inspector pop-ups, persistent task checkboxes, full-page view, and dark mode</td>
                   </tr>
                   <tr>
@@ -4272,7 +4286,7 @@ sudo containerlab deploy -t lab01-vpws-basic.clab.yml</code></pre>
         <footer class="step-footer" id="stepFooter">
           <button type="button" class="nav-btn-secondary" id="prevStepBtn">&larr; Previous</button>
           <span class="kbd-hint">Use &larr; and &rarr; keys to switch steps</span>
-          <button type="button" class="nav-btn-primary" id="nextStepBtn">Next: Read lab guides (Live Preview &amp; Guide tab) &rarr;</button>
+          <button type="button" class="nav-btn-primary" id="nextStepBtn">Next: Read lab guides (Integrated Browser &amp; Guide tab) &rarr;</button>
         </footer>
       </main>
     </div>
@@ -4360,17 +4374,15 @@ sudo containerlab deploy -t lab01-vpws-basic.clab.yml</code></pre>
                     <td><strong>Required</strong></td>
                   </tr>
                   <tr>
-                    <td><strong>Live Preview</strong></td>
-                    <td><code>ms-vscode.live-server</code></td>
-                    <td>Optional</td>
-                  </tr>
-                  <tr>
                     <td><strong>Nokia SR OS / SR Linux</strong></td>
                     <td><code>srl-labs.sr-vscode</code></td>
                     <td>Optional</td>
                   </tr>
                 </tbody>
               </table>
+            </div>
+            <div class="callout-note">
+              <strong>HTML lab guides (zero extensions):</strong> Right-click <code>guide.html</code> &rarr; <strong><code>Open in Integrated Browser</code></strong>. Over Remote-SSH, enable <code>"workbench.browser.enableRemoteProxy": true</code> in VS Code Settings.
             </div>
           </div>
 
