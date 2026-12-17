@@ -3,11 +3,9 @@ title: "Lab 6 — EVPN-IRB & Multi-Tenant Customer VPRNs"
 duration: 40m
 ---
 
-This lab upgrades Lab 5's Layer 2 EVPN-MPLS E-LAN fabric into **Layer 3 Integrated Routing and Bridging (EVPN-IRB)** with isolated **Multi-Tenant Customer VPRNs (`VPRN-100` & `VPRN-200`)** on redundant Nokia 7750 SR-1 Headend PEs ([sr1a](node:sr1a) and [sr1b](node:sr1b)).
+Evolve Lab 5's Layer 2 EVPN-MPLS E-LAN fabric into **Layer 3 Integrated Routing and Bridging (EVPN-IRB)** with isolated **multi-tenant Customer VPRNs (`VPRN-100` & `VPRN-200`)** on redundant headend PEs ([sr1a](node:sr1a) and [sr1b](node:sr1b)). All four remote access PEs ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) remain simple Layer 2 bridges while you enable `routed-vpls`, a distributed Anycast IRB gateway (`10.20.0.1/24`), `EvL[I]` ARP sync, and MP-BGP `vpn-ipv4` routing for Customer B.
 
-All four remote Nokia 7250 IXR-e2n access PEs ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) continue running pure Layer 2 `VPLS-100` and `VPLS-200` over SR-ISIS. On [sr1a](node:sr1a) and [sr1b](node:sr1b), each tenant VPLS is bound via `routed-vpls` to a **distributed Anycast IRB gateway** inside its customer VPRN, with `EvL[I]` ARP sync across dual-homed LACP ESIs and **MP-BGP `vpn-ipv4`** routing over SR-ISIS.
-
-> **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab TopoViewer toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `sudo containerlab deploy -t lab06-evpn-irb-vprn.clab.yml` from `labs/lab06-evpn-irb-vprn` (inspect management IPs with `sudo containerlab inspect -t lab06-evpn-irb-vprn.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in TopoViewer or run `sudo containerlab destroy -t lab06-evpn-irb-vprn.clab.yml --cleanup`.
+> **Launching & stopping this lab:** Click **▶ Deploy** on the VS Code Containerlab TopoViewer toolbar (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t lab06-evpn-irb-vprn.clab.yml --reconfigure` from `labs/lab06-evpn-irb-vprn` (inspect with `containerlab inspect -t lab06-evpn-irb-vprn.clab.yml`). When finished, click **■ Destroy (cleanup)** in TopoViewer or run `containerlab destroy -t lab06-evpn-irb-vprn.clab.yml --cleanup`.
 >
 > **Connecting to nodes:** Right-click any Nokia SR OS router ([sr1a](node:sr1a), [sr1b](node:sr1b), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`), or right-click SR Linux ([agg1](node:agg1)) and choose **SSH** (`admin` / `NokiaSrl1!`). Blocks targeting the FRR customer routers ([custA-colo](node:custA-colo), [custB-colo](node:custB-colo), [ce-a1](node:ce-a1), [ce-a2](node:ce-a2), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2)) can be run directly from this guide.
 
@@ -456,4 +454,4 @@ ping -c 3 -W 2 -I 10.20.11.1 10.20.254.1
 
 > **Expected:** `10.20.254.1` returns cleanly and all automated failover and recovery checks pass.
 
-> **Cleaning up:** When finished, click **■ Stop / Destroy (with cleanup)** on the VS Code Containerlab TopoViewer toolbar, or run `sudo containerlab destroy -t lab06-evpn-irb-vprn.clab.yml --cleanup` from `labs/lab06-evpn-irb-vprn`.
+> **Cleaning up:** When finished, click **■ Destroy (cleanup)** on the VS Code Containerlab TopoViewer toolbar, or run `containerlab destroy -t lab06-evpn-irb-vprn.clab.yml --cleanup` from `labs/lab06-evpn-irb-vprn`.
