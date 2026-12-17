@@ -15,7 +15,8 @@ Every lab is self-contained: its own Containerlab topology, TopoViewer layout an
 | Requirement | Details |
 |---|---|
 | **Containerlab & Docker** | Containerlab installed with Docker running on a Linux host |
-| **Nokia SR SIM Image** | `srsim:26.10.R1` loaded locally in Docker |
+| **Host RAM** | **16 GiB minimum** (**24–32 GiB comfortable**). Each lab uses **~10 GiB** (`5× srsim`). Run one lab at a time and click **■ Stop (Cleanup)** in TopoViewer (or run `sudo containerlab destroy -t <lab>.clab.yml --cleanup`) before switching. |
+| **Nokia SR SIM Image** | `localhost/nokia/srsim:26.10.R1` loaded locally in Docker |
 | **SR SIM License** | Valid license placed at `~/licenses/srsim26.lic` (kept outside this repository) |
 | **Nokia SR Linux Image** | `ghcr.io/nokia/srlinux:26.7.2` |
 | **FRR Image** | `quay.io/frrouting/frr:10.7.1` |
