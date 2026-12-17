@@ -1,306 +1,88 @@
-# Lab 1 — Basic L2 VPWS (`epipe`) to Colocated Customer Router Trunks
+# Lab 1: Basic L2 VPWS (Epipe) & VLAN Translation
 
-A 12-node Nokia Containerlab topology demonstrating **MPLS-free Layer 2 Virtual Private Wire Service (VPWS / `epipe`)** delivering remote customer sites across SP-owned **Nokia 7250 IXR-e2n** access demarcation PEs and a **Nokia SR Linux** aggregation switch (`agg1`) to customer-managed colocated hub routers (`custA-colo`, `custB-colo`) over shared 802.1Q trunks on a **Nokia 7750 SR-1** PE (`sr1a`).
+Connect remote customer branches to colocated hub routers using isolated Layer 2 virtual wires (`epipe` services) on Nokia SR OS — with zero MPLS or routing protocol complexity. You'll provision Customer B's access PEs and VLAN-translating headend Epipes alongside a live Customer A reference, letting both customers independently reuse VLANs `11` and `12`.
 
-Because each customer's colocated router terminates on a dedicated physical port on `sr1a` (`1/1/c2/1` and `1/1/c3/1`), `sr1a` translates the Service Provider's internal outer VLANs (`101`/`102` and `201`/`202`) into each customer's own chosen trunk VLANs (**`11` and `12` reused independently by both Customer A and Customer B**).
-
-**Hands-on design**: Customer A, `agg1`, all Customer B FRR routers (`ce-b1`, `ce-b2`, `custB-colo`), and `sr1a` port `1/1/c3/1` start pre-configured so Customer A serves as a live working reference. Customer B starts unconfigured on the PE routers (`ixr-b1`, `ixr-b2`, and `sr1a`) so you can provision it step-by-step. Complete reference configs live in [`solutions/`](solutions/).
-
-> **Interactive VS Code Lab Guide**: Open [`lab01-vpws-basic.clab.md`](lab01-vpws-basic.clab.md) in the VS Code Containerlab extension for paginated steps and clickable node/command controls.
+> **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab01-vpws-basic.clab.md`](lab01-vpws-basic.clab.md) in the VS Code TopoViewer Guide tab)
+>
+> Follow the **8-step interactive lab guide** in [`guide.html`](guide.html) for the interactive topology inspector, packet walk, copy-ready SR OS commands, sample outputs, and verification checks. Supports both the **VS Code Containerlab extension** and **command-line** workflows.
 
 ---
 
-## Learning Objectives
-
-1. **Separate SP Access Demarcation from Customer CEs**: Provision SP-managed `7250 IXR-e2n` access PEs (`ixr-b1`, `ixr-b2`) with `c1-1g` breakout connectors, `mode access` / `encap-type null` ports, and local untagged `epipe` wires (`sap 1/1/c2/1` <-> `sap 1/1/c1/1`).
-2. **Aggregate Remote Sites with Strict 1-to-1 P2P MAC-VRFs**: Inspect how `agg1` (`ixrd2l`, SR Linux 26.7.2) isolates each site in its own `mac-vrf` and pushes unique outer SP VLAN tags (`101`, `102`, `201`, `202`) northbound toward `sr1a`.
-3. **Translate SP VLANs to Customer-Chosen Colo Trunk VLANs**: Configure Customer B's local `epipe`s (`201`, `202`) on `sr1a` to strip SP outer tags and push customer-chosen trunk VLANs (`11` and `12`) on `1/1/c3/1` without conflicting with Customer A on `1/1/c2/1`.
-4. **Verify Hub-and-Spoke L3 Routing Over Pure SP L2 VPWS**: Confirm `ce-b1 <-> custB-colo <-> ce-b2` reachability, strict Customer A <-> Customer B isolation, and wire-level VLAN translation via `tcpdump`.
-
----
-
-## Topology
+## Lab Topology
 
 ![Lab 1 Topology](images/topology.svg)
 
----
+| Node(s) | Role | Platform | Status |
+| :--- | :--- | :--- | :--- |
+| `sr1a` | SP Core PE · local Epipes & VLAN swap | Nokia 7750 SR-1 (SR OS 26.10.R1) | **Configure** (Cust-B Epipes) |
+| `ixr-b1`, `ixr-b2` | SP Access PEs · Customer B demarcation | Nokia 7250 IXR-e2n (SR OS 26.10.R1) | **Configure** |
+| `ixr-a1`, `ixr-a2` | SP Access PEs · Customer A demarcation | Nokia 7250 IXR-e2n (SR OS 26.10.R1) | Reference |
+| `agg1` | SP Aggregation · 4 P2P MAC-VRFs | Nokia 7220 IXR-D2L (SR Linux 26.7.2) | Pre-configured |
+| `custA-colo`, `custB-colo`, `ce-a1`–`ce-b2` | Customer hub & branch routers | FRRouting 10.7.1 (Linux) | Pre-configured |
 
-## Addressing, VLAN & Service Mapping
-
-Management network: `lab01-vpws-basic-mgmt` (`172.20.41.0/24`).
-
-| Customer | Remote CE (FRR) | CE IP / Loopback | SP Access PE (`ixr-e2n`) | `agg1` Port & MAC-VRF | SP Outer VLAN (`e1-1` <-> `sr1a:c1/1`) | `sr1a` Epipe | Colo Trunk SAP & VLAN | Colo Router Interface | Starting State |
-|---|---|---|---|---|---|---|---|---|---|
-| **Cust-A** | `ce-a1` | `10.10.1.2/30` / `10.10.11.1/32` | `ixr-a1` (`epipe 100`) | `e1-2.0` (`mac-vrf-custA-site1`) | **VLAN `101`** | `101` (`CUST-A-SITE1`) | `1/1/c2/1:11` (**VLAN `11`**) | `custA-colo:eth1.11` (`10.10.1.1/30`) | Pre-configured |
-| **Cust-A** | `ce-a2` | `10.10.2.2/30` / `10.10.12.1/32` | `ixr-a2` (`epipe 100`) | `e1-3.0` (`mac-vrf-custA-site2`) | **VLAN `102`** | `102` (`CUST-A-SITE2`) | `1/1/c2/1:12` (**VLAN `12`**) | `custA-colo:eth1.12` (`10.10.2.1/30`) | Pre-configured |
-| **Cust-B** | `ce-b1` | `10.20.1.2/30` / `10.20.11.1/32` | `ixr-b1` (`epipe 200`) | `e1-4.0` (`mac-vrf-custB-site1`) | **VLAN `201`** | `201` (`CUST-B-SITE1`) | `1/1/c3/1:11` (**VLAN `11`**) | `custB-colo:eth1.11` (`10.20.1.1/30`) | **Hands-on** |
-| **Cust-B** | `ce-b2` | `10.20.2.2/30` / `10.20.12.1/32` | `ixr-b2` (`epipe 200`) | `e1-5.0` (`mac-vrf-custB-site2`) | **VLAN `202`** | `202` (`CUST-B-SITE2`) | `1/1/c3/1:12` (**VLAN `12`**) | `custB-colo:eth1.12` (`10.20.2.1/30`) | **Hands-on** |
-
-Colo loopbacks: `custA-colo` `10.10.10.1/32`, `custB-colo` `10.20.10.1/32`.
+*Customer A (`10.10.x.x`, SP VLANs `101`/`102` → Colo VLANs `11`/`12`) is pre-built as a live reference; you provision Customer B (`10.20.x.x`, SP VLANs `201`/`202` → Colo VLANs `11`/`12`). Management subnet: `172.20.41.0/24`.*
 
 ---
 
-## Quickstart
+## What You'll Practice
 
-**Option A — VS Code Containerlab TopoViewer (Recommended):** Open [`lab01-vpws-basic.clab.yml`](lab01-vpws-basic.clab.yml) in VS Code and click the **▶ Play (Deploy)** button on the TopoViewer toolbar (see [`../../getting-started.html`](../../getting-started.html) for setup). When finished, click **■ Stop / Destroy (with cleanup)** on the toolbar.
-
-**Option B — Standard Containerlab CLI:**
-
-```bash
-cd labs/lab01-vpws-basic
-
-# 1. Deploy the 12-node Containerlab topology
-sudo containerlab deploy -t lab01-vpws-basic.clab.yml
-
-# 2. Inspect running containers & management IPs
-sudo containerlab inspect -t lab01-vpws-basic.clab.yml
-
-# 3. Verify the baseline starting state (Customer A working, Customer B PE routers unconfigured)
-./scripts/verify.sh --baseline
-
-# 4. Complete the Lab Instructions below to provision Customer B on ixr-b1, ixr-b2, and sr1a
-
-# 5. Run the full completion verification suite (Customer A + Customer B, isolation, tcpdump proof)
-./scripts/verify.sh
-
-# 6. Tear down cleanly when finished
-sudo containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup
-```
-
-Reference solution configs for `sr1a`, `ixr-b1`, and `ixr-b2` are available in [`solutions/`](solutions/).
+- **Inspect a live reference service**: Trace Customer A across `ixr-a1`, `agg1`, and `sr1a` before building Customer B.
+- **Provision SR OS access PEs**: Break out 1G SFP connectors (`c1-1g`), configure `mode access` / `encap-type null` ports, and cross-connect them in local `epipe` wires on `ixr-b1` and `ixr-b2`.
+- **Build VLAN-translating Epipes**: Map SP outer VLANs `201`/`202` to Customer B's chosen colo VLANs `11`/`12` on `sr1a` without colliding with Customer A.
+- **Verify reachability and isolation**: Confirm symmetric hub-and-spoke routing (`ce-b1 ↔ custB-colo ↔ ce-b2`) and strict tenant separation.
+- **Prove VLAN translation on the wire**: Capture traffic on both sides of `sr1a` to watch `vlan 201`/`202` swap into `vlan 11`/`12` in real time.
 
 ---
 
-## Lab Instructions
+## Prerequisites
 
-- **Nokia routers:** Connect via SSH to SR OS routers (`sr1a`, `ixr-*` — `admin` / `admin`) and SR Linux (`agg1` — `admin` / `NokiaSrl1!`), e.g. `ssh admin@clab-lab01-vpws-basic-<node>`.
-- **FRR customer routers:** Open `ce-*` and `cust*-colo` via right-click → **Shell** in VS Code Containerlab (or `docker exec -it clab-lab01-vpws-basic-<node> sh`).
+- **Environment setup**: Docker, Containerlab (or the VS Code Containerlab extension), and the `localhost/nokia/srsim:26.10.R1` image + license — see the [Repository Overview](../../README.md) and [Getting Started Guide](../../getting-started.html).
+- **Resources**: 12 containers (~10 GiB RAM).
 
-### Step 1 — Verify Customer A as a working reference
+---
 
-Confirm Customer A has full hub-and-spoke reachability (`ce-a1` -> `custA-colo` -> `ce-a2`).
+## Quick Start
 
-On `ce-a1`:
+1. Deploy the lab using either method:
+   - **VS Code Containerlab extension**: Open [`lab01-vpws-basic.clab.yml`](lab01-vpws-basic.clab.yml) and click **▶ Deploy** (or right-click under Undeployed Local Labs → **Deploy (Cleanup)**).
+   - **Command line**:
 
-```sh
-ping -c 3 -W 2 -I 10.10.11.1 10.10.10.1
-ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1
-```
+     ```bash
+     containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
+     ```
 
-On `agg1` (`ssh admin@clab-lab01-vpws-basic-agg1`, `admin` / `NokiaSrl1!`), confirm all four `mac-vrf` instances and trunk subinterfaces are up:
+2. Open [`guide.html`](guide.html) in your browser and follow Steps 1–8. Run the automated verification suite from this directory whenever ready:
 
-```text
-show network-instance summary
-show interface ethernet-1/1 brief
-```
+   ```bash
+   ./scripts/verify.sh --baseline   # Confirm starting state before building Cust-B
+   ./scripts/verify.sh              # Full grade after configuring ixr-b1, ixr-b2, sr1a
+   ```
 
-On `ixr-a1` (`ssh admin@clab-lab01-vpws-basic-ixr-a1`), inspect the working access PE template:
+3. Tear down cleanly when finished (VS Code **Destroy (Cleanup)** or CLI):
 
-```text
-admin show configuration
-show service sap-using
-```
+   ```bash
+   containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup
+   ```
 
-On `sr1a` (`ssh admin@clab-lab01-vpws-basic-sr1a`), inspect Customer A's Epipes (`101`, `102`) and verify that Customer B's colo trunk port `1/1/c3/1` is already provisioned and up:
+---
 
-```text
-admin show configuration
-show port 1/1/c3/1
-show service service-using
-```
-
-### Step 2 — Confirm Customer B is currently unconfigured
-
-Customer B's FRR routers are already configured, so pings fail only because `ixr-b1`, `ixr-b2`, and `sr1a` have no Customer B services yet.
-
-On `custB-colo`, verify `lo`, `eth1.11`, and `eth1.12` are configured:
-
-```sh
-ip -br addr show
-```
-
-On `ce-b1`, confirm pings to `custB-colo` currently fail (`100% packet loss`):
-
-```sh
-ping -c 2 -W 1 10.20.1.1
-```
-
-On `ixr-b1` (`ssh admin@clab-lab01-vpws-basic-ixr-b1`), confirm `card 1` / `mda 1` are auto-provisioned while no access ports or services exist yet:
+## Lab Directory Layout
 
 ```text
-show card
-show service service-using
+lab01-vpws-basic/
+├── guide.html                              # 8-step interactive browser guide (start here)
+├── lab01-vpws-basic.clab.md                # VS Code TopoViewer Guide tab walkthrough
+├── lab01-vpws-basic.clab.yml               # Containerlab topology (12 nodes, ~10 GiB RAM)
+├── configs/                                # Pre-loaded startup configs (Cust-A, agg1, FRR)
+├── solutions/                              # Completed reference configs (ixr-b1, ixr-b2, sr1a)
+├── scripts/verify.sh                       # Automated baseline & completion verification suite
+└── images/topology.svg                     # Static topology diagram
 ```
 
-### Step 3 — Configure access PE `ixr-b1`
+---
 
-Connect via `ssh admin@clab-lab01-vpws-basic-ixr-b1` (`admin` / `admin`). Break out `1/1/c1` (northbound to `agg1:e1-4`) and `1/1/c2` (southbound to `ce-b1:eth1`) as `c1-1g`, set both ports to `mode access` / `encap-type null` with `autonegotiate false`, and bind them in local `epipe "CUST-B-ACCESS"` (`service-id 200`):
+## Navigation
 
-```text
-configure global
-port 1/1/c1 description "1G SFP connector northbound to agg1:e1-4"
-port 1/1/c1 connector breakout c1-1g
-port 1/1/c1 admin-state enable
-port 1/1/c1/1 description "Northbound pure L2 uplink to agg1:e1-4 (untagged -> VLAN 201)"
-port 1/1/c1/1 ethernet mode access
-port 1/1/c1/1 ethernet encap-type null
-port 1/1/c1/1 ethernet autonegotiate false
-port 1/1/c1/1 admin-state enable
-port 1/1/c2 description "1G SFP connector southbound to ce-b1:eth1"
-port 1/1/c2 connector breakout c1-1g
-port 1/1/c2 admin-state enable
-port 1/1/c2/1 description "Southbound pure L2 UNI handoff to ce-b1:eth1 (untagged)"
-port 1/1/c2/1 ethernet mode access
-port 1/1/c2/1 ethernet encap-type null
-port 1/1/c2/1 ethernet autonegotiate false
-port 1/1/c2/1 admin-state enable
-service epipe "CUST-B-ACCESS" customer "1"
-service epipe "CUST-B-ACCESS" service-id 200
-service epipe "CUST-B-ACCESS" description "SP Access PE L2 wire (ce-b1:eth1 <-> agg1:e1-4)"
-service epipe "CUST-B-ACCESS" sap 1/1/c2/1 description "Southbound untagged UNI to ce-b1"
-service epipe "CUST-B-ACCESS" sap 1/1/c2/1 admin-state enable
-service epipe "CUST-B-ACCESS" sap 1/1/c1/1 description "Northbound untagged uplink to agg1:e1-4"
-service epipe "CUST-B-ACCESS" sap 1/1/c1/1 admin-state enable
-service epipe "CUST-B-ACCESS" admin-state enable
-commit
-exit all
-```
-
-Verify on `ixr-b1`:
-
-```text
-show port 1/1/c1/1
-show port 1/1/c2/1
-show service id 200 base
-show service sap-using
-```
-
-### Step 4 — Configure access PE `ixr-b2`
-
-Connect via `ssh admin@clab-lab01-vpws-basic-ixr-b2` (`admin` / `admin`) and repeat the same access PE provisioning for Site 2 (`1/1/c1/1` to `agg1:e1-5`, `1/1/c2/1` to `ce-b2:eth1`):
-
-```text
-configure global
-port 1/1/c1 description "1G SFP connector northbound to agg1:e1-5"
-port 1/1/c1 connector breakout c1-1g
-port 1/1/c1 admin-state enable
-port 1/1/c1/1 description "Northbound pure L2 uplink to agg1:e1-5 (untagged -> VLAN 202)"
-port 1/1/c1/1 ethernet mode access
-port 1/1/c1/1 ethernet encap-type null
-port 1/1/c1/1 ethernet autonegotiate false
-port 1/1/c1/1 admin-state enable
-port 1/1/c2 description "1G SFP connector southbound to ce-b2:eth1"
-port 1/1/c2 connector breakout c1-1g
-port 1/1/c2 admin-state enable
-port 1/1/c2/1 description "Southbound pure L2 UNI handoff to ce-b2:eth1 (untagged)"
-port 1/1/c2/1 ethernet mode access
-port 1/1/c2/1 ethernet encap-type null
-port 1/1/c2/1 ethernet autonegotiate false
-port 1/1/c2/1 admin-state enable
-service epipe "CUST-B-ACCESS" customer "1"
-service epipe "CUST-B-ACCESS" service-id 200
-service epipe "CUST-B-ACCESS" description "SP Access PE L2 wire (ce-b2:eth1 <-> agg1:e1-5)"
-service epipe "CUST-B-ACCESS" sap 1/1/c2/1 description "Southbound untagged UNI to ce-b2"
-service epipe "CUST-B-ACCESS" sap 1/1/c2/1 admin-state enable
-service epipe "CUST-B-ACCESS" sap 1/1/c1/1 description "Northbound untagged uplink to agg1:e1-5"
-service epipe "CUST-B-ACCESS" sap 1/1/c1/1 admin-state enable
-service epipe "CUST-B-ACCESS" admin-state enable
-commit
-exit all
-```
-
-Verify on `ixr-b2`:
-
-```text
-show port 1/1/c1/1
-show port 1/1/c2/1
-show service id 200 base
-show service sap-using
-```
-
-### Step 5 — Configure Customer B Epipes on `sr1a`
-
-Connect via `ssh admin@clab-lab01-vpws-basic-sr1a` (`admin` / `admin`). Ports `1/1/c1/1` (`agg1`) and `1/1/c3/1` (`custB-colo`) are already up in `dot1q` access mode. Create `CUST-B-SITE1` (`201`: SP VLAN `201` <-> colo VLAN `11`) and `CUST-B-SITE2` (`202`: SP VLAN `202` <-> colo VLAN `12`):
-
-> **Note (VLAN swap vs. preservation):** Alternatively, we could have designed this service to preserve the incoming VLAN tag unchanged (for example, by using matching dot1q VLAN IDs on both SAPs or a transparent `:*` / `null` wire). In this lab, we intentionally swap tags (`101 -> 11` and `201 -> 11`) to demonstrate SR OS's VLAN translation capability.
-
-```text
-configure global
-service epipe "CUST-B-SITE1" customer "1"
-service epipe "CUST-B-SITE1" service-id 201
-service epipe "CUST-B-SITE1" description "Customer B Site 1 VPWS (SP VLAN 201 <-> Cust-B Colo VLAN 11)"
-service epipe "CUST-B-SITE1" sap 1/1/c1/1:201 description "ce-b1 via ixr-b1 & agg1:e1-1.201 (outer SP VLAN 201)"
-service epipe "CUST-B-SITE1" sap 1/1/c1/1:201 admin-state enable
-service epipe "CUST-B-SITE1" sap 1/1/c3/1:11 description "custB-colo:eth1.11 (customer-chosen VLAN 11)"
-service epipe "CUST-B-SITE1" sap 1/1/c3/1:11 admin-state enable
-service epipe "CUST-B-SITE1" admin-state enable
-service epipe "CUST-B-SITE2" customer "1"
-service epipe "CUST-B-SITE2" service-id 202
-service epipe "CUST-B-SITE2" description "Customer B Site 2 VPWS (SP VLAN 202 <-> Cust-B Colo VLAN 12)"
-service epipe "CUST-B-SITE2" sap 1/1/c1/1:202 description "ce-b2 via ixr-b2 & agg1:e1-1.202 (outer SP VLAN 202)"
-service epipe "CUST-B-SITE2" sap 1/1/c1/1:202 admin-state enable
-service epipe "CUST-B-SITE2" sap 1/1/c3/1:12 description "custB-colo:eth1.12 (customer-chosen VLAN 12)"
-service epipe "CUST-B-SITE2" sap 1/1/c3/1:12 admin-state enable
-service epipe "CUST-B-SITE2" admin-state enable
-commit
-exit all
-```
-
-Verify all four Epipes (`101`, `102`, `201`, `202`) and all eight SAPs are `Up/Up`:
-
-```text
-show service service-using
-show service sap-using
-show service id 201 base
-show service id 202 base
-```
-
-### Step 6 — Verify Customer B end-to-end
-
-Test Customer B hub-and-spoke reachability and isolation against Customer A.
-
-On `ce-b1`:
-
-```sh
-# Site 1 -> custB-colo loopback
-ping -c 3 -W 2 -I 10.20.11.1 10.20.10.1
-
-# Hub-and-spoke Site 1 -> Site 2 via custB-colo
-ping -c 3 -W 2 -I 10.20.11.1 10.20.12.1
-
-# Confirm isolation from Customer A (100% packet loss expected)
-ping -c 2 -W 1 -I 10.20.11.1 10.10.11.1
-```
-
-On `ce-b2`:
-
-```sh
-# Reverse path Site 2 -> Site 1 via custB-colo
-ping -c 3 -W 2 -I 10.20.12.1 10.20.11.1
-```
-
-Watch the VLAN swap live on both sides of `sr1a` (SP outer VLANs `201`/`202` on `agg1:e1-1` vs. swapped VLANs `11`/`12` on `custB-colo:eth1`).
-
-> **Tip (VS Code Wireshark):** In the VS Code Containerlab topology view, you can also right-click the links (`agg1:e1-1 <-> sr1a:1/1/c1/1` and `sr1a:1/1/c3/1 <-> custB-colo:eth1`) to open live Wireshark packet captures directly on the canvas.
-
-On `agg1` (`ssh admin@clab-lab01-vpws-basic-agg1`, `admin` / `NokiaSrl1!`):
-
-```text
-bash sudo tcpdump -i e1-1 -e -nn
-```
-
-On the host terminal (watching `custB-colo:eth1` via `nsenter`, since the FRR container does not bundle `tcpdump`):
-
-```bash
-sudo nsenter -t "$(docker inspect -f '{{.State.Pid}}' clab-lab01-vpws-basic-custB-colo)" -n tcpdump -i eth1 -e -nn
-```
-
-Then run `ping -c 3 -W 2 -I 10.20.11.1 10.20.12.1` on `ce-b1` to observe `vlan 201`/`202` on `agg1:e1-1` and `vlan 11`/`12` on `custB-colo:eth1`.
-
-Finally, run the automated grading suite from a host terminal:
-
-```bash
-./scripts/verify.sh
-```
-
-When finished, click **■ Stop / Destroy (with cleanup)** in VS Code TopoViewer or run `sudo containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup`.
+- **Previous**: [← Getting Started](../../getting-started.html)
+- **Curriculum**: [All Labs Overview](../../README.md)
+- **Next**: [Lab 2: Full QinQ L2 VPWS (Double-Tagging) →](../lab02-vpws-qinq/README.md)
