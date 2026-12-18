@@ -3340,6 +3340,417 @@
       .code-compare-meta { padding: 7px 12px; }
     }
 
+    /* =========================================================================
+       Calm Editorial Whitespace & Declutter Layer (v3)
+       Zero new hidden controls; familiar original layout with generous breathing
+       room, open hairline surfaces, quiet monochrome chrome, and wide code room.
+       ========================================================================= */
+
+    :root {
+      --rail-width: 280px;
+      --topbar-height: 60px;
+    }
+
+    body {
+      line-height: 1.68;
+    }
+
+    /* Calm Left Step Rail */
+    .sidebar-masthead {
+      padding: 20px 20px 18px;
+    }
+
+    .sidebar-progress {
+      padding: 16px 20px 14px;
+    }
+
+    .progress-track {
+      height: 2px;
+      border-radius: 999px;
+    }
+
+    .step-nav-wrap {
+      padding: 8px 0 20px;
+    }
+
+    .step-nav-btn {
+      padding: 9.5px 20px 9.5px 18px;
+      gap: 11px;
+      line-height: 1.42;
+      border-left-width: 2.5px;
+    }
+
+    /* Quiet Monochrome Topbar (exact original controls, zero visual noise) */
+    .topbar {
+      padding: 0 clamp(20px, 3vw, 40px);
+      background-color: color-mix(in srgb, var(--bg-sheet) 92%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .menu-btn,
+    .topbar-btn {
+      border-color: transparent;
+      background-color: transparent;
+      color: var(--ink-secondary);
+    }
+
+    .menu-btn:hover,
+    .topbar-btn:hover {
+      background-color: var(--bg-rail-hover);
+      border-color: transparent;
+      color: var(--ink-primary);
+    }
+
+    .segmented {
+      background: transparent;
+      border: 0;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-radius: 0;
+      padding: 0 10px;
+      height: auto;
+      gap: 4px;
+    }
+
+    .segmented-btn {
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 0;
+      color: var(--ink-secondary);
+    }
+
+    .segmented-btn[aria-pressed="true"] {
+      background: transparent;
+      color: var(--ink-primary);
+      font-weight: 600;
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+
+    /* Generous Centered Main Canvas */
+    .content {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: clamp(40px, 4.2vw, 56px) clamp(28px, 4vw, 56px) 84px;
+    }
+
+    .step-header {
+      align-items: center;
+      gap: 16px 24px;
+    }
+
+    .step-title {
+      line-height: 1.2;
+    }
+
+    /* Quiet single-line hairline step progress */
+    .step-progress {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 14px;
+      max-width: 340px;
+    }
+
+    .step-progress-meta {
+      margin-bottom: 0;
+      gap: 8px;
+      flex-shrink: 0;
+      font-size: 12.5px;
+    }
+
+    .step-progress-track {
+      flex: 1;
+      min-width: 72px;
+      height: 2px;
+      border-radius: 999px;
+    }
+
+    .step-intro {
+      margin: 20px 0 0;
+      max-width: 68ch;
+      font-size: 0.96875rem;
+      line-height: 1.72;
+      color: var(--ink-secondary);
+    }
+
+    .rule-full {
+      margin: 32px 0 40px;
+      border-top-color: var(--border);
+      opacity: 0.85;
+    }
+
+    .rule-section {
+      margin: 40px 0;
+      border-top-color: var(--border);
+      opacity: 0.85;
+    }
+
+    /* Harmonized Split Gaps & Generous Substep / Section Rhythm */
+    .overview-split,
+    .task-split {
+      gap: clamp(32px, 4vw, 56px);
+    }
+
+    /* Full-width Step 1 topology showcase (Labs 1-7; leaves Getting Started intact) */
+    .overview-split:has(> .topology-stage),
+    html[data-sidebar="collapsed"] .overview-split:has(> .topology-stage) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 36px;
+    }
+
+    .overview-split:has(> .topology-stage) > .topology-stage {
+      order: -1;
+      width: 100%;
+    }
+
+    .overview-split:has(> .topology-stage) > .overview-prose {
+      max-width: 72ch;
+    }
+
+    /* Wider, sticky Step 2 packet-walk diagram alongside numbered steps */
+    .packet-walk-split {
+      grid-template-columns: minmax(290px, 41%) minmax(0, 59%);
+      gap: clamp(28px, 3.5vw, 48px);
+    }
+
+    .packet-walk-split > .topology-stage {
+      position: sticky;
+      top: calc(var(--topbar-height) + 24px);
+    }
+
+    body[data-view="full"] .packet-walk-split > .topology-stage {
+      position: static;
+    }
+
+    .substep {
+      grid-template-columns: minmax(300px, min(42%, 56ch)) minmax(0, 1fr);
+      gap: clamp(32px, 4vw, 58px);
+    }
+
+    /* Full-width stacked substep for wide code-compare boxes & long CLI commands */
+    .substep.substep--stacked,
+    html[data-sidebar="collapsed"] .substep.substep--stacked {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .substep.substep--stacked .substep-left {
+      max-width: 68ch;
+    }
+
+    .substep.substep--stacked .substep-right {
+      width: 100%;
+    }
+
+    .substep.substep--stacked .term-pre {
+      padding: 15px 14px;
+      font-size: 12.25px;
+    }
+
+    .substep.substep--stacked .code-line {
+      gap: 12px;
+    }
+
+    .substep + .substep {
+      margin-top: 56px;
+      padding-top: 56px;
+    }
+
+    .full-band + .substep {
+      margin-top: 48px;
+      padding-top: 44px;
+      border-top: 1px solid var(--border);
+    }
+
+    .substep + .full-band {
+      margin-top: 48px;
+      padding-top: 40px;
+      border-top: 1px solid var(--border);
+    }
+
+    .substep-prose {
+      margin-top: 14px;
+      line-height: 1.68;
+    }
+
+    .substep-right {
+      gap: 20px;
+    }
+
+    .prose-list {
+      margin: 14px 0 0;
+    }
+
+    .prose-list li + li {
+      margin-top: 10px;
+    }
+
+    .callout-note,
+    .callout-expected,
+    .callout-warn {
+      margin-top: 20px;
+      padding: 2px 0 2px 16px;
+      line-height: 1.66;
+    }
+
+    .step-complete-banner {
+      margin-top: 48px;
+      padding: 16px 0 16px 18px;
+    }
+
+    .step-footer {
+      margin-top: 64px;
+      padding-top: 28px;
+    }
+
+    body[data-view="full"] .step-section + .step-section {
+      margin-top: 88px;
+      padding-top: 64px;
+    }
+
+    /* Soften Containerlab Method Boxes, Sample Outputs & Info Drawers */
+    .clab-method-box {
+      border-radius: 10px;
+      border-color: var(--border);
+    }
+
+    .clab-method-header {
+      padding: 10px 16px;
+      background-color: transparent;
+    }
+
+    .clab-plugin-panel {
+      padding: 16px 18px 18px;
+      gap: 14px;
+    }
+
+    .clab-cli-panel .term-pre {
+      padding: 15px 14px;
+      font-size: 12.5px;
+    }
+
+    .sample-output,
+    .info-drawer {
+      background-color: transparent;
+      border-color: var(--border);
+    }
+
+    .sample-output-summary,
+    .info-drawer-summary {
+      padding: 11px 16px;
+      background-color: transparent;
+    }
+
+    .sample-output-summary:hover,
+    .info-drawer-summary:hover {
+      background-color: var(--bg-rail);
+    }
+
+    .terminal,
+    .code-compare-box {
+      border-radius: 10px;
+    }
+
+    .code-compare-header {
+      padding: 10px 16px;
+    }
+
+    .band-heading {
+      margin-bottom: 16px;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 12px 14px;
+    }
+
+    /* Responsive adjustments for calm layout */
+    @media (max-width: 1120px) {
+      .packet-walk-split {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+      }
+
+      .packet-walk-split > .topology-stage {
+        position: static;
+      }
+
+      .substep {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+      }
+
+      .substep-left {
+        max-width: 68ch;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        padding: 0 12px;
+      }
+
+      .segmented {
+        border: 0;
+        padding: 0 2px;
+      }
+
+      .content {
+        padding: 26px 18px 60px;
+      }
+
+      .rule-full {
+        margin: 24px 0 30px;
+      }
+
+      .rule-section {
+        margin: 30px 0;
+      }
+
+      .substep + .substep {
+        margin-top: 40px;
+        padding-top: 40px;
+      }
+
+      .full-band + .substep {
+        margin-top: 34px;
+        padding-top: 30px;
+      }
+
+      .substep + .full-band {
+        margin-top: 34px;
+        padding-top: 28px;
+      }
+
+      .step-footer {
+        margin-top: 44px;
+        padding-top: 20px;
+      }
+
+      .code-compare-header {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .code-compare-tabs {
+        flex-wrap: wrap;
+        width: 100%;
+        gap: 4px;
+      }
+
+      .code-compare-tab {
+        flex: 1 1 auto;
+        justify-content: center;
+        height: auto;
+        min-height: 28px;
+        padding: 4px 8px;
+        font-size: 12px;
+        white-space: normal;
+        text-align: center;
+      }
+    }
+
     @media (max-width: 440px) {
       .topbar { padding: 0 8px; gap: 4px; }
       .topbar-left { gap: 6px; }
@@ -3423,7 +3834,8 @@
       .step-section { display: block !important; break-after: page; page-break-after: always; }
       .step-section:last-of-type { break-after: auto; page-break-after: auto; }
       .overview-split, .packet-walk-split, .task-split, .substep { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-      .visual-stage { position: static; }
+      .visual-stage,
+      .packet-walk-split > .topology-stage { position: static; }
       .lab-launch-item { flex-direction: column; align-items: flex-start; }
 
       .terminal, .code-compare-box, .code-compare, .clab-method-box, .topology-frame,
@@ -4594,7 +5006,7 @@ show service service-using</code></pre>
           </p>
           <hr class="rule-full">
 
-          <div class="substep" data-substep="5.1">
+          <div class="substep substep--stacked" data-substep="5.1">
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="5.1" data-parent-step="5">
@@ -4729,7 +5141,7 @@ exit all</code></pre>
             </div>
           </div>
 
-          <div class="substep" data-substep="5.2">
+          <div class="substep substep--stacked" data-substep="5.2">
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="5.2" data-parent-step="5">
@@ -4918,7 +5330,7 @@ Lag Id                         : 2</pre>
           </p>
           <hr class="rule-full">
 
-          <div class="substep" data-substep="6.1">
+          <div class="substep substep--stacked" data-substep="6.1">
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6.1" data-parent-step="6">
@@ -5076,7 +5488,7 @@ Matching Services : 4</span></pre>
           </p>
           <hr class="rule-full">
 
-          <div class="substep" data-substep="7.1">
+          <div class="substep substep--stacked" data-substep="7.1">
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7.1" data-parent-step="7">
