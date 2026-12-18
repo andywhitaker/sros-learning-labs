@@ -1,12 +1,19 @@
 # Curriculum Map & Plain-English Glossary
 
-This 7-lab sequence progresses from plain Layer 2 circuits with zero MPLS or BGP up through dual-headend EVPN-MPLS, multipoint E-LAN, distributed Anycast IRB L3VPNs, and a dedicated Managed Internet Gateway with a stateful firewall. See the [root README](../README.md) for prerequisites and Docker images, or open [`getting-started.html`](../getting-started.html) for VS Code and Containerlab setup.
+This 8-lab sequence (Labs 0–7) progresses from hands-on Nokia SR OS MD-CLI fundamentals and your first local VPRN (Lab 0) through plain Layer 2 circuits with zero MPLS or BGP, dual-headend EVPN-MPLS, multipoint E-LAN, distributed Anycast IRB L3VPNs, and a dedicated Managed Internet Gateway with a stateful firewall. See the [root README](../README.md) for prerequisites and Docker images, or open [`getting-started.html`](../getting-started.html) for VS Code and Containerlab setup.
 
-**How every lab works:** Each topology boots **Customer A** fully configured as a live reference alongside `agg1` and all customer FRR endpoints. Your job is to configure **Customer B** on the Nokia PE routers and verify your build automatically with `./scripts/verify.sh` (complete reference configs live in each lab's `solutions/` folder). Diagrams use a consistent 3-color legend: **Amber** (configure), **Green** (working reference), and **Gray dashed** (pre-configured infrastructure and endpoints).
+**How every lab works:** Each topology boots a live working reference (`sr2` in Lab 0; **Customer A**, `agg1`, and all customer FRR endpoints in Labs 1–7). Your job is to configure the hands-on router(s) (`sr1` in Lab 0; **Customer B** on the Nokia PE routers in Labs 1–7) and verify your build automatically with `./scripts/verify.sh` (complete reference configs live in each lab's `solutions/` folder). Diagrams use a consistent 3-color legend: **Amber** (configure), **Green** (working reference), and **Gray dashed** (pre-configured infrastructure and endpoints).
 
 ---
 
 ## Lab-by-Lab Progression
+
+### Lab 0 — Introduction to Nokia SR OS (MD-CLI)
+*Problem solved: Build core Nokia SR OS mental models—hardware/port addressing, MD-CLI trees, transactional commits & rollback, routing, and service isolation—on a fast 2-router lab before diving into multi-tenant service provider topologies.*
+
+Using two `7750 SR-1` routers (`sr1` hands-on, `sr2` live reference, ~4 GiB RAM), you explore `chassis → card → mda → connector → port`, navigate `/configure`, `/state`, and `/show`, practice `commit confirmed` and `rollback`, and build `router "Base"` (`Static → IS-IS L2`) alongside your first isolated `vprn "CUST-100"` service (`mode access`, untagged `sap 1/1/c2/1`, `Static → eBGP` with a minimal `policy-statement`). Everyday operator diagnostics (`monitor port`, `log-id 99`/`100`, `show router fib 1`) bridge directly into Lab 1.
+
+- **Links:** [HTML Guide](lab00-sros-intro/guide.html) · [README](lab00-sros-intro/README.md) · [VS Code Containerlab Topology View `.clab.md`](lab00-sros-intro/lab00-sros-intro.clab.md) · [`solutions/`](lab00-sros-intro/solutions/)
 
 ### Lab 1 — Basic L2 VPWS (`epipe`) & VLAN Translation
 *Problem solved: Connect two branch offices across a shared provider network to a customer hub without overlapping VLAN IDs between tenants.*
@@ -63,6 +70,7 @@ Upstream eBGP transit to `isp1` terminates inside a dedicated `VPRN-999` (`0` In
 
 | Term | What It Means |
 | :--- | :--- |
+| **MD-CLI, Candidate & `commit confirmed`** | Nokia SR OS's YANG-backed transactional CLI. Edits stage in a private candidate buffer (`compare`, `validate`) until committed; `commit confirmed` automatically rolls back if you don't run `commit confirmed accept` in time. |
 | **PE vs. CE** | **PE** (*Provider Edge*) is a service provider router you configure (`ixr-*`, `sr1a`, `sr1b`). **CE** (*Customer Edge*) is the customer's router at a branch or data center (`ce-*`, `cust*-colo`). |
 | **Epipe / VPWS** | A point-to-point Layer 2 virtual Ethernet cable across the provider network. *VPWS* is the industry term; `epipe` is Nokia SR OS's name for it. |
 | **SAP** | *Service Access Point* — the port (and optional VLAN tag) where customer frames enter or leave an SR OS service, such as `1/1/c3/1:11`. |
@@ -82,19 +90,21 @@ Upstream eBGP transit to `isp1` terminates inside a dedicated `VPRN-999` (`0` In
 
 ## Lifecycle & Verification Reference
 
-Run **one lab at a time** and clean up before switching to keep host RAM free (~10 GiB for Labs 1–2; ~12–15 GiB for Labs 3–7). Commands below assume sudo-less `containerlab` (prefix `sudo` if your host requires it).
+Run **one lab at a time** and clean up before switching to keep host RAM free (~4 GiB for Lab 0; ~10 GiB for Labs 1–2; ~12–15 GiB for Labs 3–7; management subnets `172.20.40.0/24`–`172.20.47.0/24`). Commands below assume sudo-less `containerlab` (prefix `sudo` if your host requires it).
 
 ```bash
 cd labs/<lab-folder>
 containerlab deploy -t <lab>.clab.yml --reconfigure     # Deploy topology (~15–30s SR OS boot)
-./scripts/verify.sh --baseline                          # Confirm Customer A works & Customer B is clean
-./scripts/verify.sh                                     # Verify Customer B config, pings, and isolation
+./scripts/verify.sh --baseline                          # Confirm reference works & hands-on side is clean
+./scripts/verify.sh --static                            # Lab 0: intermediate checkpoint after Static routing
+./scripts/verify.sh                                     # Verify config, data plane, and isolation
 ./scripts/verify.sh --failover                          # Labs 3–7: live PE, link, or firewall failover test
 containerlab destroy -t <lab>.clab.yml --cleanup        # Tear down containers & delete clab-<lab>/ state
 ```
 
 | Lab | Directory | Topology File | Mgmt Subnet | Approx. RAM | Extra Verify |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Lab 0** | `labs/lab00-sros-intro` | `lab00-sros-intro.clab.yml` | `172.20.40.0/24` | ~4 GiB | `./scripts/verify.sh --static` |
 | **Lab 1** | `labs/lab01-vpws-basic` | `lab01-vpws-basic.clab.yml` | `172.20.41.0/24` | ~10 GiB | — |
 | **Lab 2** | `labs/lab02-vpws-qinq` | `lab02-vpws-qinq.clab.yml` | `172.20.42.0/24` | ~10 GiB | — |
 | **Lab 3** | `labs/lab03-headend-evpn-mh` | `lab03-headend-evpn-mh.clab.yml` | `172.20.43.0/24` | ~12–15 GiB | `./scripts/verify.sh --failover` |

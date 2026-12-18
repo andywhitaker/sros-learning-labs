@@ -3504,7 +3504,7 @@
       </nav>
 
       <div class="sidebar-series-nav" aria-label="Lab series navigation">
-        <a class="series-nav-btn series-nav-btn--single" href="./labs/lab01-vpws-basic/guide.html">Start Lab 1: Basic L2 VPWS &rarr;</a>
+        <a class="series-nav-btn series-nav-btn--single" href="./labs/lab00-sros-intro/guide.html">Start Lab 0: Intro to SR OS &rarr;</a>
       </div>
 
       <div class="sidebar-footer">
@@ -4369,7 +4369,7 @@
             </div>
           </div>
           <p class="step-intro">
-            Deploy any of the 7 labs with one click on the VS Code Containerlab Topology View's <strong>&#9654; Play (Deploy)</strong> button—or run <code>containerlab deploy</code> in the terminal—with zero custom Docker builds. Allow 15–30 seconds after container start for Nokia SR OS to finish booting.
+            Deploy any of the 8 labs with one click on the VS Code Containerlab Topology View's <strong>&#9654; Play (Deploy)</strong> button—or run <code>containerlab deploy</code> in the terminal—with zero custom Docker builds. Allow 15–30 seconds after container start for Nokia SR OS to finish booting.
           </p>
           <hr class="rule-full">
 
@@ -4391,13 +4391,13 @@
                     <h2 class="substep-title">2. Wait 15–30 seconds for SR OS to finish booting</h2>
                   </label>
                   <p class="substep-prose">
-                    Watch the node status indicators while the 5–6 <code>srsim</code> routers initialize TiMOS and provision their cards and MDAs.
+                    Watch the node status indicators while the 2–6 <code>srsim</code> routers initialize TiMOS and provision their cards and MDAs.
                   </p>
                 </li>
               </ul>
 
               <div class="callout-warn">
-                <span class="callout-warn-label">SR OS boot-time guide:</span> Docker starts all 12–15 containers in about <strong>5 seconds</strong>, and SR Linux + FRR respond in about <strong>10–15 seconds</strong>—while Nokia SR OS (<code>srsim</code>) needs <strong>~15–30 seconds</strong> to boot TiMOS, bring cards/MDAs online, and open SSH. Seeing <code>Connection refused</code> right after deploy is completely normal; just wait a few seconds and try again.
+                <span class="callout-warn-label">SR OS boot-time guide:</span> Docker starts all containers (2 in Lab 0; 12–15 in Labs 1–7) in about <strong>5 seconds</strong>, and SR Linux + FRR respond in about <strong>10–15 seconds</strong>—while Nokia SR OS (<code>srsim</code>) needs <strong>~15–30 seconds</strong> to boot TiMOS, bring cards/MDAs online, and open SSH. Seeing <code>Connection refused</code> right after deploy is completely normal; just wait a few seconds and try again.
               </div>
             </div>
 
@@ -4406,14 +4406,14 @@
                 <div class="topology-frame" data-diagram-frame="4">
                   <svg class="ui-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="svg4-title svg4-desc">
                     <title id="svg4-title">VS Code Containerlab Topology View Play (Deploy) toolbar button and SR OS 15 to 30 second boot timeline</title>
-                    <desc id="svg4-desc">VS Code Containerlab Topology View top toolbar highlighting the Play (Deploy) button for any of the 7 labs next to a three-stage boot timeline showing Docker ready at 5 seconds, SR Linux and FRR ready at 10 to 15 seconds, and Nokia SR OS srsim ready at 15 to 30 seconds.</desc>
+                    <desc id="svg4-desc">VS Code Containerlab Topology View top toolbar highlighting the Play (Deploy) button for any of the 8 labs next to a three-stage boot timeline showing Docker ready at 5 seconds, SR Linux and FRR ready at 10 to 15 seconds, and Nokia SR OS srsim ready at 15 to 30 seconds.</desc>
                     <rect x="0" y="0" width="640" height="440" class="u-canvas"/>
 
                     <!-- Window Frame -->
                     <rect x="18" y="16" width="604" height="360" rx="8" class="u-window"/>
                     <path d="M26 16 H614 Q622 16 622 24 V44 H18 V24 Q18 16 26 16 Z" class="u-titlebar"/>
                     <line x1="18" y1="44" x2="622" y2="44" class="u-divider"/>
-                    <text x="34" y="34" class="t-sans u-text" font-size="11" font-weight="600">VS Code Containerlab Topology View <tspan class="u-muted" font-weight="400" font-size="10.5">— Deploying any of the 7 labs</tspan></text>
+                    <text x="34" y="34" class="t-sans u-text" font-size="11" font-weight="600">VS Code Containerlab Topology View <tspan class="u-muted" font-weight="400" font-size="10.5">— Deploying any of the 8 labs</tspan></text>
 
                     <!-- Left Pane: VS Code Containerlab Topology View Toolbar + Canvas -->
                     <rect x="18" y="44" width="246" height="332" class="u-sidebar"/>
@@ -4455,11 +4455,11 @@
                     <rect x="160" y="232" width="72" height="24" rx="5" class="u-amber-box"/>
                     <text x="196" y="248" class="t-mono u-amber-text" font-size="9.5" font-weight="600" text-anchor="middle">ixr-b1</text>
                     <circle cx="40" cy="268" r="3.5" class="u-emerald-dot"/>
-                    <text x="49" y="271.5" class="t-sans u-muted" font-size="9">Starting 12–15 containers…</text>
+                    <text x="49" y="271.5" class="t-sans u-muted" font-size="9">Starting lab containers…</text>
 
                     <!-- Alternate Launch Methods Box -->
                     <rect x="26" y="288" width="230" height="76" rx="6" class="u-fixed-solid"/>
-                    <text x="36" y="305" class="t-sans u-text" font-size="10" font-weight="600">Also works for all 7 labs:</text>
+                    <text x="36" y="305" class="t-sans u-text" font-size="10" font-weight="600">Also works for all 8 labs:</text>
                     <text x="36" y="323" class="t-sans u-muted" font-size="9.5">&bull; Sidebar right-click &rarr; Deploy</text>
                     <text x="36" y="340" class="t-mono u-muted" font-size="8.6">&bull; containerlab deploy -t ...</text>
                     <text x="36" y="356" class="t-sans u-emerald-text" font-size="9.2" font-weight="600">Zero custom builds (incl. Lab 7)</text>
@@ -4478,7 +4478,7 @@
                     <rect x="320" y="92" width="284" height="58" rx="6" class="u-fixed-solid"/>
                     <text x="334" y="112" class="t-sans u-text" font-size="12" font-weight="600">Docker started</text>
                     <text x="590" y="112" class="t-mono u-emerald-text" font-size="10.5" font-weight="600" text-anchor="end">~5 s</text>
-                    <text x="334" y="132" class="t-sans u-muted" font-size="10.5">All 12–15 containers created &amp; links wired</text>
+                    <text x="334" y="132" class="t-sans u-muted" font-size="10.5">All lab containers created &amp; links wired</text>
 
                     <!-- Stage 2: SR Linux & FRR Ready (~10-15s) -->
                     <circle cx="298" cy="192" r="9" class="u-emerald-box"/>
@@ -4538,7 +4538,7 @@
                 </p>
               </div>
               <div class="callout-note">
-                <strong>Prefer the terminal?</strong> Every lab—from Lab 1 through Lab 7—deploys identically with the standard Containerlab CLI (zero custom build scripts required):
+                <strong>Prefer the terminal?</strong> Every lab—from Lab 0 through Lab 7—deploys identically with the standard Containerlab CLI (zero custom build scripts required):
               </div>
             </div>
 
@@ -5322,7 +5322,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
               </ul>
 
               <div class="callout-warn">
-                <span class="callout-warn-label">Host RAM tip:</span> Labs 1–2 run <strong>5 <code>srsim</code> VMs</strong> (~10 GiB RAM, 12 nodes), while Labs 3–7 run <strong>6 <code>srsim</code> VMs</strong> (~12–15 GiB RAM, 13–15 nodes). We recommend <strong>16 GiB RAM minimum</strong> (24–32 GiB comfortable). Larger hosts can run multiple labs side by side, but to keep plenty of free RAM during this training we recommend clicking <strong><code>&#9632; Stop (Cleanup)</code></strong> / <strong><code>Destroy (cleanup)</code></strong> (or running <code>containerlab destroy -t &lt;lab&gt;.clab.yml --cleanup</code>) before starting the next lab.
+                <span class="callout-warn-label">Host RAM tip:</span> Lab 0 runs just <strong>2 <code>srsim</code> VMs</strong> (~4 GiB RAM, 2 nodes), Labs 1–2 run <strong>5 <code>srsim</code> VMs</strong> (~10 GiB RAM, 12 nodes), and Labs 3–7 run <strong>6 <code>srsim</code> VMs</strong> (~12–15 GiB RAM, 13–15 nodes). We recommend <strong>16 GiB RAM minimum</strong> for the full series (24–32 GiB comfortable). Larger hosts can run multiple labs side by side, but to keep plenty of free RAM during this training we recommend clicking <strong><code>&#9632; Stop (Cleanup)</code></strong> / <strong><code>Destroy (cleanup)</code></strong> (or running <code>containerlab destroy -t &lt;lab&gt;.clab.yml --cleanup</code>) before starting the next lab.
               </div>
 
               <div class="terminal">
@@ -5410,9 +5410,9 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                     <text x="560" y="116" class="t-sans u-highlight-text" font-size="10.5" font-weight="700" text-anchor="middle">Cleanup</text>
                     <line x1="278" y1="124" x2="604" y2="124" class="u-divider"/>
 
-                    <!-- Row 1: 12-15 Containers -->
+                    <!-- Row 1: Lab Containers -->
                     <rect x="278" y="134" width="326" height="44" rx="6" class="u-fixed-solid"/>
-                    <text x="292" y="153" class="t-sans u-text" font-size="11.5" font-weight="600">12–15 lab containers</text>
+                    <text x="292" y="153" class="t-sans u-text" font-size="11.5" font-weight="600">All lab containers (2–15)</text>
                     <text x="292" y="169" class="t-sans u-muted" font-size="9.5">SR OS · SR Linux · FRR · netshoot</text>
                     <text x="480" y="160" class="t-sans u-emerald-text" font-size="10.5" font-weight="600" text-anchor="middle">Removed</text>
                     <text x="560" y="160" class="t-sans u-emerald-text" font-size="10.5" font-weight="600" text-anchor="middle">Removed</text>
@@ -5523,7 +5523,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
             </div>
           </div>
           <p class="step-intro">
-            You now have the complete VS Code + Containerlab loop: connect over SSH, open the VS Code Containerlab Topology View, deploy and wait ~15–30 seconds for SR OS, connect via SSH or shell, capture packets, verify, and clean up. Launch Lab 1 below to start building.
+            You now have the complete VS Code + Containerlab loop: connect over SSH, open the VS Code Containerlab Topology View, deploy and wait ~15–30 seconds for SR OS, connect via SSH or shell, capture packets, verify, and clean up. Launch Lab 0 below to learn Nokia SR OS MD-CLI fundamentals—or jump straight to Lab 1 if you already know SR OS.
           </p>
           <hr class="rule-full">
 
@@ -5542,16 +5542,16 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                 <li class="task-item" data-substep="9-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="9-2" data-parent-step="9">
-                    <h2 class="substep-title">2. Launch Lab 1 to build your first SR OS Epipes</h2>
+                    <h2 class="substep-title">2. Launch Lab 0 (SR OS Intro) — or jump to Lab 1</h2>
                   </label>
                   <p class="substep-prose">
-                    Start with <strong>Lab 1</strong> to learn Nokia SR OS breakout ports and Layer 2 VPWS (<code>epipe</code>) VLAN translation, then progress through all <strong>7 labs</strong>—QinQ double-tagging, dual-headend Active/Active multihoming (with L2-only remote PEs), SR-MPLS &amp; EVPN-VPWS with ECMP aliasing, multipoint EVPN-MPLS E-LAN, EVPN-IRB with multi-tenant VPRNs, and the Managed Internet Gateway &amp; Stateful Firewall (<code>VPRN-999</code>). Every lab uses the same <strong>Customer A (live reference) / Customer B (hands-on build)</strong> model.
+                    Start with <strong>Lab 0</strong> (2 routers, ~4 GiB RAM) to master Nokia SR OS MD-CLI navigation, candidate/rollback, ports, IS-IS, and your first <code>vprn</code>, then progress through all <strong>8 labs</strong>—basic L2 VPWS (<code>epipe</code>), QinQ double-tagging, dual-headend Active/Active multihoming (with L2-only remote PEs), SR-MPLS &amp; EVPN-VPWS with ECMP aliasing, multipoint EVPN-MPLS E-LAN, EVPN-IRB with multi-tenant VPRNs, and the Managed Internet Gateway &amp; Stateful Firewall (<code>VPRN-999</code>). Every lab provides a live working reference (<code>sr2</code> in Lab 0; <strong>Customer A</strong> in Labs 1–7) alongside your hands-on build.
                   </p>
                 </li>
               </ul>
 
               <div class="callout-expected">
-                <span class="callout-expected-label">5-step lab loop:</span> Repeat <strong>&#9654; Play (Deploy) &rarr; Wait 15–30s &rarr; Build &amp; capture &rarr; Verify &rarr; &#9632; Stop (Cleanup)</strong> for every lab. Run one lab at a time (~10 GiB RAM for Labs 1–2; ~12–15 GiB for Labs 3–7; 16 GiB minimum / 24–32 GiB comfortable).
+                <span class="callout-expected-label">5-step lab loop:</span> Repeat <strong>&#9654; Play (Deploy) &rarr; Wait 15–30s &rarr; Build &amp; capture &rarr; Verify &rarr; &#9632; Stop (Cleanup)</strong> for every lab. Run one lab at a time (~4 GiB RAM for Lab 0; ~10 GiB for Labs 1–2; ~12–15 GiB for Labs 3–7; 16 GiB minimum / 24–32 GiB comfortable).
               </div>
             </div>
 
@@ -5560,7 +5560,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                 <div class="topology-frame" data-diagram-frame="9">
                   <svg class="ui-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="svg9-title svg9-desc">
                     <title id="svg9-title">Complete five-stage Nokia SR OS lab workflow</title>
-                    <desc id="svg9-desc">Five-step visual workflow summarizing Play (Deploy), Wait 15 to 30 seconds, Configure and Capture, Verify with verify.sh, and Stop (Cleanup) across the 7-lab progression.</desc>
+                    <desc id="svg9-desc">Five-step visual workflow summarizing Play (Deploy), Wait 15 to 30 seconds, Configure and Capture, Verify with verify.sh, and Stop (Cleanup) across the 8-lab progression.</desc>
                     <rect x="0" y="0" width="640" height="440" class="u-canvas"/>
 
                     <rect x="18" y="16" width="604" height="360" rx="8" class="u-window"/>
@@ -5626,11 +5626,11 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                     <text x="354" y="246" class="t-mono u-text" font-size="9.5">containerlab destroy --cleanup</text>
                     <text x="354" y="264" class="t-sans u-muted" font-size="9.5">Frees host RAM before next lab</text>
 
-                    <!-- Bottom Lab Progression Bar (7-Lab Series) -->
+                    <!-- Bottom Lab Progression Bar (8-Lab Series) -->
                     <line x1="38" y1="302" x2="602" y2="302" class="u-divider"/>
                     <rect x="38" y="316" width="172" height="44" rx="6" class="u-emerald-box"/>
-                    <text x="50" y="335" class="t-sans u-emerald-text" font-size="11" font-weight="700">Labs 1–2 · L2 VPWS</text>
-                    <text x="50" y="350" class="t-sans u-muted" font-size="9.5">Epipe, VLAN swap &amp; QinQ</text>
+                    <text x="50" y="335" class="t-sans u-emerald-text" font-size="11" font-weight="700">Labs 0–2 · Intro &amp; VPWS</text>
+                    <text x="50" y="350" class="t-sans u-muted" font-size="9.5">MD-CLI, Epipe &amp; QinQ</text>
 
                     <path d="M210 338 H234 M229 333 L234 338 L229 343" class="u-line"/>
 
@@ -5649,7 +5649,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                   </svg>
                 </div>
                 <div class="topology-caption-bar">
-                  <span class="topology-caption">End-to-end lab lifecycle and 7-lab progression from L2 VPWS to Managed Internet Gateway</span>
+                  <span class="topology-caption">End-to-end lab lifecycle and 8-lab progression from SR OS Intro to Managed Internet Gateway</span>
                   <button type="button" class="text-action-btn" data-expand-diagram="9" data-diagram-title="Step 9 — Your lab workflow at a glance">
                     <span>Expand diagram</span>
                     <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -5664,11 +5664,26 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
           <hr class="rule-full">
 
           <div class="full-band">
-            <h2 class="band-heading">Available learning labs (7-lab progression)</h2>
+            <h2 class="band-heading">Available learning labs (8-lab progression)</h2>
             <p class="substep-prose">
-              Every lab boots <strong>Customer A</strong> as a live working reference while you build <strong>Customer B</strong> step by step. Run one lab at a time (<strong>~10 GiB RAM</strong> for Labs 1–2; <strong>~12–15 GiB RAM</strong> for Labs 3–7; <strong>16 GiB minimum</strong> / <strong>24–32 GiB comfortable</strong>).
+              Every lab boots a live working reference (<code>sr2</code> in Lab 0; <strong>Customer A</strong> in Labs 1–7) while you build your side step by step. Run one lab at a time (<strong>~4 GiB RAM</strong> for Lab 0; <strong>~10 GiB RAM</strong> for Labs 1–2; <strong>~12–15 GiB RAM</strong> for Labs 3–7; <strong>16 GiB minimum</strong> / <strong>24–32 GiB comfortable</strong>).
             </p>
             <ul class="lab-launch-grid">
+              <li class="lab-launch-item">
+                <div class="lab-launch-info">
+                  <h3 class="lab-launch-title">Lab 0 — Introduction to Nokia SR OS (MD-CLI)</h3>
+                  <p class="lab-launch-desc">Hardware &amp; port anatomy, MD-CLI navigation, <code>commit confirmed</code> &amp; rollback, <code>router "Base"</code> (Static &rarr; IS-IS L2), and your first <code>vprn</code> (Static &rarr; eBGP).</p>
+                  <p class="lab-launch-meta"><code>labs/lab00-sros-intro</code> · 2 nodes · ~4 GiB RAM · <code>--static</code></p>
+                </div>
+                <div class="lab-launch-actions">
+                  <span class="lab-launch-links">
+                    <a href="./labs/lab00-sros-intro/README.md">README</a>
+                    <span aria-hidden="true">&middot;</span>
+                    <a href="./labs/lab00-sros-intro/lab00-sros-intro.clab.md">.clab.md</a>
+                  </span>
+                  <a class="nav-btn-primary" href="./labs/lab00-sros-intro/guide.html">Open Lab 0 guide &rarr;</a>
+                </div>
+              </li>
               <li class="lab-launch-item">
                 <div class="lab-launch-info">
                   <h3 class="lab-launch-title">Lab 1 — Basic L2 VPWS (<code>epipe</code>) &amp; VLAN Translation</h3>
@@ -5681,7 +5696,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                     <span aria-hidden="true">&middot;</span>
                     <a href="./labs/lab01-vpws-basic/lab01-vpws-basic.clab.md">.clab.md</a>
                   </span>
-                  <a class="nav-btn-primary" href="./labs/lab01-vpws-basic/guide.html">Open Lab 1 guide &rarr;</a>
+                  <a class="nav-btn-secondary" href="./labs/lab01-vpws-basic/guide.html">Open Lab 1 guide &rarr;</a>
                 </div>
               </li>
               <li class="lab-launch-item">
@@ -5792,7 +5807,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="cell-nowrap"><strong>Nokia SR OS</strong> (<code>sr1a</code>, <code>sr1b</code>, <code>ixr-*</code>)</td>
+                    <td class="cell-nowrap"><strong>Nokia SR OS</strong> (<code>sr1</code>, <code>sr2</code>, <code>sr1a</code>, <code>sr1b</code>, <code>ixr-*</code>)</td>
                     <td class="cell-nowrap"><code>Connect (SSH)</code></td>
                     <td class="cell-nowrap"><code>admin</code> / <code>admin</code></td>
                   </tr>
@@ -5814,9 +5829,9 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
           <div class="step-complete-banner" data-complete-banner="9" aria-live="polite">
             <span class="step-complete-banner-msg">
               <svg class="step-complete-banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span>Walkthrough complete &mdash; ready for Lab 1!</span>
+              <span>Walkthrough complete &mdash; ready for Lab 0!</span>
             </span>
-            <a class="step-complete-banner-btn" href="./labs/lab01-vpws-basic/guide.html">Start Lab 1: Basic L2 VPWS &rarr;</a>
+            <a class="step-complete-banner-btn" href="./labs/lab00-sros-intro/guide.html">Start Lab 0: Introduction to SR OS &rarr;</a>
           </div>
         </section>
 
@@ -5866,7 +5881,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                 </thead>
                 <tbody>
                   <tr>
-                    <td><strong>Nokia SR OS</strong> (<code>sr1a</code>, <code>sr1b</code>, <code>ixr-*</code>)</td>
+                    <td><strong>Nokia SR OS</strong> (<code>sr1</code>, <code>sr2</code>, <code>sr1a</code>, <code>sr1b</code>, <code>ixr-*</code>)</td>
                     <td><code>Connect (SSH)</code></td>
                     <td><code>admin</code> / <code>admin</code></td>
                   </tr>
@@ -5982,15 +5997,15 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                   </tr>
                   <tr>
                     <td><code>&#9654; Play (Deploy)</code><br><code>containerlab deploy -t &lt;lab&gt;.clab.yml --reconfigure</code></td>
-                    <td>Start any of the 7 labs (zero builds; wait ~15–30s for SR OS)</td>
+                    <td>Start any of the 8 labs (zero builds; wait ~15–30s for SR OS)</td>
                   </tr>
                   <tr>
                     <td><code>./scripts/verify.sh --baseline</code></td>
-                    <td>Confirm Customer A works &amp; Customer B is clean</td>
+                    <td>Confirm reference node(s) work &amp; hands-on side is clean</td>
                   </tr>
                   <tr>
                     <td><code>./scripts/verify.sh</code><br><code>./scripts/verify.sh --failover</code></td>
-                    <td>Run full automated verification (plus live failover checks on Labs 3–7)</td>
+                    <td>Run full automated verification (<code>--static</code> on Lab 0; <code>--failover</code> on Labs 3–7)</td>
                   </tr>
                   <tr>
                     <td><code>Redeploy (cleanup)</code></td>
@@ -6016,9 +6031,9 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
     "totalSteps": 9,
     "completeLabel": "Complete walkthrough",
     "nextLab": {
-      "label": "Start Lab 1: Basic L2 VPWS",
-      "title": "Lab 1 — Basic L2 VPWS",
-      "href": "./labs/lab01-vpws-basic/guide.html"
+      "label": "Start Lab 0: Introduction to SR OS",
+      "title": "Lab 0 — Introduction to Nokia SR OS (MD-CLI)",
+      "href": "./labs/lab00-sros-intro/guide.html"
     },
     "nodes": {}
   }
