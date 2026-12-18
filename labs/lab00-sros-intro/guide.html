@@ -3845,20 +3845,21 @@
 
     .l0-hw-part .l0-hw-box {
       fill-opacity: 0;
-      stroke-opacity: 0.28;
-      stroke-width: 3.4;
+      stroke-opacity: 0.34;
+      stroke-width: 3.2;
       transition: fill-opacity 150ms var(--ease-out), stroke-opacity 150ms var(--ease-out), stroke-width 150ms var(--ease-out);
     }
 
     .l0-faceplate-svg.has-active .l0-hw-part .l0-hw-box {
       fill-opacity: 0;
-      stroke-opacity: 0.14;
+      stroke-opacity: 0.26;
     }
 
+    .l0-faceplate-svg.has-active .l0-hw-part.is-preview .l0-hw-box,
     .l0-faceplate-svg.has-active .l0-hw-part:hover .l0-hw-box,
     .l0-faceplate-svg.has-active .l0-hw-part:focus-visible .l0-hw-box {
       fill-opacity: 0.18;
-      stroke-opacity: 0.85;
+      stroke-opacity: 0.88;
       stroke-width: 4.8;
     }
 
@@ -3883,6 +3884,130 @@
     .l0-faceplate-svg.has-active .l0-hw-part--conn.is-active .l0-hw-box { fill-opacity: 0.34; stroke-width: 5.3; filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.95)); }
     .l0-faceplate-svg.has-active .l0-hw-part--conn.is-active .l0-hw-box--sky { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.95)); }
     .l0-faceplate-svg.has-active .l0-hw-part--chan.is-active .l0-hw-box { fill-opacity: 0.42; stroke-width: 5.3; filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.95)); }
+
+    /* Interactive Handle Nubs / Grab Tabs on SR-1 Front Panel */
+    .l0-hw-nub {
+      cursor: pointer;
+      pointer-events: auto;
+      opacity: 0.88;
+      transition: opacity 150ms var(--ease-out), filter 150ms var(--ease-out);
+    }
+
+    .l0-hw-nub-stem {
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-opacity: 0.82;
+      transition: stroke-opacity 150ms var(--ease-out), stroke-width 150ms var(--ease-out);
+    }
+
+    .l0-hw-nub-pill {
+      fill: rgba(15, 23, 42, 0.90);
+      stroke-width: 2.2;
+      stroke-opacity: 0.85;
+      transition: fill 150ms var(--ease-out), stroke-width 150ms var(--ease-out), stroke-opacity 150ms var(--ease-out);
+    }
+
+    .l0-hw-nub-dot {
+      transition: r 150ms var(--ease-out);
+    }
+
+    .l0-hw-nub-label {
+      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+      font-size: 19px;
+      font-weight: 700;
+      fill: #f1f5f9;
+      letter-spacing: 0.01em;
+      user-select: none;
+    }
+
+    .l0-hw-nub-label--sm {
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    .l0-hw-nub-label--xs {
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    .l0-hw-nub--cpm .l0-hw-nub-pill,
+    .l0-hw-nub--cpm .l0-hw-nub-stem { stroke: #60a5fa; }
+    .l0-hw-nub--cpm .l0-hw-nub-dot  { fill: #60a5fa; }
+
+    .l0-hw-nub--card .l0-hw-nub-pill,
+    .l0-hw-nub--card .l0-hw-nub-stem { stroke: #93c5fd; }
+    .l0-hw-nub--card .l0-hw-nub-dot  { fill: #93c5fd; }
+
+    .l0-hw-nub--mda1 .l0-hw-nub-pill,
+    .l0-hw-nub--mda1 .l0-hw-nub-stem { stroke: #38bdf8; }
+    .l0-hw-nub--mda1 .l0-hw-nub-dot  { fill: #38bdf8; }
+
+    .l0-hw-nub--mda2 .l0-hw-nub-pill,
+    .l0-hw-nub--mda2 .l0-hw-nub-stem { stroke: #fbbf24; }
+    .l0-hw-nub--mda2 .l0-hw-nub-dot  { fill: #fbbf24; }
+
+    .l0-hw-nub--conn .l0-hw-nub-pill,
+    .l0-hw-nub--conn .l0-hw-nub-stem { stroke: #fbbf24; }
+    .l0-hw-nub--conn .l0-hw-nub-dot  { fill: #fbbf24; }
+    .l0-hw-nub--conn-sky .l0-hw-nub-pill,
+    .l0-hw-nub--conn-sky .l0-hw-nub-stem { stroke: #38bdf8; }
+    .l0-hw-nub--conn-sky .l0-hw-nub-dot  { fill: #38bdf8; }
+
+    .l0-hw-nub--chan .l0-hw-nub-pill,
+    .l0-hw-nub--chan .l0-hw-nub-stem { stroke: #34d399; }
+    .l0-hw-nub--chan .l0-hw-nub-dot  { fill: #34d399; }
+
+    .l0-hw-nub:hover,
+    .l0-hw-nub.is-active {
+      opacity: 1;
+    }
+
+    .l0-hw-nub:hover .l0-hw-nub-pill,
+    .l0-hw-nub.is-active .l0-hw-nub-pill {
+      stroke-width: 3.2;
+      stroke-opacity: 1;
+    }
+
+    .l0-hw-nub:hover .l0-hw-nub-stem,
+    .l0-hw-nub.is-active .l0-hw-nub-stem {
+      stroke-width: 4;
+      stroke-opacity: 1;
+    }
+
+    .l0-hw-nub:hover .l0-hw-nub-label,
+    .l0-hw-nub.is-active .l0-hw-nub-label {
+      fill: #ffffff;
+    }
+
+    .l0-hw-nub--cpm.is-active .l0-hw-nub-pill,
+    .l0-hw-nub--cpm:hover .l0-hw-nub-pill     { fill: rgba(37, 99, 235, 0.94); }
+    .l0-hw-nub--cpm.is-active                 { filter: drop-shadow(0 0 8px rgba(96, 165, 250, 0.9)); }
+
+    .l0-hw-nub--card.is-active .l0-hw-nub-pill,
+    .l0-hw-nub--card:hover .l0-hw-nub-pill    { fill: rgba(37, 99, 235, 0.94); }
+    .l0-hw-nub--card.is-active                { filter: drop-shadow(0 0 8px rgba(147, 197, 253, 0.9)); }
+
+    .l0-hw-nub--mda1.is-active .l0-hw-nub-pill,
+    .l0-hw-nub--mda1:hover .l0-hw-nub-pill    { fill: rgba(2, 132, 199, 0.95); }
+    .l0-hw-nub--mda1.is-active                { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.9)); }
+
+    .l0-hw-nub--mda2.is-active .l0-hw-nub-pill,
+    .l0-hw-nub--mda2:hover .l0-hw-nub-pill    { fill: rgba(180, 83, 9, 0.95); }
+    .l0-hw-nub--mda2.is-active                { filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.9)); }
+
+    .l0-hw-nub--conn.is-active .l0-hw-nub-pill,
+    .l0-hw-nub--conn:hover .l0-hw-nub-pill    { fill: rgba(180, 83, 9, 0.96); }
+    .l0-hw-nub--conn.is-active                { filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.95)); }
+    .l0-hw-nub--conn-sky.is-active .l0-hw-nub-pill,
+    .l0-hw-nub--conn-sky:hover .l0-hw-nub-pill { fill: rgba(2, 132, 199, 0.96); }
+    .l0-hw-nub--conn-sky.is-active             { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.95)); }
+
+    .l0-hw-nub--chan.is-active .l0-hw-nub-pill,
+    .l0-hw-nub--chan:hover .l0-hw-nub-pill    { fill: rgba(5, 150, 105, 0.96); }
+    .l0-hw-nub--chan.is-active                { filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.95)); }
+
+    .l0-hw-nub.is-active .l0-hw-nub-dot,
+    .l0-hw-nub:hover .l0-hw-nub-dot           { fill: #ffffff; }
 
     .l0-rear-label {
       pointer-events: none;
@@ -4379,6 +4504,10 @@
       .l0-fp-chip,
       .l0-hw-part,
       .l0-hw-part .l0-hw-box,
+      .l0-hw-nub,
+      .l0-hw-nub-pill,
+      .l0-hw-nub-stem,
+      .l0-hw-nub-dot,
       .l0-ptok,
       .l0-prompt-chip,
       .l0-sm-node rect,
@@ -4396,6 +4525,15 @@
         break-inside: avoid;
         background: #ffffff !important;
         border: 1px solid #cbd5e1 !important;
+      }
+
+      .l0-hw-nub,
+      .l0-hw-part .l0-hw-box {
+        filter: none !important;
+      }
+
+      .l0-hw-nub {
+        opacity: 1 !important;
       }
 
       .l0-detail-cli,
@@ -4823,6 +4961,67 @@ containerlab inspect -t lab00-sros-intro.clab.yml</code></pre>
                     <g class="l0-hw-part l0-hw-part--chan" data-hw-svg="chan" tabindex="0" role="button" aria-label="Breakout channel /1 creating logical ports 1/1/c1/1 and 1/2/c1/1">
                       <rect class="l0-hw-box" x="219" y="243" width="66" height="27" rx="3"/>
                       <rect class="l0-hw-box" x="1030" y="244" width="66" height="27" rx="3"/>
+                    </g>
+
+                    <!-- Always-visible clickable/hoverable handle nubs (top layer, zero silkscreen/port overlap) -->
+                    <g class="l0-hw-nubs" aria-hidden="true">
+                      <!-- CPM A nub anchored to bottom edge y=120 inside dark perforated grille -->
+                      <g class="l0-hw-nub l0-hw-nub--cpm" data-hw-part="cpm">
+                        <line class="l0-hw-nub-stem" x1="914" y1="120" x2="914" y2="128"/>
+                        <rect class="l0-hw-nub-pill" x="809" y="128" width="210" height="32" rx="16"/>
+                        <circle class="l0-hw-nub-dot" cx="829" cy="144" r="5"/>
+                        <text class="l0-hw-nub-label" x="842" y="150.5">A · CPM / Mgmt</text>
+                      </g>
+
+                      <!-- Card 1 / IOM nub anchored to top-left edge y=196 over smooth empty bezel -->
+                      <g class="l0-hw-nub l0-hw-nub--card is-active" data-hw-part="card">
+                        <line class="l0-hw-nub-stem" x1="167" y1="188" x2="167" y2="196"/>
+                        <rect class="l0-hw-nub-pill" x="102" y="156" width="130" height="32" rx="16"/>
+                        <circle class="l0-hw-nub-dot" cx="122" cy="172" r="5"/>
+                        <text class="l0-hw-nub-label" x="135" y="178.5">1 · IOM</text>
+                      </g>
+
+                      <!-- MDA 1 nub anchored to Bay 1 top edge y=204 inside dark perforated grille -->
+                      <g class="l0-hw-nub l0-hw-nub--mda1" data-hw-part="mda1">
+                        <line class="l0-hw-nub-stem" x1="512" y1="188" x2="512" y2="204"/>
+                        <rect class="l0-hw-nub-pill" x="419" y="156" width="186" height="32" rx="16"/>
+                        <circle class="l0-hw-nub-dot" cx="439" cy="172" r="5"/>
+                        <text class="l0-hw-nub-label" x="452" y="178.5">MDA 1 · 100G</text>
+                      </g>
+
+                      <!-- MDA 2 nub anchored to Bay 2 top edge y=205 inside dark perforated grille -->
+                      <g class="l0-hw-nub l0-hw-nub--mda2" data-hw-part="mda2">
+                        <line class="l0-hw-nub-stem" x1="1323" y1="188" x2="1323" y2="205"/>
+                        <rect class="l0-hw-nub-pill" x="1207" y="156" width="232" height="32" rx="16"/>
+                        <circle class="l0-hw-nub-dot" cx="1227" cy="172" r="5"/>
+                        <text class="l0-hw-nub-label" x="1240" y="178.5">MDA 2 · 25G+100G</text>
+                      </g>
+
+                      <!-- Connector c1 nubs tucked in empty metal between Stat/Pwr and c1▲ silkscreen -->
+                      <g class="l0-hw-nub l0-hw-nub--conn l0-hw-nub--conn-sky" data-hw-part="conn">
+                        <line class="l0-hw-nub-stem" x1="208" y1="230" x2="208" y2="234"/>
+                        <rect class="l0-hw-nub-pill" x="169" y="208" width="46" height="22" rx="11"/>
+                        <circle class="l0-hw-nub-dot" cx="180.5" cy="219" r="3.6"/>
+                        <text class="l0-hw-nub-label l0-hw-nub-label--sm" x="189.5" y="224">c1</text>
+                      </g>
+                      <g class="l0-hw-nub l0-hw-nub--conn" data-hw-part="conn">
+                        <line class="l0-hw-nub-stem" x1="1019" y1="231" x2="1019" y2="235"/>
+                        <rect class="l0-hw-nub-pill" x="985" y="209" width="46" height="22" rx="11"/>
+                        <circle class="l0-hw-nub-dot" cx="996.5" cy="220" r="3.6"/>
+                        <text class="l0-hw-nub-label l0-hw-nub-label--sm" x="1005.5" y="225">c1</text>
+                      </g>
+
+                      <!-- Channel /1 contrasting grab-handle nubs on bottom-right corner of 1/1/c1/1 and 1/2/c1/1 -->
+                      <g class="l0-hw-nub l0-hw-nub--chan" data-hw-part="chan">
+                        <rect class="l0-hw-nub-pill" x="251" y="262" width="44" height="21" rx="10.5"/>
+                        <circle class="l0-hw-nub-dot" cx="261" cy="272.5" r="3.4"/>
+                        <text class="l0-hw-nub-label l0-hw-nub-label--xs" x="269" y="277.5">/1</text>
+                      </g>
+                      <g class="l0-hw-nub l0-hw-nub--chan" data-hw-part="chan">
+                        <rect class="l0-hw-nub-pill" x="1062" y="263" width="44" height="21" rx="10.5"/>
+                        <circle class="l0-hw-nub-dot" cx="1072" cy="273.5" r="3.4"/>
+                        <text class="l0-hw-nub-label l0-hw-nub-label--xs" x="1080" y="278.5">/1</text>
+                      </g>
                     </g>
                   </svg>
                 </div>
@@ -9200,6 +9399,7 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
       if (hwBand) {
         var hwBtns = hwBand.querySelectorAll('[data-hw-token]');
         var hwSvgs = hwBand.querySelectorAll('[data-hw-svg]');
+        var hwNubs = hwBand.querySelectorAll('[data-hw-part]');
         var fpSvg = document.getElementById('l0FpSvg');
         var fpChip = document.getElementById('l0FpChip');
         var fpChipText = document.getElementById('l0FpChipText');
@@ -9223,7 +9423,12 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
             b.setAttribute('aria-pressed', b.dataset.hwToken === lockedHw ? 'true' : 'false');
           });
           hwSvgs.forEach(function (g) {
-            g.classList.toggle('is-active', g.dataset.hwSvg === part);
+            var active = g.dataset.hwSvg === part;
+            g.classList.toggle('is-active', active);
+            g.classList.toggle('is-preview', active && isPreview);
+          });
+          hwNubs.forEach(function (n) {
+            n.classList.toggle('is-active', n.dataset.hwPart === part);
           });
           if (fpSvg) fpSvg.classList.add('has-active');
           if (fpChip) fpChip.className = data.chipClass;
@@ -9265,6 +9470,11 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
               lockHw(g.dataset.hwSvg);
             }
           });
+        });
+        hwNubs.forEach(function (n) {
+          n.addEventListener('click', function () { lockHw(n.dataset.hwPart); });
+          n.addEventListener('mouseenter', function () { renderHw(n.dataset.hwPart, n.dataset.hwPart !== lockedHw); });
+          n.addEventListener('mouseleave', function () { renderHw(lockedHw, false); });
         });
 
         panelBtns.forEach(function (btn) {
