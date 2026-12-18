@@ -5313,16 +5313,16 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                 <li class="task-item" data-substep="8-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-2" data-parent-step="8">
-                    <h2 class="substep-title">2. Always destroy one lab before deploying the next</h2>
+                    <h2 class="substep-title">2. Destroy one lab before deploying the next (recommended)</h2>
                   </label>
                   <p class="substep-prose">
-                    Run only one SR OS lab at a time so your lab host keeps plenty of free RAM for all virtual SR OS routers.
+                    On larger hosts with plenty of memory, Containerlab can run multiple labs concurrently—each lab in this series uses its own isolated management subnet. For this training, however, we recommend always destroying one lab before deploying the next to save on host RAM.
                   </p>
                 </li>
               </ul>
 
               <div class="callout-warn">
-                <span class="callout-warn-label">Host RAM tip:</span> Labs 1–2 run <strong>5 <code>srsim</code> VMs</strong> (~10 GiB RAM, 12 nodes), while Labs 3–7 run <strong>6 <code>srsim</code> VMs</strong> (~12–15 GiB RAM, 13–15 nodes). We recommend <strong>16 GiB RAM minimum</strong> (24–32 GiB comfortable) and running one lab at a time—always click <strong><code>&#9632; Stop (Cleanup)</code></strong> / <strong><code>Destroy (cleanup)</code></strong> (or run <code>containerlab destroy -t &lt;lab&gt;.clab.yml --cleanup</code>) before starting the next lab.
+                <span class="callout-warn-label">Host RAM tip:</span> Labs 1–2 run <strong>5 <code>srsim</code> VMs</strong> (~10 GiB RAM, 12 nodes), while Labs 3–7 run <strong>6 <code>srsim</code> VMs</strong> (~12–15 GiB RAM, 13–15 nodes). We recommend <strong>16 GiB RAM minimum</strong> (24–32 GiB comfortable). Larger hosts can run multiple labs side by side, but to keep plenty of free RAM during this training we recommend clicking <strong><code>&#9632; Stop (Cleanup)</code></strong> / <strong><code>Destroy (cleanup)</code></strong> (or running <code>containerlab destroy -t &lt;lab&gt;.clab.yml --cleanup</code>) before starting the next lab.
               </div>
 
               <div class="terminal">
