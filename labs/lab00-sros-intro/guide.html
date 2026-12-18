@@ -3662,162 +3662,356 @@
       word-break: break-word;
     }
 
-    /* Visual 1: Real 7750 SR-1 Faceplate Interactive Highlights */
-    .l0-hw-head-actions {
+    /* Visual 1: Studio-Grade 7750 SR-1 Hardware & Port Explorer (#l0HwBand) */
+    .l0-hw-band {
+      padding: 24px 26px 20px;
+      border-radius: 16px;
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 12px 32px -24px rgba(15, 23, 42, 0.14);
+    }
+
+    html[data-theme="dark"] .l0-hw-band {
+      background-color: #0e131b;
+      border-color: #1c2432;
+      box-shadow: 0 16px 40px -24px rgba(0, 0, 0, 0.65);
+    }
+
+    .l0-hw-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px 20px;
+      margin-bottom: 18px;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .l0-hw-head .l0-band-eyebrow {
+      font-size: 10.5px;
+      letter-spacing: 0.07em;
+      margin-bottom: 5px;
+    }
+
+    .l0-hw-head .l0-band-title {
+      font-size: 19px;
+      letter-spacing: -0.025em;
+    }
+
+    .l0-hw-head .l0-band-sub {
+      margin-top: 3px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* Segmented Front / Rear Tablist */
+    .l0-hw-tablist {
       display: inline-flex;
       flex: 0 0 auto;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
       padding: 3px;
       border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      background-color: var(--bg-sheet);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
     }
 
     .l0-panel-toggle {
-      padding: 5px 12px;
+      padding: 5px 15px;
       border-radius: 999px;
       border: none;
       background: transparent;
       color: var(--ink-secondary);
       font-family: var(--font-sans);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
+      line-height: 1.3;
       cursor: pointer;
-      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
     }
 
     .l0-panel-toggle:hover {
       color: var(--ink-primary);
     }
 
+    .l0-panel-toggle:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
     .l0-panel-toggle.is-active,
-    .l0-panel-toggle[aria-pressed="true"] {
-      background-color: var(--accent);
-      color: var(--accent-btn-ink);
+    .l0-panel-toggle[aria-selected="true"] {
+      background-color: var(--bg-sheet);
+      color: var(--ink-primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.05);
     }
 
-    .l0-pill-sep {
-      font-family: var(--font-mono);
-      font-weight: 600;
-      font-size: 14px;
-      color: var(--ink-muted);
-      user-select: none;
-      padding: 0 2px;
+    html[data-theme="dark"] .l0-panel-toggle.is-active,
+    html[data-theme="dark"] .l0-panel-toggle[aria-selected="true"] {
+      background-color: #1e293b;
+      color: #f8fafc;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(148, 163, 184, 0.18);
     }
 
-    .l0-pill--cpm.is-active,
-    .l0-pill--cpm[aria-pressed="true"] {
-      background-color: #2563eb;
-      border-color: #2563eb;
-      color: #ffffff;
+    /* View-Aware Selector Strip */
+    .l0-hw-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 16px;
+      margin-bottom: 14px;
+      min-height: 36px;
     }
 
-    .l0-pill--mda1.is-active,
-    .l0-pill--mda1[aria-pressed="true"] {
-      background-color: #0284c7;
-      border-color: #0284c7;
-      color: #ffffff;
+    .l0-hw-bar[hidden] {
+      display: none !important;
     }
 
-    .l0-pill--mda2.is-active,
-    .l0-pill--mda2[aria-pressed="true"],
-    .l0-pill--conn.is-active,
-    .l0-pill--conn[aria-pressed="true"] {
-      background-color: #d97706;
-      border-color: #d97706;
-      color: #ffffff;
+    .l0-hw-bar-scroll {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 1px;
     }
 
-    .l0-pill--chan.is-active,
-    .l0-pill--chan[aria-pressed="true"] {
-      background-color: #059669;
-      border-color: #059669;
-      color: #ffffff;
+    .l0-hw-bar-scroll::-webkit-scrollbar {
+      display: none;
     }
 
-    .l0-faceplate-wrap {
+    .l0-hw-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
       border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background-color: #161920;
-      padding: 10px 12px 10px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      flex: 0 0 auto;
+    }
+
+    .l0-hw-divider {
+      width: 1px;
+      height: 18px;
+      background-color: var(--border-strong);
+      opacity: 0.6;
+      flex: 0 0 auto;
+    }
+
+    .l0-hw-slash {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      opacity: 0.55;
+      padding: 0 2px;
+      user-select: none;
+      flex: 0 0 auto;
+    }
+
+    .l0-hw-chip {
+      --chip-accent: var(--accent);
+      --chip-soft: rgba(0, 90, 255, 0.10);
+      --chip-ink: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.25;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+    }
+
+    html[data-theme="dark"] .l0-hw-chip {
+      --chip-soft: rgba(79, 140, 255, 0.16);
+    }
+
+    .l0-hw-chip--solo {
+      padding: 6px 11px;
+      border-radius: 9px;
+      background-color: var(--bg-subtle);
+      border-color: var(--border);
+      flex: 0 0 auto;
+    }
+
+    .l0-hw-chip--sky {
+      --chip-accent: #0284c7;
+      --chip-soft: rgba(14, 165, 233, 0.13);
+      --chip-ink: #0369a1;
+    }
+
+    html[data-theme="dark"] .l0-hw-chip--sky {
+      --chip-accent: #38bdf8;
+      --chip-soft: rgba(56, 189, 248, 0.16);
+      --chip-ink: #7dd3fc;
+    }
+
+    .l0-hw-chip--amber {
+      --chip-accent: #d97706;
+      --chip-soft: rgba(245, 158, 11, 0.14);
+      --chip-ink: #b45309;
+    }
+
+    html[data-theme="dark"] .l0-hw-chip--amber {
+      --chip-accent: #fbbf24;
+      --chip-soft: rgba(251, 191, 36, 0.16);
+      --chip-ink: #fcd34d;
+    }
+
+    .l0-hw-chip--emerald {
+      --chip-accent: #059669;
+      --chip-soft: rgba(16, 185, 129, 0.13);
+      --chip-ink: #047857;
+    }
+
+    html[data-theme="dark"] .l0-hw-chip--emerald {
+      --chip-accent: #34d399;
+      --chip-soft: rgba(52, 211, 153, 0.16);
+      --chip-ink: #6ee7b7;
+    }
+
+    .l0-hw-chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background-color: var(--chip-accent);
+      opacity: 0.45;
+      flex: 0 0 auto;
+      transition: opacity 140ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .l0-hw-chip-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .l0-hw-chip:hover {
+      color: var(--ink-primary);
+      background-color: rgba(148, 163, 184, 0.12);
+    }
+
+    .l0-hw-chip:hover .l0-hw-chip-dot {
+      opacity: 0.85;
+    }
+
+    .l0-hw-chip:focus-visible {
+      outline: 2px solid var(--chip-accent);
+      outline-offset: 2px;
+    }
+
+    .l0-hw-chip.is-active,
+    .l0-hw-chip[aria-pressed="true"] {
+      background-color: var(--bg-sheet);
+      color: var(--ink-primary);
+      border-color: color-mix(in srgb, var(--chip-accent) 42%, transparent);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), inset 0 0 0 999px var(--chip-soft);
+    }
+
+    html[data-theme="dark"] .l0-hw-chip.is-active,
+    html[data-theme="dark"] .l0-hw-chip[aria-pressed="true"] {
+      background-color: #111827;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 0 0 999px var(--chip-soft);
+    }
+
+    .l0-hw-chip.is-active .l0-hw-chip-code,
+    .l0-hw-chip[aria-pressed="true"] .l0-hw-chip-code {
+      color: var(--chip-ink);
+    }
+
+    .l0-hw-chip.is-active .l0-hw-chip-dot,
+    .l0-hw-chip[aria-pressed="true"] .l0-hw-chip-dot {
+      opacity: 1;
+      transform: scale(1.15);
+    }
+
+    /* Live Quiet Port-Path Readout on Right Edge */
+    .l0-hw-path-readout {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex: 0 0 auto;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: transparent;
+    }
+
+    .l0-hw-path-label {
+      margin-right: 6px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      color: var(--ink-muted);
+      opacity: 0.8;
+    }
+
+    .l0-hw-pseg {
+      padding: 1px 4px;
+      border-radius: 4px;
+      color: var(--ink-muted);
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+    }
+
+    .l0-hw-pseg.is-lit-blue    { background: rgba(59, 130, 246, 0.14); color: #1d4ed8; font-weight: 700; }
+    .l0-hw-pseg.is-lit-sky     { background: rgba(14, 165, 233, 0.15); color: #0369a1; font-weight: 700; }
+    .l0-hw-pseg.is-lit-amber   { background: rgba(245, 158, 11, 0.16); color: #b45309; font-weight: 700; }
+    .l0-hw-pseg.is-lit-emerald { background: rgba(16, 185, 129, 0.15); color: #047857; font-weight: 700; }
+
+    html[data-theme="dark"] .l0-hw-pseg.is-lit-blue    { background: rgba(96, 165, 250, 0.18); color: #93c5fd; }
+    html[data-theme="dark"] .l0-hw-pseg.is-lit-sky     { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    html[data-theme="dark"] .l0-hw-pseg.is-lit-amber   { background: rgba(251, 191, 36, 0.18); color: #fcd34d; }
+    html[data-theme="dark"] .l0-hw-pseg.is-lit-emerald { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
+
+    .l0-hw-psep {
+      color: var(--ink-muted);
+      opacity: 0.45;
+    }
+
+    /* Pure Studio Hardware Plinth (no dark status bar!) */
+    .l0-faceplate-wrap {
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: radial-gradient(ellipse 84% 78% at 50% 42%, #242a36 0%, #151921 68%, #0e1116 100%);
+      padding: 24px 20px 22px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 32px -18px rgba(15, 23, 42, 0.34);
     }
 
     html[data-theme="dark"] .l0-faceplate-wrap {
-      background-color: #0e1116;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-    }
-
-    .l0-fp-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-      min-height: 22px;
-    }
-
-    .l0-fp-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      color: #e2e8f0;
-      background-color: rgba(59, 130, 246, 0.22);
-      border: 1px solid rgba(96, 165, 250, 0.65);
-      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
-    }
-
-    .l0-fp-chip--sky {
-      background-color: rgba(14, 165, 233, 0.22);
-      border-color: rgba(56, 189, 248, 0.7);
-      color: #e0f2fe;
-    }
-
-    .l0-fp-chip--amber {
-      background-color: rgba(245, 158, 11, 0.22);
-      border-color: rgba(251, 191, 36, 0.75);
-      color: #fef3c7;
-    }
-
-    .l0-fp-chip--emerald {
-      background-color: rgba(16, 185, 129, 0.22);
-      border-color: rgba(52, 211, 153, 0.75);
-      color: #d1fae5;
-    }
-
-    .l0-fp-chip-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background-color: currentColor;
-      flex-shrink: 0;
-    }
-
-    .l0-fp-mode-hint {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      color: #94a3b8;
+      border-color: rgba(148, 163, 184, 0.12);
+      background: radial-gradient(ellipse 84% 78% at 50% 42%, #1d2330 0%, #0f131b 70%, #090c11 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 16px 36px -20px rgba(0, 0, 0, 0.72);
     }
 
     .l0-faceplate-stage {
       position: relative;
       width: 100%;
       aspect-ratio: 1840 / 380;
-      border-radius: 5px;
+      border-radius: 4px;
       overflow: hidden;
-      background-color: #1e222a;
+      background-color: #161a21;
+      box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.65);
     }
 
     .l0-faceplate-stage--rear {
       aspect-ratio: 616 / 149;
-      max-width: 762px;
+      max-width: 780px;
       margin: 0 auto;
     }
 
@@ -3838,6 +4032,7 @@
       display: block;
     }
 
+    /* Calm Hardware Regions — Only active/hover illuminates! */
     .l0-hw-part {
       cursor: pointer;
       outline: none;
@@ -3845,209 +4040,508 @@
 
     .l0-hw-part .l0-hw-box {
       fill-opacity: 0;
-      stroke-opacity: 0.34;
-      stroke-width: 3.2;
-      transition: fill-opacity 150ms var(--ease-out), stroke-opacity 150ms var(--ease-out), stroke-width 150ms var(--ease-out);
+      stroke-opacity: 0.07;
+      stroke-width: 2.6;
+      transition: fill-opacity 160ms var(--ease-out), stroke-opacity 160ms var(--ease-out), stroke-width 160ms var(--ease-out);
     }
 
-    .l0-faceplate-svg.has-active .l0-hw-part .l0-hw-box {
-      fill-opacity: 0;
-      stroke-opacity: 0.26;
+    .l0-hw-part--card .l0-hw-box {
+      stroke-opacity: 0.14;
+      stroke-dasharray: 14 8;
     }
 
-    .l0-faceplate-svg.has-active .l0-hw-part.is-preview .l0-hw-box,
-    .l0-faceplate-svg.has-active .l0-hw-part:hover .l0-hw-box,
-    .l0-faceplate-svg.has-active .l0-hw-part:focus-visible .l0-hw-box {
-      fill-opacity: 0.18;
-      stroke-opacity: 0.88;
+    .l0-hw-part--rear .l0-hw-box {
+      stroke-opacity: 0.12;
+      stroke-width: 1.4;
+    }
+
+    .l0-hw-part:hover .l0-hw-box,
+    .l0-hw-part:focus-visible .l0-hw-box,
+    .l0-hw-part.is-preview .l0-hw-box {
+      fill-opacity: 0.11;
+      stroke-opacity: 0.72;
+      stroke-width: 3.6;
+    }
+
+    .l0-hw-part--rear:hover .l0-hw-box,
+    .l0-hw-part--rear:focus-visible .l0-hw-box,
+    .l0-hw-part--rear.is-preview .l0-hw-box {
+      fill-opacity: 0.12;
+      stroke-opacity: 0.76;
+      stroke-width: 1.8;
+    }
+
+    .l0-hw-part.is-active .l0-hw-box {
+      fill-opacity: 0.15;
+      stroke-opacity: 1;
       stroke-width: 4.8;
     }
 
-    .l0-faceplate-svg.has-active .l0-hw-part.is-active .l0-hw-box {
-      fill-opacity: 0.26;
-      stroke-opacity: 1;
-      stroke-width: 6.2;
+    .l0-hw-part--card.is-active .l0-hw-box {
+      fill-opacity: 0.07;
+      stroke-dasharray: none;
+      stroke-width: 4.5;
     }
 
-    .l0-hw-part--cpm .l0-hw-box   { fill: #3b82f6; stroke: #60a5fa; }
-    .l0-hw-part--card .l0-hw-box  { fill: #3b82f6; stroke: #93c5fd; stroke-dasharray: 14 7; }
-    .l0-hw-part--mda1 .l0-hw-box  { fill: #0ea5e9; stroke: #38bdf8; }
-    .l0-hw-part--mda2 .l0-hw-box  { fill: #f59e0b; stroke: #fbbf24; }
-    .l0-hw-part--conn .l0-hw-box  { fill: #f59e0b; stroke: #fbbf24; }
+    .l0-hw-part--rear.is-active .l0-hw-box {
+      fill-opacity: 0.16;
+      stroke-opacity: 1;
+      stroke-width: 2.0;
+    }
+
+    .l0-hw-part--cpm .l0-hw-box     { fill: #3b82f6; stroke: #60a5fa; }
+    .l0-hw-part--card .l0-hw-box    { fill: #3b82f6; stroke: #93c5fd; }
+    .l0-hw-part--mda1 .l0-hw-box    { fill: #0ea5e9; stroke: #38bdf8; }
+    .l0-hw-part--mda2 .l0-hw-box    { fill: #f59e0b; stroke: #fbbf24; }
+    .l0-hw-part--conn .l0-hw-box    { fill: #f59e0b; stroke: #fbbf24; }
     .l0-hw-part--conn .l0-hw-box--sky { fill: #0ea5e9; stroke: #38bdf8; }
-    .l0-hw-part--chan .l0-hw-box  { fill: #10b981; stroke: #34d399; stroke-width: 4.8; }
+    .l0-hw-part--chan .l0-hw-box    { fill: #10b981; stroke: #34d399; }
+    .l0-hw-part--psu .l0-hw-box     { fill: #f59e0b; stroke: #fbbf24; }
+    .l0-hw-part--breaker .l0-hw-box { fill: #10b981; stroke: #34d399; }
+    .l0-hw-part--fans .l0-hw-box    { fill: #0ea5e9; stroke: #38bdf8; }
 
-    .l0-faceplate-svg.has-active .l0-hw-part--cpm.is-active .l0-hw-box  { filter: drop-shadow(0 0 8px rgba(96, 165, 250, 0.85)); }
-    .l0-faceplate-svg.has-active .l0-hw-part--card.is-active .l0-hw-box { stroke-dasharray: none; fill-opacity: 0.14; filter: drop-shadow(0 0 8px rgba(147, 197, 253, 0.85)); }
-    .l0-faceplate-svg.has-active .l0-hw-part--mda1.is-active .l0-hw-box { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85)); }
-    .l0-faceplate-svg.has-active .l0-hw-part--mda2.is-active .l0-hw-box { filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.85)); }
-    .l0-faceplate-svg.has-active .l0-hw-part--conn.is-active .l0-hw-box { fill-opacity: 0.34; stroke-width: 5.3; filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.95)); }
-    .l0-faceplate-svg.has-active .l0-hw-part--conn.is-active .l0-hw-box--sky { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.95)); }
-    .l0-faceplate-svg.has-active .l0-hw-part--chan.is-active .l0-hw-box { fill-opacity: 0.42; stroke-width: 5.3; filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.95)); }
+    .l0-hw-part--cpm.is-active .l0-hw-box     { filter: drop-shadow(0 0 8px rgba(96, 165, 250, 0.72)); }
+    .l0-hw-part--card.is-active .l0-hw-box    { filter: drop-shadow(0 0 8px rgba(147, 197, 253, 0.68)); }
+    .l0-hw-part--mda1.is-active .l0-hw-box    { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.72)); }
+    .l0-hw-part--mda2.is-active .l0-hw-box    { filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.74)); }
+    .l0-hw-part--conn.is-active .l0-hw-box    { fill-opacity: 0.28; stroke-width: 4.8; filter: drop-shadow(0 0 7px rgba(251, 191, 36, 0.85)); }
+    .l0-hw-part--conn.is-active .l0-hw-box--sky { filter: drop-shadow(0 0 7px rgba(56, 189, 248, 0.85)); }
+    .l0-hw-part--chan.is-active .l0-hw-box    { fill-opacity: 0.34; stroke-width: 4.8; filter: drop-shadow(0 0 7px rgba(52, 211, 153, 0.88)); }
+    .l0-hw-part--psu.is-active .l0-hw-box     { filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.75)); }
+    .l0-hw-part--breaker.is-active .l0-hw-box { filter: drop-shadow(0 0 4px rgba(52, 211, 153, 0.82)); }
+    .l0-hw-part--fans.is-active .l0-hw-box    { filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.68)); }
 
-    /* Interactive Handle Nubs / Grab Tabs on SR-1 Front Panel */
+    /* Whisper-Quiet Micro-Nubs & Dot-Pips */
     .l0-hw-nub {
       cursor: pointer;
       pointer-events: auto;
-      opacity: 0.88;
-      transition: opacity 150ms var(--ease-out), filter 150ms var(--ease-out);
+      transition: opacity 160ms var(--ease-out), filter 160ms var(--ease-out);
+    }
+
+    .l0-hw-nub-hit {
+      fill: transparent;
+      pointer-events: all;
     }
 
     .l0-hw-nub-stem {
-      stroke-width: 3;
+      stroke: rgba(226, 232, 240, 0.26);
+      stroke-width: 2;
       stroke-linecap: round;
-      stroke-opacity: 0.82;
-      transition: stroke-opacity 150ms var(--ease-out), stroke-width 150ms var(--ease-out);
+      transition: stroke 160ms var(--ease-out), stroke-opacity 160ms var(--ease-out), stroke-width 160ms var(--ease-out);
     }
 
     .l0-hw-nub-pill {
-      fill: rgba(15, 23, 42, 0.90);
-      stroke-width: 2.2;
-      stroke-opacity: 0.85;
-      transition: fill 150ms var(--ease-out), stroke-width 150ms var(--ease-out), stroke-opacity 150ms var(--ease-out);
+      fill: rgba(11, 15, 23, 0.60);
+      stroke: rgba(226, 232, 240, 0.20);
+      stroke-width: 1.5;
+      transition: fill 160ms var(--ease-out), stroke 160ms var(--ease-out), stroke-width 160ms var(--ease-out), opacity 160ms var(--ease-out);
     }
 
     .l0-hw-nub-dot {
-      transition: r 150ms var(--ease-out);
+      transition: fill 160ms var(--ease-out), opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
     }
 
     .l0-hw-nub-label {
       font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-      font-size: 19px;
-      font-weight: 700;
-      fill: #f1f5f9;
-      letter-spacing: 0.01em;
+      font-size: 17.5px;
+      font-weight: 600;
+      fill: rgba(226, 232, 240, 0.72);
+      letter-spacing: 0.015em;
       user-select: none;
+      transition: fill 160ms var(--ease-out), opacity 160ms var(--ease-out);
     }
 
-    .l0-hw-nub-label--sm {
-      font-size: 15px;
-      letter-spacing: 0;
+    /* Dot-pip-only style for small cages (c1, /1) & rear regions: zero text clutter at rest! */
+    .l0-hw-nub--pip .l0-hw-nub-halo {
+      fill: rgba(10, 14, 22, 0.68);
+      stroke: rgba(255, 255, 255, 0.34);
+      stroke-width: 1.8;
+      transition: stroke 160ms var(--ease-out), fill 160ms var(--ease-out), opacity 160ms var(--ease-out);
     }
 
-    .l0-hw-nub-label--xs {
-      font-size: 14px;
-      letter-spacing: 0;
+    .l0-hw-nub--rear .l0-hw-nub-halo {
+      stroke-width: 0.9;
     }
 
-    .l0-hw-nub--cpm .l0-hw-nub-pill,
-    .l0-hw-nub--cpm .l0-hw-nub-stem { stroke: #60a5fa; }
-    .l0-hw-nub--cpm .l0-hw-nub-dot  { fill: #60a5fa; }
+    .l0-hw-nub--pip .l0-hw-nub-tag {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms var(--ease-out);
+    }
 
-    .l0-hw-nub--card .l0-hw-nub-pill,
-    .l0-hw-nub--card .l0-hw-nub-stem { stroke: #93c5fd; }
-    .l0-hw-nub--card .l0-hw-nub-dot  { fill: #93c5fd; }
-
-    .l0-hw-nub--mda1 .l0-hw-nub-pill,
-    .l0-hw-nub--mda1 .l0-hw-nub-stem { stroke: #38bdf8; }
-    .l0-hw-nub--mda1 .l0-hw-nub-dot  { fill: #38bdf8; }
-
-    .l0-hw-nub--mda2 .l0-hw-nub-pill,
-    .l0-hw-nub--mda2 .l0-hw-nub-stem { stroke: #fbbf24; }
-    .l0-hw-nub--mda2 .l0-hw-nub-dot  { fill: #fbbf24; }
-
-    .l0-hw-nub--conn .l0-hw-nub-pill,
-    .l0-hw-nub--conn .l0-hw-nub-stem { stroke: #fbbf24; }
-    .l0-hw-nub--conn .l0-hw-nub-dot  { fill: #fbbf24; }
-    .l0-hw-nub--conn-sky .l0-hw-nub-pill,
-    .l0-hw-nub--conn-sky .l0-hw-nub-stem { stroke: #38bdf8; }
-    .l0-hw-nub--conn-sky .l0-hw-nub-dot  { fill: #38bdf8; }
-
-    .l0-hw-nub--chan .l0-hw-nub-pill,
-    .l0-hw-nub--chan .l0-hw-nub-stem { stroke: #34d399; }
-    .l0-hw-nub--chan .l0-hw-nub-dot  { fill: #34d399; }
-
-    .l0-hw-nub:hover,
-    .l0-hw-nub.is-active {
+    .l0-hw-nub--pip.is-active .l0-hw-nub-tag,
+    .l0-hw-nub--pip:hover .l0-hw-nub-tag {
       opacity: 1;
     }
 
-    .l0-hw-nub:hover .l0-hw-nub-pill,
-    .l0-hw-nub.is-active .l0-hw-nub-pill {
-      stroke-width: 3.2;
-      stroke-opacity: 1;
+    .l0-hw-nub--pip.is-active .l0-hw-nub-pipcore,
+    .l0-hw-nub--pip:hover .l0-hw-nub-pipcore {
+      opacity: 0;
     }
 
-    .l0-hw-nub:hover .l0-hw-nub-stem,
-    .l0-hw-nub.is-active .l0-hw-nub-stem {
-      stroke-width: 4;
-      stroke-opacity: 1;
-    }
-
-    .l0-hw-nub:hover .l0-hw-nub-label,
-    .l0-hw-nub.is-active .l0-hw-nub-label {
+    .l0-hw-nub--pip .l0-hw-nub-label--tag {
+      font-size: 14.5px;
+      font-weight: 700;
       fill: #ffffff;
+      letter-spacing: 0;
+    }
+
+    .l0-hw-nub--rear .l0-hw-nub-label--tag {
+      font-size: 7.4px;
+      font-weight: 700;
+      fill: #ffffff;
+      letter-spacing: 0.01em;
+    }
+
+    /* Per-part subtle resting dot tints */
+    .l0-hw-nub--cpm .l0-hw-nub-dot     { fill: #60a5fa; opacity: 0.72; }
+    .l0-hw-nub--card .l0-hw-nub-dot    { fill: #93c5fd; opacity: 0.72; }
+    .l0-hw-nub--mda1 .l0-hw-nub-dot    { fill: #38bdf8; opacity: 0.72; }
+    .l0-hw-nub--mda2 .l0-hw-nub-dot    { fill: #fbbf24; opacity: 0.72; }
+    .l0-hw-nub--conn .l0-hw-nub-dot    { fill: #fbbf24; opacity: 0.85; }
+    .l0-hw-nub--conn-sky .l0-hw-nub-dot{ fill: #38bdf8; opacity: 0.85; }
+    .l0-hw-nub--chan .l0-hw-nub-dot    { fill: #34d399; opacity: 0.88; }
+    .l0-hw-nub--psu .l0-hw-nub-dot     { fill: #fbbf24; opacity: 0.88; }
+    .l0-hw-nub--breaker .l0-hw-nub-dot { fill: #34d399; opacity: 0.88; }
+    .l0-hw-nub--fans .l0-hw-nub-dot    { fill: #38bdf8; opacity: 0.85; }
+
+    /* Active / Hover Illuminated Nub State */
+    .l0-hw-nub.is-active .l0-hw-nub-label,
+    .l0-hw-nub:hover .l0-hw-nub-label {
+      fill: #ffffff;
+      font-weight: 700;
+    }
+
+    .l0-hw-nub.is-active .l0-hw-nub-dot,
+    .l0-hw-nub:hover .l0-hw-nub-dot {
+      fill: #ffffff;
+      opacity: 1;
+    }
+
+    .l0-hw-nub.is-active .l0-hw-nub-stem,
+    .l0-hw-nub:hover .l0-hw-nub-stem {
+      stroke-width: 2.8;
+      stroke-opacity: 1;
+    }
+
+    .l0-hw-nub.is-active .l0-hw-nub-pill,
+    .l0-hw-nub:hover .l0-hw-nub-pill {
+      stroke-width: 2.2;
+    }
+
+    .l0-hw-nub--rear.is-active .l0-hw-nub-pill,
+    .l0-hw-nub--rear:hover .l0-hw-nub-pill {
+      stroke-width: 1.0;
     }
 
     .l0-hw-nub--cpm.is-active .l0-hw-nub-pill,
-    .l0-hw-nub--cpm:hover .l0-hw-nub-pill     { fill: rgba(37, 99, 235, 0.94); }
-    .l0-hw-nub--cpm.is-active                 { filter: drop-shadow(0 0 8px rgba(96, 165, 250, 0.9)); }
+    .l0-hw-nub--cpm:hover .l0-hw-nub-pill     { fill: rgba(37, 99, 235, 0.94); stroke: #93c5fd; }
+    .l0-hw-nub--cpm.is-active .l0-hw-nub-stem,
+    .l0-hw-nub--cpm:hover .l0-hw-nub-stem     { stroke: #60a5fa; }
+    .l0-hw-nub--cpm.is-active                 { filter: drop-shadow(0 0 8px rgba(96, 165, 250, 0.72)); }
 
     .l0-hw-nub--card.is-active .l0-hw-nub-pill,
-    .l0-hw-nub--card:hover .l0-hw-nub-pill    { fill: rgba(37, 99, 235, 0.94); }
-    .l0-hw-nub--card.is-active                { filter: drop-shadow(0 0 8px rgba(147, 197, 253, 0.9)); }
+    .l0-hw-nub--card:hover .l0-hw-nub-pill    { fill: rgba(37, 99, 235, 0.94); stroke: #93c5fd; }
+    .l0-hw-nub--card.is-active .l0-hw-nub-stem,
+    .l0-hw-nub--card:hover .l0-hw-nub-stem    { stroke: #93c5fd; }
+    .l0-hw-nub--card.is-active                { filter: drop-shadow(0 0 8px rgba(147, 197, 253, 0.72)); }
 
     .l0-hw-nub--mda1.is-active .l0-hw-nub-pill,
-    .l0-hw-nub--mda1:hover .l0-hw-nub-pill    { fill: rgba(2, 132, 199, 0.95); }
-    .l0-hw-nub--mda1.is-active                { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.9)); }
+    .l0-hw-nub--mda1:hover .l0-hw-nub-pill    { fill: rgba(2, 132, 199, 0.95); stroke: #7dd3fc; }
+    .l0-hw-nub--mda1.is-active .l0-hw-nub-stem,
+    .l0-hw-nub--mda1:hover .l0-hw-nub-stem    { stroke: #38bdf8; }
+    .l0-hw-nub--mda1.is-active                { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.72)); }
 
     .l0-hw-nub--mda2.is-active .l0-hw-nub-pill,
-    .l0-hw-nub--mda2:hover .l0-hw-nub-pill    { fill: rgba(180, 83, 9, 0.95); }
-    .l0-hw-nub--mda2.is-active                { filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.9)); }
+    .l0-hw-nub--mda2:hover .l0-hw-nub-pill    { fill: rgba(180, 83, 9, 0.95); stroke: #fcd34d; }
+    .l0-hw-nub--mda2.is-active .l0-hw-nub-stem,
+    .l0-hw-nub--mda2:hover .l0-hw-nub-stem    { stroke: #fbbf24; }
+    .l0-hw-nub--mda2.is-active                { filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.76)); }
 
     .l0-hw-nub--conn.is-active .l0-hw-nub-pill,
-    .l0-hw-nub--conn:hover .l0-hw-nub-pill    { fill: rgba(180, 83, 9, 0.96); }
-    .l0-hw-nub--conn.is-active                { filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.95)); }
+    .l0-hw-nub--conn:hover .l0-hw-nub-pill    { fill: rgba(180, 83, 9, 0.96); stroke: #fcd34d; }
+    .l0-hw-nub--conn.is-active                { filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.85)); }
+
     .l0-hw-nub--conn-sky.is-active .l0-hw-nub-pill,
-    .l0-hw-nub--conn-sky:hover .l0-hw-nub-pill { fill: rgba(2, 132, 199, 0.96); }
-    .l0-hw-nub--conn-sky.is-active             { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.95)); }
+    .l0-hw-nub--conn-sky:hover .l0-hw-nub-pill { fill: rgba(2, 132, 199, 0.96); stroke: #7dd3fc; }
+    .l0-hw-nub--conn-sky.is-active             { filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.85)); }
 
     .l0-hw-nub--chan.is-active .l0-hw-nub-pill,
-    .l0-hw-nub--chan:hover .l0-hw-nub-pill    { fill: rgba(5, 150, 105, 0.96); }
-    .l0-hw-nub--chan.is-active                { filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.95)); }
+    .l0-hw-nub--chan:hover .l0-hw-nub-pill    { fill: rgba(5, 150, 105, 0.96); stroke: #6ee7b7; }
+    .l0-hw-nub--chan.is-active                { filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.88)); }
 
-    .l0-hw-nub.is-active .l0-hw-nub-dot,
-    .l0-hw-nub:hover .l0-hw-nub-dot           { fill: #ffffff; }
+    .l0-hw-nub--psu.is-active .l0-hw-nub-pill,
+    .l0-hw-nub--psu:hover .l0-hw-nub-pill     { fill: rgba(180, 83, 9, 0.96); stroke: #fcd34d; }
+    .l0-hw-nub--psu.is-active                 { filter: drop-shadow(0 0 3px rgba(251, 191, 36, 0.82)); }
 
-    .l0-rear-label {
-      pointer-events: none;
-    }
+    .l0-hw-nub--breaker.is-active .l0-hw-nub-pill,
+    .l0-hw-nub--breaker:hover .l0-hw-nub-pill { fill: rgba(5, 150, 105, 0.96); stroke: #6ee7b7; }
+    .l0-hw-nub--breaker.is-active             { filter: drop-shadow(0 0 3px rgba(52, 211, 153, 0.85)); }
 
+    .l0-hw-nub--fans.is-active .l0-hw-nub-pill,
+    .l0-hw-nub--fans:hover .l0-hw-nub-pill    { fill: rgba(2, 132, 199, 0.96); stroke: #7dd3fc; }
+    .l0-hw-nub--fans.is-active                { filter: drop-shadow(0 0 3px rgba(56, 189, 248, 0.78)); }
+
+    /* Whisper-Quiet 1-Line Photo Credit */
     .l0-fp-caption {
-      margin: 8px 2px 0;
-      font-size: 12px;
+      margin: 10px 4px 0;
+      font-size: 11.5px;
       line-height: 1.45;
-      color: var(--ink-secondary);
-    }
-
-    .l0-fp-caption strong {
-      color: var(--ink-primary);
+      color: var(--ink-muted);
     }
 
     .l0-fp-caption a {
-      color: var(--accent);
+      color: var(--ink-secondary);
       text-decoration: underline;
+      text-decoration-color: var(--border-strong);
       text-underline-offset: 2px;
+      transition: color 140ms var(--ease-out), text-decoration-color 140ms var(--ease-out);
     }
 
-    .l0-why-iom {
-      margin-top: 12px;
-      padding: 11px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      background-color: var(--bg-sheet);
-      font-size: var(--text-sm);
+    .l0-fp-caption a:hover {
+      color: var(--accent);
+      text-decoration-color: var(--accent);
+    }
+
+    /* Borderless Editorial Inspector Strip */
+    .l0-hw-inspector {
+      margin-top: 16px;
+      padding: 18px 2px 4px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+      gap: 18px 26px;
+      align-items: center;
+      transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+    }
+
+    .l0-hw-inspector.is-updating {
+      opacity: 0.45;
+      transform: translateY(2px);
+    }
+
+    .l0-hw-meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 5px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .l0-hw-meta-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background-color: #3b82f6;
+      flex: 0 0 auto;
+    }
+
+    .l0-hw-meta-dot--sky     { background-color: #0ea5e9; }
+    .l0-hw-meta-dot--amber   { background-color: #f59e0b; }
+    .l0-hw-meta-dot--emerald { background-color: #10b981; }
+
+    .l0-hw-meta-state {
+      margin-left: auto;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--ink-muted);
+      opacity: 0.72;
+    }
+
+    .l0-hw-inspector-title {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+      line-height: 1.3;
+    }
+
+    .l0-hw-inspector-copy {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.58;
+      color: var(--ink-secondary);
+      max-width: 62ch;
+    }
+
+    .l0-hw-inspector-cli {
+      margin: 0;
+      padding: 13px 15px;
+      border-radius: 10px;
+      background-color: var(--term-bg);
+      border: 1px solid var(--term-border);
+      color: var(--term-ink);
+      font-family: var(--font-mono);
+      font-size: 11.75px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+    }
+
+    /* Sleek 2-Column Borderless Mini-Ledger (IOM vs. MDA / Power vs. Cooling) */
+    .l0-hw-ledger {
+      margin-top: 18px;
+      padding-top: 15px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 28px;
+    }
+
+    .l0-hw-ledger[hidden] {
+      display: none !important;
+    }
+
+    .l0-hw-ledger-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .l0-hw-ledger-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .l0-hw-ledger-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      flex: 0 0 auto;
+    }
+
+    .l0-hw-ledger-dot--blue  { background-color: #3b82f6; }
+    .l0-hw-ledger-dot--amber { background-color: #f59e0b; }
+    .l0-hw-ledger-dot--sky   { background-color: #0ea5e9; }
+
+    .l0-hw-ledger-copy {
+      margin: 0;
+      font-size: 12.75px;
       line-height: 1.5;
       color: var(--ink-secondary);
     }
 
-    .l0-why-iom strong {
+    .l0-hw-ledger-copy strong {
       color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .l0-hw-ledger-copy code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      white-space: nowrap;
     }
 
     .l0-hw-drawer {
-      margin-top: 12px;
+      margin-top: 16px;
+    }
+
+    /* Responsive rules for #l0HwBand */
+    @media (max-width: 960px) {
+      .l0-hw-inspector {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .l0-hw-path-readout {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .l0-hw-band {
+        padding: 16px 14px 14px;
+        border-radius: 12px;
+      }
+
+      .l0-hw-head {
+        align-items: flex-start;
+        margin-bottom: 14px;
+      }
+
+      .l0-hw-head .l0-band-title {
+        font-size: 17px;
+      }
+
+      .l0-hw-bar-scroll {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        overflow-x: visible;
+        gap: 6px;
+        width: 100%;
+      }
+
+      .l0-hw-divider {
+        display: none;
+      }
+
+      .l0-hw-track {
+        flex-wrap: wrap;
+        max-width: 100%;
+        row-gap: 4px;
+      }
+
+      #l0HwFrontBar .l0-hw-track {
+        flex: 1 1 100%;
+      }
+
+      .l0-hw-chip {
+        padding: 4.5px 8.5px;
+        font-size: 12px;
+        gap: 5px;
+      }
+
+      .l0-hw-chip--solo {
+        padding: 5px 9px;
+      }
+
+      .l0-hw-drawer .sample-output-summary {
+        align-items: flex-start;
+        padding: 10px 12px;
+        gap: 10px;
+      }
+
+      .l0-hw-drawer .sample-output-label {
+        align-items: flex-start;
+        line-height: 1.45;
+      }
+
+      .l0-hw-drawer .sample-output-chevron {
+        margin-top: 3px;
+      }
+
+      .l0-hw-drawer .sample-output-badge {
+        margin-top: 1px;
+        flex-shrink: 0;
+      }
+
+      .l0-faceplate-wrap {
+        padding: 12px 10px 10px;
+        border-radius: 10px;
+      }
+
+      .l0-hw-ledger {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
     }
 
     /* Visual 2: 2-Line Prompt Decoder + 3-Tree Cards */
@@ -4501,13 +4995,18 @@
     @media (prefers-reduced-motion: reduce) {
       .l0-pill,
       .l0-panel-toggle,
-      .l0-fp-chip,
+      .l0-hw-chip,
+      .l0-hw-pseg,
+      .l0-hw-inspector,
       .l0-hw-part,
       .l0-hw-part .l0-hw-box,
       .l0-hw-nub,
       .l0-hw-nub-pill,
       .l0-hw-nub-stem,
       .l0-hw-nub-dot,
+      .l0-hw-nub-halo,
+      .l0-hw-nub-tag,
+      .l0-hw-nub-pipcore,
       .l0-ptok,
       .l0-prompt-chip,
       .l0-sm-node rect,
@@ -4536,11 +5035,20 @@
         opacity: 1 !important;
       }
 
+      .l0-hw-inspector-cli,
       .l0-detail-cli,
       .l0-prompt-stage {
         background: #f8fafc !important;
         color: #0f172a !important;
         border: 1px solid #cbd5e1 !important;
+      }
+
+      .l0-hw-band {
+        box-shadow: none !important;
+      }
+
+      .l0-hw-nub--pip.is-active .l0-hw-nub-tag {
+        opacity: 1 !important;
       }
 
       .l0-ptok {
@@ -4892,42 +5400,91 @@ containerlab inspect -t lab00-sros-intro.clab.yml</code></pre>
           </div>
 
           <!-- VISUAL BAND 1: Interactive Real 7750 SR-1 Faceplate & Port Anatomy -->
-          <div class="l0-band" id="l0HwBand">
-            <div class="l0-band-head">
+          <div class="l0-band l0-hw-band" id="l0HwBand">
+            <div class="l0-hw-head">
               <div class="l0-band-titles">
                 <span class="l0-band-eyebrow">Visual Concept 1 &middot; Hardware &amp; Port Addressing</span>
-                <h2 class="l0-band-title">Nokia 7750 SR-1 Hardware &amp; Port Anatomy (<code>1/1/c1/1</code> &amp; <code>1/2/c1/1</code>)</h2>
-                <p class="l0-band-sub">Hover to preview or click to lock any token below &mdash; or directly on the real 7750 SR-1 front panel &mdash; to map hardware modules to MD-CLI paths.</p>
+                <h2 class="l0-band-title">Nokia 7750 SR-1 Hardware &amp; Port Anatomy</h2>
+                <p class="l0-band-sub" id="l0HwSub">Hover to preview or click to lock &mdash; map faceplate bays straight to MD-CLI paths.</p>
               </div>
-              <div class="l0-hw-head-actions" role="group" aria-label="Chassis panel view">
-                <button type="button" class="l0-panel-toggle is-active" data-fp-view="front" aria-pressed="true">Front</button>
-                <button type="button" class="l0-panel-toggle" data-fp-view="rear" aria-pressed="false">Rear (PSU &amp; Fans)</button>
+              <div class="l0-hw-tablist" role="tablist" aria-label="Chassis panel view">
+                <button type="button" class="l0-panel-toggle is-active" id="l0TabFront" role="tab" aria-selected="true" aria-controls="l0FpFront" data-fp-view="front">Front</button>
+                <button type="button" class="l0-panel-toggle" id="l0TabRear" role="tab" aria-selected="false" aria-controls="l0FpRear" data-fp-view="rear" tabindex="-1" aria-label="Rear panel: DC power feeds, breaker, and fan trays">Rear</button>
               </div>
             </div>
 
-            <div class="l0-pill-row" role="group" aria-label="Hardware modules and port ID tokens">
-              <button type="button" class="l0-pill l0-pill--cpm" data-hw-token="cpm" aria-pressed="false"><span class="l0-pill-code">A</span> CPM / Mgmt</button>
-              <span class="l0-pill-sep" aria-hidden="true">&middot;</span>
-              <button type="button" class="l0-pill is-active" data-hw-token="card" aria-pressed="true"><span class="l0-pill-code">1</span> IOM Card</button>
-              <span class="l0-slash" aria-hidden="true">/</span>
-              <button type="button" class="l0-pill l0-pill--mda1" data-hw-token="mda1" aria-pressed="false"><span class="l0-pill-code">1</span> MDA 1 (100G)</button>
-              <button type="button" class="l0-pill l0-pill--mda2" data-hw-token="mda2" aria-pressed="false"><span class="l0-pill-code">2</span> MDA 2 (25G+100G)</button>
-              <span class="l0-slash" aria-hidden="true">/</span>
-              <button type="button" class="l0-pill l0-pill--conn" data-hw-token="conn" aria-pressed="false"><span class="l0-pill-code">c1</span> Connector</button>
-              <span class="l0-slash" aria-hidden="true">/</span>
-              <button type="button" class="l0-pill l0-pill--chan" data-hw-token="chan" aria-pressed="false"><span class="l0-pill-code">1</span> Channel</button>
+            <!-- Front Selector Bar (Port-Path Builder) -->
+            <div class="l0-hw-bar" id="l0HwFrontBar" role="group" aria-label="Front hardware modules and port ID tokens">
+              <div class="l0-hw-bar-scroll">
+                <button type="button" class="l0-hw-chip l0-hw-chip--solo" data-hw-token="cpm" aria-pressed="false">
+                  <span class="l0-hw-chip-dot" aria-hidden="true"></span>
+                  <span class="l0-hw-chip-code">A</span>
+                  <span>CPM</span>
+                </button>
+                <span class="l0-hw-divider" aria-hidden="true"></span>
+                <div class="l0-hw-track">
+                  <button type="button" class="l0-hw-chip is-active" data-hw-token="card" aria-pressed="true">
+                    <span class="l0-hw-chip-dot" aria-hidden="true"></span>
+                    <span class="l0-hw-chip-code">1</span>
+                    <span>IOM</span>
+                  </button>
+                  <span class="l0-hw-slash" aria-hidden="true">/</span>
+                  <button type="button" class="l0-hw-chip l0-hw-chip--sky" data-hw-token="mda1" aria-pressed="false">
+                    <span class="l0-hw-chip-dot" aria-hidden="true"></span>
+                    <span class="l0-hw-chip-code">1</span>
+                    <span>MDA 1</span>
+                  </button>
+                  <button type="button" class="l0-hw-chip l0-hw-chip--amber" data-hw-token="mda2" aria-pressed="false">
+                    <span class="l0-hw-chip-dot" aria-hidden="true"></span>
+                    <span class="l0-hw-chip-code">2</span>
+                    <span>MDA 2</span>
+                  </button>
+                  <span class="l0-hw-slash" aria-hidden="true">/</span>
+                  <button type="button" class="l0-hw-chip l0-hw-chip--amber" data-hw-token="conn" aria-pressed="false">
+                    <span class="l0-hw-chip-dot" aria-hidden="true"></span>
+                    <span class="l0-hw-chip-code">c1</span>
+                    <span>Cage</span>
+                  </button>
+                  <span class="l0-hw-slash" aria-hidden="true">/</span>
+                  <button type="button" class="l0-hw-chip l0-hw-chip--emerald" data-hw-token="chan" aria-pressed="false">
+                    <span class="l0-hw-chip-dot" aria-hidden="true"></span>
+                    <span class="l0-hw-chip-code">1</span>
+                    <span>Port</span>
+                  </button>
+                </div>
+              </div>
+              <div class="l0-hw-path-readout" id="l0HwPathReadout" aria-hidden="true">
+                <span class="l0-hw-path-label">Path</span>
+                <span class="l0-hw-pseg is-lit-blue" id="l0PSegCard">1</span><span class="l0-hw-psep">/</span><span class="l0-hw-pseg" id="l0PSegMda">1&ndash;2</span><span class="l0-hw-psep">/</span><span class="l0-hw-pseg" id="l0PSegConn">c1</span><span class="l0-hw-psep">/</span><span class="l0-hw-pseg" id="l0PSegChan">1</span>
+              </div>
+            </div>
+
+            <!-- Rear Selector Bar (completely replaces Front bar in Rear mode) -->
+            <div class="l0-hw-bar" id="l0HwRearBar" role="group" aria-label="Rear chassis power and cooling components" hidden>
+              <div class="l0-hw-bar-scroll">
+                <div class="l0-hw-track">
+                  <button type="button" class="l0-hw-chip l0-hw-chip--amber is-active" data-rear-token="psu" aria-pressed="true">
+                    <span class="l0-hw-chip-dot" aria-hidden="true"></span>
+                    <span>DC A/B</span>
+                  </button>
+                  <button type="button" class="l0-hw-chip l0-hw-chip--emerald" data-rear-token="breaker" aria-pressed="false">
+                    <span class="l0-hw-chip-dot" aria-hidden="true"></span>
+                    <span>O/I Breaker</span>
+                  </button>
+                  <button type="button" class="l0-hw-chip l0-hw-chip--sky" data-rear-token="fans" aria-pressed="false">
+                    <span class="l0-hw-chip-dot" aria-hidden="true"></span>
+                    <span>Fans 1&ndash;4</span>
+                  </button>
+                </div>
+              </div>
+              <div class="l0-hw-path-readout" aria-hidden="true">
+                <span class="l0-hw-path-label">&minus;48V DC &middot; Front-to-back airflow</span>
+              </div>
             </div>
 
             <!-- Front Panel View -->
-            <div id="l0FpFront">
+            <div id="l0FpFront" role="tabpanel" aria-labelledby="l0TabFront">
               <div class="l0-faceplate-wrap">
-                <div class="l0-fp-bar">
-                  <span class="l0-fp-chip" id="l0FpChip">
-                    <span class="l0-fp-chip-dot" aria-hidden="true"></span>
-                    <span id="l0FpChipText">card 1 &middot; iom-1:he &mdash; hosts both MDA 1 &amp; MDA 2</span>
-                  </span>
-                  <span class="l0-fp-mode-hint" id="l0FpModeHint">Locked &middot; hover any region to preview</span>
-                </div>
                 <div class="l0-faceplate-stage">
                   <img class="l0-faceplate-img" src="images/sr1-front.png" width="1840" height="380" alt="Nokia 7750 SR-1 real front panel showing integrated CPM/mgmt strip and two removable MDA-e-XP bays">
                   <svg class="l0-faceplate-svg has-active" id="l0FpSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1840 380" preserveAspectRatio="none" role="img" aria-label="Interactive overlay regions on the Nokia 7750 SR-1 front panel: CPM A, Card 1 IOM, MDA 1, MDA 2, connectors c1, and breakout channels /1">
@@ -4963,113 +5520,208 @@ containerlab inspect -t lab00-sros-intro.clab.yml</code></pre>
                       <rect class="l0-hw-box" x="1040" y="243" width="45" height="26" rx="3"/>
                     </g>
 
-                    <!-- Always-visible clickable/hoverable handle nubs (top layer, zero silkscreen/port overlap) -->
+                    <!-- Whisper-quiet micro-nubs & dot-pips (zero heavy pills blocking hardware) -->
                     <g class="l0-hw-nubs" aria-hidden="true">
-                      <!-- CPM A nub anchored to bottom edge y=120 inside dark perforated grille -->
+                      <!-- CPM A micro-tab anchored in upper dark grille strip -->
                       <g class="l0-hw-nub l0-hw-nub--cpm" data-hw-part="cpm">
-                        <line class="l0-hw-nub-stem" x1="914" y1="120" x2="914" y2="128"/>
-                        <rect class="l0-hw-nub-pill" x="809" y="128" width="210" height="32" rx="16"/>
-                        <circle class="l0-hw-nub-dot" cx="829" cy="144" r="5"/>
-                        <text class="l0-hw-nub-label" x="842" y="150.5">A · CPM / Mgmt</text>
+                        <line class="l0-hw-nub-stem" x1="914" y1="120" x2="914" y2="127"/>
+                        <rect class="l0-hw-nub-pill" x="859" y="127" width="110" height="27" rx="13.5"/>
+                        <circle class="l0-hw-nub-dot" cx="876" cy="140.5" r="4"/>
+                        <text class="l0-hw-nub-label" x="888" y="146.5">CPM A</text>
                       </g>
 
-                      <!-- Card 1 / IOM nub anchored to top-left edge y=196 over smooth empty bezel -->
+                      <!-- IOM 1 micro-tab anchored above smooth top-left bezel of card 1 -->
                       <g class="l0-hw-nub l0-hw-nub--card is-active" data-hw-part="card">
-                        <line class="l0-hw-nub-stem" x1="167" y1="188" x2="167" y2="196"/>
-                        <rect class="l0-hw-nub-pill" x="102" y="156" width="130" height="32" rx="16"/>
-                        <circle class="l0-hw-nub-dot" cx="122" cy="172" r="5"/>
-                        <text class="l0-hw-nub-label" x="135" y="178.5">1 · IOM</text>
+                        <line class="l0-hw-nub-stem" x1="163" y1="187" x2="163" y2="196"/>
+                        <rect class="l0-hw-nub-pill" x="108" y="160" width="110" height="27" rx="13.5"/>
+                        <circle class="l0-hw-nub-dot" cx="125" cy="173.5" r="4"/>
+                        <text class="l0-hw-nub-label" x="137" y="179.5">IOM 1</text>
                       </g>
 
-                      <!-- MDA 1 nub anchored to Bay 1 top edge y=204 inside dark perforated grille -->
+                      <!-- MDA 1 micro-tab in dark grille above Bay 1 -->
                       <g class="l0-hw-nub l0-hw-nub--mda1" data-hw-part="mda1">
-                        <line class="l0-hw-nub-stem" x1="512" y1="188" x2="512" y2="204"/>
-                        <rect class="l0-hw-nub-pill" x="419" y="156" width="186" height="32" rx="16"/>
-                        <circle class="l0-hw-nub-dot" cx="439" cy="172" r="5"/>
-                        <text class="l0-hw-nub-label" x="452" y="178.5">MDA 1 · 100G</text>
+                        <line class="l0-hw-nub-stem" x1="512" y1="187" x2="512" y2="204"/>
+                        <rect class="l0-hw-nub-pill" x="457" y="160" width="110" height="27" rx="13.5"/>
+                        <circle class="l0-hw-nub-dot" cx="474" cy="173.5" r="4"/>
+                        <text class="l0-hw-nub-label" x="486" y="179.5">MDA 1</text>
                       </g>
 
-                      <!-- MDA 2 nub anchored to Bay 2 top edge y=205 inside dark perforated grille -->
+                      <!-- MDA 2 micro-tab in dark grille above Bay 2 -->
                       <g class="l0-hw-nub l0-hw-nub--mda2" data-hw-part="mda2">
-                        <line class="l0-hw-nub-stem" x1="1323" y1="188" x2="1323" y2="205"/>
-                        <rect class="l0-hw-nub-pill" x="1207" y="156" width="232" height="32" rx="16"/>
-                        <circle class="l0-hw-nub-dot" cx="1227" cy="172" r="5"/>
-                        <text class="l0-hw-nub-label" x="1240" y="178.5">MDA 2 · 25G+100G</text>
+                        <line class="l0-hw-nub-stem" x1="1323" y1="187" x2="1323" y2="205"/>
+                        <rect class="l0-hw-nub-pill" x="1268" y="160" width="110" height="27" rx="13.5"/>
+                        <circle class="l0-hw-nub-dot" cx="1285" cy="173.5" r="4"/>
+                        <text class="l0-hw-nub-label" x="1297" y="179.5">MDA 2</text>
                       </g>
 
-                      <!-- Connector c1 nubs tucked in empty metal above 1/1/c1 and 1/2/c1 -->
-                      <g class="l0-hw-nub l0-hw-nub--conn l0-hw-nub--conn-sky" data-hw-part="conn">
-                        <line class="l0-hw-nub-stem" x1="208" y1="230" x2="208" y2="234"/>
-                        <rect class="l0-hw-nub-pill" x="169" y="208" width="46" height="22" rx="11"/>
-                        <circle class="l0-hw-nub-dot" cx="180.5" cy="219" r="3.6"/>
-                        <text class="l0-hw-nub-label l0-hw-nub-label--sm" x="189.5" y="224">c1</text>
+                      <!-- Connector c1 quiet dot-pips (compact c1 label fades in on hover/active only) -->
+                      <g class="l0-hw-nub l0-hw-nub--pip l0-hw-nub--conn l0-hw-nub--conn-sky" data-hw-part="conn">
+                        <circle class="l0-hw-nub-hit" cx="206" cy="224" r="18"/>
+                        <g class="l0-hw-nub-pipcore">
+                          <circle class="l0-hw-nub-halo" cx="206" cy="224" r="7.5"/>
+                          <circle class="l0-hw-nub-dot" cx="206" cy="224" r="4"/>
+                        </g>
+                        <g class="l0-hw-nub-tag">
+                          <rect class="l0-hw-nub-pill" x="164" y="210" width="42" height="22" rx="11"/>
+                          <text class="l0-hw-nub-label l0-hw-nub-label--tag" x="185" y="226" text-anchor="middle">c1</text>
+                        </g>
                       </g>
-                      <g class="l0-hw-nub l0-hw-nub--conn" data-hw-part="conn">
-                        <line class="l0-hw-nub-stem" x1="1062" y1="231" x2="1062" y2="234"/>
-                        <rect class="l0-hw-nub-pill" x="1039" y="209" width="46" height="22" rx="11"/>
-                        <circle class="l0-hw-nub-dot" cx="1050.5" cy="220" r="3.6"/>
-                        <text class="l0-hw-nub-label l0-hw-nub-label--sm" x="1059.5" y="225">c1</text>
+                      <g class="l0-hw-nub l0-hw-nub--pip l0-hw-nub--conn" data-hw-part="conn">
+                        <circle class="l0-hw-nub-hit" cx="1062" cy="222" r="18"/>
+                        <g class="l0-hw-nub-pipcore">
+                          <circle class="l0-hw-nub-halo" cx="1062" cy="222" r="7.5"/>
+                          <circle class="l0-hw-nub-dot" cx="1062" cy="222" r="4"/>
+                        </g>
+                        <g class="l0-hw-nub-tag">
+                          <rect class="l0-hw-nub-pill" x="1041" y="209" width="42" height="22" rx="11"/>
+                          <text class="l0-hw-nub-label l0-hw-nub-label--tag" x="1062" y="225" text-anchor="middle">c1</text>
+                        </g>
                       </g>
 
-                      <!-- Channel /1 contrasting grab-handle nubs on bottom-right corner of 1/1/c1/1 and 1/2/c1/1 -->
-                      <g class="l0-hw-nub l0-hw-nub--chan" data-hw-part="chan">
-                        <rect class="l0-hw-nub-pill" x="251" y="262" width="44" height="21" rx="10.5"/>
-                        <circle class="l0-hw-nub-dot" cx="261" cy="272.5" r="3.4"/>
-                        <text class="l0-hw-nub-label l0-hw-nub-label--xs" x="269" y="277.5">/1</text>
+                      <!-- Channel /1 quiet dot-pips (compact /1 label fades in on hover/active only) -->
+                      <g class="l0-hw-nub l0-hw-nub--pip l0-hw-nub--chan" data-hw-part="chan">
+                        <circle class="l0-hw-nub-hit" cx="282" cy="268" r="18"/>
+                        <g class="l0-hw-nub-pipcore">
+                          <circle class="l0-hw-nub-halo" cx="282" cy="268" r="7"/>
+                          <circle class="l0-hw-nub-dot" cx="282" cy="268" r="3.8"/>
+                        </g>
+                        <g class="l0-hw-nub-tag">
+                          <rect class="l0-hw-nub-pill" x="252" y="257" width="42" height="22" rx="11"/>
+                          <text class="l0-hw-nub-label l0-hw-nub-label--tag" x="273" y="273" text-anchor="middle">/1</text>
+                        </g>
                       </g>
-                      <g class="l0-hw-nub l0-hw-nub--chan" data-hw-part="chan">
-                        <rect class="l0-hw-nub-pill" x="1050" y="255" width="44" height="21" rx="10.5"/>
-                        <circle class="l0-hw-nub-dot" cx="1060" cy="265.5" r="3.4"/>
-                        <text class="l0-hw-nub-label l0-hw-nub-label--xs" x="1068" y="270.5">/1</text>
+                      <g class="l0-hw-nub l0-hw-nub--pip l0-hw-nub--chan" data-hw-part="chan">
+                        <circle class="l0-hw-nub-hit" cx="1081" cy="266" r="18"/>
+                        <g class="l0-hw-nub-pipcore">
+                          <circle class="l0-hw-nub-halo" cx="1081" cy="266" r="7"/>
+                          <circle class="l0-hw-nub-dot" cx="1081" cy="266" r="3.8"/>
+                        </g>
+                        <g class="l0-hw-nub-tag">
+                          <rect class="l0-hw-nub-pill" x="1051" y="255" width="42" height="22" rx="11"/>
+                          <text class="l0-hw-nub-label l0-hw-nub-label--tag" x="1072" y="271" text-anchor="middle">/1</text>
+                        </g>
                       </g>
                     </g>
                   </svg>
                 </div>
               </div>
               <p class="l0-fp-caption">
-                <strong>Photo note:</strong> Official high-resolution Nokia 7750 SR-1 chassis front panel composited with the official Nokia <code>ME16-10/25GB-SFP28+2-100GB-Q</code> MDA-e-XP in Bay <code>2</code> (<code>1/2</code>), matching this lab's exact heterogeneous layout: <code>me12-100gb-qsfp28</code> in Bay <code>1</code> (12&times; 100G QSFP28) and <code>me16-25gb-sfp28+2-100gb-qsfp28</code> in Bay <code>2</code> (16&times; 25G SFP28 + 2&times; 100G QSFP28) under one IOM (<code>card 1</code>).
+                Photo: Official Nokia 7750 SR-1 panel composited with ME16-10/25GB-SFP28+2-100GB-Q in Bay 2, matching Lab 0&rsquo;s me12-100gb-qsfp28 (Bay 1) + me16-25gb-sfp28+2-100gb-qsfp28 (Bay 2) layout under card 1.
               </p>
             </div>
 
-            <!-- Rear Panel View (toggled) -->
-            <div id="l0FpRear" hidden>
+            <!-- Rear Panel View (interactive & fully view-aware) -->
+            <div id="l0FpRear" role="tabpanel" aria-labelledby="l0TabRear" hidden>
               <div class="l0-faceplate-wrap">
-                <div class="l0-fp-bar">
-                  <span class="l0-fp-chip l0-fp-chip--sky">
-                    <span class="l0-fp-chip-dot" aria-hidden="true"></span>
-                    <span>Rear Panel &middot; Redundant DC Power (A/B) &amp; 4&times; Fan Trays</span>
-                  </span>
-                  <span class="l0-fp-mode-hint">PSU &amp; cooling sit on the rear, never the front</span>
-                </div>
                 <div class="l0-faceplate-stage l0-faceplate-stage--rear">
-                  <img class="l0-faceplate-img" src="images/sr1-rear.png" width="616" height="149" alt="Nokia 7750 SR-1 real rear panel showing redundant DC A and B power feeds and four fan trays">
-                  <svg class="l0-faceplate-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 616 149" preserveAspectRatio="none" aria-hidden="true">
-                    <rect class="l0-rear-label" x="14" y="52" width="108" height="92" rx="4" fill="rgba(245,158,11,0.18)" stroke="#fbbf24" stroke-width="1.8"/>
-                    <rect class="l0-rear-label" x="128" y="30" width="484" height="114" rx="4" fill="rgba(14,165,233,0.15)" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="5 3"/>
+                  <img class="l0-faceplate-img" src="images/sr1-rear.png" width="616" height="149" alt="Nokia 7750 SR-1 real rear panel showing redundant DC A and B power feeds, O/I main breaker, and four hot-swappable fan trays">
+                  <svg class="l0-faceplate-svg" id="l0RearSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 616 149" preserveAspectRatio="none" role="img" aria-label="Interactive overlay regions on the Nokia 7750 SR-1 rear panel: DC Power Feeds A and B, O/I Breaker, and Fan Trays 1 to 4">
+                    <!-- Redundant -48V / RTN DC Power Feeds A & B (clear terminal block cover) -->
+                    <g class="l0-hw-part l0-hw-part--rear l0-hw-part--psu is-active" data-rear-svg="psu" tabindex="0" role="button" aria-label="Redundant minus 48V DC power feeds A and B">
+                      <rect class="l0-hw-box" x="14" y="57" width="106" height="90" rx="3"/>
+                    </g>
+
+                    <!-- Main O/I Breaker Rocker Switch -->
+                    <g class="l0-hw-part l0-hw-part--rear l0-hw-part--breaker" data-rear-svg="breaker" tabindex="0" role="button" aria-label="Main O and I chassis power breaker switch">
+                      <rect class="l0-hw-box" x="37" y="29" width="67" height="26" rx="3"/>
+                    </g>
+
+                    <!-- 4x Hot-Swappable Front-to-Back Fan Trays -->
+                    <g class="l0-hw-part l0-hw-part--rear l0-hw-part--fans" data-rear-svg="fans" tabindex="0" role="button" aria-label="Four hot-swappable front-to-back fan trays">
+                      <rect class="l0-hw-box" x="132" y="31" width="115" height="111" rx="3"/>
+                      <rect class="l0-hw-box" x="251" y="31" width="115" height="111" rx="3"/>
+                      <rect class="l0-hw-box" x="370" y="31" width="115" height="111" rx="3"/>
+                      <rect class="l0-hw-box" x="489" y="31" width="115" height="111" rx="3"/>
+                    </g>
+
+                    <!-- Quiet Rear Micro-Pips (labels appear only on active/hover) -->
+                    <g class="l0-hw-nubs" aria-hidden="true">
+                      <!-- DC A/B pip centered on black center barrier spine -->
+                      <g class="l0-hw-nub l0-hw-nub--pip l0-hw-nub--rear l0-hw-nub--psu is-active" data-rear-part="psu">
+                        <circle class="l0-hw-nub-hit" cx="67" cy="102" r="10"/>
+                        <g class="l0-hw-nub-pipcore">
+                          <circle class="l0-hw-nub-halo" cx="67" cy="102" r="3.4"/>
+                          <circle class="l0-hw-nub-dot" cx="67" cy="102" r="1.8"/>
+                        </g>
+                        <g class="l0-hw-nub-tag">
+                          <rect class="l0-hw-nub-pill" x="45" y="95.5" width="44" height="13" rx="6.5"/>
+                          <text class="l0-hw-nub-label l0-hw-nub-label--tag" x="67" y="104.7" text-anchor="middle">DC A/B</text>
+                        </g>
+                      </g>
+
+                      <!-- O/I Breaker pip tucked in dark upper chassis lip above switch -->
+                      <g class="l0-hw-nub l0-hw-nub--pip l0-hw-nub--rear l0-hw-nub--breaker" data-rear-part="breaker">
+                        <circle class="l0-hw-nub-hit" cx="70.5" cy="19" r="9"/>
+                        <g class="l0-hw-nub-pipcore">
+                          <circle class="l0-hw-nub-halo" cx="70.5" cy="19" r="3.4"/>
+                          <circle class="l0-hw-nub-dot" cx="70.5" cy="19" r="1.8"/>
+                        </g>
+                        <g class="l0-hw-nub-tag">
+                          <rect class="l0-hw-nub-pill" x="54.5" y="12.5" width="32" height="13" rx="6.5"/>
+                          <text class="l0-hw-nub-label l0-hw-nub-label--tag" x="70.5" y="21.7" text-anchor="middle">O / I</text>
+                        </g>
+                      </g>
+
+                      <!-- Fan Trays 1-4 pip centered cleanly on steel seam between Trays 2 & 3 -->
+                      <g class="l0-hw-nub l0-hw-nub--pip l0-hw-nub--rear l0-hw-nub--fans" data-rear-part="fans">
+                        <circle class="l0-hw-nub-hit" cx="368" cy="86" r="12"/>
+                        <g class="l0-hw-nub-pipcore">
+                          <circle class="l0-hw-nub-halo" cx="368" cy="86" r="3.6"/>
+                          <circle class="l0-hw-nub-dot" cx="368" cy="86" r="1.9"/>
+                        </g>
+                        <g class="l0-hw-nub-tag">
+                          <rect class="l0-hw-nub-pill" x="342" y="79.5" width="52" height="13" rx="6.5"/>
+                          <text class="l0-hw-nub-label l0-hw-nub-label--tag" x="368" y="88.7" text-anchor="middle">Fans 1–4</text>
+                        </g>
+                      </g>
+                    </g>
                   </svg>
                 </div>
               </div>
               <p class="l0-fp-caption">
-                <strong>Rear view:</strong> Left (amber): redundant <code>-48V / RTN</code> DC power feeds <strong>A &amp; B</strong> with O/I breaker switch. Right (blue): <strong>4&times; hot-swap fan trays</strong> pulling intake air through the front perforated vents. Photo source: <a href="https://github.com/netbox-community/devicetype-library" target="_blank" rel="noopener noreferrer">netbox-community/devicetype-library</a> (CC0 1.0).
+                Photo: <a href="https://github.com/netbox-community/devicetype-library" target="_blank" rel="noopener noreferrer">netbox-community/devicetype-library</a> (CC0 1.0) &mdash; redundant &minus;48V DC power feeds, O/I breaker, and cooling sit on the rear panel.
               </p>
             </div>
 
-            <div class="l0-detail-card" id="l0HwDetail" aria-live="polite">
+            <!-- Single Borderless Editorial Inspector Strip -->
+            <div class="l0-hw-inspector" id="l0HwDetail" aria-live="polite">
               <div>
-                <h3 class="l0-detail-heading">
-                  <span id="l0HwTitle">Token 1: Card / IOM (<code>card 1</code>)</span>
-                  <span class="l0-detail-badge" id="l0HwBadge">IOM Forwarding Engine</span>
-                </h3>
-                <p class="l0-detail-copy" id="l0HwCopy">Identifies the I/O Module (IOM) slot in the chassis. On the 7750 SR-1, Slot <code>A</code> hosts the active <code>cpm-1</code> control plane while integrated Slot <code>1</code> (<code>iom-1:he</code>) is the single forwarding engine that hosts <strong>both</strong> <code>mda 1</code> and <code>mda 2</code>.</p>
+                <div class="l0-hw-meta-row">
+                  <span class="l0-hw-meta-dot" id="l0HwMetaDot" aria-hidden="true"></span>
+                  <span id="l0HwMeta">card 1 &middot; iom-1:he</span>
+                  <span class="l0-hw-meta-state" id="l0HwState">Locked</span>
+                </div>
+                <h3 class="l0-hw-inspector-title" id="l0HwTitle">Card / IOM (card 1)</h3>
+                <p class="l0-hw-inspector-copy" id="l0HwCopy">Identifies the I/O Module slot in the chassis. On the 7750 SR-1, integrated Slot 1 (iom-1:he) is the single forwarding ASIC that holds the hardware FIB and encloses both removable MDA bays (1/1 and 1/2).</p>
               </div>
-              <pre class="l0-detail-cli" id="l0HwCli">/configure card 1 {
+              <pre class="l0-hw-inspector-cli" id="l0HwCli">/configure card 1 {
     admin-state enable
     card-type iom-1
-}</pre>
+}
+# show card reports: 1  iom-1:he  up  up</pre>
             </div>
 
-            <div class="l0-why-iom">
-              <strong>Why separate IOM vs. MDA?</strong> <code>card 1</code> (<code>iom-1:he</code>) = the <strong>forwarding engine / ASIC</strong> that holds the hardware FIB and schedules QoS; <code>mda 1</code> &amp; <code>mda 2</code> = <strong>interchangeable port-media modules</strong> (100G QSFP28 for core vs. 25G SFP28 + 2&times; 100G QSFP28 for access) plugged into that single IOM. You can mix or swap optical speeds and connector densities without replacing the forwarding card.
+            <!-- Clean 2-Column Borderless Mini-Ledger (View-Aware) -->
+            <div class="l0-hw-ledger" id="l0HwFrontLedger">
+              <div class="l0-hw-ledger-item">
+                <span class="l0-hw-ledger-tag"><span class="l0-hw-ledger-dot l0-hw-ledger-dot--blue" aria-hidden="true"></span>IOM &middot; card 1</span>
+                <p class="l0-hw-ledger-copy"><strong>Forwarding engine / ASIC.</strong> Holds the hardware FIB and schedules QoS once for the chassis (<code>iom-1:he</code>).</p>
+              </div>
+              <div class="l0-hw-ledger-item">
+                <span class="l0-hw-ledger-tag"><span class="l0-hw-ledger-dot l0-hw-ledger-dot--amber" aria-hidden="true"></span>MDAs &middot; 1/1 &amp; 1/2</span>
+                <p class="l0-hw-ledger-copy"><strong>Swappable port-media modules.</strong> Mix 100G QSFP28 core bays and 25G SFP28 + 100G access bays without replacing the IOM.</p>
+              </div>
+            </div>
+
+            <div class="l0-hw-ledger" id="l0HwRearLedger" hidden>
+              <div class="l0-hw-ledger-item">
+                <span class="l0-hw-ledger-tag"><span class="l0-hw-ledger-dot l0-hw-ledger-dot--amber" aria-hidden="true"></span>Power &middot; A &amp; B</span>
+                <p class="l0-hw-ledger-copy"><strong>Dual &minus;48V / RTN DC feeds.</strong> Redundant inputs behind the clear cover protect against a single feed loss, controlled by the O/I breaker above.</p>
+              </div>
+              <div class="l0-hw-ledger-item">
+                <span class="l0-hw-ledger-tag"><span class="l0-hw-ledger-dot l0-hw-ledger-dot--sky" aria-hidden="true"></span>Cooling &middot; 1&ndash;4</span>
+                <p class="l0-hw-ledger-copy"><strong>Front-to-back airflow.</strong> Four hot-swappable fan trays draw intake air through the front perforated grille.</p>
+              </div>
             </div>
 
             <details class="sample-output l0-hw-drawer">
@@ -9336,158 +9988,291 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
       'use strict';
 
       // =========================================================================
-      // Visual 1: Real 7750 SR-1 Faceplate & Dual-MDA Anatomy (1/1/c1/1 & 1/2/c1/1)
+      // Visual 1: Real 7750 SR-1 Front & Rear Hardware Explorer (100% view-aware)
       // =========================================================================
-      var HW_INFO = {
+      var HW_FRONT_INFO = {
         cpm: {
-          title: 'Slot A: Control Plane Module (cpm-1)',
-          badge: 'Control Plane & Mgmt',
-          badgeClass: 'l0-detail-badge',
-          chipClass: 'l0-fp-chip',
-          chipText: 'Slot A · cpm-1 — Console, Mgmt (A/1), 1588/SyncE, CF2 & CF3',
-          copy: 'Runs the SR OS control plane (RTM, IS-IS, BGP, MD-CLI, gNMI) separately from forwarding. The top faceplate strip exposes Status LEDs, Console, USB, Mgmt (A/1 = 172.20.40.11/24), timing ports, and CompactFlash bays CF2/CF3 where config.cfg and .commit-history/ live.',
-          cli: '/configure card A {\n    # Auto-equipped as cpm-1 (up/active)\n}\n# Inspect OOB Mgmt & flash:\nstate bof\nfile list cf3:/'
+          meta: 'Slot A · cpm-1 — Control plane & OOB mgmt',
+          dotClass: 'l0-hw-meta-dot',
+          title: 'Control Plane Module (cpm-1)',
+          copy: 'Runs SR OS control-plane protocols (RTM, IS-IS, BGP, MD-CLI, gNMI) separately from packet forwarding. Exposes Console, Mgmt A/1 (172.20.40.11/24), timing ports, and CF2/CF3 flash bays storing config.cfg and .commit-history/.',
+          cli: '# Auto-equipped as cpm-1 (up/active)\nshow card A\nstate bof\nfile list cf3:/',
+          path: { card: ['1', ''], mda: ['1–2', ''], conn: ['c1', ''], chan: ['1', ''] }
         },
         card: {
-          title: 'Token 1: Card / IOM (card 1)',
-          badge: 'IOM Forwarding Engine',
-          badgeClass: 'l0-detail-badge',
-          chipClass: 'l0-fp-chip',
-          chipText: 'card 1 · iom-1:he — hosts both MDA 1 & MDA 2',
-          copy: 'Identifies the I/O Module (IOM) slot in the chassis. On the 7750 SR-1, integrated Slot 1 (iom-1:he) is the single forwarding ASIC that holds the hardware FIB and encloses BOTH removable MDA bays (1/1 and 1/2).',
-          cli: '/configure card 1 {\n    admin-state enable\n    card-type iom-1\n}\n# show card reports: 1  iom-1:he  up  up'
+          meta: 'card 1 · iom-1:he — Integrated IOM',
+          dotClass: 'l0-hw-meta-dot',
+          title: 'Card / IOM (card 1)',
+          copy: 'Identifies the I/O Module slot in the chassis. On the 7750 SR-1, integrated Slot 1 (iom-1:he) is the single forwarding ASIC that holds the hardware FIB and encloses both removable MDA bays (1/1 and 1/2).',
+          cli: '/configure card 1 {\n    admin-state enable\n    card-type iom-1\n}\n# show card reports: 1  iom-1:he  up  up',
+          path: { card: ['1', 'is-lit-blue'], mda: ['1–2', ''], conn: ['c1', ''], chan: ['1', ''] }
         },
         mda1: {
-          title: 'Token 2 (Bay 1): MDA 1 (1/1)',
-          badge: '12× 100G QSFP28 · Core',
-          badgeClass: 'l0-detail-badge',
-          chipClass: 'l0-fp-chip l0-fp-chip--sky',
-          chipText: 'mda 1 · me12-100gb-qsfp28 — Link 1 (router "Base")',
-          copy: 'Left removable bay (1/1) populated with me12-100gb-qsfp28 (twelve 100G QSFP28 cages, 1/1/c1..c12). Lab 0 uses 1/1/c1/1 in mode network for Link 1 (router "Base", LLDP + Static → IS-IS L2).',
-          cli: '/configure card 1 mda 1 {\n    admin-state enable\n    mda-type me12-100gb-qsfp28\n}'
+          meta: 'mda 1 · me12-100gb-qsfp28 — Bay 1 (Core)',
+          dotClass: 'l0-hw-meta-dot l0-hw-meta-dot--sky',
+          title: 'MDA 1 (1/1) — 12× 100G QSFP28',
+          copy: 'Left removable bay populated with me12-100gb-qsfp28 (twelve 100G QSFP28 cages, c1..c12). Lab 0 uses 1/1/c1/1 in mode network for Link 1 inside router "Base" (LLDP + Static → IS-IS L2).',
+          cli: '/configure card 1 mda 1 {\n    admin-state enable\n    mda-type me12-100gb-qsfp28\n}',
+          path: { card: ['1', ''], mda: ['1', 'is-lit-sky'], conn: ['c1', ''], chan: ['1', ''] }
         },
         mda2: {
-          title: 'Token 2 (Bay 2): MDA 2 (1/2)',
-          badge: '16× 25G SFP28 + 2× 100G',
-          badgeClass: 'l0-detail-badge l0-detail-badge--amber',
-          chipClass: 'l0-fp-chip l0-fp-chip--amber',
-          chipText: 'mda 2 · me16-25gb-sfp28+2-100gb-qsfp28 — Link 2 (VPRN-100)',
-          copy: 'Right removable bay (1/2) populated with me16-25gb-sfp28+2-100gb-qsfp28 (ME16-10/25GB-SFP28+2-100GB-Q: 16× 25G SFP28 cages c1..c16 plus 2× 100G QSFP28 uplinks c17..c18). Lab 0 uses 1/2/c1/1 in mode access for VPRN-100.',
-          cli: '/configure card 1 mda 2 {\n    admin-state enable\n    mda-type me16-25gb-sfp28+2-100gb-qsfp28\n}'
+          meta: 'mda 2 · me16-25gb-sfp28+2-100gb-qsfp28 — Bay 2 (Access)',
+          dotClass: 'l0-hw-meta-dot l0-hw-meta-dot--amber',
+          title: 'MDA 2 (1/2) — 16× 25G SFP28 + 2× 100G',
+          copy: 'Right removable bay populated with ME16-10/25GB-SFP28+2-100GB-Q (16× 25G SFP28 cages c1..c16 plus 2× 100G QSFP28 uplinks c17..c18). Lab 0 uses 1/2/c1/1 in mode access for VPRN-100.',
+          cli: '/configure card 1 mda 2 {\n    admin-state enable\n    mda-type me16-25gb-sfp28+2-100gb-qsfp28\n}',
+          path: { card: ['1', ''], mda: ['2', 'is-lit-amber'], conn: ['c1', ''], chan: ['1', ''] }
         },
         conn: {
-          title: 'Token 3: Physical Connector (c1)',
-          badge: 'QSFP28 & SFP28 Cages',
-          badgeClass: 'l0-detail-badge l0-detail-badge--amber',
-          chipClass: 'l0-fp-chip l0-fp-chip--amber',
-          chipText: '1/1/c1 (c1-100g QSFP28) · 1/2/c1 (c1-25g SFP28)',
-          copy: 'The physical optical cage on an MDA. Before a logical Ethernet port exists, enable the connector and assign a breakout profile: c1-100g on 1/1/c1 (100G QSFP28) and c1-25g on 1/2/c1 (25G SFP28). DDM laser power and temperature live at the connector level.',
-          cli: '/configure port 1/1/c1 { admin-state enable  connector { breakout c1-100g } }\n/configure port 1/2/c1 { admin-state enable  connector { breakout c1-25g } }'
+          meta: '1/1/c1 (c1-100g) · 1/2/c1 (c1-25g) — Physical cages',
+          dotClass: 'l0-hw-meta-dot l0-hw-meta-dot--amber',
+          title: 'Physical Connector (c1)',
+          copy: 'Represents the physical optical cage on an MDA. Enable the connector and assign its breakout profile before logical ports exist; DDM laser power and temperature live at this level.',
+          cli: '/configure port 1/1/c1 {\n    connector { breakout c1-100g }\n}\n/configure port 1/2/c1 {\n    connector { breakout c1-25g }\n}',
+          path: { card: ['1', ''], mda: ['1–2', ''], conn: ['c1', 'is-lit-amber'], chan: ['1', ''] }
         },
         chan: {
-          title: 'Token 4: Breakout Channel (/1)',
-          badge: 'Logical Ethernet Port',
-          badgeClass: 'l0-detail-badge l0-detail-badge--emerald',
-          chipClass: 'l0-fp-chip l0-fp-chip--emerald',
-          chipText: '1/1/c1/1 (100G netw) · 1/2/c1/1 (25G accs SAP)',
-          copy: 'The logical Ethernet interface created inside each cage by the breakout profile (c1-100g / c1-25g → single port /1; a 4-lane breakout like c4-25g creates /1../4). Set mode network or mode access, encap-type (null / dot1q / qinq), and LLDP here.',
-          cli: '/configure port 1/1/c1/1 { ethernet { mode network  encap-type null } }\n/configure port 1/2/c1/1 { ethernet { mode access   encap-type null } }'
+          meta: '1/1/c1/1 (netw) · 1/2/c1/1 (accs SAP) — Logical ports',
+          dotClass: 'l0-hw-meta-dot l0-hw-meta-dot--emerald',
+          title: 'Breakout Channel (/1)',
+          copy: 'The logical Ethernet interface carved from each cage (c1-100g / c1-25g creates /1; a 4-lane breakout like c4-25g creates /1../4). Set mode network or access, encap-type, and LLDP here.',
+          cli: '/configure port 1/1/c1/1 {\n    ethernet { mode network  encap-type null }\n}\n/configure port 1/2/c1/1 {\n    ethernet { mode access   encap-type null }\n}',
+          path: { card: ['1', ''], mda: ['1–2', ''], conn: ['c1', ''], chan: ['1', 'is-lit-emerald'] }
+        }
+      };
+
+      var HW_REAR_INFO = {
+        psu: {
+          meta: 'Rear · Dual −48V / RTN — Redundant DC inputs',
+          dotClass: 'l0-hw-meta-dot l0-hw-meta-dot--amber',
+          title: 'DC Power Feeds (A & B)',
+          copy: 'Dual isolated −48V / RTN terminal blocks behind the protective clear cover feed the chassis from independent power sources so a single feed failure keeps traffic up. The grounding lug sits immediately left of Feed A.',
+          cli: '# Verify chassis status & active alarms\nshow chassis\nshow system alarms'
+        },
+        breaker: {
+          meta: 'Rear · O / I — Main power switch',
+          dotClass: 'l0-hw-meta-dot l0-hw-meta-dot--emerald',
+          title: 'Power Breaker (O / I)',
+          copy: 'Controls chassis power directly above the DC terminal block — O switches power off and I energizes the router after feeds A and B are landed safely. Save running changes to cf3:\\config.cfg before any planned power cycle.',
+          cli: '# Persist config & check uptime before cycling\nadmin save\nshow system information'
+        },
+        fans: {
+          meta: 'Rear · Trays 1–4 — Front-to-back cooling',
+          dotClass: 'l0-hw-meta-dot l0-hw-meta-dot--sky',
+          title: 'Fan Trays (1–4)',
+          copy: 'Four captive-screw, hot-swappable fan trays sit across the rear bay and pull intake air straight through the front perforated grille. Keep front and rear rack airflow unobstructed and monitor alarms for cooling faults.',
+          cli: '# Check chassis health & active alarms\nshow chassis\nshow system alarms'
         }
       };
 
       var hwBand = document.getElementById('l0HwBand');
       if (hwBand) {
-        var hwBtns = hwBand.querySelectorAll('[data-hw-token]');
-        var hwSvgs = hwBand.querySelectorAll('[data-hw-svg]');
-        var hwNubs = hwBand.querySelectorAll('[data-hw-part]');
-        var fpSvg = document.getElementById('l0FpSvg');
-        var fpChip = document.getElementById('l0FpChip');
-        var fpChipText = document.getElementById('l0FpChipText');
-        var fpModeHint = document.getElementById('l0FpModeHint');
-        var hwTitle = document.getElementById('l0HwTitle');
-        var hwBadge = document.getElementById('l0HwBadge');
-        var hwCopy = document.getElementById('l0HwCopy');
-        var hwCli = document.getElementById('l0HwCli');
-        var panelBtns = hwBand.querySelectorAll('[data-fp-view]');
+        var hwSub = document.getElementById('l0HwSub');
+        var frontBar = document.getElementById('l0HwFrontBar');
+        var rearBar = document.getElementById('l0HwRearBar');
+        var frontLedger = document.getElementById('l0HwFrontLedger');
+        var rearLedger = document.getElementById('l0HwRearLedger');
         var fpFront = document.getElementById('l0FpFront');
         var fpRear = document.getElementById('l0FpRear');
 
-        var lockedHw = 'card';
+        var panelBtns = Array.prototype.slice.call(hwBand.querySelectorAll('[data-fp-view]'));
+        var frontBtns = hwBand.querySelectorAll('[data-hw-token]');
+        var frontSvgs = hwBand.querySelectorAll('[data-hw-svg]');
+        var frontNubs = hwBand.querySelectorAll('[data-hw-part]');
+        var rearBtns = hwBand.querySelectorAll('[data-rear-token]');
+        var rearSvgs = hwBand.querySelectorAll('[data-rear-svg]');
+        var rearNubs = hwBand.querySelectorAll('[data-rear-part]');
 
-        function renderHw(part, isPreview) {
-          var data = HW_INFO[part];
+        var pSegCard = document.getElementById('l0PSegCard');
+        var pSegMda = document.getElementById('l0PSegMda');
+        var pSegConn = document.getElementById('l0PSegConn');
+        var pSegChan = document.getElementById('l0PSegChan');
+
+        var hwDetail = document.getElementById('l0HwDetail');
+        var hwMetaDot = document.getElementById('l0HwMetaDot');
+        var hwMeta = document.getElementById('l0HwMeta');
+        var hwState = document.getElementById('l0HwState');
+        var hwTitle = document.getElementById('l0HwTitle');
+        var hwCopy = document.getElementById('l0HwCopy');
+        var hwCli = document.getElementById('l0HwCli');
+
+        var activeView = 'front';
+        var lockedFront = 'card';
+        var lockedRear = 'psu';
+        var detailSwapTimer = null;
+
+        function setInspector(data, isPreview) {
           if (!data) return;
-          hwBtns.forEach(function (b) {
-            var active = b.dataset.hwToken === part;
-            b.classList.toggle('is-active', active);
-            b.setAttribute('aria-pressed', b.dataset.hwToken === lockedHw ? 'true' : 'false');
-          });
-          hwSvgs.forEach(function (g) {
-            var active = g.dataset.hwSvg === part;
-            g.classList.toggle('is-active', active);
-            g.classList.toggle('is-preview', active && isPreview);
-          });
-          hwNubs.forEach(function (n) {
-            n.classList.toggle('is-active', n.dataset.hwPart === part);
-          });
-          if (fpSvg) fpSvg.classList.add('has-active');
-          if (fpChip) fpChip.className = data.chipClass;
-          if (fpChipText) fpChipText.textContent = data.chipText;
-          if (fpModeHint) {
-            fpModeHint.textContent = isPreview
-              ? 'Previewing · click to lock'
-              : 'Locked · hover any region to preview';
-          }
+          if (hwMetaDot) hwMetaDot.className = data.dotClass;
+          if (hwMeta) hwMeta.textContent = data.meta;
+          if (hwState) hwState.textContent = isPreview ? 'Preview' : 'Locked';
           if (hwTitle) hwTitle.textContent = data.title;
-          if (hwBadge) {
-            hwBadge.textContent = data.badge;
-            hwBadge.className = data.badgeClass;
-          }
           if (hwCopy) hwCopy.textContent = data.copy;
           if (hwCli) hwCli.textContent = data.cli;
         }
 
-        function lockHw(part) {
-          if (!HW_INFO[part]) return;
-          lockedHw = part;
-          renderHw(part, false);
+        function setPathSeg(el, pair) {
+          if (!el || !pair) return;
+          el.textContent = pair[0];
+          el.className = pair[1] ? 'l0-hw-pseg ' + pair[1] : 'l0-hw-pseg';
         }
 
-        hwBtns.forEach(function (b) {
-          b.addEventListener('click', function () { lockHw(b.dataset.hwToken); });
-          b.addEventListener('mouseenter', function () { renderHw(b.dataset.hwToken, b.dataset.hwToken !== lockedHw); });
-          b.addEventListener('mouseleave', function () { renderHw(lockedHw, false); });
-          b.addEventListener('focus', function () { renderHw(b.dataset.hwToken, b.dataset.hwToken !== lockedHw); });
-          b.addEventListener('blur', function () { renderHw(lockedHw, false); });
+        function renderFront(part, isPreview) {
+          var data = HW_FRONT_INFO[part];
+          if (!data) return;
+          frontBtns.forEach(function (b) {
+            b.classList.toggle('is-active', b.dataset.hwToken === part);
+            b.setAttribute('aria-pressed', b.dataset.hwToken === lockedFront ? 'true' : 'false');
+          });
+          frontSvgs.forEach(function (g) {
+            var active = g.dataset.hwSvg === part;
+            g.classList.toggle('is-active', active);
+            g.classList.toggle('is-preview', active && isPreview);
+          });
+          frontNubs.forEach(function (n) {
+            n.classList.toggle('is-active', n.dataset.hwPart === part);
+          });
+          if (data.path) {
+            setPathSeg(pSegCard, data.path.card);
+            setPathSeg(pSegMda, data.path.mda);
+            setPathSeg(pSegConn, data.path.conn);
+            setPathSeg(pSegChan, data.path.chan);
+          }
+          if (activeView === 'front') setInspector(data, isPreview);
+        }
+
+        function renderRear(part, isPreview) {
+          var data = HW_REAR_INFO[part];
+          if (!data) return;
+          rearBtns.forEach(function (b) {
+            b.classList.toggle('is-active', b.dataset.rearToken === part);
+            b.setAttribute('aria-pressed', b.dataset.rearToken === lockedRear ? 'true' : 'false');
+          });
+          rearSvgs.forEach(function (g) {
+            var active = g.dataset.rearSvg === part;
+            g.classList.toggle('is-active', active);
+            g.classList.toggle('is-preview', active && isPreview);
+          });
+          rearNubs.forEach(function (n) {
+            n.classList.toggle('is-active', n.dataset.rearPart === part);
+          });
+          if (activeView === 'rear') setInspector(data, isPreview);
+        }
+
+        function lockFront(part) {
+          if (!HW_FRONT_INFO[part]) return;
+          lockedFront = part;
+          renderFront(part, false);
+        }
+
+        function lockRear(part) {
+          if (!HW_REAR_INFO[part]) return;
+          lockedRear = part;
+          renderRear(part, false);
+        }
+
+        function switchView(view) {
+          if (view !== 'front' && view !== 'rear') return;
+          activeView = view;
+          var showRear = view === 'rear';
+          panelBtns.forEach(function (b) {
+            var selected = b.dataset.fpView === view;
+            b.classList.toggle('is-active', selected);
+            b.setAttribute('aria-selected', selected ? 'true' : 'false');
+            b.setAttribute('tabindex', selected ? '0' : '-1');
+          });
+          if (frontBar) frontBar.hidden = showRear;
+          if (rearBar) rearBar.hidden = !showRear;
+          if (fpFront) fpFront.hidden = showRear;
+          if (fpRear) fpRear.hidden = !showRear;
+          if (frontLedger) frontLedger.hidden = showRear;
+          if (rearLedger) rearLedger.hidden = !showRear;
+          if (hwSub) {
+            hwSub.textContent = showRear
+              ? 'Redundant DC feeds, breaker switch, and front-to-back cooling on the rear panel.'
+              : 'Hover to preview or click to lock \u2014 map faceplate bays straight to MD-CLI paths.';
+          }
+          if (hwDetail) {
+            hwDetail.classList.add('is-updating');
+            if (detailSwapTimer) clearTimeout(detailSwapTimer);
+            detailSwapTimer = setTimeout(function () {
+              hwDetail.classList.remove('is-updating');
+            }, 90);
+          }
+          if (showRear) {
+            renderRear(lockedRear, false);
+          } else {
+            renderFront(lockedFront, false);
+          }
+        }
+
+        frontBtns.forEach(function (b) {
+          var key = b.dataset.hwToken;
+          b.addEventListener('click', function () { lockFront(key); });
+          b.addEventListener('mouseenter', function () { renderFront(key, key !== lockedFront); });
+          b.addEventListener('mouseleave', function () { renderFront(lockedFront, false); });
+          b.addEventListener('focus', function () { renderFront(key, key !== lockedFront); });
+          b.addEventListener('blur', function () { renderFront(lockedFront, false); });
         });
-        hwSvgs.forEach(function (g) {
-          g.addEventListener('click', function () { lockHw(g.dataset.hwSvg); });
-          g.addEventListener('mouseenter', function () { renderHw(g.dataset.hwSvg, g.dataset.hwSvg !== lockedHw); });
-          g.addEventListener('mouseleave', function () { renderHw(lockedHw, false); });
+        frontSvgs.forEach(function (g) {
+          var key = g.dataset.hwSvg;
+          g.addEventListener('click', function () { lockFront(key); });
+          g.addEventListener('mouseenter', function () { renderFront(key, key !== lockedFront); });
+          g.addEventListener('mouseleave', function () { renderFront(lockedFront, false); });
+          g.addEventListener('focus', function () { renderFront(key, key !== lockedFront); });
+          g.addEventListener('blur', function () { renderFront(lockedFront, false); });
           g.addEventListener('keydown', function (e) {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              lockHw(g.dataset.hwSvg);
+              lockFront(key);
             }
           });
         });
-        hwNubs.forEach(function (n) {
-          n.addEventListener('click', function () { lockHw(n.dataset.hwPart); });
-          n.addEventListener('mouseenter', function () { renderHw(n.dataset.hwPart, n.dataset.hwPart !== lockedHw); });
-          n.addEventListener('mouseleave', function () { renderHw(lockedHw, false); });
+        frontNubs.forEach(function (n) {
+          var key = n.dataset.hwPart;
+          n.addEventListener('click', function () { lockFront(key); });
+          n.addEventListener('mouseenter', function () { renderFront(key, key !== lockedFront); });
+          n.addEventListener('mouseleave', function () { renderFront(lockedFront, false); });
         });
 
-        panelBtns.forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var view = btn.dataset.fpView;
-            var showRear = view === 'rear';
-            panelBtns.forEach(function (b) {
-              var active = b.dataset.fpView === view;
-              b.classList.toggle('is-active', active);
-              b.setAttribute('aria-pressed', active ? 'true' : 'false');
-            });
-            if (fpFront) fpFront.hidden = showRear;
-            if (fpRear) fpRear.hidden = !showRear;
+        rearBtns.forEach(function (b) {
+          var key = b.dataset.rearToken;
+          b.addEventListener('click', function () { lockRear(key); });
+          b.addEventListener('mouseenter', function () { renderRear(key, key !== lockedRear); });
+          b.addEventListener('mouseleave', function () { renderRear(lockedRear, false); });
+          b.addEventListener('focus', function () { renderRear(key, key !== lockedRear); });
+          b.addEventListener('blur', function () { renderRear(lockedRear, false); });
+        });
+        rearSvgs.forEach(function (g) {
+          var key = g.dataset.rearSvg;
+          g.addEventListener('click', function () { lockRear(key); });
+          g.addEventListener('mouseenter', function () { renderRear(key, key !== lockedRear); });
+          g.addEventListener('mouseleave', function () { renderRear(lockedRear, false); });
+          g.addEventListener('focus', function () { renderRear(key, key !== lockedRear); });
+          g.addEventListener('blur', function () { renderRear(lockedRear, false); });
+          g.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              lockRear(key);
+            }
+          });
+        });
+        rearNubs.forEach(function (n) {
+          var key = n.dataset.rearPart;
+          n.addEventListener('click', function () { lockRear(key); });
+          n.addEventListener('mouseenter', function () { renderRear(key, key !== lockedRear); });
+          n.addEventListener('mouseleave', function () { renderRear(lockedRear, false); });
+        });
+
+        panelBtns.forEach(function (btn, idx) {
+          btn.addEventListener('click', function () { switchView(btn.dataset.fpView); });
+          btn.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+              e.preventDefault();
+              var next = panelBtns[(idx + (e.key === 'ArrowRight' ? 1 : panelBtns.length - 1)) % panelBtns.length];
+              next.focus();
+              switchView(next.dataset.fpView);
+            }
           });
         });
       }
