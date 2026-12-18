@@ -46,7 +46,7 @@ Learn Nokia SR OS service provider networking by building real customer services
 
 All 7 labs launch with zero custom Docker builds. Always run **one lab at a time**.
 
-1. **Deploy a lab** (wait ~60–90 seconds after start for SR OS routers to finish booting):
+1. **Deploy a lab** (wait ~15–30 seconds after start for SR OS routers to finish booting):
    - **VS Code Containerlab extension**: Open any lab's `.clab.yml` in TopoViewer and click **▶ Deploy**.
    - **Command line**:
 

@@ -86,7 +86,7 @@ Run **one lab at a time** and clean up before switching to keep host RAM free (~
 
 ```bash
 cd labs/<lab-folder>
-containerlab deploy -t <lab>.clab.yml --reconfigure     # Deploy topology (~60–90s SR OS boot)
+containerlab deploy -t <lab>.clab.yml --reconfigure     # Deploy topology (~15–30s SR OS boot)
 ./scripts/verify.sh --baseline                          # Confirm Customer A works & Customer B is clean
 ./scripts/verify.sh                                     # Verify Customer B config, pings, and isolation
 ./scripts/verify.sh --failover                          # Labs 3–7: live PE, link, or firewall failover test

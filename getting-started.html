@@ -4366,7 +4366,7 @@
             </div>
           </div>
           <p class="step-intro">
-            Deploy any of the 7 labs with one click on TopoViewer's <strong>&#9654; Play (Deploy)</strong> button—or run <code>containerlab deploy</code> in the terminal—with zero custom Docker builds. Allow 60–90 seconds after container start for Nokia SR OS to finish booting.
+            Deploy any of the 7 labs with one click on TopoViewer's <strong>&#9654; Play (Deploy)</strong> button—or run <code>containerlab deploy</code> in the terminal—with zero custom Docker builds. Allow 15–30 seconds after container start for Nokia SR OS to finish booting.
           </p>
           <hr class="rule-full">
 
@@ -4385,7 +4385,7 @@
                 <li class="task-item" data-substep="4-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-2" data-parent-step="4">
-                    <h2 class="substep-title">2. Wait 60–90 seconds for SR OS to finish booting</h2>
+                    <h2 class="substep-title">2. Wait 15–30 seconds for SR OS to finish booting</h2>
                   </label>
                   <p class="substep-prose">
                     Watch the node status indicators while the 5–6 <code>srsim</code> routers initialize TiMOS and provision their cards and MDAs.
@@ -4394,7 +4394,7 @@
               </ul>
 
               <div class="callout-warn">
-                <span class="callout-warn-label">SR OS boot-time guide:</span> Docker starts all 12–15 containers in about <strong>5 seconds</strong>, and SR Linux + FRR respond in about <strong>15 seconds</strong>—but Nokia SR OS (<code>srsim</code>) needs <strong>~60–90 seconds</strong> afterward to boot TiMOS, bring cards/MDAs online, and open SSH. Seeing <code>Connection refused</code> right after deploy is completely normal; just wait a minute and try again.
+                <span class="callout-warn-label">SR OS boot-time guide:</span> Docker starts all 12–15 containers in about <strong>5 seconds</strong>, and SR Linux + FRR respond in about <strong>10–15 seconds</strong>—while Nokia SR OS (<code>srsim</code>) needs <strong>~15–30 seconds</strong> to boot TiMOS, bring cards/MDAs online, and open SSH. Seeing <code>Connection refused</code> right after deploy is completely normal; just wait a few seconds and try again.
               </div>
             </div>
 
@@ -4402,8 +4402,8 @@
               <div>
                 <div class="topology-frame" data-diagram-frame="4">
                   <svg class="ui-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="svg4-title svg4-desc">
-                    <title id="svg4-title">TopoViewer Play (Deploy) toolbar button and SR OS 60 to 90 second boot timeline</title>
-                    <desc id="svg4-desc">TopoViewer top toolbar highlighting the Play (Deploy) button for any of the 7 labs next to a three-stage boot timeline showing Docker ready at 5 seconds, SR Linux and FRR ready at 15 seconds, and Nokia SR OS srsim ready at 60 to 90 seconds.</desc>
+                    <title id="svg4-title">TopoViewer Play (Deploy) toolbar button and SR OS 15 to 30 second boot timeline</title>
+                    <desc id="svg4-desc">TopoViewer top toolbar highlighting the Play (Deploy) button for any of the 7 labs next to a three-stage boot timeline showing Docker ready at 5 seconds, SR Linux and FRR ready at 10 to 15 seconds, and Nokia SR OS srsim ready at 15 to 30 seconds.</desc>
                     <rect x="0" y="0" width="640" height="440" class="u-canvas"/>
 
                     <!-- Window Frame -->
@@ -4475,25 +4475,25 @@
                     <text x="590" y="112" class="t-mono u-emerald-text" font-size="10.5" font-weight="600" text-anchor="end">~5 s</text>
                     <text x="334" y="132" class="t-sans u-muted" font-size="10.5">All 12–15 containers created &amp; links wired</text>
 
-                    <!-- Stage 2: SR Linux & FRR Ready (~15s) -->
+                    <!-- Stage 2: SR Linux & FRR Ready (~10-15s) -->
                     <circle cx="298" cy="192" r="9" class="u-emerald-box"/>
                     <path d="M294 192 L297 195 L302.5 189" stroke="var(--topo-ref-stroke)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
                     <rect x="320" y="170" width="284" height="58" rx="6" class="u-fixed-solid"/>
                     <text x="334" y="190" class="t-sans u-text" font-size="12" font-weight="600">SR Linux &amp; FRR ready</text>
-                    <text x="590" y="190" class="t-mono u-emerald-text" font-size="10.5" font-weight="600" text-anchor="end">~15 s</text>
+                    <text x="590" y="190" class="t-mono u-emerald-text" font-size="10.5" font-weight="600" text-anchor="end">~10–15 s</text>
                     <text x="334" y="210" class="t-sans u-muted" font-size="10.5">agg1, ce-*, cust*-colo, isp1 &amp; fw1 ready</text>
 
-                    <!-- Stage 3: SR OS srsim Ready (~60-90s) -->
+                    <!-- Stage 3: SR OS srsim Ready (~15-30s) -->
                     <circle cx="298" cy="282" r="9" class="u-amber-box"/>
                     <circle cx="298" cy="282" r="3.5" class="u-amber-dot"/>
                     <rect x="320" y="248" width="284" height="112" rx="6" class="u-amber-box"/>
                     <text x="334" y="269" class="t-sans u-text" font-size="12" font-weight="700">Nokia SR OS (srsim) ready</text>
-                    <text x="590" y="269" class="t-mono u-amber-text" font-size="10.5" font-weight="700" text-anchor="end">~60–90 s</text>
+                    <text x="590" y="269" class="t-mono u-amber-text" font-size="10.5" font-weight="700" text-anchor="end">~15–30 s</text>
                     <text x="334" y="289" class="t-sans u-muted" font-size="10.5">TiMOS boots, provisions cards/MDAs &amp; SSH</text>
                     <!-- Progress bar graphic -->
                     <rect x="334" y="302" width="256" height="6" rx="3" fill="var(--topo-border)"/>
                     <rect x="334" y="302" width="208" height="6" rx="3" fill="var(--topo-configure-stroke)"/>
-                    <text x="334" y="326" class="t-mono u-amber-text" font-size="9">SSH "Connection refused" before ~60s is normal</text>
+                    <text x="334" y="326" class="t-mono u-amber-text" font-size="9">SSH "Connection refused" for ~15–30s is normal</text>
                     <text x="334" y="344" class="t-sans u-muted" font-size="9.5">Confirm via healthy nodes or verify.sh --baseline</text>
 
                     <!-- Legend Strip -->
@@ -4503,7 +4503,7 @@
 
                     <circle cx="328" cy="404" r="8.5" class="u-pin-blue"/>
                     <text x="328" y="404.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
-                    <text x="343" y="408" class="t-sans u-text" font-size="11">Wait ~60–90s for SR OS nodes to finish booting</text>
+                    <text x="343" y="408" class="t-sans u-text" font-size="11">Wait ~15–30s for SR OS nodes to finish booting</text>
                   </svg>
                 </div>
                 <div class="topology-caption-bar">
@@ -4550,7 +4550,7 @@
                 <div class="terminal-body">
                   <pre class="term-pre"><code class="term-code" data-lang="sh">cd labs/lab01-vpws-basic
 containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
-# Wait ~60-90s for SR OS routers to finish booting, then:
+# Wait ~15-30s for SR OS routers to finish booting, then:
 ./scripts/verify.sh --baseline</code></pre>
                 </div>
               </div>
@@ -5142,7 +5142,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
               </div>
 
               <div class="callout-expected">
-                <span class="callout-expected-label">Safe to experiment:</span> You cannot permanently break a lab. Clicking <strong><code>Redeploy (cleanup)</code></strong> destroys the running containers, removes runtime state, and rebuilds every router back to its exact baseline startup config in ~60–90 seconds.
+                <span class="callout-expected-label">Safe to experiment:</span> You cannot permanently break a lab. Clicking <strong><code>Redeploy (cleanup)</code></strong> destroys the running containers, removes runtime state, and rebuilds every router back to its exact baseline startup config in ~15–30 seconds.
               </div>
 
               <div class="terminal">
@@ -5515,7 +5515,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
             </div>
           </div>
           <p class="step-intro">
-            You now have the complete VS Code + Containerlab loop: connect over SSH, open TopoViewer, deploy and wait ~60–90 seconds for SR OS, connect via SSH or shell, capture packets, verify, and clean up. Launch Lab 1 below to start building.
+            You now have the complete VS Code + Containerlab loop: connect over SSH, open TopoViewer, deploy and wait ~15–30 seconds for SR OS, connect via SSH or shell, capture packets, verify, and clean up. Launch Lab 1 below to start building.
           </p>
           <hr class="rule-full">
 
@@ -5543,7 +5543,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
               </ul>
 
               <div class="callout-expected">
-                <span class="callout-expected-label">5-step lab loop:</span> Repeat <strong>&#9654; Play (Deploy) &rarr; Wait 60–90s &rarr; Build &amp; capture &rarr; Verify &rarr; &#9632; Stop (Cleanup)</strong> for every lab. Run one lab at a time (~10 GiB RAM for Labs 1–2; ~12–15 GiB for Labs 3–7; 16 GiB minimum / 24–32 GiB comfortable).
+                <span class="callout-expected-label">5-step lab loop:</span> Repeat <strong>&#9654; Play (Deploy) &rarr; Wait 15–30s &rarr; Build &amp; capture &rarr; Verify &rarr; &#9632; Stop (Cleanup)</strong> for every lab. Run one lab at a time (~10 GiB RAM for Labs 1–2; ~12–15 GiB for Labs 3–7; 16 GiB minimum / 24–32 GiB comfortable).
               </div>
             </div>
 
@@ -5552,7 +5552,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                 <div class="topology-frame" data-diagram-frame="9">
                   <svg class="ui-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="svg9-title svg9-desc">
                     <title id="svg9-title">Complete five-stage Nokia SR OS lab workflow</title>
-                    <desc id="svg9-desc">Five-step visual workflow summarizing Play (Deploy), Wait 60 to 90 seconds, Configure and Capture, Verify with verify.sh, and Stop (Cleanup) across the 7-lab progression.</desc>
+                    <desc id="svg9-desc">Five-step visual workflow summarizing Play (Deploy), Wait 15 to 30 seconds, Configure and Capture, Verify with verify.sh, and Stop (Cleanup) across the 7-lab progression.</desc>
                     <rect x="0" y="0" width="640" height="440" class="u-canvas"/>
 
                     <rect x="18" y="16" width="604" height="360" rx="8" class="u-window"/>
@@ -5577,7 +5577,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                     <rect x="236" y="68" width="168" height="82" rx="7" class="u-amber-box"/>
                     <circle cx="256" cy="88" r="10" class="u-pin-amber"/>
                     <text x="256" y="88.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
-                    <text x="274" y="92" class="t-sans u-amber-text" font-size="12" font-weight="700">Wait 60–90s</text>
+                    <text x="274" y="92" class="t-sans u-amber-text" font-size="12" font-weight="700">Wait 15–30s</text>
                     <text x="246" y="116" class="t-sans u-text" font-size="10.5">Let SR OS boot TiMOS</text>
                     <text x="246" y="134" class="t-mono u-muted" font-size="9.5">verify.sh --baseline</text>
 
@@ -5971,7 +5971,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                   </tr>
                   <tr>
                     <td><code>&#9654; Play (Deploy)</code><br><code>containerlab deploy -t &lt;lab&gt;.clab.yml --reconfigure</code></td>
-                    <td>Start any of the 7 labs (zero builds; wait ~60–90s for SR OS)</td>
+                    <td>Start any of the 7 labs (zero builds; wait ~15–30s for SR OS)</td>
                   </tr>
                   <tr>
                     <td><code>./scripts/verify.sh --baseline</code></td>
