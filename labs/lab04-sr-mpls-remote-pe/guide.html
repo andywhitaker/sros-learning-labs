@@ -5231,7 +5231,7 @@ exit all</code></pre>
                 <h3 class="substep-title">3. Configure Epipe 201 with ecmp 2 on ixr-b1</h3>
               </label>
               <p class="substep-prose">
-                Create the remote endpoint of <code>CUST-B-SITE1</code> on <code>ixr-b1</code>. Notice the reciprocal attachment circuits (<code>local eth-tag 201</code> &harr; <code>remote eth-tag 11</code>) and <code>ecmp 2</code>, which installs both <code>sr1a</code> (<code>16101</code>) and <code>sr1b</code> (<code>16102</code>) as simultaneous next-hops.
+                Create the remote endpoint of <code>CUST-B-SITE1</code> on <code>ixr-b1</code>. Notice the reciprocal attachment circuits (<code>local-attachment-circuit "site-b1" eth-tag 201</code> &harr; <code>remote-attachment-circuit "colo-b1" eth-tag 11</code>) and <code>ecmp 2</code>, which installs both <code>sr1a</code> (<code>16101</code>) and <code>sr1b</code> (<code>16102</code>) as simultaneous next-hops.
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>ixr-b1</code> imports <code>target:65000:201</code> from both <code>sr1a</code> and <code>sr1b</code> and installs 2-way SR-ISIS ECMP aliasing.

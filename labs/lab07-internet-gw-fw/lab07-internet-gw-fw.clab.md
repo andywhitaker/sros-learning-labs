@@ -57,9 +57,9 @@ Because `VPRN-999` already routes the aggregate `/24` pool `198.51.100.0/24` to 
 | Component | Service / Interface | `sr1a` (Primary) | `sr1b` (Redundant) | Peer (`fw1` / `isp1`) | Status |
 |---|---|---|---|---|---|
 | **Cust-A Inside FW** | `VPRN-100` · `to-fw-custA` (`c5/1:1000`) | `10.10.250.1/30` | `10.10.250.5/30` | `fw1` `eth1.1000` (`.2`) / `eth2.1000` (`.6`) | Pre-configured (Ref) |
-| **Cust-A SNAT & Default** | `0.0.0.0/0` + `cpe-check` (`1s`/`drop 2`) | via `10.10.250.2` | via `10.10.250.6` | SNAT `10.10.0.0/16 -> 198.51.100.10` | Pre-configured (Ref) |
+| **Cust-A SNAT & Default** | `0.0.0.0/0` + `cpe-check` (`1s`/`drop-count 2`) | via `10.10.250.2` | via `10.10.250.6` | SNAT `10.10.0.0/16 -> 198.51.100.10` | Pre-configured (Ref) |
 | **Cust-B Inside FW** | `VPRN-200` · `to-fw-custB` (`c5/1:2000`) | `10.20.250.1/30` | `10.20.250.5/30` | `fw1` `eth1.2000` (`.2`) / `eth2.2000` (`.6`) | **You build** |
-| **Cust-B SNAT & Default** | `0.0.0.0/0` + `cpe-check` (`1s`/`drop 2`) | via `10.20.250.2` | via `10.20.250.6` | SNAT `10.20.0.0/16 -> 198.51.100.20` | **You build** |
+| **Cust-B SNAT & Default** | `0.0.0.0/0` + `cpe-check` (`1s`/`drop-count 2`) | via `10.20.250.2` | via `10.20.250.6` | SNAT `10.20.0.0/16 -> 198.51.100.20` | **You build** |
 | **FW Outside Link** | `VPRN-999` · `to-fw-outside` (`c6/1`) | `198.51.100.1/30` | `198.51.100.5/30` | `fw1` `eth3` (`.2`) / `eth4` (`.6`); return `198.51.100.0/24` | Pre-configured (Ref) |
 | **Upstream ISP eBGP** | `VPRN-999` · `to-isp1` (`c7/1`, `AS 65501`) | `192.0.2.1/30` | `192.0.2.5/30` | `isp1` `eth1` (`.2`) / `eth2` (`.6`); `1.1.1.1`, `8.8.8.8`, `198.18.10.0/24` | Pre-configured (Ref) |
 
@@ -356,7 +356,7 @@ From a host terminal in `labs/lab07-internet-gw-fw`, run the full completion gra
 
 ## 8. Test cpe-check health monitoring & active PE failover (sr1a -> sr1b)
 
-Simulate a headend firewall link failure on [sr1a](node:sr1a) to watch SR OS `cpe-check` (`1s` / `drop 2`), MP-BGP withdrawal, and [fw1](node:fw1)'s next-hop monitor seamlessly shift all Internet traffic onto [sr1b](node:sr1b).
+Simulate a headend firewall link failure on [sr1a](node:sr1a) to watch SR OS `cpe-check` (`1s` / `drop-count 2`), MP-BGP withdrawal, and [fw1](node:fw1)'s next-hop monitor seamlessly shift all Internet traffic onto [sr1b](node:sr1b).
 
 ---
 

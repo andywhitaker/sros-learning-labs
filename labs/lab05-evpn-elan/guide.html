@@ -4316,7 +4316,7 @@ show router isis prefix-sids
 show router tunnel-table protocol isis
 show router bgp summary family evpn
 show service system bgp-evpn ethernet-segment
-show service oper-group CORE-EVPN</code></pre>
+show service oper-group "CORE-EVPN"</code></pre>
                 </div>
               </div>
             </div>
@@ -4345,7 +4345,7 @@ show service oper-group CORE-EVPN</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">admin show configuration service
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">admin show configuration /configure service
 show service id 10100 fdb detail
 show router bgp routes evpn incl-mcast
 show router bgp routes evpn mac</code></pre>
@@ -4583,7 +4583,7 @@ show service service-using vpls</code></pre>
                 <strong>What changes from Lab 4's <code>epipe</code>?</strong> Switching from <code>epipe</code> to <code>vpls</code> drops fixed point-to-point attachment circuits and turns the service into a multipoint bridge driven by two BGP EVPN route types:
               </p>
               <ul class="prose-list">
-                <li><strong><code>route-distinguisher "65000:2041"</code> &amp; <code>route-target "target:65000:200"</code>:</strong> Uniquely tags <code>ixr-b1</code>'s routes in BGP while matching every Customer B PE (and isolating Customer A's <code>65000:100</code>).</li>
+                <li><strong><code>route-distinguisher "65000:2041"</code> &amp; <code>route-target export "target:65000:200"</code> / <code>import "target:65000:200"</code>:</strong> Uniquely tags <code>ixr-b1</code>'s routes in BGP while matching every Customer B PE (and isolating Customer A's <code>65000:100</code>).</li>
                 <li><strong><code>bgp-evpn evi 200</code> + <code>sr-isis true</code>:</strong> Advertises <strong>Type-3 IMET</strong> routes (to build the ARP/BUM flood list) and <strong>Type-2 MAC/IP</strong> routes (for direct unicast forwarding) over SR-ISIS tunnels with <code>ecmp 2</code>.</li>
                 <li><strong><code>sap 1/1/c2/1</code> + <code>stp admin-state disable</code>:</strong> Attaches untagged access port <code>ce-b1:eth1</code>; EVPN handles loop prevention natively so STP stays off.</li>
               </ul>
@@ -5349,7 +5349,8 @@ ping -c 2 -W 1 10.10.0.10</code></pre>
                   <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
 port 1/1/c3/1 admin-state disable
 port 1/1/c4/1 admin-state disable
-commit</code></pre>
+commit
+exit all</code></pre>
                 </div>
               </div>
               <div class="terminal">

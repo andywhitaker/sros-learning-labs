@@ -92,7 +92,7 @@ show router isis prefix-sids
 show router tunnel-table protocol isis
 show router bgp summary family evpn
 show service system bgp-evpn ethernet-segment
-show service oper-group CORE-EVPN
+show service oper-group "CORE-EVPN"
 ```
 
 > **Expected:** 3 IS-IS L2 adjacencies `Up`, all 6 Prefix-SIDs present, 5 SR-ISIS remote tunnels, 5 iBGP EVPN sessions Established, `CORE-EVPN` `up`, and both `ESI-CUSTA-COLO` & `ESI-CUSTB-COLO` `Enabled / Up`.
@@ -104,7 +104,7 @@ show service oper-group CORE-EVPN
 SSH into [ixr-a1](node:ixr-a1) (`admin` / `admin`) to view the exact `vpls` syntax you will replicate for Customer B, along with live EVPN Type-3 IMET and Type-2 MAC routes:
 
 ```text
-admin show configuration service
+admin show configuration /configure service
 show service id 10100 fdb detail
 show router bgp routes evpn incl-mcast
 show router bgp routes evpn mac
@@ -412,6 +412,7 @@ configure global
 port 1/1/c3/1 admin-state disable
 port 1/1/c4/1 admin-state disable
 commit
+exit all
 ```
 
 Wait 5 seconds, then confirm [custB-colo](node:custB-colo) `bond0` shifted to 1 active link (`eth2` -> [sr1b](node:sr1b)) and remote CEs reach both colo hubs with 0% loss:

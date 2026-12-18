@@ -4573,7 +4573,7 @@ exit all</code></pre>
                 <strong>How the pieces connect:</strong> Enabling <code>routed-vpls</code> turns Customer B's Layer 2 <code>VPLS-200</code> bridge into a routed domain, and <code>VPRN-200</code> binds the Layer 3 routing table to it:
               </p>
               <ul class="prose-list">
-                <li><strong><code>route-distinguisher "65000:20011"</code> &amp; <code>vrf-target "target:65000:200"</code>:</strong> Tags <code>sr1a</code>'s prefixes uniquely in MP-BGP <code>vpn-ipv4</code> while importing/exporting only Customer B routes (keeping Customer A's <code>target:65000:100</code> isolated).</li>
+                <li><strong><code>route-distinguisher "65000:20011"</code> &amp; <code>vrf-target community "target:65000:200"</code>:</strong> Tags <code>sr1a</code>'s prefixes uniquely in MP-BGP <code>vpn-ipv4</code> while importing/exporting only Customer B routes (keeping Customer A's <code>target:65000:100</code> isolated).</li>
                 <li><strong><code>interface "irb-custB"</code> (<code>10.20.0.1/24</code>, <code>mac 00:00:5e:00:02:01</code>):</strong> Creates the distributed Anycast IRB gateway bound to <code>vpls "VPLS-200"</code> with <code>evpn-local-es</code> so dual-homed <code>custB-colo</code> ARP entries sync to <code>sr1b</code> as <code>EvL[I]</code>.</li>
                 <li><strong><code>lo-vprn200</code> (<code>10.20.254.1/32</code>) &amp; <code>static-routes</code>:</strong> Advertises <code>sr1a</code>'s VPRN loopback over MP-BGP <code>vpn-ipv4</code> (resolved via <code>sr-isis</code>) and reaches Customer B's three site loopbacks.</li>
               </ul>

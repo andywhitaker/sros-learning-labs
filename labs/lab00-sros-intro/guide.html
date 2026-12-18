@@ -6579,7 +6579,7 @@ tree flat detail | match 'isis'</pre>
                 <p class="l0-tree-desc">Structured live operational state following the exact same YANG schema used by gNMI &amp; NETCONF. Required for BOF inspection (<code>state bof</code>).</p>
                 <pre class="l0-tree-cmds">state bof &rarr; info
 state system &rarr; info
-state router "Base" interface
+state router "Base" interface "system"
 pwc json-instance-path</pre>
               </div>
               <div class="l0-tree-card l0-tree-card--show">
@@ -8553,7 +8553,7 @@ Dest Prefix[Flags]                            Type    Proto     Age        Pref
                   <span class="info-drawer-badge">Operator gotcha</span>
                 </summary>
                 <div class="info-drawer-body">
-                  <p>Enabling a protocol <code>debug</code> trace (e.g., <code>debug router "Base" isis packet</code>) produces zero visible output until a log destination subscribes to debug events. Create a memory or session log under <code>/configure log log-id &lt;id&gt;</code> with <code>source { debug true }</code> and <code>destination { memory { ... } }</code> (or <code>console</code>) before capturing live debug packets.</p>
+                  <p>Enabling a protocol <code>debug</code> trace (e.g., <code>debug private</code> &rarr; <code>router "Base" ip packet all-packets</code>, or <code>router "Base" ospf 0 packet</code>) produces zero visible output until a log destination subscribes to debug events. Create a memory or session log under <code>/configure log log-id &lt;id&gt;</code> with <code>source { debug true }</code> and <code>destination { memory { ... } }</code> (or <code>console</code>) before capturing live debug packets.</p>
                 </div>
               </details>
               <div class="callout-expected">
@@ -11094,7 +11094,7 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
           badge: 'Checkpoints & Flash',
           badgeClass: 'l0-detail-badge l0-detail-badge--emerald',
           copy: 'View past commits with show system management-interface commit-history. From /configure, rollback 1 loads cf3:\\config.cfg.1 into candidate (review with compare, activate with commit). Finish with admin save to persist to cf3:\\config.cfg across reboots.',
-          cli: 'show system management-interface commit-history\ncompare from rollback-id 1 to running\nrollback 1  &&  compare  &&  commit\nadmin save',
+          cli: 'show system management-interface commit-history\ncompare from rollback-id 1 to running\nrollback 1\ncompare\ncommit\nadmin save',
           nodes: { cand: 'is-active', hist: 'is-active', flash: 'is-ok' },
           arrows: { rollback: 'is-active', save: 'is-ok' }
         }

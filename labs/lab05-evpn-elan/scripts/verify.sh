@@ -372,7 +372,7 @@ for n in "${HEADEND_NODES[@]}"; do
     fail "${n}: ESI-CUSTA-COLO or ESI-CUSTB-COLO NOT Up/allActive"
   fi
 
-  og_out="$(sros_cmd "${n}" "show service oper-group CORE-EVPN" || true)"
+  og_out="$(sros_cmd "${n}" "show service oper-group \"CORE-EVPN\"" || true)"
   if echo "${og_out}" | grep -E -q "Oper Status[[:space:]]*:[[:space:]]*up"; then
     pass "${n}: oper-group CORE-EVPN Oper Status up"
   else

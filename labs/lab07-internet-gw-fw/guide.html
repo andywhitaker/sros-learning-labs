@@ -4237,7 +4237,7 @@ containerlab inspect -t lab07-internet-gw-fw.clab.yml</code></pre>
                 </tr>
                 <tr>
                   <td><strong>Cust-A Default &amp; SNAT</strong></td>
-                  <td><code>0.0.0.0/0</code> + <code>cpe-check</code> (<code>1s</code>/<code>drop 2</code>)</td>
+                  <td><code>0.0.0.0/0</code> + <code>cpe-check</code> (<code>1s</code>/<code>drop-count 2</code>)</td>
                   <td>via <code>10.10.250.2</code></td>
                   <td>via <code>10.10.250.6</code></td>
                   <td>SNAT <code>10.10.0.0/16</code> &rarr; <code>198.51.100.10</code></td>
@@ -4253,7 +4253,7 @@ containerlab inspect -t lab07-internet-gw-fw.clab.yml</code></pre>
                 </tr>
                 <tr>
                   <td><strong>Cust-B Default &amp; SNAT</strong></td>
-                  <td><code>0.0.0.0/0</code> + <code>cpe-check</code> (<code>1s</code>/<code>drop 2</code>)</td>
+                  <td><code>0.0.0.0/0</code> + <code>cpe-check</code> (<code>1s</code>/<code>drop-count 2</code>)</td>
                   <td>via <code>10.20.250.2</code></td>
                   <td>via <code>10.20.250.6</code></td>
                   <td>SNAT <code>10.20.0.0/16</code> &rarr; <code>198.51.100.20</code></td>
@@ -4773,7 +4773,7 @@ show router 200 route-table 0.0.0.0/0</code></pre>
               <ul class="prose-list">
                 <li><strong><code>interface "to-fw-custB"</code> &amp; <code>10.20.250.1/30</code></strong>: Creates Customer B's private point-to-point handoff toward <code>fw1:eth1.2000</code> (<code>10.20.250.2/30</code>).</li>
                 <li><strong><code>sap 1/1/c5/1:2000</code></strong>: Tags Customer B frames with VLAN <code>2000</code> on the shared inside firewall trunk so <code>fw1</code> keeps Customer B isolated from Customer A (VLAN <code>1000</code>).</li>
-                <li><strong><code>static-routes route 0.0.0.0/0</code> &rarr; <code>10.20.250.2</code></strong>: Sends all non-local Internet traffic from <code>VPRN-200</code> into <code>fw1</code>, and automatically advertises <code>0.0.0.0/0</code> via MP-BGP <code>vpn-ipv4</code> (using <code>vrf-target target:65000:200</code>) to remote PEs <code>ixr-b1</code> and <code>ixr-b2</code>.</li>
+                <li><strong><code>static-routes route 0.0.0.0/0</code> &rarr; <code>10.20.250.2</code></strong>: Sends all non-local Internet traffic from <code>VPRN-200</code> into <code>fw1</code>, and automatically advertises <code>0.0.0.0/0</code> via MP-BGP <code>vpn-ipv4</code> (using <code>vrf-target community "target:65000:200"</code>) to remote PEs <code>ixr-b1</code> and <code>ixr-b2</code>.</li>
                 <li><strong><code>cpe-check 10.20.250.2</code> (<code>interval 1</code>, <code>drop-count 2</code>)</strong>: Continuously pings <code>fw1</code> every second and withdraws <code>0.0.0.0/0</code> from both the local FIB and MP-BGP if 2 probes fail.</li>
               </ul>
               <div class="callout-note">
@@ -5360,7 +5360,7 @@ show router route-table 8.8.8.8/32</code></pre>
             </div>
           </div>
           <p class="step-intro">
-            Simulate a firewall link failure on primary headend <code>sr1a</code> to watch SR OS <code>cpe-check</code> (<code>1s</code> / <code>drop 2</code>), MP-BGP withdrawal, and <code>fw1</code>'s path monitor shift all Internet traffic cleanly to <code>sr1b</code>.
+            Simulate a firewall link failure on primary headend <code>sr1a</code> to watch SR OS <code>cpe-check</code> (<code>1s</code> / <code>drop-count 2</code>), MP-BGP withdrawal, and <code>fw1</code>'s path monitor shift all Internet traffic cleanly to <code>sr1b</code>.
           </p>
           <hr class="rule-full">
 
