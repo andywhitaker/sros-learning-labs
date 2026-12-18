@@ -26,6 +26,8 @@ topology:
           mda:
             - slot: 1
               type: me12-100gb-qsfp28
+            - slot: 2
+              type: me16-25gb-sfp28+2-100gb-qsfp28
 
     # =========================================================================
     # Reference Router (Nokia 7750 SR-1) — Pre-configured working peer
@@ -41,9 +43,11 @@ topology:
           mda:
             - slot: 1
               type: me12-100gb-qsfp28
+            - slot: 2
+              type: me16-25gb-sfp28+2-100gb-qsfp28
 
   links:
-    # Link 1: router "Base" network transit (LLDP + Static -> IS-IS L2)
+    # Link 1: router "Base" network transit on mda 1 (100G QSFP28, LLDP + Static -> IS-IS L2)
     - endpoints: ["sr1:1/1/c1/1", "sr2:1/1/c1/1"]
-    # Link 2: service VPRN-100 untagged access link (SAP 1/1/c2/1, Static -> eBGP)
-    - endpoints: ["sr1:1/1/c2/1", "sr2:1/1/c2/1"]
+    # Link 2: service VPRN-100 untagged access link on mda 2 (25G SFP28, SAP 1/2/c1/1, Static -> eBGP)
+    - endpoints: ["sr1:1/2/c1/1", "sr2:1/2/c1/1"]

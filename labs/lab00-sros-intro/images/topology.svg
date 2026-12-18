@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
   <title id="title">Lab 0 — Introduction to Nokia SR OS (MD-CLI)</title>
-  <desc id="desc">Two-node Nokia 7750 SR-1 topology connecting hands-on sr1 (Amber) and pre-configured reference sr2 (Emerald) across two parallel links: Link 1 (1/1/c1/1) for router Base with LLDP and Static to IS-IS L2 routing, and Link 2 (1/1/c2/1) for isolated service VPRN-100 with an untagged null SAP and Static to eBGP routing.</desc>
+  <desc id="desc">Two-node Nokia 7750 SR-1 dual-MDA topology connecting hands-on sr1 (Amber) and pre-configured reference sr2 (Emerald) across two parallel links: Link 1 (1/1/c1/1, 100G QSFP28 on mda 1) for router Base with LLDP and Static to IS-IS L2 routing, and Link 2 (1/2/c1/1, 25G SFP28 on mda 2) for isolated service VPRN-100 with an untagged null SAP and Static to eBGP routing.</desc>
 
   <defs>
     <style>
@@ -70,21 +70,21 @@
     <rect x="372" y="128" width="216" height="46" rx="10" fill="#0c192c" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.2"/>
     <text x="480" y="147" class="sans" font-size="11.5" font-weight="700" fill="#7dd3fc" text-anchor="middle">Link 1 · router "Base"</text>
     <text x="480" y="164" class="mono" font-size="10" fill="#cbd5e1" text-anchor="middle">10.0.12.0/30 · LLDP · Static → IS-IS</text>
-    <text x="480" y="191" class="mono" font-size="9.5" fill="#64748b" text-anchor="middle">mode network · encap-type null</text>
+    <text x="480" y="191" class="mono" font-size="9.5" fill="#64748b" text-anchor="middle">100G QSFP28 · mda 1 · mode network · null</text>
   </g>
 
   <!-- Link 2 Pill & Port Endpoints -->
   <g id="link2-labels">
-    <text x="314" y="254" class="mono" font-size="10.5" font-weight="600" fill="#c4b5fd">1/1/c2/1</text>
+    <text x="314" y="254" class="mono" font-size="10.5" font-weight="600" fill="#c4b5fd">1/2/c1/1</text>
     <text x="314" y="280" class="mono" font-size="10" fill="#94a3b8">.1</text>
 
-    <text x="646" y="254" class="mono" font-size="10.5" font-weight="600" fill="#c4b5fd" text-anchor="end">1/1/c2/1</text>
+    <text x="646" y="254" class="mono" font-size="10.5" font-weight="600" fill="#c4b5fd" text-anchor="end">1/2/c1/1</text>
     <text x="646" y="280" class="mono" font-size="10" fill="#94a3b8" text-anchor="end">.2</text>
 
     <rect x="358" y="228" width="244" height="46" rx="10" fill="#18132d" stroke="#a78bfa" stroke-opacity="0.55" stroke-width="1.2"/>
     <text x="480" y="247" class="sans" font-size="11.5" font-weight="700" fill="#c4b5fd" text-anchor="middle">Link 2 · service vprn "CUST-100"</text>
     <text x="480" y="264" class="mono" font-size="10" fill="#cbd5e1" text-anchor="middle">192.168.100.0/30 · Static → eBGP</text>
-    <text x="480" y="291" class="mono" font-size="9.5" fill="#64748b" text-anchor="middle">mode access · encap-type null · untagged SAP</text>
+    <text x="480" y="291" class="mono" font-size="9.5" fill="#64748b" text-anchor="middle">25G SFP28 · mda 2 · mode access · null SAP</text>
   </g>
 
   <!-- Node 1: sr1 (Configure / Amber) -->
@@ -113,7 +113,7 @@
     <rect x="48" y="226" width="242" height="58" rx="8" fill="#0f172a" fill-opacity="0.82" stroke="#a78bfa" stroke-opacity="0.45" stroke-width="1"/>
     <text x="60" y="243" class="sans" font-size="11" font-weight="700" fill="#c4b5fd">vprn "CUST-100" (ID 100)</text>
     <text x="60" y="260" class="mono" font-size="10.5" fill="#e2e8f0">lo-vprn100: 172.16.100.1/32</text>
-    <text x="60" y="275" class="mono" font-size="10" fill="#94a3b8">sap 1/1/c2/1 · eBGP AS 65101</text>
+    <text x="60" y="275" class="mono" font-size="10" fill="#94a3b8">sap 1/2/c1/1 · eBGP AS 65101</text>
 
     <!-- Mgmt footer -->
     <text x="169" y="304" class="mono" font-size="10" fill="#94a3b8" text-anchor="middle">mgmt: 172.20.40.11 (OOB)</text>
@@ -164,11 +164,11 @@
     <!-- World 2 -->
     <circle cx="348" cy="384" r="4" fill="#38bdf8"/>
     <text x="360" y="388" class="mono" font-size="10.5" font-weight="600" fill="#7dd3fc">router "Base"</text>
-    <text x="360" y="403" class="sans" font-size="10" fill="#94a3b8">Network port 1/1/c1/1 · Static → IS-IS L2</text>
+    <text x="360" y="403" class="sans" font-size="10" fill="#94a3b8">100G · mda 1 · 1/1/c1/1 · Static → IS-IS L2</text>
 
     <!-- World 3 -->
     <circle cx="648" cy="384" r="4" fill="#a78bfa"/>
     <text x="660" y="388" class="mono" font-size="10.5" font-weight="600" fill="#c4b5fd">vprn "CUST-100" (ID 100)</text>
-    <text x="660" y="403" class="sans" font-size="10" fill="#94a3b8">Access SAP 1/1/c2/1 · Static → eBGP + policy</text>
+    <text x="660" y="403" class="sans" font-size="10" fill="#94a3b8">25G · mda 2 · SAP 1/2/c1/1 · Static → eBGP</text>
   </g>
 </svg>

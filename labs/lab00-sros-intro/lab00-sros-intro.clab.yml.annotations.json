@@ -20,7 +20,7 @@
     },
     {
       "id": "subtitle-arch",
-      "text": "2-Node 7750 SR-1 Onboarding  |  Link 1: router \"Base\" (LLDP · Static → IS-IS L2)  |  Link 2: VPRN-100 (Untagged SAP · Static → eBGP)",
+      "text": "2-Node 7750 SR-1 Dual-MDA  |  Link 1: Base (100G QSFP28 · mda 1 · Static → IS-IS L2)  |  Link 2: VPRN-100 (25G SFP28 · mda 2 · Static → eBGP)",
       "position": {
         "x": 60,
         "y": -44
@@ -92,7 +92,7 @@
     },
     {
       "id": "note-sr1",
-      "text": "**[YOUR TASK · CONFIGURE] sr1 (7750 SR-1)**\nMgmt: 172.20.40.11  |  Base system: 10.255.0.1/32\nLink 1 (1/1/c1/1): mode network · 10.0.12.1/30\nLink 2 (1/1/c2/1): mode access (null) · sap → 192.168.100.1/30\nVPRN-100 lo: 172.16.100.1/32  |  eBGP AS 65101",
+      "text": "**[YOUR TASK · CONFIGURE] sr1 (7750 SR-1)**\nMgmt: 172.20.40.11  |  Base system: 10.255.0.1/32\nLink 1 (1/1/c1/1 · 100G QSFP28): network · 10.0.12.1/30\nLink 2 (1/2/c1/1 · 25G SFP28): access (null) · 192.168.100.1/30\nVPRN-100 lo: 172.16.100.1/32  |  eBGP AS 65101",
       "position": {
         "x": 84,
         "y": 246
@@ -111,7 +111,7 @@
     },
     {
       "id": "note-sr2",
-      "text": "**[REFERENCE · PRE-CONFIGURED] sr2 (7750 SR-1)**\nMgmt: 172.20.40.12  |  Base system: 10.255.0.2/32\nLink 1 (1/1/c1/1): mode network · 10.0.12.2/30\nLink 2 (1/1/c2/1): mode access (null) · sap → 192.168.100.2/30\nVPRN-100 lo: 172.16.100.2/32  |  eBGP AS 65102",
+      "text": "**[REFERENCE · PRE-CONFIGURED] sr2 (7750 SR-1)**\nMgmt: 172.20.40.12  |  Base system: 10.255.0.2/32\nLink 1 (1/1/c1/1 · 100G QSFP28): network · 10.0.12.2/30\nLink 2 (1/2/c1/1 · 25G SFP28): access (null) · 192.168.100.2/30\nVPRN-100 lo: 172.16.100.2/32  |  eBGP AS 65102",
       "position": {
         "x": 780,
         "y": 246
@@ -130,7 +130,7 @@
     },
     {
       "id": "note-link1",
-      "text": "**Link 1 (1/1/c1/1): Base · 10.0.12.0/30 · Static → IS-IS**\nmode network · encap-type null · LLDP TX/RX",
+      "text": "**Link 1 (1/1/c1/1): Base · 10.0.12.0/30 · Static → IS-IS**\n100G QSFP28 · mda 1 · mode network · LLDP TX/RX",
       "position": {
         "x": 456,
         "y": 54
@@ -148,7 +148,7 @@
     },
     {
       "id": "note-link2",
-      "text": "**Link 2 (1/1/c2/1): VPRN-100 · Untagged SAP · 192.168.100.0/30 · Static → eBGP**\nmode access · encap-type null · AS 65101 ↔ AS 65102",
+      "text": "**Link 2 (1/2/c1/1): VPRN-100 · Untagged SAP · 192.168.100.0/30 · Static → eBGP**\n25G SFP28 · mda 2 · mode access · encap-type null · AS 65101 ↔ AS 65102",
       "position": {
         "x": 424,
         "y": 220
@@ -166,7 +166,7 @@
     },
     {
       "id": "legend-flow",
-      "text": "**Hands-On Learning Progression on sr1**\n1. Inspect reference sr2 (MD-CLI trees, state, info, filters) & practice candidate/commit confirmed/rollback on sr1\n2. Bring up 1/1/c1/1 (network) + LLDP + router \"Base\" system & transit -> Static route -> replace with IS-IS L2\n3. Bring up 1/1/c2/1 (access/null) + service vprn \"CUST-100\" (ID 100) -> Static route -> replace with eBGP + policy",
+      "text": "**Hands-On Learning Progression on sr1**\n1. Inspect reference sr2 (MD-CLI trees, state, info, filters) & practice candidate/commit confirmed/rollback on sr1\n2. Bring up 1/1/c1/1 (100G · mda 1 · network) + LLDP + router \"Base\" system & transit -> Static route -> IS-IS L2\n3. Bring up 1/2/c1/1 (25G · mda 2 · access/null) + service vprn \"CUST-100\" (ID 100) -> Static route -> eBGP + policy",
       "position": {
         "x": 76,
         "y": 422
@@ -345,7 +345,7 @@
         "borderWidth": 2.5,
         "textColor": "#fef3c7"
       },
-      "interfacePattern": "1/1/c{n}/1",
+      "interfacePattern": "1/{n}/c1/1",
       "groupId": "group-sr1",
       "position": {
         "x": 262,
@@ -363,7 +363,7 @@
         "borderWidth": 1.5,
         "textColor": "#d1fae5"
       },
-      "interfacePattern": "1/1/c{n}/1",
+      "interfacePattern": "1/{n}/c1/1",
       "groupId": "group-sr2",
       "position": {
         "x": 958,

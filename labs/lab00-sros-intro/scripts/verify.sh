@@ -159,6 +159,11 @@ for n in "${ALL_NODES[@]}"; do
   else
     fail "${n}: MDA 1/1 (me12-100gb-qsfp28) is NOT up"
   fi
+  if echo "${mda_out}" | grep -E -q "me16-25gb-sfp28\+2-100gb-qsfp28[[:space:]]+up[[:space:]]+up"; then
+    pass "${n}: MDA 1/2 (me16-25gb-sfp28+2-100gb-qsfp28) is provisioned and up"
+  else
+    fail "${n}: MDA 1/2 (me16-25gb-sfp28+2-100gb-qsfp28) is NOT up"
+  fi
 done
 
 # ----------------------------------------------------------------------------
@@ -174,13 +179,14 @@ else
   fail "sr2: Port 1/1/c1/1 state/mode check failed"
 fi
 
-sr2_p2="$(sros_cmd "sr2" "show port 1/1/c2/1" || true)"
+sr2_p2="$(sros_cmd "sr2" "show port 1/2/c1/1" || true)"
 if echo "${sr2_p2}" | grep -E -q "Oper State[[:space:]]*:[[:space:]]*up" && \
    echo "${sr2_p2}" | grep -E -q "Configured Mode[[:space:]]*:[[:space:]]*access" && \
-   echo "${sr2_p2}" | grep -E -q "Encap Type[[:space:]]*:[[:space:]]*null"; then
-  pass "sr2: Port 1/1/c2/1 (Link 2: VPRN-100) is up (access / null)"
+   echo "${sr2_p2}" | grep -E -q "Encap Type[[:space:]]*:[[:space:]]*null" && \
+   echo "${sr2_p2}" | grep -E -q "Oper Speed[[:space:]]*:[[:space:]]*25 Gbps"; then
+  pass "sr2: Port 1/2/c1/1 (Link 2: VPRN-100, 25G SFP28) is up (access / null / 25 Gbps)"
 else
-  fail "sr2: Port 1/1/c2/1 state/mode/encap check failed"
+  fail "sr2: Port 1/2/c1/1 state/mode/encap/speed check failed"
 fi
 
 sr2_if="$(sros_cmd "sr2" "show router interface" || true)"
@@ -201,9 +207,9 @@ sr2_vprn="$(sros_cmd "sr2" "show service id 100 base" || true)"
 sr2_sap="$(sros_cmd "sr2" "show service sap-using" || true)"
 sr2_bgp="$(sros_cmd "sr2" "show router 100 bgp summary" || true)"
 if echo "${sr2_vprn}" | grep -q "Oper State[[:space:]]*:[[:space:]]*Up" && \
-   echo "${sr2_sap}" | grep -E -q "^1/1/c2/1[[:space:]]+100.*Up[[:space:]]+Up" && \
+   echo "${sr2_sap}" | grep -E -q "^1/2/c1/1[[:space:]]+100.*Up[[:space:]]+Up" && \
    echo "${sr2_bgp}" | grep -E -q "BGP Oper State[[:space:]]*:[[:space:]]*Up"; then
-  pass "sr2: vprn \"CUST-100\" (ID 100), untagged sap 1/1/c2/1, and eBGP (AS 65102) are Up"
+  pass "sr2: vprn \"CUST-100\" (ID 100), untagged sap 1/2/c1/1, and eBGP (AS 65102) are Up"
 else
   fail "sr2: vprn \"CUST-100\" / SAP / eBGP check failed"
 fi
@@ -216,8 +222,8 @@ if [[ "${MODE}" == "baseline" ]]; then
 
   sr1_ports="$(sros_cmd "sr1" "show port" || true)"
   if ! echo "${sr1_ports}" | grep -E -q "^1/1/c1/1[[:space:]]" && \
-     ! echo "${sr1_ports}" | grep -E -q "^1/1/c2/1[[:space:]]"; then
-    pass "sr1: Data ports 1/1/c1/1 & 1/1/c2/1 are unconfigured (clean starter)"
+     ! echo "${sr1_ports}" | grep -E -q "^1/2/c1/1[[:space:]]"; then
+    pass "sr1: Data ports 1/1/c1/1 & 1/2/c1/1 are unconfigured (clean starter)"
   else
     fail "sr1: Expected data ports unconfigured in baseline"
   fi
@@ -305,13 +311,14 @@ if [[ "${MODE}" == "full" ]]; then
     fail "sr1: Port 1/1/c1/1 state/mode check failed"
   fi
 
-  sr1_p2="$(sros_cmd "sr1" "show port 1/1/c2/1" || true)"
+  sr1_p2="$(sros_cmd "sr1" "show port 1/2/c1/1" || true)"
   if echo "${sr1_p2}" | grep -E -q "Oper State[[:space:]]*:[[:space:]]*up" && \
      echo "${sr1_p2}" | grep -E -q "Configured Mode[[:space:]]*:[[:space:]]*access" && \
-     echo "${sr1_p2}" | grep -E -q "Encap Type[[:space:]]*:[[:space:]]*null"; then
-    pass "sr1: Port 1/1/c2/1 (Link 2: VPRN-100) is up (access / null)"
+     echo "${sr1_p2}" | grep -E -q "Encap Type[[:space:]]*:[[:space:]]*null" && \
+     echo "${sr1_p2}" | grep -E -q "Oper Speed[[:space:]]*:[[:space:]]*25 Gbps"; then
+    pass "sr1: Port 1/2/c1/1 (Link 2: VPRN-100, 25G SFP28) is up (access / null / 25 Gbps)"
   else
-    fail "sr1: Port 1/1/c2/1 state/mode/encap check failed"
+    fail "sr1: Port 1/2/c1/1 state/mode/encap/speed check failed"
   fi
 
   sr1_lldp="$(sros_cmd "sr1" "show system lldp neighbor" || true)"
@@ -382,10 +389,10 @@ if [[ "${MODE}" == "full" ]]; then
   fi
 
   sr1_sap="$(sros_cmd "sr1" "show service sap-using" || true)"
-  if echo "${sr1_sap}" | grep -E -q "^1/1/c2/1[[:space:]]+100.*Up[[:space:]]+Up"; then
-    pass "sr1: Untagged SAP 1/1/c2/1 (VPRN 100) is Admin Up / Oper Up"
+  if echo "${sr1_sap}" | grep -E -q "^1/2/c1/1[[:space:]]+100.*Up[[:space:]]+Up"; then
+    pass "sr1: Untagged SAP 1/2/c1/1 (VPRN 100) is Admin Up / Oper Up"
   else
-    fail "sr1: Untagged SAP 1/1/c2/1 (VPRN 100) is NOT Up/Up"
+    fail "sr1: Untagged SAP 1/2/c1/1 (VPRN 100) is NOT Up/Up"
   fi
 
   sr1_vbgps="$(sros_cmd "sr1" "show router 100 bgp summary" || true)"
