@@ -4,7 +4,7 @@ Learn Nokia SR OS service provider networking by building real customer services
 
 > **Start Here — Open [`getting-started.html`](getting-started.html) or [Lab 1 (`guide.html`)](labs/lab01-vpws-basic/guide.html)**
 >
-> - **Setting up VS Code + Containerlab?** Follow the 9-step visual walkthrough in [`getting-started.html`](getting-started.html) for Remote-SSH, TopoViewer, SSH/Shell access, Wireshark captures, and lab cleanup.
+> - **Setting up VS Code + Containerlab?** Follow the 9-step visual walkthrough in [`getting-started.html`](getting-started.html) for Remote-SSH, the VS Code Containerlab Topology View, SSH/Shell access, Wireshark captures, and lab cleanup.
 > - **Already set up?** Jump straight into [Lab 1: Basic L2 VPWS (`guide.html`)](labs/lab01-vpws-basic/guide.html) to deploy and build your first SR OS services.
 > - **Reading inside VS Code:** Right-click any `.html` guide → **Open in Integrated Browser** (over Remote-SSH, enable `"workbench.browser.enableRemoteProxy": true` in VS Code Settings).
 
@@ -47,7 +47,7 @@ Learn Nokia SR OS service provider networking by building real customer services
 All 7 labs launch with zero custom Docker builds. Always run **one lab at a time**.
 
 1. **Deploy a lab** (wait ~15–30 seconds after start for SR OS routers to finish booting):
-   - **VS Code Containerlab extension**: Open any lab's `.clab.yml` in TopoViewer and click **▶ Deploy**.
+   - **VS Code Containerlab extension**: Open any lab's `.clab.yml` in the VS Code Containerlab Topology View and click **▶ Deploy**.
    - **Command line**:
 
      ```bash
@@ -55,7 +55,7 @@ All 7 labs launch with zero custom Docker builds. Always run **one lab at a time
      containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
      ```
 
-2. **Follow the guide and verify**: Open `guide.html` in your browser (or open the `.clab.md` **Guide** tab inside TopoViewer), build Customer B, and run the automated test suite:
+2. **Follow the guide and verify**: Open `guide.html` in your browser (or open the `.clab.md` **Guide** tab inside the VS Code Containerlab Topology View), build Customer B, and run the automated test suite:
 
    ```bash
    ./scripts/verify.sh --baseline   # Confirm Customer A is up & Customer B is clean
@@ -63,7 +63,7 @@ All 7 labs launch with zero custom Docker builds. Always run **one lab at a time
    ./scripts/verify.sh --failover   # Labs 3–7: live PE, link, or firewall failover & recovery
    ```
 
-3. **Tear down before switching labs**: Click **■ Stop (Cleanup)** in TopoViewer (or right-click the lab → **Destroy (cleanup)**), or run:
+3. **Tear down before switching labs**: Click **■ Stop (Cleanup)** in the VS Code Containerlab Topology View (or right-click the lab → **Destroy (cleanup)**), or run:
 
    ```bash
    containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup
@@ -82,7 +82,7 @@ sros-learning-labs/
     ├── lab01-vpws-basic/              # Lab 1: Basic L2 VPWS (epipe) & VLAN Translation
     │   ├── guide.html                 # 8-step interactive browser guide (start here)
     │   ├── README.md                  # Lab overview & quick start
-    │   └── lab01-vpws-basic.clab.md   # VS Code TopoViewer Guide tab walkthrough
+    │   └── lab01-vpws-basic.clab.md   # VS Code Containerlab Topology View Guide tab walkthrough
     ├── lab02-vpws-qinq/               # Lab 2: QinQ L2 VPWS (Double-Tagging)
     ├── lab03-headend-evpn-mh/         # Lab 3: Dual-Headend Active/Active Multihoming
     ├── lab04-sr-mpls-remote-pe/       # Lab 4: SR-MPLS & EVPN-VPWS on Remote PEs

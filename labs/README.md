@@ -13,49 +13,49 @@ This 7-lab sequence progresses from plain Layer 2 circuits with zero MPLS or BGP
 
 You build MPLS-free Layer 2 virtual wires (`epipe`) on `ixr-b1`, `ixr-b2`, and `sr1a`, translating provider aggregation VLANs (`201`/`202`) into Customer B's hub VLANs (`11`/`12`). Even though Customer A uses the exact same hub VLANs (`11`/`12`), both tenants stay completely isolated.
 
-- **Links:** [HTML Guide](lab01-vpws-basic/guide.html) · [README](lab01-vpws-basic/README.md) · [TopoViewer `.clab.md`](lab01-vpws-basic/lab01-vpws-basic.clab.md) · [`solutions/`](lab01-vpws-basic/solutions/)
+- **Links:** [HTML Guide](lab01-vpws-basic/guide.html) · [README](lab01-vpws-basic/README.md) · [VS Code Containerlab Topology View `.clab.md`](lab01-vpws-basic/lab01-vpws-basic.clab.md) · [`solutions/`](lab01-vpws-basic/solutions/)
 
 ### Lab 2 — QinQ L2 VPWS (Double-Tagging)
 *Problem solved: Carry multiple internal branch VLANs (`10` and `20`) transparently across the provider network without tag collisions between sites.*
 
 You configure `ixr-b1` and `ixr-b2` as jumbo-MTU transparent access PEs (`mtu 9212`) so customer C-Tags pass untouched while `agg1` stacks outer provider S-Tags (`201`/`202`). On `sr1a`, you build four double-tagged QinQ `epipe` services (`2010`–`2040`) matching `S.C` SAPs end to end.
 
-- **Links:** [HTML Guide](lab02-vpws-qinq/guide.html) · [README](lab02-vpws-qinq/README.md) · [TopoViewer `.clab.md`](lab02-vpws-qinq/lab02-vpws-qinq.clab.md) · [`solutions/`](lab02-vpws-qinq/solutions/)
+- **Links:** [HTML Guide](lab02-vpws-qinq/guide.html) · [README](lab02-vpws-qinq/README.md) · [VS Code Containerlab Topology View `.clab.md`](lab02-vpws-qinq/lab02-vpws-qinq.clab.md) · [`solutions/`](lab02-vpws-qinq/solutions/)
 
 ### Lab 3 — Dual-Headend Active/Active Multihoming (L2-Only Remote PEs)
 *Problem solved: Eliminate the single headend router as a single point of failure without upgrading remote access PEs to MPLS yet.*
 
 Adding a second `7750 SR-1` (`sr1b`), you configure Customer B's dual-homed LACP bundle (`lag-2`), All-Active EVPN Ethernet Segment (`ESI-CUSTB-COLO`), `CORE-EVPN` oper-group tracking, and 2-node EVPN-MPLS `vpls` services (`201`/`202`). Remote `ixr-*` routers remain 100% pure Layer 2, and shutting a single colo link fails over with 0% loss via the `sr1a ↔ sr1b` EVPN-MPLS hairpin.
 
-- **Links:** [HTML Guide](lab03-headend-evpn-mh/guide.html) · [README](lab03-headend-evpn-mh/README.md) · [TopoViewer `.clab.md`](lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.md) · [`solutions/`](lab03-headend-evpn-mh/solutions/)
+- **Links:** [HTML Guide](lab03-headend-evpn-mh/guide.html) · [README](lab03-headend-evpn-mh/README.md) · [VS Code Containerlab Topology View `.clab.md`](lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.md) · [`solutions/`](lab03-headend-evpn-mh/solutions/)
 
 ### Lab 4 — Extending SR-MPLS & EVPN-VPWS to Remote PEs (with ECMP Aliasing)
 *Problem solved: Replace manual hop-by-hop VLAN stitching with an automated, load-balanced MPLS fabric all the way to the access edge.*
 
 With Lab 3's dual-homed `lag-2` and ESI already staged, you enable IS-IS Level-2 with SR-ISIS Node-SIDs and iBGP EVPN Route Reflector peering on `ixr-b1` and `ixr-b2`, then signal RFC 8214 EVPN-VPWS circuits (`201`/`202`) across all four Customer B PEs. EVPN Type-1 EAD routes let the remote IXRs load-balance (`ecmp 2`) across both `sr1a` and `sr1b` automatically.
 
-- **Links:** [HTML Guide](lab04-sr-mpls-remote-pe/guide.html) · [README](lab04-sr-mpls-remote-pe/README.md) · [TopoViewer `.clab.md`](lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.clab.md) · [`solutions/`](lab04-sr-mpls-remote-pe/solutions/)
+- **Links:** [HTML Guide](lab04-sr-mpls-remote-pe/guide.html) · [README](lab04-sr-mpls-remote-pe/README.md) · [VS Code Containerlab Topology View `.clab.md`](lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.clab.md) · [`solutions/`](lab04-sr-mpls-remote-pe/solutions/)
 
 ### Lab 5 — EVPN-MPLS E-LAN (Multipoint `vpls`)
 *Problem solved: Let branch sites talk directly to one another on a single flat Layer 2 subnet instead of hairpining every packet through the hub.*
 
 You build multipoint `VPLS-200` (`service-id 10200`, `evi 200`) across `ixr-b1`, `ixr-b2`, `sr1a`, and `sr1b` so every branch and the dual-homed hub share one `/24` broadcast domain. You inspect BGP EVPN Type-2 MAC routes, Type-3 IMET flood lists, and Designated Forwarder (DF) election on `ESI-CUSTB-COLO`.
 
-- **Links:** [HTML Guide](lab05-evpn-elan/guide.html) · [README](lab05-evpn-elan/README.md) · [TopoViewer `.clab.md`](lab05-evpn-elan/lab05-evpn-elan.clab.md) · [`solutions/`](lab05-evpn-elan/solutions/)
+- **Links:** [HTML Guide](lab05-evpn-elan/guide.html) · [README](lab05-evpn-elan/README.md) · [VS Code Containerlab Topology View `.clab.md`](lab05-evpn-elan/lab05-evpn-elan.clab.md) · [`solutions/`](lab05-evpn-elan/solutions/)
 
 ### Lab 6 — EVPN-IRB & Multi-Tenant Customer VPRNs
 *Problem solved: Provide distributed Layer 3 default gateways at the nearest PE while keeping each customer's routing table strictly isolated.*
 
 You bind Customer B's `routed-vpls` (`VPLS-200`) into `VPRN-200` using a distributed Anycast IRB gateway (`10.20.0.1/24` with a shared virtual MAC across every PE) and `EvL[I]` local-ES ARP sync between `sr1a` and `sr1b`. MP-BGP `vpn-ipv4` Route Distinguishers and Route Targets keep `VPRN-200` completely isolated from Customer A's `VPRN-100`.
 
-- **Links:** [HTML Guide](lab06-evpn-irb-vprn/guide.html) · [README](lab06-evpn-irb-vprn/README.md) · [TopoViewer `.clab.md`](lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.md) · [`solutions/`](lab06-evpn-irb-vprn/solutions/)
+- **Links:** [HTML Guide](lab06-evpn-irb-vprn/guide.html) · [README](lab06-evpn-irb-vprn/README.md) · [VS Code Containerlab Topology View `.clab.md`](lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.md) · [`solutions/`](lab06-evpn-irb-vprn/solutions/)
 
 ### Lab 7 — Managed Internet Gateway & Stateful Firewall (`VPRN-999`)
 *Problem solved: Deliver redundant, NAT-secured Internet breakout without exposing the provider core (`Base`) to Internet prefixes or leaking routes between tenants.*
 
 Upstream eBGP transit to `isp1` terminates inside a dedicated `VPRN-999` (`0` Internet routes in `Base`). You wire Customer B's `VPRN-200` on `sr1a` and `sr1b` through a dual-homed stateful `nftables` SNAT firewall (`fw1`) with `cpe-check` health probes that withdraw `0.0.0.0/0` automatically if a firewall path fails.
 
-- **Links:** [HTML Guide](lab07-internet-gw-fw/guide.html) · [README](lab07-internet-gw-fw/README.md) · [TopoViewer `.clab.md`](lab07-internet-gw-fw/lab07-internet-gw-fw.clab.md) · [`solutions/`](lab07-internet-gw-fw/solutions/)
+- **Links:** [HTML Guide](lab07-internet-gw-fw/guide.html) · [README](lab07-internet-gw-fw/README.md) · [VS Code Containerlab Topology View `.clab.md`](lab07-internet-gw-fw/lab07-internet-gw-fw.clab.md) · [`solutions/`](lab07-internet-gw-fw/solutions/)
 
 ---
 

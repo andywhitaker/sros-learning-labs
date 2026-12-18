@@ -3617,7 +3617,7 @@
                     <td class="cell-nowrap"><strong>Containerlab</strong></td>
                     <td class="cell-nowrap"><code>srl-labs.vscode-containerlab</code></td>
                     <td class="cell-nowrap"><span class="status-cell status-cell--build"><span class="semantic-dot semantic-dot--accent"></span>Required</span></td>
-                    <td>Lab sidebar, TopoViewer canvas, Deploy/Destroy, SSH/Shell, and Wireshark capture menus</td>
+                    <td>Lab sidebar, VS Code Containerlab Topology View canvas, Deploy/Destroy, SSH/Shell, and Wireshark capture menus</td>
                   </tr>
                   <tr>
                     <td class="cell-nowrap"><strong>Remote - SSH</strong> &amp; <strong>Remote Explorer</strong></td>
@@ -3850,7 +3850,7 @@
         </section>
 
         <!-- ===================================================================
-             STEP 2: Read Lab Guides (Integrated Browser & TopoViewer Guide Tab)
+             STEP 2: Read Lab Guides (Integrated Browser & VS Code Containerlab Topology View Guide Tab)
              =================================================================== -->
         <section class="step-section" id="step-2" data-step="2" data-title="Read lab guides (Integrated Browser &amp; Guide tab)">
           <div class="step-header">
@@ -3870,7 +3870,7 @@
             </div>
           </div>
           <p class="step-intro">
-            Every lab ships with two ways to follow along: a standalone HTML guide (<code>guide.html</code>) in VS Code's built-in <strong>Integrated Browser</strong>, or TopoViewer's docked <strong>Guide</strong> tab (<code>.clab.md</code>) right beside the live topology canvas.
+            Every lab ships with two ways to follow along: a standalone HTML guide (<code>guide.html</code>) in VS Code's built-in <strong>Integrated Browser</strong>, or the VS Code Containerlab Topology View's docked <strong>Guide</strong> tab (<code>.clab.md</code>) right beside the live topology canvas.
           </p>
           <hr class="rule-full">
 
@@ -3889,10 +3889,10 @@
                 <li class="task-item" data-substep="2-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="2-2" data-parent-step="2">
-                    <h2 class="substep-title">2. Method B: Use TopoViewer's built-in Guide tab</h2>
+                    <h2 class="substep-title">2. Method B: Use the VS Code Containerlab Topology View's built-in Guide tab</h2>
                   </label>
                   <p class="substep-prose">
-                    Every lab also includes a <code>*.clab.md</code> walkthrough that loads <strong>automatically</strong> when you open the lab topology in <strong>Step 3</strong>. Click the <strong><code>Guide</code></strong> tab in TopoViewer's side drawer to read paginated steps right beside the live canvas—complete with node highlighting and <strong>click-to-run FRR commands</strong> (no extra extension needed).
+                    Every lab also includes a <code>*.clab.md</code> walkthrough that loads <strong>automatically</strong> when you open the lab topology in <strong>Step 3</strong>. Click the <strong><code>Guide</code></strong> tab in the VS Code Containerlab Topology View side drawer to read paginated steps right beside the live canvas—complete with node highlighting and <strong>click-to-run FRR commands</strong> (no extra extension needed).
                     <br>
                     <button type="button" class="text-action-btn" data-jump-step="3" style="margin-top: 6px;">Go to Step 3: Open the lab topology &rarr;</button>
                   </p>
@@ -3900,7 +3900,7 @@
               </ul>
 
               <div class="callout-note">
-                <strong>Older VS Code build without Integrated Browser?</strong> You can still use <strong>TopoViewer's built-in Guide tab</strong> (Step 3) with zero extra extensions, open any <code>guide.html</code> directly in Chrome, Edge, or Firefox (everything works completely offline), or fall back to Microsoft's Live Preview extension.
+                <strong>Older VS Code build without Integrated Browser?</strong> You can still use <strong>the VS Code Containerlab Topology View's built-in Guide tab</strong> (Step 3) with zero extra extensions, open any <code>guide.html</code> directly in Chrome, Edge, or Firefox (everything works completely offline), or fall back to Microsoft's Live Preview extension.
               </div>
             </div>
 
@@ -4017,7 +4017,7 @@
                   </svg>
                 </div>
                 <div class="topology-caption-bar">
-                  <span class="topology-caption">Method A: Integrated Browser for guide.html (Method B: TopoViewer Guide tab opens in Step 3)</span>
+                  <span class="topology-caption">Method A: Integrated Browser for guide.html (Method B: VS Code Containerlab Topology View Guide tab opens in Step 3)</span>
                   <button type="button" class="text-action-btn" data-expand-diagram="2" data-diagram-title="Step 2 — Open HTML guides in VS Code's Integrated Browser">
                     <span>Expand diagram</span>
                     <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -4049,8 +4049,8 @@
                     <td>Wide editorial layout, clickable topology node inspector pop-ups, persistent task checkboxes, full-page view, and dark mode</td>
                   </tr>
                   <tr>
-                    <td class="cell-nowrap"><strong>TopoViewer Guide tab</strong><br><code>*.clab.md</code></td>
-                    <td>Opens automatically with the topology in <strong>Step 3</strong> &rarr; click the <strong><code>Guide</code></strong> tab in TopoViewer's side drawer</td>
+                    <td class="cell-nowrap"><strong>VS Code Containerlab Topology View Guide tab</strong><br><code>*.clab.md</code></td>
+                    <td>Opens automatically with the topology in <strong>Step 3</strong> &rarr; click the <strong><code>Guide</code></strong> tab in the VS Code Containerlab Topology View side drawer</td>
                     <td>Paginated walkthrough docked directly next to the live canvas with node highlighting and click-to-run FRR test commands</td>
                   </tr>
                 </tbody>
@@ -4088,7 +4088,7 @@
             </div>
           </div>
           <p class="step-intro">
-            The Containerlab VS Code extension discovers every topology in your workspace automatically. Expand any lab folder and left-click its <code>.clab.yml</code> file to launch the interactive <strong>TopoViewer</strong> canvas and built-in guide.
+            The Containerlab VS Code extension discovers every topology in your workspace automatically. Expand any lab folder and left-click its <code>.clab.yml</code> file to launch the interactive <strong>VS Code Containerlab Topology View</strong> canvas and built-in guide.
           </p>
           <hr class="rule-full">
 
@@ -4113,16 +4113,16 @@
                     <h2 class="substep-title">2. Expand the lab folder &amp; left-click the .clab.yml file</h2>
                   </label>
                   <p class="substep-prose">
-                    Expand the lab folder tree in the Containerlab sidebar (<code>labs/lab01-vpws-basic/</code>) until you see <code>lab01-vpws-basic.clab.yml</code>, then <strong>left-click</strong> on it to open the interactive <strong>TopoViewer</strong> canvas directly inside VS Code.
+                    Expand the lab folder tree in the Containerlab sidebar (<code>labs/lab01-vpws-basic/</code>) until you see <code>lab01-vpws-basic.clab.yml</code>, then <strong>left-click</strong> on it to open the interactive <strong>VS Code Containerlab Topology View</strong> canvas directly inside VS Code.
                   </p>
                 </li>
                 <li class="task-item" data-substep="3-3">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-3" data-parent-step="3">
-                    <h2 class="substep-title">3. Explore TopoViewer &amp; the built-in Guide tab</h2>
+                    <h2 class="substep-title">3. Explore the VS Code Containerlab Topology View &amp; the built-in Guide tab</h2>
                   </label>
                   <p class="substep-prose">
-                    Inspect the live topology diagram using the 3-color node legend below, and click the <strong><code>Guide</code></strong> tab in TopoViewer's side drawer to open the built-in <code>.clab.md</code> walkthrough (with node highlighting and click-to-run FRR commands) right alongside the canvas.
+                    Inspect the live topology diagram using the 3-color node legend below, and click the <strong><code>Guide</code></strong> tab in the VS Code Containerlab Topology View side drawer to open the built-in <code>.clab.md</code> walkthrough (with node highlighting and click-to-run FRR commands) right alongside the canvas.
                   </p>
                 </li>
               </ul>
@@ -4132,8 +4132,8 @@
               <div>
                 <div class="topology-frame" data-diagram-frame="3">
                   <svg class="ui-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="svg3-title svg3-desc">
-                    <title id="svg3-title">Opening TopoViewer from the Containerlab Activity Bar and exploring the Guide tab</title>
-                    <desc id="svg3-desc">VS Code Activity Bar highlighting the Containerlab hexagon and lab flask icon, expanded Local Labs folder tree highlighting a left-click on lab01-vpws-basic.clab.yml, and the TopoViewer canvas alongside its built-in Guide tab.</desc>
+                    <title id="svg3-title">Opening the VS Code Containerlab Topology View from the Containerlab Activity Bar and exploring the Guide tab</title>
+                    <desc id="svg3-desc">VS Code Activity Bar highlighting the Containerlab hexagon and lab flask icon, expanded Local Labs folder tree highlighting a left-click on lab01-vpws-basic.clab.yml, and the VS Code Containerlab Topology View canvas alongside its built-in Guide tab.</desc>
                     <rect x="0" y="0" width="640" height="440" class="u-canvas"/>
 
                     <!-- Window Frame -->
@@ -4141,7 +4141,7 @@
                     <path d="M26 16 H614 Q622 16 622 24 V44 H18 V24 Q18 16 26 16 Z" class="u-titlebar"/>
                     <line x1="18" y1="44" x2="622" y2="44" class="u-divider"/>
                     <text x="34" y="34" class="t-sans u-text" font-size="11.5" font-weight="600">Containerlab</text>
-                    <text x="116" y="34" class="t-sans u-muted" font-size="11">— Opening TopoViewer &amp; built-in Guide</text>
+                    <text x="116" y="34" class="t-sans u-muted" font-size="10.5">— Opening VS Code Containerlab Topology View &amp; built-in Guide</text>
 
                     <!-- Far-left Activity Bar -->
                     <rect x="18" y="44" width="44" height="332" class="u-activity"/>
@@ -4206,12 +4206,15 @@
                     <text x="106" y="213" class="t-mono u-muted" font-size="10.5">lab02-vpws-qinq/</text>
 
                     <!-- Clean left-click tip box -->
-                    <rect x="72" y="246" width="192" height="54" rx="5" class="u-fixed-solid"/>
-                    <text x="82" y="267" class="t-sans u-text" font-size="10.5" font-weight="600">Left-click any .clab.yml</text>
-                    <text x="82" y="285" class="t-sans u-muted" font-size="9.5">Opens TopoViewer canvas directly</text>
+                    <rect x="72" y="246" width="192" height="66" rx="5" class="u-fixed-solid"/>
+                    <text x="82" y="266" class="t-sans u-text" font-size="10.5" font-weight="600">Left-click any .clab.yml</text>
+                    <text x="82" y="283" class="t-sans u-muted" font-size="9.2">
+                      <tspan x="82" dy="0">Opens the VS Code Containerlab</tspan>
+                      <tspan x="82" dy="13">Topology View canvas directly</tspan>
+                    </text>
 
-                    <!-- Right Pane: TopoViewer Canvas + Built-in Guide Tab -->
-                    <text x="288" y="66" class="t-sans u-text" font-size="11.5" font-weight="600">TopoViewer Canvas</text>
+                    <!-- Right Pane: VS Code Containerlab Topology View Canvas + Built-in Guide Tab -->
+                    <text x="288" y="66" class="t-sans u-text" font-size="11" font-weight="600">VS Code Containerlab Topology View Canvas</text>
 
                     <!-- 3-Color Legend -->
                     <circle cx="292" cy="84" r="4" class="u-amber-dot"/>
@@ -4241,7 +4244,7 @@
                     <rect x="388" y="306" width="68" height="24" rx="5" class="u-fixed-box"/>
                     <text x="422" y="322" class="t-mono u-muted" font-size="9.5" text-anchor="middle">ce-b1</text>
 
-                    <!-- TopoViewer Side Drawer (Guide tab spotlighted — closes loop from Step 2) -->
+                    <!-- VS Code Containerlab Topology View Side Drawer (Guide tab spotlighted — closes loop from Step 2) -->
                     <rect x="476" y="96" width="136" height="264" rx="6" class="u-fixed-solid"/>
                     <!-- Spotlight 3: Guide tab -->
                     <rect x="482" y="102" width="58" height="22" rx="4" class="u-highlight"/>
@@ -4290,8 +4293,8 @@
                   </svg>
                 </div>
                 <div class="topology-caption-bar">
-                  <span class="topology-caption">Opening TopoViewer via Containerlab sidebar &amp; built-in Guide tab</span>
-                  <button type="button" class="text-action-btn" data-expand-diagram="3" data-diagram-title="Step 3 — Open the lab topology in TopoViewer">
+                  <span class="topology-caption">Opening the VS Code Containerlab Topology View via Containerlab sidebar &amp; built-in Guide tab</span>
+                  <button type="button" class="text-action-btn" data-expand-diagram="3" data-diagram-title="Step 3 — Open the lab topology in the VS Code Containerlab Topology View">
                     <span>Expand diagram</span>
                     <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                       <path d="M9.5 2.5h4v4M13.5 2.5L8.5 7.5M6.5 13.5h-4v-4M2.5 13.5l5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -4305,7 +4308,7 @@
           <hr class="rule-full">
 
           <div class="full-band">
-            <h2 class="band-heading">TopoViewer 3-color node legend</h2>
+            <h2 class="band-heading">VS Code Containerlab Topology View 3-color node legend</h2>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -4366,7 +4369,7 @@
             </div>
           </div>
           <p class="step-intro">
-            Deploy any of the 7 labs with one click on TopoViewer's <strong>&#9654; Play (Deploy)</strong> button—or run <code>containerlab deploy</code> in the terminal—with zero custom Docker builds. Allow 15–30 seconds after container start for Nokia SR OS to finish booting.
+            Deploy any of the 7 labs with one click on the VS Code Containerlab Topology View's <strong>&#9654; Play (Deploy)</strong> button—or run <code>containerlab deploy</code> in the terminal—with zero custom Docker builds. Allow 15–30 seconds after container start for Nokia SR OS to finish booting.
           </p>
           <hr class="rule-full">
 
@@ -4376,10 +4379,10 @@
                 <li class="task-item" data-substep="4-1">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-1" data-parent-step="4">
-                    <h2 class="substep-title">1. Click &#9654; Play (Deploy) on the TopoViewer toolbar</h2>
+                    <h2 class="substep-title">1. Click &#9654; Play (Deploy) on the VS Code Containerlab Topology View toolbar</h2>
                   </label>
                   <p class="substep-prose">
-                    With any lab's <code>.clab.yml</code> open in <strong>TopoViewer</strong>, click the <strong><code>&#9654; Play (Deploy)</code></strong> button on the top toolbar to launch the topology (you can also right-click the lab in the Containerlab sidebar &rarr; <strong><code>Deploy</code></strong> or <strong><code>Deploy (cleanup)</code></strong>). Every lab—including Lab 7's stateful firewall (<code>ghcr.io/nicolaka/netshoot:v0.17</code>)—starts directly with zero build step.
+                    With any lab's <code>.clab.yml</code> open in the <strong>VS Code Containerlab Topology View</strong>, click the <strong><code>&#9654; Play (Deploy)</code></strong> button on the top toolbar to launch the topology (you can also right-click the lab in the Containerlab sidebar &rarr; <strong><code>Deploy</code></strong> or <strong><code>Deploy (cleanup)</code></strong>). Every lab—including Lab 7's stateful firewall (<code>ghcr.io/nicolaka/netshoot:v0.17</code>)—starts directly with zero build step.
                   </p>
                 </li>
                 <li class="task-item" data-substep="4-2">
@@ -4402,49 +4405,51 @@
               <div>
                 <div class="topology-frame" data-diagram-frame="4">
                   <svg class="ui-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="svg4-title svg4-desc">
-                    <title id="svg4-title">TopoViewer Play (Deploy) toolbar button and SR OS 15 to 30 second boot timeline</title>
-                    <desc id="svg4-desc">TopoViewer top toolbar highlighting the Play (Deploy) button for any of the 7 labs next to a three-stage boot timeline showing Docker ready at 5 seconds, SR Linux and FRR ready at 10 to 15 seconds, and Nokia SR OS srsim ready at 15 to 30 seconds.</desc>
+                    <title id="svg4-title">VS Code Containerlab Topology View Play (Deploy) toolbar button and SR OS 15 to 30 second boot timeline</title>
+                    <desc id="svg4-desc">VS Code Containerlab Topology View top toolbar highlighting the Play (Deploy) button for any of the 7 labs next to a three-stage boot timeline showing Docker ready at 5 seconds, SR Linux and FRR ready at 10 to 15 seconds, and Nokia SR OS srsim ready at 15 to 30 seconds.</desc>
                     <rect x="0" y="0" width="640" height="440" class="u-canvas"/>
 
                     <!-- Window Frame -->
                     <rect x="18" y="16" width="604" height="360" rx="8" class="u-window"/>
                     <path d="M26 16 H614 Q622 16 622 24 V44 H18 V24 Q18 16 26 16 Z" class="u-titlebar"/>
                     <line x1="18" y1="44" x2="622" y2="44" class="u-divider"/>
-                    <text x="34" y="34" class="t-sans u-text" font-size="11.5" font-weight="600">TopoViewer</text>
-                    <text x="108" y="34" class="t-sans u-muted" font-size="11">— Deploying any of the 7 labs</text>
+                    <text x="34" y="34" class="t-sans u-text" font-size="11" font-weight="600">VS Code Containerlab Topology View <tspan class="u-muted" font-weight="400" font-size="10.5">— Deploying any of the 7 labs</tspan></text>
 
-                    <!-- Left Pane: TopoViewer Toolbar + Canvas -->
+                    <!-- Left Pane: VS Code Containerlab Topology View Toolbar + Canvas -->
                     <rect x="18" y="44" width="246" height="332" class="u-sidebar"/>
                     <line x1="264" y1="44" x2="264" y2="376" class="u-divider"/>
 
-                    <!-- TopoViewer Top Toolbar Card -->
-                    <rect x="26" y="54" width="230" height="60" rx="6" class="u-fixed-solid"/>
-                    <text x="36" y="71" class="t-sans u-text" font-size="10.5" font-weight="600">TopoViewer toolbar</text>
+                    <!-- VS Code Containerlab Topology View Top Toolbar Card -->
+                    <rect x="26" y="52" width="230" height="68" rx="6" class="u-fixed-solid"/>
+                    <text x="35" y="66" class="t-sans u-text" font-size="9.5" font-weight="600">
+                      <tspan x="35" dy="0">VS Code Containerlab Topology View</tspan>
+                      <tspan x="35" dy="12">toolbar</tspan>
+                    </text>
 
                     <!-- Spotlight 1: Play (Deploy) button -->
-                    <rect x="34" y="80" width="116" height="26" rx="5" class="u-highlight"/>
-                    <polygon points="44,88 44,98 52,93" fill="var(--ui-accent-ring)"/>
-                    <text x="58" y="97" class="t-sans u-highlight-text" font-size="11" font-weight="700">Play (Deploy)</text>
-                    <circle cx="150" cy="80" r="10" class="u-pin-blue"/>
-                    <text x="150" y="80.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">1</text>
+                    <rect x="34" y="88" width="116" height="26" rx="5" class="u-highlight"/>
+                    <polygon points="44,96 44,106 52,101" fill="var(--ui-accent-ring)"/>
+                    <text x="58" y="105" class="t-sans u-highlight-text" font-size="11" font-weight="700">Play (Deploy)</text>
+                    <circle cx="150" cy="88" r="10" class="u-pin-blue"/>
+                    <text x="150" y="88.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">1</text>
 
                     <!-- Secondary Toolbar Buttons -->
-                    <rect x="162" y="80" width="54" height="26" rx="5" class="u-fixed-solid"/>
-                    <rect x="170" y="89.5" width="7" height="7" rx="1" fill="var(--topo-muted)"/>
-                    <text x="182" y="97" class="t-sans u-muted" font-size="10">Stop</text>
+                    <rect x="162" y="88" width="54" height="26" rx="5" class="u-fixed-solid"/>
+                    <rect x="170" y="97.5" width="7" height="7" rx="1" fill="var(--topo-muted)"/>
+                    <text x="182" y="105" class="t-sans u-muted" font-size="10">Stop</text>
 
-                    <rect x="222" y="80" width="26" height="26" rx="5" class="u-fixed-solid"/>
-                    <path d="M229 89 H241 M229 93 H241 M229 97 H237" class="u-icon" stroke-width="1.3" stroke-linecap="round"/>
+                    <rect x="222" y="88" width="26" height="26" rx="5" class="u-fixed-solid"/>
+                    <path d="M229 97 H241 M229 101 H241 M229 105 H237" class="u-icon" stroke-width="1.3" stroke-linecap="round"/>
 
-                    <!-- Mini TopoViewer Canvas -->
-                    <rect x="26" y="124" width="230" height="154" rx="6" class="u-canvas" stroke="var(--topo-border)" stroke-width="1"/>
-                    <rect x="104" y="136" width="74" height="24" rx="5" class="u-amber-box"/>
-                    <text x="141" y="152" class="t-mono u-amber-text" font-size="9.5" font-weight="600" text-anchor="middle">sr1a</text>
-                    <line x1="141" y1="160" x2="141" y2="182" class="u-line"/>
-                    <rect x="104" y="182" width="74" height="24" rx="5" class="u-fixed-box"/>
-                    <text x="141" y="198" class="t-mono u-muted" font-size="9.5" text-anchor="middle">agg1</text>
-                    <line x1="141" y1="206" x2="86" y2="232" class="u-line"/>
-                    <line x1="141" y1="206" x2="196" y2="232" class="u-line"/>
+                    <!-- Mini VS Code Containerlab Topology View Canvas -->
+                    <rect x="26" y="128" width="230" height="150" rx="6" class="u-canvas" stroke="var(--topo-border)" stroke-width="1"/>
+                    <rect x="104" y="138" width="74" height="24" rx="5" class="u-amber-box"/>
+                    <text x="141" y="154" class="t-mono u-amber-text" font-size="9.5" font-weight="600" text-anchor="middle">sr1a</text>
+                    <line x1="141" y1="162" x2="141" y2="183" class="u-line"/>
+                    <rect x="104" y="183" width="74" height="24" rx="5" class="u-fixed-box"/>
+                    <text x="141" y="199" class="t-mono u-muted" font-size="9.5" text-anchor="middle">agg1</text>
+                    <line x1="141" y1="207" x2="86" y2="232" class="u-line"/>
+                    <line x1="141" y1="207" x2="196" y2="232" class="u-line"/>
                     <rect x="50" y="232" width="72" height="24" rx="5" class="u-emerald-box"/>
                     <text x="86" y="248" class="t-mono u-emerald-text" font-size="9.5" font-weight="600" text-anchor="middle">ixr-a1</text>
                     <rect x="160" y="232" width="72" height="24" rx="5" class="u-amber-box"/>
@@ -4496,19 +4501,19 @@
                     <text x="334" y="326" class="t-mono u-amber-text" font-size="9">SSH "Connection refused" for ~15–30s is normal</text>
                     <text x="334" y="344" class="t-sans u-muted" font-size="9.5">Confirm via healthy nodes or verify.sh --baseline</text>
 
-                    <!-- Legend Strip -->
-                    <circle cx="30" cy="404" r="8.5" class="u-pin-blue"/>
-                    <text x="30" y="404.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">1</text>
-                    <text x="45" y="408" class="t-sans u-text" font-size="11">Click &#9654; Play (Deploy) on TopoViewer toolbar</text>
+                    <!-- Legend Strip (2 crisp rows, zero overlap) -->
+                    <circle cx="30" cy="398" r="8.5" class="u-pin-blue"/>
+                    <text x="30" y="398.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">1</text>
+                    <text x="45" y="402" class="t-sans u-text" font-size="11">Click &#9654; Play (Deploy) on the VS Code Containerlab Topology View toolbar</text>
 
-                    <circle cx="328" cy="404" r="8.5" class="u-pin-blue"/>
-                    <text x="328" y="404.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
-                    <text x="343" y="408" class="t-sans u-text" font-size="11">Wait ~15–30s for SR OS nodes to finish booting</text>
+                    <circle cx="30" cy="422" r="8.5" class="u-pin-blue"/>
+                    <text x="30" y="422.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
+                    <text x="45" y="426" class="t-sans u-text" font-size="11">Wait ~15–30s for SR OS nodes to finish booting</text>
                   </svg>
                 </div>
                 <div class="topology-caption-bar">
-                  <span class="topology-caption">Clicking &#9654; Play (Deploy) on the TopoViewer toolbar and waiting for TiMOS readiness</span>
-                  <button type="button" class="text-action-btn" data-expand-diagram="4" data-diagram-title="Step 4 — Deploy a lab via TopoViewer Play and wait for SR OS boot">
+                  <span class="topology-caption">Clicking &#9654; Play (Deploy) on the VS Code Containerlab Topology View toolbar and waiting for TiMOS readiness</span>
+                  <button type="button" class="text-action-btn" data-expand-diagram="4" data-diagram-title="Step 4 — Deploy a lab via the VS Code Containerlab Topology View Play button and wait for SR OS boot">
                     <span>Expand diagram</span>
                     <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                       <path d="M9.5 2.5h4v4M13.5 2.5L8.5 7.5M6.5 13.5h-4v-4M2.5 13.5l5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -4529,7 +4534,7 @@
                   <h2 class="substep-title">3. Confirm the lab is ready</h2>
                 </label>
                 <p class="substep-prose">
-                  You know the lab is ready when TopoViewer node indicators turn healthy, SSH to <code>sr1a</code> prompts for a password instead of returning <code>Connection refused</code>, or <code>./scripts/verify.sh --baseline</code> passes.
+                  You know the lab is ready when VS Code Containerlab Topology View node indicators turn healthy, SSH to <code>sr1a</code> prompts for a password instead of returning <code>Connection refused</code>, or <code>./scripts/verify.sh --baseline</code> passes.
                 </p>
               </div>
               <div class="callout-note">
@@ -4600,7 +4605,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
             </div>
           </div>
           <p class="step-intro">
-            Each lab combines three device types: Nokia SR OS routers, a Nokia SR Linux switch, and Linux/FRR endpoints. Right-click any node on the <strong>TopoViewer canvas</strong> or in the <strong>Containerlab sidebar</strong> to connect.
+            Each lab combines three device types: Nokia SR OS routers, a Nokia SR Linux switch, and Linux/FRR endpoints. Right-click any node on the <strong>VS Code Containerlab Topology View canvas</strong> or in the <strong>Containerlab sidebar</strong> to connect.
           </p>
           <hr class="rule-full">
 
@@ -4654,7 +4659,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                     <path d="M26 16 H614 Q622 16 622 24 V42 H18 V24 Q18 16 26 16 Z" class="u-titlebar"/>
                     <line x1="18" y1="42" x2="622" y2="42" class="u-divider"/>
                     <text x="34" y="33" class="t-sans u-text" font-size="11.5" font-weight="600">Node context menu</text>
-                    <text x="156" y="33" class="t-sans u-muted" font-size="11">— Right-click any node in TopoViewer or Containerlab sidebar</text>
+                    <text x="156" y="33" class="t-sans u-muted" font-size="10.2">— Right-click any node in the VS Code Containerlab Topology View or sidebar</text>
 
                     <!-- Left: Sidebar / Canvas Node Preview -->
                     <rect x="34" y="60" width="176" height="44" rx="7" class="u-amber-box"/>
@@ -4825,7 +4830,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
             </div>
           </div>
           <p class="step-intro">
-            Watch real Ethernet frames and 802.1Q VLAN tags cross the wire as you test. Right-click any topology link in TopoViewer to open a live Wireshark capture inside a VS Code tab.
+            Watch real Ethernet frames and 802.1Q VLAN tags cross the wire as you test. Right-click any topology link in the VS Code Containerlab Topology View to open a live Wireshark capture inside a VS Code tab.
           </p>
           <hr class="rule-full">
 
@@ -4835,10 +4840,10 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                 <li class="task-item" data-substep="6-1">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6-1" data-parent-step="6">
-                    <h2 class="substep-title">1. Right-click a link in TopoViewer &amp; launch Wireshark</h2>
+                    <h2 class="substep-title">1. Right-click a link in the VS Code Containerlab Topology View &amp; launch Wireshark</h2>
                   </label>
                   <p class="substep-prose">
-                    On the <strong>TopoViewer</strong> canvas, <strong>right-click directly on a link</strong> (for example, the trunk link between <code>sr1a</code> and <code>agg1</code>, or between <code>sr1a</code> and <code>custB-colo</code>), click <strong><code>Capture</code></strong>, choose which end of the link to capture (such as <code>sr1a:1/1/c1/1</code> or <code>agg1:e1-1</code>), and click <strong><code>Capture &lt;interface&gt;</code></strong> to launch live Wireshark right inside a VS Code tab.
+                    On the <strong>VS Code Containerlab Topology View</strong> canvas, <strong>right-click directly on a link</strong> (for example, the trunk link between <code>sr1a</code> and <code>agg1</code>, or between <code>sr1a</code> and <code>custB-colo</code>), click <strong><code>Capture</code></strong>, choose which end of the link to capture (such as <code>sr1a:1/1/c1/1</code> or <code>agg1:e1-1</code>), and click <strong><code>Capture &lt;interface&gt;</code></strong> to launch live Wireshark right inside a VS Code tab.
                   </p>
                 </li>
                 <li class="task-item" data-substep="6-2">
@@ -4870,8 +4875,8 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
               <div>
                 <div class="topology-frame" data-diagram-frame="6">
                   <svg class="ui-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 460" width="640" height="460" role="img" aria-labelledby="svg6-title svg6-desc">
-                    <title id="svg6-title">TopoViewer topology link right-click Capture and live Wireshark tab</title>
-                    <desc id="svg6-desc">Left side shows a TopoViewer canvas slice with custB-colo, sr1a, and agg1 where the sr1a to agg1 link is highlighted in cobalt with a right-click Capture menu and endpoint selector. Right side shows a live Wireshark VS Code tab filtering icmp || vlan with an expanded 802.1Q Virtual LAN ID 101 header.</desc>
+                    <title id="svg6-title">VS Code Containerlab Topology View link right-click Capture and live Wireshark tab</title>
+                    <desc id="svg6-desc">Left side shows a VS Code Containerlab Topology View canvas slice with custB-colo, sr1a, and agg1 where the sr1a to agg1 link is highlighted in cobalt with a right-click Capture menu and endpoint selector. Right side shows a live Wireshark VS Code tab filtering icmp || vlan with an expanded 802.1Q Virtual LAN ID 101 header.</desc>
                     <rect x="0" y="0" width="640" height="460" class="u-canvas"/>
 
                     <!-- Window Frame -->
@@ -4879,12 +4884,12 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                     <path d="M26 16 H614 Q622 16 622 24 V44 H18 V24 Q18 16 26 16 Z" class="u-titlebar"/>
                     <line x1="18" y1="44" x2="622" y2="44" class="u-divider"/>
                     <text x="34" y="34" class="t-sans u-text" font-size="11.5" font-weight="600">Live packet capture</text>
-                    <text x="158" y="34" class="t-sans u-muted" font-size="11">— TopoViewer link right-click &rarr; Wireshark tab</text>
+                    <text x="158" y="34" class="t-sans u-muted" font-size="10.2">— VS Code Containerlab Topology View link right-click &rarr; Wireshark tab</text>
 
-                    <!-- Left: Mini TopoViewer Canvas Slice -->
+                    <!-- Left: Mini VS Code Containerlab Topology View Canvas Slice -->
                     <rect x="18" y="44" width="246" height="352" class="u-sidebar"/>
                     <line x1="264" y1="44" x2="264" y2="396" class="u-divider"/>
-                    <text x="30" y="65" class="t-sans u-text" font-size="11.5" font-weight="600">TopoViewer canvas</text>
+                    <text x="28" y="64" class="t-sans u-text" font-size="9.4" font-weight="600">VS Code Containerlab Topology View canvas</text>
 
                     <!-- Inner Canvas Panel -->
                     <rect x="26" y="75" width="230" height="309" rx="6" class="u-canvas" stroke="var(--topo-border)" stroke-width="1"/>
@@ -4998,7 +5003,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                   </svg>
                 </div>
                 <div class="topology-caption-bar">
-                  <span class="topology-caption">Right-clicking a TopoViewer link to launch Wireshark in VS Code</span>
+                  <span class="topology-caption">Right-clicking a link in the VS Code Containerlab Topology View to launch Wireshark in VS Code</span>
                   <button type="button" class="text-action-btn" data-expand-diagram="6" data-diagram-title="Step 6 — Live packet captures with Wireshark">
                     <span>Expand diagram</span>
                     <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -5137,7 +5142,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                   <h2 class="substep-title">3. Compare solutions/ or reset with Redeploy (cleanup)</h2>
                 </label>
                 <p class="substep-prose">
-                  Complete working reference configs live in each lab's <code>solutions/</code> folder (for example, <code>labs/lab01-vpws-basic/solutions/</code>). If something breaks and you want a clean slate, click <strong><code>&#9632; Stop (Cleanup)</code></strong> then <strong><code>&#9654; Play (Deploy)</code></strong> in TopoViewer, right-click the lab in the Containerlab sidebar &rarr; <strong><code>Redeploy (cleanup)</code></strong>, or run the standard Containerlab CLI reset below.
+                  Complete working reference configs live in each lab's <code>solutions/</code> folder (for example, <code>labs/lab01-vpws-basic/solutions/</code>). If something breaks and you want a clean slate, click <strong><code>&#9632; Stop (Cleanup)</code></strong> then <strong><code>&#9654; Play (Deploy)</code></strong> in the VS Code Containerlab Topology View, right-click the lab in the Containerlab sidebar &rarr; <strong><code>Redeploy (cleanup)</code></strong>, or run the standard Containerlab CLI reset below.
                 </p>
               </div>
 
@@ -5302,7 +5307,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                     <h2 class="substep-title">1. Click &#9632; Stop (Cleanup) / Destroy (cleanup) for a guaranteed clean slate</h2>
                   </label>
                   <p class="substep-prose">
-                    Click the <strong><code>&#9632; Stop (Cleanup)</code></strong> button on the TopoViewer toolbar—or right-click the running lab in the Containerlab sidebar and select <strong><code>Destroy (cleanup)</code></strong>—so Containerlab removes both the containers and the <code>clab-&lt;lab&gt;/</code> runtime folder. From the terminal, run <code>containerlab destroy -t &lt;lab&gt;.clab.yml --cleanup</code>.
+                    Click the <strong><code>&#9632; Stop (Cleanup)</code></strong> button on the VS Code Containerlab Topology View toolbar—or right-click the running lab in the Containerlab sidebar and select <strong><code>Destroy (cleanup)</code></strong>—so Containerlab removes both the containers and the <code>clab-&lt;lab&gt;/</code> runtime folder. From the terminal, run <code>containerlab destroy -t &lt;lab&gt;.clab.yml --cleanup</code>.
                   </p>
                 </li>
                 <li class="task-item" data-substep="8-2">
@@ -5339,8 +5344,8 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
               <div>
                 <div class="topology-frame" data-diagram-frame="8">
                   <svg class="ui-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="svg8-title svg8-desc">
-                    <title id="svg8-title">TopoViewer Stop (Cleanup) and Destroy vs Destroy (cleanup) comparison</title>
-                    <desc id="svg8-desc">TopoViewer toolbar highlighting Stop (Cleanup) above a Containerlab sidebar menu comparing Destroy and Destroy (cleanup), beside a visual breakdown of removed containers, links, bridge, and the clab runtime folder.</desc>
+                    <title id="svg8-title">VS Code Containerlab Topology View Stop (Cleanup) and Destroy vs Destroy (cleanup) comparison</title>
+                    <desc id="svg8-desc">VS Code Containerlab Topology View toolbar highlighting Stop (Cleanup) above a Containerlab sidebar menu comparing Destroy and Destroy (cleanup), beside a visual breakdown of removed containers, links, bridge, and the clab runtime folder.</desc>
                     <rect x="0" y="0" width="640" height="440" class="u-canvas"/>
 
                     <!-- Window Frame -->
@@ -5354,44 +5359,47 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                     <rect x="18" y="44" width="240" height="332" class="u-sidebar"/>
                     <line x1="258" y1="44" x2="258" y2="376" class="u-divider"/>
 
-                    <!-- TopoViewer Toolbar Card -->
-                    <rect x="26" y="54" width="224" height="56" rx="6" class="u-fixed-solid"/>
-                    <text x="36" y="70" class="t-sans u-text" font-size="10.5" font-weight="600">TopoViewer toolbar</text>
-                    <rect x="34" y="78" width="58" height="24" rx="4" class="u-fixed-solid"/>
-                    <polygon points="43,86 43,94 49,90" fill="var(--topo-muted)"/>
-                    <text x="54" y="94" class="t-sans u-muted" font-size="10">Play</text>
+                    <!-- VS Code Containerlab Topology View Toolbar Card -->
+                    <rect x="26" y="52" width="224" height="68" rx="6" class="u-fixed-solid"/>
+                    <text x="35" y="66" class="t-sans u-text" font-size="9.5" font-weight="600">
+                      <tspan x="35" dy="0">VS Code Containerlab Topology View</tspan>
+                      <tspan x="35" dy="12">toolbar</tspan>
+                    </text>
+                    <rect x="34" y="88" width="58" height="24" rx="4" class="u-fixed-solid"/>
+                    <polygon points="43,96 43,104 49,100" fill="var(--topo-muted)"/>
+                    <text x="54" y="104" class="t-sans u-muted" font-size="10">Play</text>
 
                     <!-- Spotlight 2 (Toolbar): Stop (Cleanup) -->
-                    <rect x="98" y="78" width="144" height="24" rx="4" class="u-highlight"/>
-                    <rect x="107" y="86" width="8" height="8" rx="1" fill="var(--ui-accent-ring)"/>
-                    <text x="120" y="94" class="t-sans u-highlight-text" font-size="10.5" font-weight="700">Stop (Cleanup)</text>
-                    <circle cx="242" cy="78" r="10" class="u-pin-blue"/>
-                    <text x="242" y="78.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
+                    <rect x="98" y="88" width="144" height="24" rx="4" class="u-highlight"/>
+                    <rect x="107" y="96" width="8" height="8" rx="1" fill="var(--ui-accent-ring)"/>
+                    <text x="120" y="104" class="t-sans u-highlight-text" font-size="10.5" font-weight="700">Stop (Cleanup)</text>
+                    <circle cx="242" cy="88" r="10" class="u-pin-blue"/>
+                    <text x="242" y="88.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
 
-                    <text x="28" y="130" class="t-sans u-muted" font-size="10.5">Or sidebar right-click menu:</text>
+                    <text x="28" y="136" class="t-sans u-muted" font-size="10.5">Or sidebar right-click menu:</text>
 
                     <!-- Context Menu -->
-                    <rect x="28" y="140" width="216" height="218" rx="7" class="u-menu"/>
-                    <text x="42" y="162" class="t-sans u-muted" font-size="11">Redeploy</text>
-                    <text x="42" y="184" class="t-sans u-muted" font-size="11">Redeploy (cleanup)</text>
-                    <line x1="28" y1="196" x2="244" y2="196" class="u-menu-sep"/>
+                    <rect x="28" y="146" width="216" height="218" rx="7" class="u-menu"/>
+                    <text x="42" y="168" class="t-sans u-muted" font-size="11">Redeploy</text>
+                    <text x="42" y="190" class="t-sans u-muted" font-size="11">Redeploy (cleanup)</text>
+                    <line x1="28" y1="202" x2="244" y2="202" class="u-menu-sep"/>
 
                     <!-- Spotlight 1: Destroy -->
-                    <rect x="34" y="204" width="204" height="28" rx="5" class="u-fixed-solid"/>
-                    <text x="44" y="222" class="t-sans u-text" font-size="11.5" font-weight="600">Destroy</text>
-                    <circle cx="242" cy="218" r="10" class="u-pin-amber"/>
-                    <text x="242" y="218.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">1</text>
+                    <rect x="34" y="210" width="204" height="28" rx="5" class="u-fixed-solid"/>
+                    <text x="44" y="228" class="t-sans u-text" font-size="11.5" font-weight="600">Destroy</text>
+                    <circle cx="242" cy="224" r="10" class="u-pin-amber"/>
+                    <text x="242" y="224.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">1</text>
 
                     <!-- Spotlight 2: Destroy (cleanup) -->
-                    <rect x="34" y="240" width="204" height="38" rx="5" class="u-highlight"/>
-                    <text x="44" y="258" class="t-sans u-highlight-text" font-size="11.5" font-weight="700">Destroy (cleanup)</text>
-                    <text x="44" y="271" class="t-sans u-emerald-text" font-size="9" font-weight="600">Recommended</text>
-                    <circle cx="242" cy="259" r="10" class="u-pin-blue"/>
-                    <text x="242" y="259.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
+                    <rect x="34" y="246" width="204" height="38" rx="5" class="u-highlight"/>
+                    <text x="44" y="264" class="t-sans u-highlight-text" font-size="11.5" font-weight="700">Destroy (cleanup)</text>
+                    <text x="44" y="277" class="t-sans u-emerald-text" font-size="9" font-weight="600">Recommended</text>
+                    <circle cx="242" cy="265" r="10" class="u-pin-blue"/>
+                    <text x="242" y="265.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
 
-                    <line x1="28" y1="288" x2="244" y2="288" class="u-menu-sep"/>
-                    <text x="42" y="310" class="t-sans u-muted" font-size="11">Inspect</text>
-                    <text x="42" y="332" class="t-sans u-muted" font-size="11">Logs</text>
+                    <line x1="28" y1="294" x2="244" y2="294" class="u-menu-sep"/>
+                    <text x="42" y="316" class="t-sans u-muted" font-size="11">Inspect</text>
+                    <text x="42" y="338" class="t-sans u-muted" font-size="11">Logs</text>
 
                     <!-- Right Pane: Visual Breakdown of What Gets Removed -->
                     <text x="278" y="72" class="t-sans u-text" font-size="13" font-weight="700">What gets removed</text>
@@ -5515,7 +5523,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
             </div>
           </div>
           <p class="step-intro">
-            You now have the complete VS Code + Containerlab loop: connect over SSH, open TopoViewer, deploy and wait ~15–30 seconds for SR OS, connect via SSH or shell, capture packets, verify, and clean up. Launch Lab 1 below to start building.
+            You now have the complete VS Code + Containerlab loop: connect over SSH, open the VS Code Containerlab Topology View, deploy and wait ~15–30 seconds for SR OS, connect via SSH or shell, capture packets, verify, and clean up. Launch Lab 1 below to start building.
           </p>
           <hr class="rule-full">
 
@@ -5563,37 +5571,40 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
 
                     <!-- Row 1: Steps 1 -> 2 -> 3 -->
                     <!-- Stage 1 -->
-                    <rect x="38" y="68" width="168" height="82" rx="7" class="u-highlight"/>
-                    <circle cx="58" cy="88" r="10" class="u-pin-blue"/>
-                    <text x="58" y="88.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">1</text>
-                    <text x="74" y="92" class="t-sans u-highlight-text" font-size="11.5" font-weight="700">&#9654; Play (Deploy)</text>
-                    <text x="48" y="116" class="t-sans u-text" font-size="10.2">TopoViewer &#9654; Play button</text>
-                    <text x="48" y="134" class="t-mono u-muted" font-size="9.2">or containerlab deploy</text>
+                    <rect x="38" y="68" width="168" height="88" rx="7" class="u-highlight"/>
+                    <circle cx="58" cy="87" r="10" class="u-pin-blue"/>
+                    <text x="58" y="87.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">1</text>
+                    <text x="74" y="91" class="t-sans u-highlight-text" font-size="11.5" font-weight="700">&#9654; Play (Deploy)</text>
+                    <text x="48" y="110" class="t-sans u-text" font-size="9.2">
+                      <tspan x="48" dy="0">VS Code Containerlab</tspan>
+                      <tspan x="48" dy="13">Topology View &#9654; Play</tspan>
+                    </text>
+                    <text x="48" y="142" class="t-mono u-muted" font-size="9">or containerlab deploy</text>
 
                     <!-- Arrow 1 -> 2 -->
-                    <path d="M206 109 H230 M225 104 L230 109 L225 114" class="u-line"/>
+                    <path d="M206 112 H230 M225 107 L230 112 L225 117" class="u-line"/>
 
                     <!-- Stage 2 -->
-                    <rect x="236" y="68" width="168" height="82" rx="7" class="u-amber-box"/>
-                    <circle cx="256" cy="88" r="10" class="u-pin-amber"/>
-                    <text x="256" y="88.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
-                    <text x="274" y="92" class="t-sans u-amber-text" font-size="12" font-weight="700">Wait 15–30s</text>
-                    <text x="246" y="116" class="t-sans u-text" font-size="10.5">Let SR OS boot TiMOS</text>
-                    <text x="246" y="134" class="t-mono u-muted" font-size="9.5">verify.sh --baseline</text>
+                    <rect x="236" y="68" width="168" height="88" rx="7" class="u-amber-box"/>
+                    <circle cx="256" cy="87" r="10" class="u-pin-amber"/>
+                    <text x="256" y="87.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
+                    <text x="274" y="91" class="t-sans u-amber-text" font-size="12" font-weight="700">Wait 15–30s</text>
+                    <text x="246" y="118" class="t-sans u-text" font-size="10.5">Let SR OS boot TiMOS</text>
+                    <text x="246" y="138" class="t-mono u-muted" font-size="9.5">verify.sh --baseline</text>
 
                     <!-- Arrow 2 -> 3 -->
-                    <path d="M404 109 H428 M423 104 L428 109 L423 114" class="u-line"/>
+                    <path d="M404 112 H428 M423 107 L428 112 L423 117" class="u-line"/>
 
                     <!-- Stage 3 -->
-                    <rect x="434" y="68" width="168" height="82" rx="7" class="u-fixed-solid"/>
-                    <circle cx="454" cy="88" r="10" class="u-pin-blue"/>
-                    <text x="454" y="88.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">3</text>
-                    <text x="472" y="92" class="t-sans u-text" font-size="12" font-weight="700">Build &amp; capture</text>
-                    <text x="444" y="116" class="t-sans u-text" font-size="10.5">SSH / Shell + Wireshark</text>
-                    <text x="444" y="134" class="t-sans u-muted" font-size="9.5">Kill stale tab if SSH stalls</text>
+                    <rect x="434" y="68" width="168" height="88" rx="7" class="u-fixed-solid"/>
+                    <circle cx="454" cy="87" r="10" class="u-pin-blue"/>
+                    <text x="454" y="87.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">3</text>
+                    <text x="472" y="91" class="t-sans u-text" font-size="12" font-weight="700">Build &amp; capture</text>
+                    <text x="444" y="118" class="t-sans u-text" font-size="10.5">SSH / Shell + Wireshark</text>
+                    <text x="444" y="138" class="t-sans u-muted" font-size="9.5">Kill stale tab if SSH stalls</text>
 
                     <!-- Connector 3 down to 4 -->
-                    <path d="M518 150 V174 H210 V192 M205 187 L210 192 L215 187" class="u-line"/>
+                    <path d="M518 156 V174 H210 V192 M205 187 L210 192 L215 187" class="u-line"/>
 
                     <!-- Row 2: Steps 4 -> 5 -->
                     <!-- Stage 4 -->
@@ -5949,7 +5960,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
               </table>
             </div>
             <div class="callout-note">
-              <strong>Start a capture:</strong> Right-click any link in TopoViewer &rarr; <strong><code>Capture</code></strong> &rarr; pick an end (<code>Capture &lt;interface&gt;</code>) to open Wireshark in a VS Code tab. For <strong>Lab 2 QinQ</strong>, expand two stacked <code>802.1Q Virtual LAN</code> headers (outer S-Tag first, inner C-Tag second). If a VNC capture hangs, run <code>Kill all Wireshark VNC containers</code>.
+              <strong>Start a capture:</strong> Right-click any link in the VS Code Containerlab Topology View &rarr; <strong><code>Capture</code></strong> &rarr; pick an end (<code>Capture &lt;interface&gt;</code>) to open Wireshark in a VS Code tab. For <strong>Lab 2 QinQ</strong>, expand two stacked <code>802.1Q Virtual LAN</code> headers (outer S-Tag first, inner C-Tag second). If a VNC capture hangs, run <code>Kill all Wireshark VNC containers</code>.
             </div>
           </div>
 
@@ -5967,7 +5978,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                 <tbody>
                   <tr>
                     <td>Left-click <code>*.clab.yml</code></td>
-                    <td>Open TopoViewer canvas &amp; built-in <code>Guide</code> tab</td>
+                    <td>Open the VS Code Containerlab Topology View canvas &amp; built-in <code>Guide</code> tab</td>
                   </tr>
                   <tr>
                     <td><code>&#9654; Play (Deploy)</code><br><code>containerlab deploy -t &lt;lab&gt;.clab.yml --reconfigure</code></td>
