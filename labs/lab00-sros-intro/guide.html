@@ -3809,7 +3809,7 @@
     .l0-faceplate-stage {
       position: relative;
       width: 100%;
-      aspect-ratio: 762 / 154;
+      aspect-ratio: 1840 / 380;
       border-radius: 5px;
       overflow: hidden;
       background-color: #1e222a;
@@ -3846,7 +3846,7 @@
     .l0-hw-part .l0-hw-box {
       fill-opacity: 0;
       stroke-opacity: 0.28;
-      stroke-width: 1.4;
+      stroke-width: 3.4;
       transition: fill-opacity 150ms var(--ease-out), stroke-opacity 150ms var(--ease-out), stroke-width 150ms var(--ease-out);
     }
 
@@ -3859,30 +3859,30 @@
     .l0-faceplate-svg.has-active .l0-hw-part:focus-visible .l0-hw-box {
       fill-opacity: 0.18;
       stroke-opacity: 0.85;
-      stroke-width: 2;
+      stroke-width: 4.8;
     }
 
     .l0-faceplate-svg.has-active .l0-hw-part.is-active .l0-hw-box {
       fill-opacity: 0.26;
       stroke-opacity: 1;
-      stroke-width: 2.6;
+      stroke-width: 6.2;
     }
 
     .l0-hw-part--cpm .l0-hw-box   { fill: #3b82f6; stroke: #60a5fa; }
-    .l0-hw-part--card .l0-hw-box  { fill: #3b82f6; stroke: #93c5fd; stroke-dasharray: 6 3; }
+    .l0-hw-part--card .l0-hw-box  { fill: #3b82f6; stroke: #93c5fd; stroke-dasharray: 14 7; }
     .l0-hw-part--mda1 .l0-hw-box  { fill: #0ea5e9; stroke: #38bdf8; }
     .l0-hw-part--mda2 .l0-hw-box  { fill: #f59e0b; stroke: #fbbf24; }
     .l0-hw-part--conn .l0-hw-box  { fill: #f59e0b; stroke: #fbbf24; }
     .l0-hw-part--conn .l0-hw-box--sky { fill: #0ea5e9; stroke: #38bdf8; }
-    .l0-hw-part--chan .l0-hw-box  { fill: #10b981; stroke: #34d399; stroke-width: 2; }
+    .l0-hw-part--chan .l0-hw-box  { fill: #10b981; stroke: #34d399; stroke-width: 4.8; }
 
-    .l0-faceplate-svg.has-active .l0-hw-part--cpm.is-active .l0-hw-box  { filter: drop-shadow(0 0 4px rgba(96, 165, 250, 0.85)); }
-    .l0-faceplate-svg.has-active .l0-hw-part--card.is-active .l0-hw-box { stroke-dasharray: none; fill-opacity: 0.14; filter: drop-shadow(0 0 4px rgba(147, 197, 253, 0.85)); }
-    .l0-faceplate-svg.has-active .l0-hw-part--mda1.is-active .l0-hw-box { filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.85)); }
-    .l0-faceplate-svg.has-active .l0-hw-part--mda2.is-active .l0-hw-box { filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.85)); }
-    .l0-faceplate-svg.has-active .l0-hw-part--conn.is-active .l0-hw-box { fill-opacity: 0.34; stroke-width: 2.2; filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.95)); }
-    .l0-faceplate-svg.has-active .l0-hw-part--conn.is-active .l0-hw-box--sky { filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.95)); }
-    .l0-faceplate-svg.has-active .l0-hw-part--chan.is-active .l0-hw-box { fill-opacity: 0.42; stroke-width: 2.2; filter: drop-shadow(0 0 4px rgba(52, 211, 153, 0.95)); }
+    .l0-faceplate-svg.has-active .l0-hw-part--cpm.is-active .l0-hw-box  { filter: drop-shadow(0 0 8px rgba(96, 165, 250, 0.85)); }
+    .l0-faceplate-svg.has-active .l0-hw-part--card.is-active .l0-hw-box { stroke-dasharray: none; fill-opacity: 0.14; filter: drop-shadow(0 0 8px rgba(147, 197, 253, 0.85)); }
+    .l0-faceplate-svg.has-active .l0-hw-part--mda1.is-active .l0-hw-box { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85)); }
+    .l0-faceplate-svg.has-active .l0-hw-part--mda2.is-active .l0-hw-box { filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.85)); }
+    .l0-faceplate-svg.has-active .l0-hw-part--conn.is-active .l0-hw-box { fill-opacity: 0.34; stroke-width: 5.3; filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.95)); }
+    .l0-faceplate-svg.has-active .l0-hw-part--conn.is-active .l0-hw-box--sky { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.95)); }
+    .l0-faceplate-svg.has-active .l0-hw-part--chan.is-active .l0-hw-box { fill-opacity: 0.42; stroke-width: 5.3; filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.95)); }
 
     .l0-rear-label {
       pointer-events: none;
@@ -4791,44 +4791,44 @@ containerlab inspect -t lab00-sros-intro.clab.yml</code></pre>
                   <span class="l0-fp-mode-hint" id="l0FpModeHint">Locked &middot; hover any region to preview</span>
                 </div>
                 <div class="l0-faceplate-stage">
-                  <img class="l0-faceplate-img" src="images/sr1-front.png" width="762" height="154" alt="Nokia 7750 SR-1 real front panel showing integrated CPM/mgmt strip and two removable MDA-e-XP bays">
-                  <svg class="l0-faceplate-svg has-active" id="l0FpSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 762 154" preserveAspectRatio="none" role="img" aria-label="Interactive overlay regions on the Nokia 7750 SR-1 front panel: CPM A, Card 1 IOM, MDA 1, MDA 2, connectors c1, and breakout channels /1">
-                    <!-- CPM / Mgmt / Console / CF2 / CF3 strip (x 13%-86.5%, y 2%-32%) -->
+                  <img class="l0-faceplate-img" src="images/sr1-front.png" width="1840" height="380" alt="Nokia 7750 SR-1 real front panel showing integrated CPM/mgmt strip and two removable MDA-e-XP bays">
+                  <svg class="l0-faceplate-svg has-active" id="l0FpSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1840 380" preserveAspectRatio="none" role="img" aria-label="Interactive overlay regions on the Nokia 7750 SR-1 front panel: CPM A, Card 1 IOM, MDA 1, MDA 2, connectors c1, and breakout channels /1">
+                    <!-- CPM / Mgmt / Console / CF2 / CF3 strip (x 13.0%-86.3%, y 3.2%-31.6%) -->
                     <g class="l0-hw-part l0-hw-part--cpm" data-hw-svg="cpm" tabindex="0" role="button" aria-label="Slot A CPM-1 control plane, management, console, and CompactFlash bays">
-                      <rect class="l0-hw-box" x="99" y="3" width="560" height="44" rx="4"/>
+                      <rect class="l0-hw-box" x="240" y="12" width="1348" height="108" rx="10"/>
                     </g>
 
-                    <!-- Integrated card 1: iom-1:he enclosing both MDA bays (x 5.2%-94.6%, y 53%-96%) -->
+                    <!-- Integrated card 1: iom-1:he enclosing both MDA bays (x 5.5%-94.3%, y 51.6%-95.5%) -->
                     <g class="l0-hw-part l0-hw-part--card is-active" data-hw-svg="card" tabindex="0" role="button" aria-label="Card 1 iom-1:he forwarding engine enclosing MDA 1 and MDA 2">
-                      <rect class="l0-hw-box" x="40" y="81" width="681" height="67" rx="4"/>
+                      <rect class="l0-hw-box" x="101" y="196" width="1635" height="167" rx="10"/>
                     </g>
 
-                    <!-- MDA 1: 1/1 me12-100gb-qsfp28 (x 5.8%-50%, y 54.5%-93.5%) -->
+                    <!-- MDA 1: 1/1 me12-100gb-qsfp28 (x 5.9%-49.7%, y 53.7%-93.2%) -->
                     <g class="l0-hw-part l0-hw-part--mda1" data-hw-svg="mda1" tabindex="0" role="button" aria-label="MDA 1 slot 1/1 me12-100gb-qsfp28 for Link 1 router Base">
-                      <rect class="l0-hw-box" x="44" y="84" width="337" height="60" rx="3"/>
+                      <rect class="l0-hw-box" x="109" y="204" width="805" height="150" rx="6"/>
                     </g>
 
-                    <!-- MDA 2: 1/2 me16-25gb-sfp28+2-100gb-qsfp28 (x 50.2%-94.1%, y 54.5%-93.5%) -->
+                    <!-- MDA 2: 1/2 me16-25gb-sfp28+2-100gb-qsfp28 (x 50.0%-93.9%, y 53.9%-93.7%) -->
                     <g class="l0-hw-part l0-hw-part--mda2" data-hw-svg="mda2" tabindex="0" role="button" aria-label="MDA 2 slot 1/2 me16-25gb-sfp28+2-100gb-qsfp28 for Link 2 VPRN-100">
-                      <rect class="l0-hw-box" x="383" y="84" width="334" height="60" rx="3"/>
+                      <rect class="l0-hw-box" x="920" y="205" width="807" height="151" rx="6"/>
                     </g>
 
-                    <!-- Physical connectors: 1/1/c1 & 1/2/c1 (x 11.2%-15.4% & 55.6%-59.8%, y 62.5%-76%) -->
+                    <!-- Physical connectors: 1/1/c1 & 1/2/c1 (QSFP28 cages) -->
                     <g class="l0-hw-part l0-hw-part--conn" data-hw-svg="conn" tabindex="0" role="button" aria-label="Physical connectors 1/1/c1 (c1-100g) and 1/2/c1 (c1-25g)">
-                      <rect class="l0-hw-box l0-hw-box--sky" x="85" y="96" width="32" height="21" rx="2"/>
-                      <rect class="l0-hw-box" x="424" y="96" width="32" height="21" rx="2"/>
+                      <rect class="l0-hw-box l0-hw-box--sky" x="208" y="234" width="87" height="45" rx="4"/>
+                      <rect class="l0-hw-box" x="1019" y="235" width="88" height="45" rx="4"/>
                     </g>
 
                     <!-- Breakout channel /1 sub-port apertures inside 1/1/c1 and 1/2/c1 -->
                     <g class="l0-hw-part l0-hw-part--chan" data-hw-svg="chan" tabindex="0" role="button" aria-label="Breakout channel /1 creating logical ports 1/1/c1/1 and 1/2/c1/1">
-                      <rect class="l0-hw-box" x="89" y="100" width="24" height="13" rx="1.5"/>
-                      <rect class="l0-hw-box" x="428" y="100" width="24" height="13" rx="1.5"/>
+                      <rect class="l0-hw-box" x="219" y="243" width="66" height="27" rx="3"/>
+                      <rect class="l0-hw-box" x="1030" y="244" width="66" height="27" rx="3"/>
                     </g>
                   </svg>
                 </div>
               </div>
               <p class="l0-fp-caption">
-                <strong>Photo note:</strong> Real 7750 SR-1 front panel (<a href="https://github.com/netbox-community/devicetype-library" target="_blank" rel="noopener noreferrer">netbox-community/devicetype-library</a>, CC0 1.0) shows two <code>ME12-100GE-QSFP28</code> cards in Bays <code>1</code> &amp; <code>2</code>. <strong>This lab populates Bay <code>2</code> (<code>1/2</code>) with <code>me16-25gb-sfp28+2-100gb-qsfp28</code></strong> (16&times; 25G SFP28 + 2&times; 100G QSFP28) so you work across two different port types under one IOM (<code>card 1</code>).
+                <strong>Photo note:</strong> Official high-resolution Nokia 7750 SR-1 front-panel image showing two <code>ME12-100GE-QSFP28</code> cards in Bays <code>1</code> &amp; <code>2</code>. <strong>This lab populates Bay <code>2</code> (<code>1/2</code>) with <code>me16-25gb-sfp28+2-100gb-qsfp28</code></strong> (16&times; 25G SFP28 + 2&times; 100G QSFP28) so you work across two different port types under one IOM (<code>card 1</code>).
               </p>
             </div>
 

@@ -76,12 +76,12 @@ lab00-sros-intro/
 ├── solutions/                              # Completed final reference config for sr1
 ├── scripts/verify.sh                       # Automated --baseline, --static, and full verification suite
 └── images/
-    ├── sr1-front.png                       # Real 7750 SR-1 front panel (CC0 1.0)
+    ├── sr1-front.png                       # Official Nokia 7750 SR-1 front panel (1840x380)
     ├── sr1-rear.png                        # Real 7750 SR-1 rear panel (CC0 1.0)
     └── topology.svg                        # Static topology diagram
 ```
 
-> **Note:** `containerlab` 0.83.0 prints a harmless `WARN` that `me16-25gb-sfp28+2-100gb-qsfp28` in slot 2 is not listed for `sr-1`; SR-SIM `26.10.R1` boots it `up/up` cleanly. Hardware photos courtesy of [netbox-community/devicetype-library](https://github.com/netbox-community/devicetype-library) (CC0 1.0).
+> **Note:** `containerlab` 0.83.0 prints a harmless `WARN` that `me16-25gb-sfp28+2-100gb-qsfp28` in slot 2 is not listed for `sr-1`; SR-SIM `26.10.R1` boots it `up/up` cleanly. Front panel (`sr1-front.png`) uses an official high-resolution Nokia 7750 SR-1 image showing two `ME12-100GE-QSFP28` cards; rear panel (`sr1-rear.png`) courtesy of [netbox-community/devicetype-library](https://github.com/netbox-community/devicetype-library) (CC0 1.0).
 
 ---
 
