@@ -2,7 +2,7 @@
 
 Deliver secure, redundant Internet access to multi-tenant L3VPN customers without exposing the service-provider MPLS core (`router "Base"`) to public eBGP routes or allowing lateral tenant traffic. In this capstone lab, you inspect a live dedicated Internet VRF (`VPRN-999`) and stateful `nftables` SNAT firewall (`fw1`), attach Customer B (`VPRN-200`) across both headend PEs (`sr1a`/`sr1b`) with `cpe-check` health monitoring, and verify live failover.
 
-> **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab07-internet-gw-fw.clab.md`](lab07-internet-gw-fw.clab.md) in the VS Code TopoViewer Guide tab)
+> **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab07-internet-gw-fw.clab.md`](lab07-internet-gw-fw.clab.md) in the VS Code Containerlab Topology View Guide tab)
 >
 > Follow the **8-step interactive lab guide** in [`guide.html`](guide.html) for the interactive 15-node topology inspector, SNAT hairpin packet walk, copy-ready SR OS commands, sample outputs, and verification checks. Supports both the **VS Code Containerlab extension** and **command-line** workflows.
 
@@ -54,7 +54,7 @@ Deliver secure, redundant Internet access to multi-tenant L3VPN customers withou
      containerlab deploy -t lab07-internet-gw-fw.clab.yml --reconfigure
      ```
 
-2. **Open [`guide.html`](guide.html)** in your browser (or [`lab07-internet-gw-fw.clab.md`](lab07-internet-gw-fw.clab.md) in VS Code TopoViewer) and complete Steps 1–8.
+2. **Open [`guide.html`](guide.html)** in your browser (or [`lab07-internet-gw-fw.clab.md`](lab07-internet-gw-fw.clab.md) in the VS Code Containerlab Topology View) and complete Steps 1–8.
 3. **Verify and tear down** from this directory:
 
    ```bash
@@ -71,7 +71,7 @@ Deliver secure, redundant Internet access to multi-tenant L3VPN customers withou
 ```text
 lab07-internet-gw-fw/
 ├── guide.html                     # 8-step interactive browser guide (start here)
-├── lab07-internet-gw-fw.clab.md   # VS Code TopoViewer Guide tab walkthrough
+├── lab07-internet-gw-fw.clab.md   # VS Code Containerlab Topology View Guide tab walkthrough
 ├── lab07-internet-gw-fw.clab.yml  # Containerlab topology (15 nodes, ~12–15 GiB RAM)
 ├── configs/                       # Startup configs (underlay, VPRN-999, Cust-A, fw1, isp1)
 ├── solutions/                     # Completed sr1a and sr1b reference configs

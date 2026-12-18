@@ -2,7 +2,7 @@
 
 Evolve Lab 5's pure Layer 2 EVPN-MPLS E-LAN fabric into **Layer 3 Integrated Routing and Bridging (EVPN-IRB)** with isolated **multi-tenant Customer VPRNs (`VPRN-100` & `VPRN-200`)** on redundant headend PEs. Remote access PEs stay simple Layer 2 bridges while you enable `routed-vpls`, a distributed Anycast IRB gateway (`10.20.0.1/24`), `EvL[I]` ARP sync, and MP-BGP `vpn-ipv4` routing for Customer B on `sr1a` and `sr1b`.
 
-> **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab06-evpn-irb-vprn.clab.md`](lab06-evpn-irb-vprn.clab.md) in the VS Code TopoViewer Guide tab)
+> **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab06-evpn-irb-vprn.clab.md`](lab06-evpn-irb-vprn.clab.md) in the VS Code Containerlab Topology View Guide tab)
 >
 > Follow the **8-step interactive lab guide** in [`guide.html`](guide.html) for the clickable topology inspector, EVPN-IRB packet walk, config comparisons, copy-ready SR OS commands, sample outputs, and verification checks. Supports both the **VS Code Containerlab extension** and **command-line** workflows.
 
@@ -68,7 +68,7 @@ Evolve Lab 5's pure Layer 2 EVPN-MPLS E-LAN fabric into **Layer 3 Integrated Rou
 ```text
 lab06-evpn-irb-vprn/
 ├── guide.html                   # 8-step interactive browser guide (start here)
-├── lab06-evpn-irb-vprn.clab.md  # VS Code TopoViewer Guide tab walkthrough
+├── lab06-evpn-irb-vprn.clab.md  # VS Code Containerlab Topology View Guide tab walkthrough
 ├── lab06-evpn-irb-vprn.clab.yml # Containerlab topology (13 nodes, ~12–15 GiB RAM)
 ├── configs/                     # Pre-loaded startup configs (L2 VPLS + Cust-A VPRN-100)
 ├── solutions/                   # Complete reference configs for sr1a & sr1b

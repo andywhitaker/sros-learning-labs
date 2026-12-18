@@ -5,7 +5,7 @@ duration: 45m
 
 Upgrade Lab 4's point-to-point EVPN-VPWS wires into a multipoint **Layer 2 EVPN-MPLS E-LAN (`vpls`)** broadcast domain so remote branch sites ([ce-a1](node:ce-a1)/[ce-a2](node:ce-a2) and [ce-b1](node:ce-b1)/[ce-b2](node:ce-b2)) switch directly PE-to-PE over SR-ISIS alongside their dual-homed colo hubs ([custA-colo](node:custA-colo) and [custB-colo](node:custB-colo)). Customer A's `VPLS-100` (`10.10.0.0/24`) runs out of the box as a live reference while you build Customer B's `VPLS-200` (`10.20.0.0/24`) across four PEs and verify All-Active ESI failover.
 
-> **Launching & stopping this lab:** Click **▶ Deploy** on the VS Code Containerlab TopoViewer toolbar (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t lab05-evpn-elan.clab.yml --reconfigure` from `labs/lab05-evpn-elan` (inspect with `containerlab inspect -t lab05-evpn-elan.clab.yml`). When finished, click **■ Destroy (cleanup)** in TopoViewer or run `containerlab destroy -t lab05-evpn-elan.clab.yml --cleanup`.
+> **Launching & stopping this lab:** Click **▶ Deploy** on the VS Code Containerlab Topology View toolbar (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t lab05-evpn-elan.clab.yml --reconfigure` from `labs/lab05-evpn-elan` (inspect with `containerlab inspect -t lab05-evpn-elan.clab.yml`). When finished, click **■ Destroy (cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t lab05-evpn-elan.clab.yml --cleanup`.
 >
 > **Connecting to nodes:** Right-click any Nokia SR OS router ([sr1a](node:sr1a), [sr1b](node:sr1b), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`), or right-click SR Linux ([agg1](node:agg1)) and choose **SSH** (`admin` / `NokiaSrl1!`). Blocks targeting the six FRR customer routers can be run directly from this guide.
 
@@ -453,4 +453,4 @@ From a host terminal in `labs/lab05-evpn-elan`, run the full verification and au
 
 > **Expected:** All verification checks pass with zero failures. Complete reference configs for [sr1a](node:sr1a), [sr1b](node:sr1b), [ixr-b1](node:ixr-b1), and [ixr-b2](node:ixr-b2) are saved in `solutions/`.
 
-> **Cleaning up:** When finished, click **■ Destroy (cleanup)** on the VS Code Containerlab TopoViewer toolbar, or run `containerlab destroy -t lab05-evpn-elan.clab.yml --cleanup` from `labs/lab05-evpn-elan`.
+> **Cleaning up:** When finished, click **■ Destroy (cleanup)** on the VS Code Containerlab Topology View toolbar, or run `containerlab destroy -t lab05-evpn-elan.clab.yml --cleanup` from `labs/lab05-evpn-elan`.

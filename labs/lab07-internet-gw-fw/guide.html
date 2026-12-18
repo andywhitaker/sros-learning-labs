@@ -3635,7 +3635,7 @@
                 </div>
                 <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-deploy-plugin" aria-labelledby="tab-clab-deploy-plugin" data-clab-panel="plugin">
                   <p class="clab-plugin-steps">
-                    Open <code>lab07-internet-gw-fw.clab.yml</code> in VS Code and click <strong>&#9654; Deploy</strong> (or <strong>Deploy (cleanup)</strong> / <code>Ctrl+Alt+D</code>) in the editor title bar or <strong>TopoViewer</strong> navbar.
+                    Open <code>lab07-internet-gw-fw.clab.yml</code> in VS Code and click <strong>&#9654; Deploy</strong> (or <strong>Deploy (cleanup)</strong> / <code>Ctrl+Alt+D</code>) in the editor title bar or <strong>VS Code Containerlab Topology View</strong> navbar.
                   </p>
                   <p class="clab-plugin-alt">
                     Expand <strong>Running Labs &rarr; <code>lab07-internet-gw-fw</code></strong> to confirm green dots on all 15 containers (<code>fw1</code> pulls <code>netshoot:v0.17</code> automatically).
@@ -4471,18 +4471,19 @@ show router 100 static-route 0.0.0.0/0 detail</code></pre>
                 </div>
                 <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-fw1-plugin" aria-labelledby="tab-clab-fw1-plugin" data-clab-panel="plugin">
                   <p class="clab-plugin-steps">
-                    In <strong>TopoViewer</strong>, right-click <code>fw1</code> (or any FRR node like <code>isp1</code> / <code>ce-a1</code> / <code>ce-b1</code>) and select <strong>Shell</strong>.
+                    In the <strong>VS Code Containerlab Topology View</strong>, right-click <code>fw1</code> (or any FRR node like <code>isp1</code> / <code>ce-a1</code> / <code>ce-b1</code>) and select <strong>Shell</strong>.
                   </p>
                   <p class="clab-plugin-alt">
                     Opens a root shell directly inside the container (no password required).
                   </p>
                   <div class="clab-svg-frame">
-                    <svg class="clab-mini-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 156" role="img" aria-label="VS Code Containerlab TopoViewer: right-click fw1 and select Shell">
+                    <svg class="clab-mini-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 156" role="img" aria-label="VS Code Containerlab Topology View: right-click fw1 and select Shell">
                       <rect x="0" y="0" width="420" height="156" class="csvg-bg"/>
                       <rect x="12" y="12" width="222" height="132" rx="7" class="csvg-card"/>
-                      <path d="M19 12 H227 Q234 12 234 19 V34 H12 V19 Q12 12 19 12 Z" class="csvg-bar"/>
-                      <line x1="12" y1="34" x2="234" y2="34" class="csvg-divider"/>
-                      <text x="22" y="26" class="csvg-sans csvg-muted" font-size="9" font-weight="600">TopoViewer &middot; lab07-internet-gw-fw</text>
+                      <path d="M19 12 H227 Q234 12 234 19 V40 H12 V19 Q12 12 19 12 Z" class="csvg-bar"/>
+                      <line x1="12" y1="40" x2="234" y2="40" class="csvg-divider"/>
+                      <text x="20" y="24" class="csvg-sans csvg-muted" font-size="8" font-weight="600">VS Code Containerlab Topology View</text>
+                      <text x="20" y="34.5" class="csvg-mono csvg-muted" font-size="7.5" opacity="0.85">lab07-internet-gw-fw</text>
                       <line x1="66" y1="66" x2="176" y2="66" class="csvg-link"/>
                       <line x1="66" y1="78" x2="66" y2="112" class="csvg-link"/>
                       <line x1="176" y1="78" x2="176" y2="112" class="csvg-link"/>
@@ -4793,18 +4794,19 @@ show router 200 route-table 0.0.0.0/0</code></pre>
                 </div>
                 <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-sr1a-plugin" aria-labelledby="tab-clab-sr1a-plugin" data-clab-panel="plugin">
                   <p class="clab-plugin-steps">
-                    In <strong>TopoViewer</strong>, right-click <code>sr1a</code> and select <strong>SSH</strong> (or in <strong>Containerlab Explorer</strong>, right-click <code>sr1a</code> &rarr; <strong>Access &rarr; SSH</strong>).
+                    In the <strong>VS Code Containerlab Topology View</strong>, right-click <code>sr1a</code> and select <strong>SSH</strong> (or in <strong>Containerlab Explorer</strong>, right-click <code>sr1a</code> &rarr; <strong>Access &rarr; SSH</strong>).
                   </p>
                   <p class="clab-plugin-alt">
                     Sign in with <code>admin</code> / <code>admin</code> to open SR OS MD-CLI.
                   </p>
                   <div class="clab-svg-frame">
-                    <svg class="clab-mini-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 156" role="img" aria-label="VS Code Containerlab TopoViewer: right-click sr1a and select SSH">
+                    <svg class="clab-mini-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 156" role="img" aria-label="VS Code Containerlab Topology View: right-click sr1a and select SSH">
                       <rect x="0" y="0" width="420" height="156" class="csvg-bg"/>
                       <rect x="12" y="12" width="222" height="132" rx="7" class="csvg-card"/>
-                      <path d="M19 12 H227 Q234 12 234 19 V34 H12 V19 Q12 12 19 12 Z" class="csvg-bar"/>
-                      <line x1="12" y1="34" x2="234" y2="34" class="csvg-divider"/>
-                      <text x="22" y="26" class="csvg-sans csvg-muted" font-size="9" font-weight="600">TopoViewer &middot; lab07-internet-gw-fw</text>
+                      <path d="M19 12 H227 Q234 12 234 19 V40 H12 V19 Q12 12 19 12 Z" class="csvg-bar"/>
+                      <line x1="12" y1="40" x2="234" y2="40" class="csvg-divider"/>
+                      <text x="20" y="24" class="csvg-sans csvg-muted" font-size="8" font-weight="600">VS Code Containerlab Topology View</text>
+                      <text x="20" y="34.5" class="csvg-mono csvg-muted" font-size="7.5" opacity="0.85">lab07-internet-gw-fw</text>
                       <line x1="66" y1="66" x2="176" y2="66" class="csvg-link"/>
                       <line x1="66" y1="78" x2="66" y2="112" class="csvg-link"/>
                       <line x1="176" y1="78" x2="176" y2="112" class="csvg-link"/>
@@ -5585,7 +5587,7 @@ exit all</code></pre>
                     In <strong>Containerlab Explorer</strong> under <strong>Running Labs</strong>, right-click <code>lab07-internet-gw-fw</code> and select <strong>Destroy (Cleanup)</strong>.
                   </p>
                   <p class="clab-plugin-alt">
-                    Or open the <strong>&#9654; Play</strong> dropdown on <code>lab07-internet-gw-fw.clab.yml</code> (or <strong>TopoViewer</strong> navbar) &rarr; <strong>Destroy (cleanup)</strong> (<code>Ctrl+Alt+K</code>).
+                    Or open the <strong>&#9654; Play</strong> dropdown on <code>lab07-internet-gw-fw.clab.yml</code> (or <strong>VS Code Containerlab Topology View</strong> navbar) &rarr; <strong>Destroy (cleanup)</strong> (<code>Ctrl+Alt+K</code>).
                   </p>
                   <div class="clab-svg-frame">
                     <svg class="clab-mini-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 156" role="img" aria-label="VS Code Containerlab Explorer: right-click lab07-internet-gw-fw under Running Labs and select Destroy (Cleanup)">

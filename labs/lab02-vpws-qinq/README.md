@@ -2,7 +2,7 @@
 
 Extend Lab 1's single-tagged virtual wires to full **IEEE 802.1Q-in-802.1Q (QinQ)** so every customer branch can send multiple overlapping VLANs (`10` and `20`) across a shared provider network without collisions. You'll configure transparent jumbo-MTU access PEs and four explicit `S-Tag.C-Tag` QinQ Epipes for Customer B alongside a live Customer A reference, preserving both tags all the way to the colocated hub router.
 
-> **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab02-vpws-qinq.clab.md`](lab02-vpws-qinq.clab.md) in the VS Code TopoViewer Guide tab)
+> **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab02-vpws-qinq.clab.md`](lab02-vpws-qinq.clab.md) in the VS Code Containerlab Topology View Guide tab)
 >
 > Follow the **8-step interactive lab guide** in [`guide.html`](guide.html) for the interactive topology inspector, QinQ packet walk, copy-ready SR OS commands, sample outputs, and verification checks. Supports both the **VS Code Containerlab extension** and **command-line** workflows.
 
@@ -72,7 +72,7 @@ Extend Lab 1's single-tagged virtual wires to full **IEEE 802.1Q-in-802.1Q (QinQ
 ```text
 lab02-vpws-qinq/
 ├── guide.html                              # 8-step interactive browser guide (start here)
-├── lab02-vpws-qinq.clab.md                 # VS Code TopoViewer Guide tab walkthrough
+├── lab02-vpws-qinq.clab.md                 # VS Code Containerlab Topology View Guide tab walkthrough
 ├── lab02-vpws-qinq.clab.yml                # Containerlab topology (12 nodes, ~10 GiB RAM)
 ├── configs/                                # Pre-loaded startup configs (Cust-A, agg1, FRR)
 ├── solutions/                              # Completed reference configs (ixr-b1, ixr-b2, sr1a)

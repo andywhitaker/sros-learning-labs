@@ -2,7 +2,7 @@
 
 Eliminate the single headend router failure point from Labs 1–2 by pairing two **Nokia 7750 SR-1** routers (`sr1a` and `sr1b`) in an Active/Active EVPN-MPLS multihoming cluster—while keeping all four remote **7250 IXR-e2n** access PEs 100% pure Layer 2 with zero MPLS or BGP. You will build Customer B's dual-homed LACP LAG, Ethernet Segment, and 2-SAP EVPN-MPLS VPLS services, then prove 0% packet loss during an asymmetric single-link failover.
 
-> **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab03-headend-evpn-mh.clab.md`](lab03-headend-evpn-mh.clab.md) in the VS Code TopoViewer Guide tab)
+> **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab03-headend-evpn-mh.clab.md`](lab03-headend-evpn-mh.clab.md) in the VS Code Containerlab Topology View Guide tab)
 >
 > Follow the **8-step interactive lab guide** in [`guide.html`](guide.html) for the interactive topology inspector, normal + hairpin packet walk, copy-ready SR OS commands, sample outputs, and verification checks. Supports both the **VS Code Containerlab extension** and **command-line** workflows.
 
@@ -67,7 +67,7 @@ Eliminate the single headend router failure point from Labs 1–2 by pairing two
 ```text
 lab03-headend-evpn-mh/
 ├── guide.html                           # 8-step interactive browser guide (start here)
-├── lab03-headend-evpn-mh.clab.md        # VS Code TopoViewer Guide tab walkthrough
+├── lab03-headend-evpn-mh.clab.md        # VS Code Containerlab Topology View Guide tab walkthrough
 ├── lab03-headend-evpn-mh.clab.yml       # Containerlab topology (13 nodes, ~12-15 GiB RAM)
 ├── configs/                             # Startup configs (2-node fabric, L2 IXRs, Cust-A)
 ├── solutions/                           # Completed reference configs for sr1a & sr1b

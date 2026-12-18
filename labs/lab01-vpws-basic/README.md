@@ -2,7 +2,7 @@
 
 Connect remote customer branches to colocated hub routers using isolated Layer 2 virtual wires (`epipe` services) on Nokia SR OS — with zero MPLS or routing protocol complexity. You'll provision Customer B's access PEs and VLAN-translating headend Epipes alongside a live Customer A reference, letting both customers independently reuse VLANs `11` and `12`.
 
-> **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab01-vpws-basic.clab.md`](lab01-vpws-basic.clab.md) in the VS Code TopoViewer Guide tab)
+> **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab01-vpws-basic.clab.md`](lab01-vpws-basic.clab.md) in the VS Code Containerlab Topology View Guide tab)
 >
 > Follow the **8-step interactive lab guide** in [`guide.html`](guide.html) for the interactive topology inspector, packet walk, copy-ready SR OS commands, sample outputs, and verification checks. Supports both the **VS Code Containerlab extension** and **command-line** workflows.
 
@@ -71,7 +71,7 @@ Connect remote customer branches to colocated hub routers using isolated Layer 2
 ```text
 lab01-vpws-basic/
 ├── guide.html                              # 8-step interactive browser guide (start here)
-├── lab01-vpws-basic.clab.md                # VS Code TopoViewer Guide tab walkthrough
+├── lab01-vpws-basic.clab.md                # VS Code Containerlab Topology View Guide tab walkthrough
 ├── lab01-vpws-basic.clab.yml               # Containerlab topology (12 nodes, ~10 GiB RAM)
 ├── configs/                                # Pre-loaded startup configs (Cust-A, agg1, FRR)
 ├── solutions/                              # Completed reference configs (ixr-b1, ixr-b2, sr1a)

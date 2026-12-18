@@ -2,7 +2,7 @@
 
 Upgrade the remote **Nokia 7250 IXR-e2n** access PEs from pure Layer 2 switching (Labs 1–3) into full **Segment Routing MPLS (SR-MPLS)** and **RFC 8214 EVPN-VPWS** Provider Edge routers. With both headend Ethernet Segments (`lag-1` and `lag-2`) already running from Lab 3, you will configure SR-ISIS, iBGP EVPN Route Reflection, and `ecmp 2` EVPN-VPWS services so remote PEs load-balance directly across `sr1a` and `sr1b` and survive a headend link outage with 0% packet loss.
 
-> **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab04-sr-mpls-remote-pe.clab.md`](lab04-sr-mpls-remote-pe.clab.md) in the VS Code TopoViewer Guide tab)
+> **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab04-sr-mpls-remote-pe.clab.md`](lab04-sr-mpls-remote-pe.clab.md) in the VS Code Containerlab Topology View Guide tab)
 >
 > Follow the **8-step interactive lab guide** in [`guide.html`](guide.html) for the interactive topology inspector, SR-MPLS & ECMP aliasing packet walk, copy-ready SR OS commands, sample outputs, and verification checks. Supports both the **VS Code Containerlab extension** and **command-line** workflows.
 
@@ -68,7 +68,7 @@ Upgrade the remote **Nokia 7250 IXR-e2n** access PEs from pure Layer 2 switching
 ```text
 lab04-sr-mpls-remote-pe/
 ├── guide.html                             # 8-step interactive browser guide (start here)
-├── lab04-sr-mpls-remote-pe.clab.md        # VS Code TopoViewer Guide tab walkthrough
+├── lab04-sr-mpls-remote-pe.clab.md        # VS Code Containerlab Topology View Guide tab walkthrough
 ├── lab04-sr-mpls-remote-pe.clab.yml       # Containerlab topology (13 nodes, ~12-15 GiB RAM)
 ├── configs/                               # Startup configs (headend ESIs, RRs, Cust-A)
 ├── solutions/                             # Completed reference configs (ixr-b1/b2, sr1a/b)

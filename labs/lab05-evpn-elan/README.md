@@ -2,7 +2,7 @@
 
 Upgrade Lab 4's point-to-point EVPN-VPWS wires into a multipoint **Layer 2 EVPN-MPLS E-LAN (`vpls`)** broadcast domain so remote branch sites switch directly PE-to-PE over SR-ISIS without hairpinning through the colo hub. Customer A's `VPLS-100` (`10.10.0.0/24`) runs out of the box as a live reference while you provision Customer B's `VPLS-200` (`10.20.0.0/24`) across all four Customer B PEs and verify All-Active ESI failover.
 
-> **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab05-evpn-elan.clab.md`](lab05-evpn-elan.clab.md) in the VS Code TopoViewer Guide tab)
+> **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab05-evpn-elan.clab.md`](lab05-evpn-elan.clab.md) in the VS Code Containerlab Topology View Guide tab)
 >
 > Follow the **8-step interactive lab guide** in [`guide.html`](guide.html) for the clickable topology inspector, EVPN packet walk, config comparisons, copy-ready SR OS commands, sample outputs, and verification checks. Supports both the **VS Code Containerlab extension** and **command-line** workflows.
 
@@ -68,7 +68,7 @@ Upgrade Lab 4's point-to-point EVPN-VPWS wires into a multipoint **Layer 2 EVPN-
 ```text
 lab05-evpn-elan/
 ├── guide.html               # 8-step interactive browser guide (start here)
-├── lab05-evpn-elan.clab.md  # VS Code TopoViewer Guide tab walkthrough
+├── lab05-evpn-elan.clab.md  # VS Code Containerlab Topology View Guide tab walkthrough
 ├── lab05-evpn-elan.clab.yml # Containerlab topology (13 nodes, ~12–15 GiB RAM)
 ├── configs/                 # Pre-loaded startup configs (underlay + Customer A)
 ├── solutions/               # Complete reference configs for ixr-b1/b2 & sr1a/sr1b

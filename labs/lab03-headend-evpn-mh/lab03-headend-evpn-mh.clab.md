@@ -5,7 +5,7 @@ duration: 45m
 
 Eliminate the single headend router failure point from Labs 1–2 by pairing two Nokia 7750 SR-1 routers ([sr1a](node:sr1a) and [sr1b](node:sr1b)) in an Active/Active EVPN-MPLS cluster while keeping all four remote Nokia 7250 IXR-e2n access PEs ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) **100% pure Layer 2** with zero MPLS or BGP. You will build Customer B's dual-homed LACP LAG, Ethernet Segment, and 2-SAP EVPN-MPLS VPLS services, then prove 0% packet loss during an asymmetric single-link failover.
 
-> **Launching & stopping this lab:** Click **▶ Play (Deploy)** on the VS Code Containerlab TopoViewer toolbar (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t lab03-headend-evpn-mh.clab.yml --reconfigure` from `labs/lab03-headend-evpn-mh` (inspect with `containerlab inspect -t lab03-headend-evpn-mh.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in TopoViewer or run `containerlab destroy -t lab03-headend-evpn-mh.clab.yml --cleanup`.
+> **Launching & stopping this lab:** Click **▶ Play (Deploy)** on the VS Code Containerlab Topology View toolbar (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t lab03-headend-evpn-mh.clab.yml --reconfigure` from `labs/lab03-headend-evpn-mh` (inspect with `containerlab inspect -t lab03-headend-evpn-mh.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t lab03-headend-evpn-mh.clab.yml --cleanup`.
 >
 > **Connecting to nodes:** Right-click any Nokia SR OS router ([sr1a](node:sr1a), [sr1b](node:sr1b), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`), or right-click SR Linux ([agg1](node:agg1)) and choose **SSH** (`admin` / `NokiaSrl1!`). Blocks targeting the FRR customer routers ([ce-a1](node:ce-a1), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2), [custB-colo](node:custB-colo)) can be run directly from this guide.
 
@@ -495,4 +495,4 @@ From a host terminal in `labs/lab03-headend-evpn-mh`, run the full verification 
 
 > **Expected:** Every check passes! Reference solution configs for [sr1a](node:sr1a) and [sr1b](node:sr1b) are saved in `solutions/` for comparison.
 
-> **Cleaning up:** When finished, click **■ Stop / Destroy (with cleanup)** on the VS Code Containerlab TopoViewer toolbar, or run `containerlab destroy -t lab03-headend-evpn-mh.clab.yml --cleanup` from `labs/lab03-headend-evpn-mh`.
+> **Cleaning up:** When finished, click **■ Stop / Destroy (with cleanup)** on the VS Code Containerlab Topology View toolbar, or run `containerlab destroy -t lab03-headend-evpn-mh.clab.yml --cleanup` from `labs/lab03-headend-evpn-mh`.

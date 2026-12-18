@@ -5,7 +5,7 @@ duration: 30m
 
 Connect remote customer branches to colocated hub routers using isolated Layer 2 virtual wires (`epipe` services) on a single Nokia 7750 SR-1 PE ([sr1a](node:sr1a)) — with no IGP, MPLS, or BGP control plane required. An `epipe` behaves like a point-to-point Ethernet cable between two **Service Access Points (SAPs)**, forwarding frames directly from one port/VLAN to the other.
 
-> **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab TopoViewer toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure` from `labs/lab01-vpws-basic` (inspect management IPs with `containerlab inspect -t lab01-vpws-basic.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in TopoViewer or run `containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup`.
+> **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab Topology View toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure` from `labs/lab01-vpws-basic` (inspect management IPs with `containerlab inspect -t lab01-vpws-basic.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup`.
 >
 > **Connecting to nodes:** Right-click any Nokia SR OS router ([sr1a](node:sr1a), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`), or right-click SR Linux ([agg1](node:agg1)) and choose **SSH** (`admin` / `NokiaSrl1!`). Blocks targeting the FRR customer routers ([ce-a1](node:ce-a1), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2), [custB-colo](node:custB-colo)) can still be run directly from this guide.
 
@@ -422,4 +422,4 @@ From a host terminal in `labs/lab01-vpws-basic`, run the full verification suite
 
 > **Expected:** All verification checks pass. Complete reference configs for [sr1a](node:sr1a), [ixr-b1](node:ixr-b1), and [ixr-b2](node:ixr-b2) are saved in `solutions/` if you want to compare your running configuration.
 
-> **Cleaning up:** When finished, click **■ Stop / Destroy (with cleanup)** on the VS Code Containerlab TopoViewer toolbar, or run `containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup` from `labs/lab01-vpws-basic`.
+> **Cleaning up:** When finished, click **■ Stop / Destroy (with cleanup)** on the VS Code Containerlab Topology View toolbar, or run `containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup` from `labs/lab01-vpws-basic`.

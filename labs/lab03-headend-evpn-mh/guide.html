@@ -3646,7 +3646,7 @@
                 </div>
                 <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-deploy-plugin" aria-labelledby="tab-clab-deploy-plugin" data-clab-panel="plugin">
                   <p class="clab-plugin-steps">
-                    Open <code>lab03-headend-evpn-mh.clab.yml</code> in VS Code and click <strong>&#9654; Deploy</strong> (or <strong>Deploy (cleanup)</strong> / <code>Ctrl+Alt+D</code>) in the editor title bar or <strong>TopoViewer</strong> navbar.
+                    Open <code>lab03-headend-evpn-mh.clab.yml</code> in VS Code and click <strong>&#9654; Deploy</strong> (or <strong>Deploy (cleanup)</strong> / <code>Ctrl+Alt+D</code>) in the editor title bar or <strong>VS Code Containerlab Topology View</strong> navbar.
                   </p>
                   <p class="clab-plugin-alt">
                     Expand <strong>Running Labs &rarr; <code>lab03-headend-evpn-mh</code></strong> to confirm green running dots on all 13 containers (needs ~12&ndash;15 GiB RAM; see <a href="../../getting-started.html">Getting Started</a>).
@@ -4635,18 +4635,19 @@ show service service-using</code></pre>
                 </div>
                 <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-ssh-plugin" aria-labelledby="tab-clab-ssh-plugin" data-clab-panel="plugin">
                   <p class="clab-plugin-steps">
-                    In <strong>TopoViewer</strong>, right-click <code>sr1a</code> and select <strong>SSH</strong> (or in <strong>Containerlab Explorer</strong>, right-click <code>sr1a</code> &rarr; <strong>Access &rarr; SSH</strong>).
+                    In the <strong>VS Code Containerlab Topology View</strong>, right-click <code>sr1a</code> and select <strong>SSH</strong> (or in <strong>Containerlab Explorer</strong>, right-click <code>sr1a</code> &rarr; <strong>Access &rarr; SSH</strong>).
                   </p>
                   <p class="clab-plugin-alt">
                     Sign in with <code>admin</code> / <code>admin</code> to open SR OS MD-CLI (same credentials for <code>sr1b</code> and <code>ixr-*</code>).
                   </p>
                   <div class="clab-svg-frame">
-                    <svg class="clab-mini-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 156" role="img" aria-label="VS Code Containerlab TopoViewer: right-click sr1a and select SSH">
+                    <svg class="clab-mini-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 156" role="img" aria-label="VS Code Containerlab Topology View: right-click sr1a and select SSH">
                       <rect x="0" y="0" width="420" height="156" class="csvg-bg"/>
                       <rect x="12" y="12" width="222" height="132" rx="7" class="csvg-card"/>
-                      <path d="M19 12 H227 Q234 12 234 19 V34 H12 V19 Q12 12 19 12 Z" class="csvg-bar"/>
-                      <line x1="12" y1="34" x2="234" y2="34" class="csvg-divider"/>
-                      <text x="22" y="26" class="csvg-sans csvg-muted" font-size="8.5" font-weight="600">TopoViewer &middot; lab03-headend-evpn-mh</text>
+                      <path d="M19 12 H227 Q234 12 234 19 V40 H12 V19 Q12 12 19 12 Z" class="csvg-bar"/>
+                      <line x1="12" y1="40" x2="234" y2="40" class="csvg-divider"/>
+                      <text x="20" y="24" class="csvg-sans csvg-muted" font-size="8" font-weight="600">VS Code Containerlab Topology View</text>
+                      <text x="20" y="34.5" class="csvg-mono csvg-muted" font-size="7.5" opacity="0.85">lab03-headend-evpn-mh</text>
                       <line x1="68" y1="74" x2="176" y2="74" class="csvg-link"/>
                       <line x1="68" y1="86" x2="122" y2="114" class="csvg-link"/>
                       <line x1="176" y1="86" x2="122" y2="114" class="csvg-link"/>
@@ -5462,7 +5463,7 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
                     In <strong>Containerlab Explorer</strong> under <strong>Running Labs</strong>, right-click <code>lab03-headend-evpn-mh</code> and select <strong>Destroy (Cleanup)</strong>.
                   </p>
                   <p class="clab-plugin-alt">
-                    Or open the <strong>&#9654; Play</strong> dropdown on <code>lab03-headend-evpn-mh.clab.yml</code> (or <strong>TopoViewer</strong> navbar) &rarr; <strong>Destroy (cleanup)</strong> (<code>Ctrl+Alt+K</code>).
+                    Or open the <strong>&#9654; Play</strong> dropdown on <code>lab03-headend-evpn-mh.clab.yml</code> (or <strong>VS Code Containerlab Topology View</strong> navbar) &rarr; <strong>Destroy (cleanup)</strong> (<code>Ctrl+Alt+K</code>).
                   </p>
                   <div class="clab-svg-frame">
                     <svg class="clab-mini-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 156" role="img" aria-label="VS Code Containerlab Explorer: right-click lab03-headend-evpn-mh under Running Labs and select Destroy (Cleanup)">
@@ -5570,7 +5571,7 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
           <strong>2-node headend fabric:</strong> <code>sr1a</code> (<code>10.0.0.1/32</code>, SID <code>16101</code>, <code>10.255.0.0/31</code>) &harr; <code>sr1b</code> (<code>10.0.0.2/32</code>, SID <code>16102</code>, <code>10.255.0.1/31</code>).
           <strong>ESIs:</strong> <code>ESI-AGG1</code> (<code>01:00:00:00:00:00:10:00:00:10</code>, <code>lag-10</code>), <code>ESI-CUSTA-COLO</code> (<code>...:11:00:00:11</code>, <code>lag-1</code>), <code>ESI-CUSTB-COLO</code> (<code>...:22:00:00:22</code>, <code>lag-2</code>).
           <strong>Access:</strong>
-          <span class="clab-only-plugin">Right-click any node in TopoViewer &rarr; <strong>SSH</strong> (<code>admin</code> / <code>admin</code> on SR OS, <code>admin</code> / <code>NokiaSrl1!</code> on <code>agg1</code>) or <strong>Shell</strong> on FRR nodes.</span>
+          <span class="clab-only-plugin">Right-click any node in the VS Code Containerlab Topology View &rarr; <strong>SSH</strong> (<code>admin</code> / <code>admin</code> on SR OS, <code>admin</code> / <code>NokiaSrl1!</code> on <code>agg1</code>) or <strong>Shell</strong> on FRR nodes.</span>
           <span class="clab-only-cli"><code>ssh admin@clab-lab03-headend-evpn-mh-&lt;node&gt;</code> (SR OS <code>admin</code>/<code>admin</code>; <code>agg1</code> <code>NokiaSrl1!</code>) or <code>docker exec -it clab-lab03-headend-evpn-mh-&lt;node&gt; sh</code>.</span>
         </p>
         <div id="cheatsheetTableMount"></div>
