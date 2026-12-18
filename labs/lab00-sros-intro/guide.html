@@ -3479,13 +3479,14 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 12px 18px;
       margin-bottom: 16px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
 
     .l0-band-titles {
+      flex: 1 1 360px;
       min-width: 0;
     }
 
@@ -3661,30 +3662,267 @@
       word-break: break-word;
     }
 
-    /* Visual 1: Chassis SVG Interactive Highlights */
+    /* Visual 1: Real 7750 SR-1 Faceplate Interactive Highlights */
+    .l0-hw-head-actions {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-sheet);
+    }
+
+    .l0-panel-toggle {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+    }
+
+    .l0-panel-toggle:hover {
+      color: var(--ink-primary);
+    }
+
+    .l0-panel-toggle.is-active,
+    .l0-panel-toggle[aria-pressed="true"] {
+      background-color: var(--accent);
+      color: var(--accent-btn-ink);
+    }
+
+    .l0-pill-sep {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--ink-muted);
+      user-select: none;
+      padding: 0 2px;
+    }
+
+    .l0-pill--cpm.is-active,
+    .l0-pill--cpm[aria-pressed="true"] {
+      background-color: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .l0-pill--mda1.is-active,
+    .l0-pill--mda1[aria-pressed="true"] {
+      background-color: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+
+    .l0-pill--mda2.is-active,
+    .l0-pill--mda2[aria-pressed="true"],
+    .l0-pill--conn.is-active,
+    .l0-pill--conn[aria-pressed="true"] {
+      background-color: #d97706;
+      border-color: #d97706;
+      color: #ffffff;
+    }
+
+    .l0-pill--chan.is-active,
+    .l0-pill--chan[aria-pressed="true"] {
+      background-color: #059669;
+      border-color: #059669;
+      color: #ffffff;
+    }
+
+    .l0-faceplate-wrap {
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background-color: #161920;
+      padding: 10px 12px 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    html[data-theme="dark"] .l0-faceplate-wrap {
+      background-color: #0e1116;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .l0-fp-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      min-height: 22px;
+    }
+
+    .l0-fp-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: #e2e8f0;
+      background-color: rgba(59, 130, 246, 0.22);
+      border: 1px solid rgba(96, 165, 250, 0.65);
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
+    }
+
+    .l0-fp-chip--sky {
+      background-color: rgba(14, 165, 233, 0.22);
+      border-color: rgba(56, 189, 248, 0.7);
+      color: #e0f2fe;
+    }
+
+    .l0-fp-chip--amber {
+      background-color: rgba(245, 158, 11, 0.22);
+      border-color: rgba(251, 191, 36, 0.75);
+      color: #fef3c7;
+    }
+
+    .l0-fp-chip--emerald {
+      background-color: rgba(16, 185, 129, 0.22);
+      border-color: rgba(52, 211, 153, 0.75);
+      color: #d1fae5;
+    }
+
+    .l0-fp-chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background-color: currentColor;
+      flex-shrink: 0;
+    }
+
+    .l0-fp-mode-hint {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #94a3b8;
+    }
+
+    .l0-faceplate-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 762 / 154;
+      border-radius: 5px;
+      overflow: hidden;
+      background-color: #1e222a;
+    }
+
+    .l0-faceplate-stage--rear {
+      aspect-ratio: 616 / 149;
+      max-width: 762px;
+      margin: 0 auto;
+    }
+
+    .l0-faceplate-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .l0-faceplate-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
     .l0-hw-part {
       cursor: pointer;
-      transition: opacity 150ms var(--ease-out), stroke 150ms var(--ease-out), stroke-width 150ms var(--ease-out);
+      outline: none;
     }
 
     .l0-hw-part .l0-hw-box {
-      transition: stroke 160ms var(--ease-out), fill 160ms var(--ease-out), stroke-width 160ms var(--ease-out);
+      fill-opacity: 0;
+      stroke-opacity: 0.28;
+      stroke-width: 1.4;
+      transition: fill-opacity 150ms var(--ease-out), stroke-opacity 150ms var(--ease-out), stroke-width 150ms var(--ease-out);
     }
 
-    .l0-hw-part.is-active .l0-hw-box {
-      stroke: var(--accent) !important;
-      stroke-width: 2.6 !important;
-      fill: var(--topo-mgmt-pill-bg) !important;
+    .l0-faceplate-svg.has-active .l0-hw-part .l0-hw-box {
+      fill-opacity: 0;
+      stroke-opacity: 0.14;
     }
 
-    .l0-hw-part--amber.is-active .l0-hw-box {
-      stroke: var(--amber) !important;
-      fill: var(--topo-configure-fill) !important;
+    .l0-faceplate-svg.has-active .l0-hw-part:hover .l0-hw-box,
+    .l0-faceplate-svg.has-active .l0-hw-part:focus-visible .l0-hw-box {
+      fill-opacity: 0.18;
+      stroke-opacity: 0.85;
+      stroke-width: 2;
     }
 
-    .l0-hw-part--emerald.is-active .l0-hw-box {
-      stroke: var(--emerald) !important;
-      fill: var(--topo-ref-fill) !important;
+    .l0-faceplate-svg.has-active .l0-hw-part.is-active .l0-hw-box {
+      fill-opacity: 0.26;
+      stroke-opacity: 1;
+      stroke-width: 2.6;
+    }
+
+    .l0-hw-part--cpm .l0-hw-box   { fill: #3b82f6; stroke: #60a5fa; }
+    .l0-hw-part--card .l0-hw-box  { fill: #3b82f6; stroke: #93c5fd; stroke-dasharray: 6 3; }
+    .l0-hw-part--mda1 .l0-hw-box  { fill: #0ea5e9; stroke: #38bdf8; }
+    .l0-hw-part--mda2 .l0-hw-box  { fill: #f59e0b; stroke: #fbbf24; }
+    .l0-hw-part--conn .l0-hw-box  { fill: #f59e0b; stroke: #fbbf24; }
+    .l0-hw-part--conn .l0-hw-box--sky { fill: #0ea5e9; stroke: #38bdf8; }
+    .l0-hw-part--chan .l0-hw-box  { fill: #10b981; stroke: #34d399; stroke-width: 2; }
+
+    .l0-faceplate-svg.has-active .l0-hw-part--cpm.is-active .l0-hw-box  { filter: drop-shadow(0 0 4px rgba(96, 165, 250, 0.85)); }
+    .l0-faceplate-svg.has-active .l0-hw-part--card.is-active .l0-hw-box { stroke-dasharray: none; fill-opacity: 0.14; filter: drop-shadow(0 0 4px rgba(147, 197, 253, 0.85)); }
+    .l0-faceplate-svg.has-active .l0-hw-part--mda1.is-active .l0-hw-box { filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.85)); }
+    .l0-faceplate-svg.has-active .l0-hw-part--mda2.is-active .l0-hw-box { filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.85)); }
+    .l0-faceplate-svg.has-active .l0-hw-part--conn.is-active .l0-hw-box { fill-opacity: 0.34; stroke-width: 2.2; filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.95)); }
+    .l0-faceplate-svg.has-active .l0-hw-part--conn.is-active .l0-hw-box--sky { filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.95)); }
+    .l0-faceplate-svg.has-active .l0-hw-part--chan.is-active .l0-hw-box { fill-opacity: 0.42; stroke-width: 2.2; filter: drop-shadow(0 0 4px rgba(52, 211, 153, 0.95)); }
+
+    .l0-rear-label {
+      pointer-events: none;
+    }
+
+    .l0-fp-caption {
+      margin: 8px 2px 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+    }
+
+    .l0-fp-caption strong {
+      color: var(--ink-primary);
+    }
+
+    .l0-fp-caption a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .l0-why-iom {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      background-color: var(--bg-sheet);
+      font-size: var(--text-sm);
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    .l0-why-iom strong {
+      color: var(--ink-primary);
+    }
+
+    .l0-hw-drawer {
+      margin-top: 12px;
     }
 
     /* Visual 2: 2-Line Prompt Decoder + 3-Tree Cards */
@@ -4137,6 +4375,8 @@
     /* Reduced Motion */
     @media (prefers-reduced-motion: reduce) {
       .l0-pill,
+      .l0-panel-toggle,
+      .l0-fp-chip,
       .l0-hw-part,
       .l0-hw-part .l0-hw-box,
       .l0-ptok,
@@ -4411,7 +4651,7 @@ containerlab inspect -t lab00-sros-intro.clab.yml</code></pre>
               <div class="topology-frame" id="inlineTopologyMount">
                 <svg class="topo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340" role="img" aria-labelledby="topo-inline-title topo-inline-desc">
                   <title id="topo-inline-title">Lab 0 — Two-Node Nokia 7750 SR-1 Topology</title>
-                  <desc id="topo-inline-desc">Interactive two-node topology showing hands-on sr1 (Amber) and reference sr2 (Emerald) connected via OOB management (172.20.40.0/24), Link 1 (router Base on 1/1/c1/1), and Link 2 (VPRN-100 untagged SAP on 1/1/c2/1).</desc>
+                  <desc id="topo-inline-desc">Interactive two-node topology showing hands-on sr1 (Amber) and reference sr2 (Emerald) connected via OOB management (172.20.40.0/24), Link 1 (router Base on 1/1/c1/1, 100G QSFP28), and Link 2 (VPRN-100 untagged SAP on 1/2/c1/1, 25G SFP28).</desc>
                   <defs>
                     <g id="topo-inline-icon-pe">
                       <polygon points="12,1.5 21,6.7 21,17.3 12,22.5 3,17.3 3,6.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
@@ -4451,15 +4691,15 @@ containerlab inspect -t lab00-sros-intro.clab.yml</code></pre>
                   <text x="288" y="156" class="t-mono topo-node-sub" font-size="10" font-weight="600">1/1/c1/1 (.1)</text>
                   <text x="632" y="156" class="t-mono topo-node-sub" font-size="10" font-weight="600" text-anchor="end">(.2) 1/1/c1/1</text>
 
-                  <text x="288" y="222" class="t-mono topo-node-sub" font-size="10" font-weight="600">1/1/c2/1 (.1)</text>
-                  <text x="632" y="222" class="t-mono topo-node-sub" font-size="10" font-weight="600" text-anchor="end">(.2) 1/1/c2/1</text>
+                  <text x="288" y="222" class="t-mono topo-node-sub" font-size="10" font-weight="600">1/2/c1/1 (.1)</text>
+                  <text x="632" y="222" class="t-mono topo-node-sub" font-size="10" font-weight="600" text-anchor="end">(.2) 1/2/c1/1</text>
 
                   <!-- Link Center Pills -->
                   <rect x="330" y="164" width="260" height="24" rx="6" class="topo-vlan-pill"/>
-                  <text x="460" y="179.5" class="t-mono topo-vlan-text" font-size="10.5" font-weight="600" text-anchor="middle">Base &middot; 10.0.12.0/30 &middot; Static &rarr; IS-IS</text>
+                  <text x="460" y="179.5" class="t-mono topo-vlan-text" font-size="10.5" font-weight="600" text-anchor="middle">Base &middot; 100G &middot; 10.0.12.0/30 &middot; IS-IS</text>
 
                   <rect x="330" y="230" width="260" height="24" rx="6" class="topo-vlan-pill"/>
-                  <text x="460" y="245.5" class="t-mono topo-vlan-text" font-size="10.5" font-weight="600" text-anchor="middle">VPRN-100 &middot; 192.168.100.0/30 &middot; eBGP</text>
+                  <text x="460" y="245.5" class="t-mono topo-vlan-text" font-size="10.5" font-weight="600" text-anchor="middle">VPRN-100 &middot; 25G &middot; 192.168.100.0/30</text>
 
                   <!-- Node: sr1 (Configure / Amber) -->
                   <g class="topo-node topo-node--configure" data-node="sr1" tabindex="0" role="button" aria-label="sr1 7750 SR-1 Hands-on router — Click to inspect interfaces and services">
@@ -4513,118 +4753,175 @@ containerlab inspect -t lab00-sros-intro.clab.yml</code></pre>
             </div>
           </div>
 
-          <!-- VISUAL BAND 1: Interactive 7750 SR-1 Hardware & Port Anatomy -->
+          <!-- VISUAL BAND 1: Interactive Real 7750 SR-1 Faceplate & Port Anatomy -->
           <div class="l0-band" id="l0HwBand">
             <div class="l0-band-head">
               <div class="l0-band-titles">
                 <span class="l0-band-eyebrow">Visual Concept 1 &middot; Hardware &amp; Port Addressing</span>
-                <h2 class="l0-band-title">Nokia 7750 SR-1 Hardware &amp; Port Anatomy (<code>1/1/c1/1</code>)</h2>
-                <p class="l0-band-sub">Click or hover any token below &mdash; or click directly on the router faceplate &mdash; to map physical hardware slots to MD-CLI paths.</p>
+                <h2 class="l0-band-title">Nokia 7750 SR-1 Hardware &amp; Port Anatomy (<code>1/1/c1/1</code> &amp; <code>1/2/c1/1</code>)</h2>
+                <p class="l0-band-sub">Hover to preview or click to lock any token below &mdash; or directly on the real 7750 SR-1 front panel &mdash; to map hardware modules to MD-CLI paths.</p>
+              </div>
+              <div class="l0-hw-head-actions" role="group" aria-label="Chassis panel view">
+                <button type="button" class="l0-panel-toggle is-active" data-fp-view="front" aria-pressed="true">Front</button>
+                <button type="button" class="l0-panel-toggle" data-fp-view="rear" aria-pressed="false">Rear (PSU &amp; Fans)</button>
               </div>
             </div>
 
-            <div class="l0-pill-row" role="group" aria-label="Port ID tokens">
-              <button type="button" class="l0-pill is-active" data-hw-token="card" aria-pressed="true"><span class="l0-pill-code">1</span> Card / IOM Slot</button>
+            <div class="l0-pill-row" role="group" aria-label="Hardware modules and port ID tokens">
+              <button type="button" class="l0-pill l0-pill--cpm" data-hw-token="cpm" aria-pressed="false"><span class="l0-pill-code">A</span> CPM / Mgmt</button>
+              <span class="l0-pill-sep" aria-hidden="true">&middot;</span>
+              <button type="button" class="l0-pill is-active" data-hw-token="card" aria-pressed="true"><span class="l0-pill-code">1</span> IOM Card</button>
               <span class="l0-slash" aria-hidden="true">/</span>
-              <button type="button" class="l0-pill" data-hw-token="mda" aria-pressed="false"><span class="l0-pill-code">1</span> MDA Module</button>
+              <button type="button" class="l0-pill l0-pill--mda1" data-hw-token="mda1" aria-pressed="false"><span class="l0-pill-code">1</span> MDA 1 (100G)</button>
+              <button type="button" class="l0-pill l0-pill--mda2" data-hw-token="mda2" aria-pressed="false"><span class="l0-pill-code">2</span> MDA 2 (25G+100G)</button>
               <span class="l0-slash" aria-hidden="true">/</span>
-              <button type="button" class="l0-pill" data-hw-token="conn" aria-pressed="false"><span class="l0-pill-code">c1</span> Physical Connector</button>
+              <button type="button" class="l0-pill l0-pill--conn" data-hw-token="conn" aria-pressed="false"><span class="l0-pill-code">c1</span> Connector</button>
               <span class="l0-slash" aria-hidden="true">/</span>
-              <button type="button" class="l0-pill" data-hw-token="chan" aria-pressed="false"><span class="l0-pill-code">1</span> Breakout Channel</button>
+              <button type="button" class="l0-pill l0-pill--chan" data-hw-token="chan" aria-pressed="false"><span class="l0-pill-code">1</span> Channel</button>
             </div>
 
-            <svg class="l0-svg-canvas" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 272" role="img" aria-label="Nokia 7750 SR-1 chassis faceplate showing Slot A CPM-1 and Card 1 IOM-1 with MDA 1 me12-100gb-qsfp28 connectors c1 through c12">
-              <!-- Outer Chassis -->
-              <rect x="20" y="20" width="920" height="232" rx="12" fill="var(--topo-bg)" stroke="var(--border-strong)" stroke-width="1.8"/>
-              <text x="38" y="42" class="t-sans" fill="var(--topo-muted)" font-size="11" font-weight="700" letter-spacing="0.6">NOKIA 7750 SR-1 CHASSIS &middot; FRONT FACEPLATE</text>
-              <text x="922" y="42" class="t-mono" fill="var(--topo-muted)" font-size="10.5" text-anchor="end">SR OS 26.10.R1</text>
+            <!-- Front Panel View -->
+            <div id="l0FpFront">
+              <div class="l0-faceplate-wrap">
+                <div class="l0-fp-bar">
+                  <span class="l0-fp-chip" id="l0FpChip">
+                    <span class="l0-fp-chip-dot" aria-hidden="true"></span>
+                    <span id="l0FpChipText">card 1 &middot; iom-1:he &mdash; hosts both MDA 1 &amp; MDA 2</span>
+                  </span>
+                  <span class="l0-fp-mode-hint" id="l0FpModeHint">Locked &middot; hover any region to preview</span>
+                </div>
+                <div class="l0-faceplate-stage">
+                  <img class="l0-faceplate-img" src="images/sr1-front.png" width="762" height="154" alt="Nokia 7750 SR-1 real front panel showing integrated CPM/mgmt strip and two removable MDA-e-XP bays">
+                  <svg class="l0-faceplate-svg has-active" id="l0FpSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 762 154" preserveAspectRatio="none" role="img" aria-label="Interactive overlay regions on the Nokia 7750 SR-1 front panel: CPM A, Card 1 IOM, MDA 1, MDA 2, connectors c1, and breakout channels /1">
+                    <!-- CPM / Mgmt / Console / CF2 / CF3 strip (x 13%-86.5%, y 2%-32%) -->
+                    <g class="l0-hw-part l0-hw-part--cpm" data-hw-svg="cpm" tabindex="0" role="button" aria-label="Slot A CPM-1 control plane, management, console, and CompactFlash bays">
+                      <rect class="l0-hw-box" x="99" y="3" width="560" height="44" rx="4"/>
+                    </g>
 
-              <!-- Slot A: CPM-1 -->
-              <g>
-                <rect x="38" y="56" width="176" height="178" rx="8" fill="var(--topo-surface)" stroke="var(--topo-pill-border)" stroke-width="1.4"/>
-                <text x="52" y="76" class="t-mono" fill="var(--topo-text)" font-size="11.5" font-weight="700">SLOT A &middot; cpm-1</text>
-                <rect x="52" y="84" width="68" height="18" rx="4" fill="var(--topo-ref-fill)" stroke="var(--topo-ref-stroke)" stroke-width="1"/>
-                <text x="86" y="96.5" class="t-mono" fill="var(--topo-ref-text)" font-size="9.5" font-weight="600" text-anchor="middle">up/active</text>
-                <text x="52" y="122" class="t-sans" fill="var(--topo-muted)" font-size="10.5">Control Plane (RTM,</text>
-                <text x="52" y="136" class="t-sans" fill="var(--topo-muted)" font-size="10.5">IS-IS, BGP, MD-CLI)</text>
-                <!-- MGMT + cf3 ports -->
-                <rect x="52" y="152" width="148" height="28" rx="5" fill="var(--topo-mgmt-pill-bg)" stroke="var(--topo-mgmt-pill-border)" stroke-width="1"/>
-                <text x="62" y="170" class="t-mono" fill="var(--topo-mgmt-pill-text)" font-size="10" font-weight="600">MGMT &middot; 172.20.40.11</text>
-                <rect x="52" y="188" width="148" height="28" rx="5" fill="var(--topo-fixed-fill)" stroke="var(--topo-pill-border)" stroke-width="1"/>
-                <text x="62" y="206" class="t-mono" fill="var(--topo-muted)" font-size="10" font-weight="600">cf3:/ &middot; config &amp; logs</text>
-              </g>
+                    <!-- Integrated card 1: iom-1:he enclosing both MDA bays (x 5.2%-94.6%, y 53%-96%) -->
+                    <g class="l0-hw-part l0-hw-part--card is-active" data-hw-svg="card" tabindex="0" role="button" aria-label="Card 1 iom-1:he forwarding engine enclosing MDA 1 and MDA 2">
+                      <rect class="l0-hw-box" x="40" y="81" width="681" height="67" rx="4"/>
+                    </g>
 
-              <!-- Card 1: iom-1 -->
-              <g class="l0-hw-part is-active" data-hw-svg="card" tabindex="0" role="button" aria-label="Card 1 iom-1 forwarding slot">
-                <rect class="l0-hw-box" x="230" y="56" width="692" height="178" rx="8" fill="var(--topo-surface)" stroke="var(--topo-pill-border)" stroke-width="1.5"/>
-                <text x="246" y="76" class="t-mono" fill="var(--topo-text)" font-size="12" font-weight="700">CARD 1 &middot; iom-1 (Data-Plane Forwarding &amp; FIB)</text>
-                <text x="906" y="76" class="t-mono" fill="var(--topo-muted)" font-size="10" text-anchor="end">token 1: 1/...</text>
-              </g>
+                    <!-- MDA 1: 1/1 me12-100gb-qsfp28 (x 5.8%-50%, y 54.5%-93.5%) -->
+                    <g class="l0-hw-part l0-hw-part--mda1" data-hw-svg="mda1" tabindex="0" role="button" aria-label="MDA 1 slot 1/1 me12-100gb-qsfp28 for Link 1 router Base">
+                      <rect class="l0-hw-box" x="44" y="84" width="337" height="60" rx="3"/>
+                    </g>
 
-              <!-- MDA 1: me12-100gb-qsfp28 -->
-              <g class="l0-hw-part" data-hw-svg="mda" tabindex="0" role="button" aria-label="MDA 1 me12-100gb-qsfp28 media module">
-                <rect class="l0-hw-box" x="248" y="88" width="656" height="132" rx="7" fill="var(--topo-bg)" stroke="var(--topo-pill-border)" stroke-width="1.4"/>
-                <text x="262" y="107" class="t-mono" fill="var(--topo-text)" font-size="11" font-weight="700">MDA 1 &middot; me12-100gb-qsfp28 (12&times; 100G QSFP28 Media Adapter)</text>
-                <text x="890" y="107" class="t-mono" fill="var(--topo-muted)" font-size="10" text-anchor="end">token 2: 1/1/...</text>
-              </g>
+                    <!-- MDA 2: 1/2 me16-25gb-sfp28+2-100gb-qsfp28 (x 50.2%-94.1%, y 54.5%-93.5%) -->
+                    <g class="l0-hw-part l0-hw-part--mda2" data-hw-svg="mda2" tabindex="0" role="button" aria-label="MDA 2 slot 1/2 me16-25gb-sfp28+2-100gb-qsfp28 for Link 2 VPRN-100">
+                      <rect class="l0-hw-box" x="383" y="84" width="334" height="60" rx="3"/>
+                    </g>
 
-              <!-- Connector c1 -->
-              <g class="l0-hw-part l0-hw-part--amber" data-hw-svg="conn" tabindex="0" role="button" aria-label="Connector 1/1/c1 QSFP28 cage">
-                <rect class="l0-hw-box" x="264" y="119" width="142" height="88" rx="6" fill="var(--topo-surface)" stroke="var(--topo-configure-stroke)" stroke-width="1.6"/>
-                <text x="274" y="136" class="t-mono" fill="var(--topo-configure-text)" font-size="10.5" font-weight="700">c1 &middot; QSFP28</text>
-                <text x="396" y="136" class="t-mono" fill="var(--topo-muted)" font-size="9.5" text-anchor="end">Link 1</text>
-              </g>
+                    <!-- Physical connectors: 1/1/c1 & 1/2/c1 (x 11.2%-15.4% & 55.6%-59.8%, y 62.5%-76%) -->
+                    <g class="l0-hw-part l0-hw-part--conn" data-hw-svg="conn" tabindex="0" role="button" aria-label="Physical connectors 1/1/c1 (c1-100g) and 1/2/c1 (c1-25g)">
+                      <rect class="l0-hw-box l0-hw-box--sky" x="85" y="96" width="32" height="21" rx="2"/>
+                      <rect class="l0-hw-box" x="424" y="96" width="32" height="21" rx="2"/>
+                    </g>
 
-              <!-- Channel 1 inside c1 -->
-              <g class="l0-hw-part l0-hw-part--emerald" data-hw-svg="chan" tabindex="0" role="button" aria-label="Breakout Channel 1/1/c1/1 logical Ethernet port">
-                <rect class="l0-hw-box" x="274" y="146" width="122" height="50" rx="5" fill="var(--topo-ref-fill)" stroke="var(--topo-ref-stroke)" stroke-width="1.5"/>
-                <text x="335" y="166" class="t-mono" fill="var(--topo-ref-text)" font-size="11.5" font-weight="700" text-anchor="middle">1/1/c1/1</text>
-                <text x="335" y="183" class="t-mono" fill="var(--topo-muted)" font-size="9.5" text-anchor="middle">c1-100g &middot; netw</text>
-              </g>
+                    <!-- Breakout channel /1 sub-port apertures inside 1/1/c1 and 1/2/c1 -->
+                    <g class="l0-hw-part l0-hw-part--chan" data-hw-svg="chan" tabindex="0" role="button" aria-label="Breakout channel /1 creating logical ports 1/1/c1/1 and 1/2/c1/1">
+                      <rect class="l0-hw-box" x="89" y="100" width="24" height="13" rx="1.5"/>
+                      <rect class="l0-hw-box" x="428" y="100" width="24" height="13" rx="1.5"/>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+              <p class="l0-fp-caption">
+                <strong>Photo note:</strong> Real 7750 SR-1 front panel (<a href="https://github.com/netbox-community/devicetype-library" target="_blank" rel="noopener noreferrer">netbox-community/devicetype-library</a>, CC0 1.0) shows two <code>ME12-100GE-QSFP28</code> cards in Bays <code>1</code> &amp; <code>2</code>. <strong>This lab populates Bay <code>2</code> (<code>1/2</code>) with <code>me16-25gb-sfp28+2-100gb-qsfp28</code></strong> (16&times; 25G SFP28 + 2&times; 100G QSFP28) so you work across two different port types under one IOM (<code>card 1</code>).
+              </p>
+            </div>
 
-              <!-- Connector c2 (Link 2: VPRN-100) -->
-              <g>
-                <rect x="420" y="119" width="142" height="88" rx="6" fill="var(--topo-surface)" stroke="var(--topo-pill-border)" stroke-width="1.4"/>
-                <text x="430" y="136" class="t-mono" fill="var(--topo-text)" font-size="10.5" font-weight="700">c2 &middot; QSFP28</text>
-                <text x="552" y="136" class="t-mono" fill="var(--topo-muted)" font-size="9.5" text-anchor="end">Link 2</text>
-                <rect x="430" y="146" width="122" height="50" rx="5" fill="var(--topo-fixed-fill)" stroke="var(--topo-pill-border)" stroke-width="1.2"/>
-                <text x="491" y="166" class="t-mono" fill="var(--topo-text)" font-size="11.5" font-weight="700" text-anchor="middle">1/1/c2/1</text>
-                <text x="491" y="183" class="t-mono" fill="var(--topo-muted)" font-size="9.5" text-anchor="middle">c1-100g &middot; accs</text>
-              </g>
-
-              <!-- Unused Connectors c3..c6 + c12 -->
-              <g opacity="0.72">
-                <rect x="576" y="119" width="68" height="88" rx="6" fill="var(--topo-fixed-fill)" stroke="var(--topo-pill-border)" stroke-width="1.2" stroke-dasharray="3 2"/>
-                <text x="610" y="159" class="t-mono" fill="var(--topo-muted)" font-size="10.5" font-weight="600" text-anchor="middle">c3</text>
-                <text x="610" y="176" class="t-mono" fill="var(--topo-muted)" font-size="9" text-anchor="middle">Down</text>
-
-                <rect x="656" y="119" width="68" height="88" rx="6" fill="var(--topo-fixed-fill)" stroke="var(--topo-pill-border)" stroke-width="1.2" stroke-dasharray="3 2"/>
-                <text x="690" y="159" class="t-mono" fill="var(--topo-muted)" font-size="10.5" font-weight="600" text-anchor="middle">c4</text>
-                <text x="690" y="176" class="t-mono" fill="var(--topo-muted)" font-size="9" text-anchor="middle">Down</text>
-
-                <rect x="736" y="119" width="68" height="88" rx="6" fill="var(--topo-fixed-fill)" stroke="var(--topo-pill-border)" stroke-width="1.2" stroke-dasharray="3 2"/>
-                <text x="770" y="159" class="t-mono" fill="var(--topo-muted)" font-size="10.5" font-weight="600" text-anchor="middle">c5</text>
-                <text x="770" y="176" class="t-mono" fill="var(--topo-muted)" font-size="9" text-anchor="middle">Down</text>
-
-                <rect x="816" y="119" width="72" height="88" rx="6" fill="var(--topo-fixed-fill)" stroke="var(--topo-pill-border)" stroke-width="1.2" stroke-dasharray="3 2"/>
-                <text x="852" y="159" class="t-mono" fill="var(--topo-muted)" font-size="10.5" font-weight="600" text-anchor="middle">c6..c12</text>
-                <text x="852" y="176" class="t-mono" fill="var(--topo-muted)" font-size="9" text-anchor="middle">Spare</text>
-              </g>
-            </svg>
+            <!-- Rear Panel View (toggled) -->
+            <div id="l0FpRear" hidden>
+              <div class="l0-faceplate-wrap">
+                <div class="l0-fp-bar">
+                  <span class="l0-fp-chip l0-fp-chip--sky">
+                    <span class="l0-fp-chip-dot" aria-hidden="true"></span>
+                    <span>Rear Panel &middot; Redundant DC Power (A/B) &amp; 4&times; Fan Trays</span>
+                  </span>
+                  <span class="l0-fp-mode-hint">PSU &amp; cooling sit on the rear, never the front</span>
+                </div>
+                <div class="l0-faceplate-stage l0-faceplate-stage--rear">
+                  <img class="l0-faceplate-img" src="images/sr1-rear.png" width="616" height="149" alt="Nokia 7750 SR-1 real rear panel showing redundant DC A and B power feeds and four fan trays">
+                  <svg class="l0-faceplate-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 616 149" preserveAspectRatio="none" aria-hidden="true">
+                    <rect class="l0-rear-label" x="14" y="52" width="108" height="92" rx="4" fill="rgba(245,158,11,0.18)" stroke="#fbbf24" stroke-width="1.8"/>
+                    <rect class="l0-rear-label" x="128" y="30" width="484" height="114" rx="4" fill="rgba(14,165,233,0.15)" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="5 3"/>
+                  </svg>
+                </div>
+              </div>
+              <p class="l0-fp-caption">
+                <strong>Rear view:</strong> Left (amber): redundant <code>-48V / RTN</code> DC power feeds <strong>A &amp; B</strong> with O/I breaker switch. Right (blue): <strong>4&times; hot-swap fan trays</strong> pulling intake air through the front perforated vents. Photo source: <a href="https://github.com/netbox-community/devicetype-library" target="_blank" rel="noopener noreferrer">netbox-community/devicetype-library</a> (CC0 1.0).
+              </p>
+            </div>
 
             <div class="l0-detail-card" id="l0HwDetail" aria-live="polite">
               <div>
                 <h3 class="l0-detail-heading">
-                  <span id="l0HwTitle">Token 1: Card / Slot (<code>1</code>)</span>
+                  <span id="l0HwTitle">Token 1: Card / IOM (<code>card 1</code>)</span>
                   <span class="l0-detail-badge" id="l0HwBadge">IOM Forwarding Engine</span>
                 </h3>
-                <p class="l0-detail-copy" id="l0HwCopy">Identifies the I/O Module (IOM) slot in the chassis. On the 7750 SR-1, Slot <code>A</code> hosts the active <code>cpm-1</code> control plane while Slot <code>1</code> hosts the <code>iom-1</code> data-plane forwarding engine that holds the hardware FIB.</p>
+                <p class="l0-detail-copy" id="l0HwCopy">Identifies the I/O Module (IOM) slot in the chassis. On the 7750 SR-1, Slot <code>A</code> hosts the active <code>cpm-1</code> control plane while integrated Slot <code>1</code> (<code>iom-1:he</code>) is the single forwarding engine that hosts <strong>both</strong> <code>mda 1</code> and <code>mda 2</code>.</p>
               </div>
               <pre class="l0-detail-cli" id="l0HwCli">/configure card 1 {
     admin-state enable
     card-type iom-1
 }</pre>
             </div>
+
+            <div class="l0-why-iom">
+              <strong>Why separate IOM vs. MDA?</strong> <code>card 1</code> (<code>iom-1:he</code>) = the <strong>forwarding engine / ASIC</strong> that holds the hardware FIB and schedules QoS; <code>mda 1</code> &amp; <code>mda 2</code> = <strong>interchangeable port-media modules</strong> (100G QSFP28 for core vs. 25G SFP28 + 2&times; 100G QSFP28 for access) plugged into that single IOM. You can mix or swap optical speeds and connector densities without replacing the forwarding card.
+            </div>
+
+            <details class="sample-output l0-hw-drawer">
+              <summary class="sample-output-summary">
+                <span class="sample-output-label">
+                  <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Live SR-SIM 26.10.R1 hardware outputs: <code>show card</code>, <code>show mda</code> &amp; <code>show port</code></span>
+                </span>
+                <span class="sample-output-badge">sr1</span>
+              </summary>
+              <div class="sample-output-body">
+                <pre class="sample-pre"><span class="out-dim">[/]
+A:admin@sr1# show card
+===============================================================================
+Card Summary
+===============================================================================
+Slot      Provisioned Type                         Admin Operational   Comments
+              Equipped Type (if different)         State State         
+-------------------------------------------------------------------------------</span>
+<span class="out-ok">1         iom-1:he                                 up    up            
+A         cpm-1                                    up    up/active     </span>
+<span class="out-dim">===============================================================================
+
+[/]
+A:admin@sr1# show mda
+===============================================================================
+MDA Summary
+===============================================================================
+Slot  Mda   Provisioned Type                            Admin     Operational
+                Equipped Type (if different)            State     State
+-------------------------------------------------------------------------------</span>
+<span class="out-ok">1     1     me12-100gb-qsfp28                           up        up
+      2     me16-25gb-sfp28+2-100gb-qsfp28              up        up</span>
+<span class="out-dim">===============================================================================
+
+[/]
+A:admin@sr1# show port   (mixed 100G QSFP28 + 25G SFP28 + 100G uplink cages)
+Port          Admin Link Port    Cfg  Oper LAG/ Port Port Port   C/QS/S/XFP/
+Id            State      State   MTU  MTU  Bndl Mode Encp Type   MDIMDX
+-------------------------------------------------------------------------------</span>
+<span class="out-ok">1/1/c1        Up         Link Up                          conn   100GBASE-LR4*
+1/1/c1/1      Up    Yes  Up      8912 8912    - netw null cgige  </span>
+<span class="out-dim">... (mda 1 spare cages c2..c12: Down, 100GBASE-LR4*)</span>
+<span class="out-ok">1/2/c1        Up         Link Up                          conn   25GBASE-SR 
+1/2/c1/1      Up    Yes  Up      1514 1514    - accs null xxvgig </span>
+<span class="out-dim">... (mda 2 spare SFP28 cages c2..c16: Down, 25GBASE-SR)
+1/2/c17       Down       Down                             conn   100GBASE-LR4*
+1/2/c18       Down       Down                             conn   100GBASE-LR4*</span>
+<span class="out-ok">A/1           Up    Yes  Up      1514 1514    - netw null faste  MDI</span></pre>
+              </div>
+            </details>
           </div>
 
           <!-- Addressing & Service Reference Table (mounted into Cheatsheet Modal) -->
@@ -4639,7 +4936,7 @@ containerlab inspect -t lab00-sros-intro.clab.yml</code></pre>
                     <th>Mgmt IP (<code>172.20.40.0/24</code>)</th>
                     <th><code>router "Base"</code> <code>system</code></th>
                     <th>Link 1 (<code>1/1/c1/1</code>, <code>Base</code>)</th>
-                    <th>Link 2 (<code>1/1/c2/1</code>, <code>VPRN-100</code>)</th>
+                    <th>Link 2 (<code>1/2/c1/1</code>, 25G SFP28, <code>VPRN-100</code>)</th>
                     <th><code>VPRN-100</code> Loopback &amp; AS</th>
                   </tr>
                 </thead>
@@ -4674,10 +4971,13 @@ containerlab inspect -t lab00-sros-intro.clab.yml</code></pre>
                 <h3 class="substep-title">1. Verify clean baseline after deploy</h3>
               </label>
               <p class="substep-prose">
-                Wait 15&ndash;30 seconds after deploying the lab for both SR-SIM containers to finish booting, then run the automated baseline verification from <code>labs/lab00-sros-intro</code>.
+                Wait 15&ndash;30 seconds after deploying the lab for both SR-SIM containers to finish booting (and MDAs <code>1/1</code> &amp; <code>1/2</code> to leave <code>booting</code> state), then run the automated baseline verification from <code>labs/lab00-sros-intro</code>.
               </p>
+              <div class="callout-note">
+                <strong>Harmless deploy warning:</strong> <code>containerlab</code> 0.83.0 prints a <code>WARN</code> stating <code>MDA type "me16-25gb-sfp28+2-100gb-qsfp28" in slot 2 is not listed for chassis type "sr-1"</code>. You can safely ignore it &mdash; SR-SIM <code>26.10.R1</code> automatically brings up <code>card 1</code> as <code>iom-1:he</code> with both MDAs <code>up/up</code>.
+              </div>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>Passed: 12, Failed: 0</code> &mdash; both containers and MDA <code>1/1</code> are up, <code>sr2</code> is fully operational as your reference blueprint, and <code>sr1</code> is clean and ready to configure.
+                <span class="callout-expected-label">Expected:</span> <code>Passed: 14, Failed: 0</code> &mdash; both containers and MDAs <code>1/1</code> &amp; <code>1/2</code> are up, <code>sr2</code> is fully operational as your reference blueprint, and <code>sr1</code> is clean and ready to configure.
               </div>
             </div>
             <div class="substep-right">
@@ -4710,23 +5010,25 @@ containerlab inspect -t lab00-sros-intro.clab.yml</code></pre>
 <span class="out-ok">  [PASS] Container clab-lab00-sros-intro-sr1 is running
   [PASS] Container clab-lab00-sros-intro-sr2 is running
   [PASS] sr1: MDA 1/1 (me12-100gb-qsfp28) is provisioned and up
-  [PASS] sr2: MDA 1/1 (me12-100gb-qsfp28) is provisioned and up</span>
+  [PASS] sr1: MDA 1/2 (me16-25gb-sfp28+2-100gb-qsfp28) is provisioned and up
+  [PASS] sr2: MDA 1/1 (me12-100gb-qsfp28) is provisioned and up
+  [PASS] sr2: MDA 1/2 (me16-25gb-sfp28+2-100gb-qsfp28) is provisioned and up</span>
 <span class="out-dim">========================================================================
   2. Reference Router (sr2) Pre-Configured Blueprint
 ========================================================================</span>
 <span class="out-ok">  [PASS] sr2: Port 1/1/c1/1 (Link 1: Base) is up (network / null)
-  [PASS] sr2: Port 1/1/c2/1 (Link 2: VPRN-100) is up (access / null)
+  [PASS] sr2: Port 1/2/c1/1 (Link 2: VPRN-100, 25G SFP28) is up (access / null / 25 Gbps)
   [PASS] sr2: router "Base" system (10.255.0.2/32) &amp; to-sr1 (10.0.12.2/30) configured
   [PASS] sr2: router "Base" IS-IS instance 0 is Oper Up
-  [PASS] sr2: vprn "CUST-100" (ID 100), untagged sap 1/1/c2/1, and eBGP (AS 65102) are Up</span>
+  [PASS] sr2: vprn "CUST-100" (ID 100), untagged sap 1/2/c1/1, and eBGP (AS 65102) are Up</span>
 <span class="out-dim">========================================================================
   3. Hands-On Router (sr1) Clean Starter State (--baseline)
 ========================================================================</span>
-<span class="out-ok">  [PASS] sr1: Data ports 1/1/c1/1 &amp; 1/1/c2/1 are unconfigured (clean starter)
+<span class="out-ok">  [PASS] sr1: Data ports 1/1/c1/1 &amp; 1/2/c1/1 are unconfigured (clean starter)
   [PASS] sr1: router "Base" has no system IP or transit interface yet
   [PASS] sr1: vprn "CUST-100" (service-id 100) is unconfigured (clean starter)</span>
 <span class="out-dim">========================================================================</span>
-<span class="out-ok">  Passed: 12   Failed: 0
+<span class="out-ok">  Passed: 14   Failed: 0
 All Lab 0 (baseline) verification checks PASSED!</span></pre>
                 </div>
               </details>
@@ -4860,7 +5162,7 @@ show service id 100 base</pre>
                 <li><strong><code>state bof</code> &rarr; <code>info</code></strong>: Reads the active Boot Options File &mdash; where SR OS stores primary config path and the out-of-band <code>router "management"</code> IP (<code>172.20.40.12/24</code>).</li>
               </ul>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> SR OS <code>26.10.R1</code> on <code>Nokia 7750 SR-1</code>, <code>card 1</code> (<code>iom-1:he</code>) &amp; <code>cpm-1</code> (<code>up/active</code>), <code>mda 1/1</code> (<code>me12-100gb-qsfp28</code>), ports <code>1/1/c1/1</code> (<code>netw</code>) &amp; <code>1/1/c2/1</code> (<code>accs</code>), and <code>bof</code> management IP <code>172.20.40.12/24</code>.
+                <span class="callout-expected-label">Expected:</span> SR OS <code>26.10.R1</code> on <code>Nokia 7750 SR-1</code>, <code>card 1</code> (<code>iom-1:he</code>) &amp; <code>cpm-1</code> (<code>up/active</code>), <code>mda 1/1</code> (<code>me12-100gb-qsfp28</code>), <code>mda 1/2</code> (<code>me16-25gb-sfp28+2-100gb-qsfp28</code>), ports <code>1/1/c1/1</code> (<code>netw</code>, <code>100GBASE-LR4*</code>) &amp; <code>1/2/c1/1</code> (<code>accs</code>, <code>25GBASE-SR</code>), and <code>bof</code> management IP <code>172.20.40.12/24</code>.
               </div>
             </div>
             <div class="substep-right">
@@ -4969,9 +5271,11 @@ Port          Admin Link Port    Cfg  Oper LAG/ Port Port Port   C/QS/S/XFP/
 Id            State      State   MTU  MTU  Bndl Mode Encp Type   MDIMDX
 -------------------------------------------------------------------------------</span>
 <span class="out-ok">1/1/c1        Up         Link Up                          conn   100GBASE-LR4*
-1/1/c1/1      Up    Yes  Up      8912 8912    - netw null cgige
-1/1/c2        Up         Link Up                          conn   100GBASE-LR4*
-1/1/c2/1      Up    Yes  Up      1514 1514    - accs null cgige</span>
+1/1/c1/1      Up    Yes  Up      8912 8912    - netw null cgige  
+1/2/c1        Up         Link Up                          conn   25GBASE-SR 
+1/2/c1/1      Up    Yes  Up      1514 1514    - accs null xxvgig </span>
+<span class="out-dim">1/2/c17       Down       Down                             conn   100GBASE-LR4*
+1/2/c18       Down       Down                             conn   100GBASE-LR4*</span>
 <span class="out-dim">
 [/]
 A:admin@sr2# file list cf3:/
@@ -5856,7 +6160,7 @@ exit all</code></pre>
                 Inspect both the control-plane <strong>RTM</strong> (<code>show router route-table</code>) and the Slot 1 forwarding-plane <strong>FIB</strong> (<code>show router fib 1</code>), then test loopback-to-loopback reachability with <code>ping</code> and <code>traceroute</code>.
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>10.255.0.2/32</code> shows as <code>Static</code> (<code>Pref 5</code>) in RTM and <code>STATIC</code> via <code>10.0.12.2 (to-sr2)</code> in FIB 1; <code>ping</code> returns <code>0.00% packet loss</code>. Optional host checkpoint <code>./scripts/verify.sh --static</code> reports <code>Passed: 16, Failed: 0</code>.
+                <span class="callout-expected-label">Expected:</span> <code>10.255.0.2/32</code> shows as <code>Static</code> (<code>Pref 5</code>) in RTM and <code>STATIC</code> via <code>10.0.12.2 (to-sr2)</code> in FIB 1; <code>ping</code> returns <code>0.00% packet loss</code>. Optional host checkpoint <code>./scripts/verify.sh --static</code> reports <code>Passed: 18, Failed: 0</code>.
               </div>
             </div>
             <div class="substep-right">
@@ -6238,13 +6542,13 @@ A:admin@sr2# show router route-table 10.255.0.1/32</span>
               <rect x="40" y="220" width="258" height="76" rx="7" fill="var(--topo-configure-fill)" stroke="var(--topo-configure-stroke)" stroke-width="1.6"/>
               <text x="52" y="240" class="t-mono" fill="var(--topo-configure-text)" font-size="11.5" font-weight="700">3. vprn "CUST-100" (ID 100)</text>
               <text x="52" y="258" class="t-mono" fill="var(--topo-text)" font-size="10.5">lo-vprn100: 172.16.100.1/32</text>
-              <text x="52" y="275" class="t-mono" fill="var(--topo-muted)" font-size="10">sap 1/1/c2/1 (null) &middot; 192.168.100.1/30</text>
+              <text x="52" y="275" class="t-mono" fill="var(--topo-muted)" font-size="10">sap 1/2/c1/1 (25G null) &middot; 192.168.100.1/30</text>
               <text x="52" y="290" class="t-mono" fill="var(--topo-configure-text)" font-size="9.5" font-weight="600">Isolated RTM &amp; FIB (router 100)</text>
 
               <rect x="662" y="220" width="258" height="76" rx="7" fill="var(--topo-configure-fill)" stroke="var(--topo-configure-stroke)" stroke-width="1.6"/>
               <text x="674" y="240" class="t-mono" fill="var(--topo-configure-text)" font-size="11.5" font-weight="700">3. vprn "CUST-100" (ID 100)</text>
               <text x="674" y="258" class="t-mono" fill="var(--topo-text)" font-size="10.5">lo-vprn100: 172.16.100.2/32</text>
-              <text x="674" y="275" class="t-mono" fill="var(--topo-muted)" font-size="10">sap 1/1/c2/1 (null) &middot; 192.168.100.2/30</text>
+              <text x="674" y="275" class="t-mono" fill="var(--topo-muted)" font-size="10">sap 1/2/c1/1 (25G null) &middot; 192.168.100.2/30</text>
               <text x="674" y="290" class="t-mono" fill="var(--topo-configure-text)" font-size="9.5" font-weight="600">Isolated RTM &amp; FIB (router 100)</text>
 
               <line x1="298" y1="258" x2="662" y2="258" stroke="var(--amber)" stroke-width="2.4"/>
@@ -6258,7 +6562,7 @@ A:admin@sr2# show router route-table 10.255.0.1/32</span>
                   <span>SAP &mdash; Service Access Point</span>
                   <span class="l0-detail-badge l0-detail-badge--amber">Customer Edge &middot; Built Here</span>
                 </h4>
-                <p>The local customer-facing attachment point on a <code>mode access</code> port. In Lab 0 we use untagged <code>encap-type null</code> (<code>sap 1/1/c2/1</code>); in Labs 1&ndash;2 you'll add VLAN tags (<code>sap 1/1/c1/1:201</code> for <code>dot1q</code> and <code>:201.11</code> for <code>qinq</code>).</p>
+                <p>The local customer-facing attachment point on a <code>mode access</code> port. In Lab 0 we use untagged <code>encap-type null</code> on the 25G SFP28 MDA (<code>sap 1/2/c1/1</code>); in Labs 1&ndash;2 you'll add VLAN tags (<code>sap 1/1/c1/1:201</code> for <code>dot1q</code> and <code>:201.11</code> for <code>qinq</code>).</p>
               </div>
               <div class="l0-cutaway-card l0-cutaway-card--sdp">
                 <h4>
@@ -6313,10 +6617,10 @@ A:admin@sr2# show router route-table 10.255.0.1/32</span>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-1" data-parent-step="7">
-                <h3 class="substep-title">1. Provision access port <code>1/1/c2/1</code>, <code>vprn "CUST-100"</code> &amp; prove isolation</h3>
+                <h3 class="substep-title">1. Provision access port <code>1/2/c1/1</code>, <code>vprn "CUST-100"</code> &amp; prove isolation</h3>
               </label>
               <p class="substep-prose">
-                Break out connector <code>1/1/c2</code> as <code>mode access</code> / <code>encap-type null</code>, create <code>service vprn "CUST-100"</code> (<code>service-id 100</code>, built-in <code>customer "1"</code>), attach untagged <code>sap 1/1/c2/1</code> plus loopback <code>lo-vprn100</code>, and start with a static route to <code>172.16.100.2/32</code>.
+                Break out SFP28 connector <code>1/2/c1</code> on <code>mda 2</code> (<code>breakout c1-25g</code>) as <code>mode access</code> / <code>encap-type null</code>, create <code>service vprn "CUST-100"</code> (<code>service-id 100</code>, built-in <code>customer "1"</code>), attach untagged <code>sap 1/2/c1/1</code> plus loopback <code>lo-vprn100</code>, and start with a static route to <code>172.16.100.2/32</code>.
               </p>
               <ul class="prose-list">
                 <li><strong><code>service-name</code> &amp; <code>service-id</code></strong>: MD-CLI addresses services by name (<code>vprn "CUST-100"</code>) while operational tables reference the numeric ID (<code>show router 100 ...</code> / <code>show service id 100 base</code>).</li>
@@ -6337,21 +6641,21 @@ A:admin@sr2# show router route-table 10.255.0.1/32</span>
                 </div>
                 <div class="code-compare-panel" role="tabpanel" id="panel-cmp-7-vprn" aria-labelledby="tab-cmp-7-vprn" data-compare-panel="vprn">
                   <div class="code-compare-meta">
-                    <span class="code-compare-meta-label">sr1 &middot; mode access + sap 1/1/c2/1</span>
+                    <span class="code-compare-meta-label">sr1 &middot; 25G SFP28 mode access + sap 1/2/c1/1</span>
                     <span class="code-compare-meta-path">Isolated VRF (service-id 100)</span>
                   </div>
                   <div class="terminal-body">
                     <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
-port 1/1/c2 {
+port 1/2/c1 {
     admin-state enable
-    description "100G QSFP28 connector to sr2 (Link 2: VPRN-100)"
+    description "25G SFP28 access connector on mda 2 to sr2 (Link 2: VPRN-100)"
     connector {
-        breakout c1-100g
+        breakout c1-25g
     }
 }
-port 1/1/c2/1 {
+port 1/2/c1/1 {
     admin-state enable
-    description "to-sr2:1/1/c2/1 (VPRN-100 untagged access SAP)"
+    description "to-sr2:1/2/c1/1 (VPRN-100 untagged access SAP)"
     ethernet {
         mode access
         encap-type null
@@ -6373,7 +6677,7 @@ service {
                     prefix-length 30
                 }
             }
-            sap 1/1/c2/1 {
+            sap 1/2/c1/1 {
             }
         }
         interface "lo-vprn100" {
@@ -6408,7 +6712,7 @@ exit all</code></pre>
                   <div class="terminal-body">
                     <pre class="term-pre"><code class="term-code" data-lang="sros"># Key differences vs. vprn "CUST-100":
 # 1. Port uses mode network (not mode access)
-# 2. Interface binds directly to port 1/1/c1/1 (not sap 1/1/c2/1)
+# 2. Interface binds directly to port 1/1/c1/1 (not sap 1/2/c1/1)
 # 3. Special loopback is named "system" (no loopback true leaf needed)
 router "Base" {
     router-id 10.255.0.1
@@ -6554,7 +6858,7 @@ exit all</code></pre>
                 Inspect the VPRN service status, verify BGP session state (<code>1/1/1 (IPv4)</code> = Received / Active / Sent), decode the four BGP route flags (<strong><code>u</code></strong> Used, <strong><code>*</code></strong> Valid, <strong><code>&gt;</code></strong> Best, <strong><code>i</code></strong> Internal/IGP origin), and dry-run routing policies live with <code>policy-test</code>.
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> Service <code>100</code> and <code>sap:1/1/c2/1</code> are <code>Up/Up</code> (<code>SDP Bind Count : 0</code>), eBGP shows <code>1/1/1 (IPv4)</code>, <code>hunt</code> displays <code>Flags : Used Valid Best In-RTM</code>, <code>172.16.100.2/32</code> is <code>BGP</code> (<code>Pref 170</code>) in both RTM &amp; FIB <code>1</code>, and VPRN loopback ping passes.
+                <span class="callout-expected-label">Expected:</span> Service <code>100</code> and <code>sap:1/2/c1/1</code> are <code>Up/Up</code> (<code>SDP Bind Count : 0</code>), eBGP shows <code>1/1/1 (IPv4)</code>, <code>hunt</code> displays <code>Flags          : Used Valid Best In-RTM</code>, <code>172.16.100.2/32</code> is <code>BGP</code> (<code>Pref 170</code>) in both RTM &amp; FIB <code>1</code>, and VPRN loopback ping passes.
               </div>
             </div>
             <div class="substep-right">
@@ -6591,33 +6895,58 @@ ping 172.16.100.2 router-instance "CUST-100" source-address 172.16.100.1 count 3
                 <div class="sample-output-body">
                   <pre class="sample-pre"><span class="out-dim">[/]
 A:admin@sr1# show service id 100 base</span>
-Service Id        : <span class="out-key">100</span>                 Service Type      : <span class="out-key">VPRN</span>
-Name              : CUST-100            Customer Id       : 1
+Service Id        : <span class="out-key">100</span>                 Vpn Id            : 0
+Service Type      : <span class="out-key">VPRN</span>                
+Name              : CUST-100
+Description       : Customer 100 Isolated L3 VPRN
+Customer Id       : 1                   Creation Origin   : manual
 Admin State       : <span class="out-ok">Up</span>                  Oper State        : <span class="out-ok">Up</span>
-Router Oper State : <span class="out-ok">Up</span>                  AS Number         : 65101
+Router Oper State : <span class="out-ok">Up</span>                  
+AS Number         : 65101               Router Id         : 10.255.0.1
 SAP Count         : <span class="out-ok">1</span>                   SDP Bind Count    : 0
-sap:1/1/c2/1                             null         1514    1514    <span class="out-ok">Up   Up</span>
+-------------------------------------------------------------------------------
+Identifier                               Type         AdmMTU  OprMTU  Adm  Opr
+-------------------------------------------------------------------------------
+sap:1/2/c1/1                             null         1514    1514    <span class="out-ok">Up   Up</span>
+
+<span class="out-dim">[/]
+A:admin@sr1# show service sap-using</span>
+PortId                          SvcId      Ing.  Ing.    Egr.  Egr.   Adm  Opr
+                                           QoS   Fltr    QoS   Fltr        
+-------------------------------------------------------------------------------
+1/2/c1/1                        100        1     none    1     none   <span class="out-ok">Up   Up</span>
+Number of SAPs : 1
 
 <span class="out-dim">[/]
 A:admin@sr1# show router 100 bgp summary</span>
-192.168.100.2 (sr2 CUST-100 eBGP peer (AS 65102))
-                65102      21    0 00h01m24s <span class="out-ok">1/1/1 (IPv4)</span>
-
-<span class="out-dim">[/]
-A:admin@sr1# show router 100 bgp routes 172.16.100.2/32</span>
-<span class="out-ok">u*&gt;i  172.16.100.2/32</span>    Nexthop: 192.168.100.2    AS-Path: 65102
+192.168.100.2
+sr2 CUST-100 eBGP peer (AS 65102)
+                65102      11    0 00h00m32s <span class="out-ok">1/1/1 (IPv4)</span>
+                           11    0           
 
 <span class="out-dim">[/]
 A:admin@sr1# show router 100 bgp routes 172.16.100.2/32 hunt</span>
-Network        : 172.16.100.2/32        Res. Nexthop   : 192.168.100.2
+Network        : 172.16.100.2/32
+Nexthop        : 192.168.100.2
+Res. Nexthop   : 192.168.100.2
 Interface Name : to-sr2-vprn            Peer Router Id : 172.16.100.2
-Flags          : <span class="out-ok">Used Valid Best In-RTM</span>
-Route Source   : External               AS-Path        : 65102
+Origin         : IGP                    
+Flags          : <span class="out-ok">Used Valid Best In-RTM</span> 
+Route Source   : External
+AS-Path        : 65102 
+Neighbor-AS    : 65102
 
 <span class="out-dim">[/]
-A:admin@sr1# show router 100 bgp policy-test plcy-or-long-expr "accept-all" family ipv4 prefix 0.0.0.0/0 longer</span>
-<span class="out-ok">Accepted by Policy accept-all Default action</span>
-      172.16.100.2/32   192.168.100.2   65102</pre>
+A:admin@sr1# show router 100 route-table</span>
+Dest Prefix[Flags]                            Type    Proto     Age        Pref
+      Next Hop[Interface Name]                                    Metric   
+-------------------------------------------------------------------------------
+172.16.100.1/32                               Local   Local     00h00m56s  0
+       lo-vprn100                                                   0
+172.16.100.2/32                               Remote  <span class="out-ok">BGP</span>       00h00m31s  <span class="out-ok">170</span>
+       192.168.100.2                                                0
+192.168.100.0/30                              Local   Local     00h00m56s  0
+       to-sr2-vprn                                                  0</pre>
                 </div>
               </details>
             </div>
@@ -6653,7 +6982,7 @@ A:admin@sr1# show router 100 bgp policy-test plcy-or-long-expr "accept-all" fami
             </div>
           </div>
           <p class="step-intro">
-            Round out your SR OS toolkit with the everyday diagnostic commands operators run during live incidents &mdash; live delta counters, optical vs. Ethernet statistics, built-in event logs, and system health &mdash; then run the full 29-check automated grading suite and clean up.
+            Round out your SR OS toolkit with the everyday diagnostic commands operators run during live incidents &mdash; live delta counters, optical vs. Ethernet statistics (comparing 100G QSFP28 on <code>mda 1</code> vs. 25G SFP28 on <code>mda 2</code>), built-in event logs, and system health &mdash; then run the full 31-check automated grading suite and clean up.
           </p>
           <hr class="rule-full">
 
@@ -6664,7 +6993,7 @@ A:admin@sr1# show router 100 bgp policy-test plcy-or-long-expr "accept-all" fami
                 <h3 class="substep-title">1. Inspect live counters, optical health, event logs &amp; system resources</h3>
               </label>
               <p class="substep-prose">
-                <strong>Connector vs. Ethernet <code>detail</code>:</strong> Check optical laser wavelength, temperature, and Tx/Rx power on the physical connector (<code>show port 1/1/c1 detail</code>), and check packet/octet/error counters on the logical breakout port (<code>show port 1/1/c1/1 detail</code>).
+                <strong>Connector vs. Ethernet <code>detail</code>:</strong> Check optical laser wavelength, temperature, and Tx/Rx power on the physical connector (<code>show port 1/1/c1 detail</code> or <code>1/2/c1 detail</code>), and check Ethernet speed, mode, and packet/octet/error counters on the logical breakout port (<code>show port 1/2/c1/1 detail</code>). Note that SR OS prints <code>Oper Speed : 25 Gbps</code> (with <code>Config Speed : N/A</code>).
               </p>
               <ul class="prose-list">
                 <li><strong><code>monitor port 1/1/c1/1 interval 3 repeat 2</code></strong>: Streams live delta packet/octet counters every 3 seconds without clearing stats.</li>
@@ -6684,7 +7013,7 @@ A:admin@sr1# show router 100 bgp policy-test plcy-or-long-expr "accept-all" fami
                 </div>
               </details>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> QSFP28 optical power appears on <code>1/1/c1</code>, Ethernet traffic stats appear on <code>1/1/c1/1</code>, <code>log-id 99</code> records both your IS-IS L2 adjacency and eBGP Established transitions, and <code>show system alarms</code> reports <code>Total:0</code>.
+                <span class="callout-expected-label">Expected:</span> 100G QSFP28 optical power appears on <code>1/1/c1</code>, 25G SFP28 (<code>25GBASE-SR</code>, <code>c1-25g</code>) on <code>1/2/c1</code>, <code>Oper Speed : 25 Gbps</code> and packet stats on <code>1/2/c1/1</code>, IS-IS &amp; eBGP events in <code>log-id 99</code>, and <code>Total:0</code> alarms.
               </div>
             </div>
             <div class="substep-right">
@@ -6700,7 +7029,8 @@ A:admin@sr1# show router 100 bgp policy-test plcy-or-long-expr "accept-all" fami
                 <div class="terminal-body">
                   <pre class="term-pre"><code class="term-code" data-lang="sros">monitor port 1/1/c1/1 interval 3 repeat 2
 show port 1/1/c1 detail
-show port 1/1/c1/1 detail
+show port 1/2/c1 detail
+show port 1/2/c1/1 detail
 show log log-id 99 application "isis"
 show log log-id 99 application "bgp"
 show log log-id 100
@@ -6713,12 +7043,32 @@ show system memory-pools</code></pre>
                 <summary class="sample-output-summary">
                   <span class="sample-output-label">
                     <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <span>Sample output: <code>show log log-id 99</code> (IS-IS &amp; BGP) &amp; <code>show system alarms</code></span>
+                    <span>Sample output: <code>show port 1/2/c1 detail</code>, <code>1/2/c1/1 detail</code>, <code>log-id 99</code> &amp; <code>alarms</code></span>
                   </span>
                   <span class="sample-output-badge">sr1</span>
                 </summary>
                 <div class="sample-output-body">
                   <pre class="sample-pre"><span class="out-dim">[/]
+A:admin@sr1# show port 1/2/c1 detail   (excerpt)</span>
+===============================================================================
+SFP28 Connector
+===============================================================================
+Interface          : <span class="out-key">1/2/c1</span>
+Admin State        : <span class="out-ok">up</span>                         Oper State       : <span class="out-ok">up</span>
+Breakout           : <span class="out-key">c1-25g</span>
+Transceiver Type   : SFP                        Model Number     : 3HE12113AARA01
+TX Laser Wavelength: 850 nm                     Connector Code   : LC
+Part Number        : FTLF8536P4BCL-A5           Optical Compliance: <span class="out-ok">25GBASE-SR</span>
+
+<span class="out-dim">[/]
+A:admin@sr1# show port 1/2/c1/1 detail   (excerpt)</span>
+Interface          : <span class="out-key">1/2/c1/1</span>                   Oper Speed       : <span class="out-ok">25 Gbps</span>
+Admin State        : <span class="out-ok">up</span>                         Oper Duplex      : full
+Oper State         : <span class="out-ok">up</span>                         Config Speed     : N/A
+Configured Mode    : <span class="out-key">access</span>                     Encap Type       : <span class="out-key">null</span>
+MTU                : 1514                       Physical Link    : Yes
+
+<span class="out-dim">[/]
 A:admin@sr1# show log log-id 99 application "isis"</span>
 <span class="out-ok">WARNING: ISIS #2045 Base VR: 1 ISIS (0) Adjacency state
 "Adjacency status changed to up for interface: to-sr2, for level: l2"</span>
@@ -6741,13 +7091,13 @@ No Matching Entries</pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-2" data-parent-step="8">
-                <h3 class="substep-title">2. Run the full 29-check automated verification suite</h3>
+                <h3 class="substep-title">2. Run the full 31-check automated verification suite</h3>
               </label>
               <p class="substep-prose">
-                Run <code>./scripts/verify.sh</code> from <code>labs/lab00-sros-intro</code> on your host to validate every single check end-to-end: hardware, LLDP, IS-IS L2 (plus <code>sr2</code>'s automatic preemption), VPRN-100 untagged SAP, eBGP <code>1/1/1</code>, bidirectional pings, and strict Base &harr; VPRN isolation. A completed reference config is saved in <code>solutions/sr1.partial.sros.cfg</code>.
+                Run <code>./scripts/verify.sh</code> from <code>labs/lab00-sros-intro</code> on your host to validate every single check end-to-end: both heterogeneous MDAs, LLDP, IS-IS L2 (plus <code>sr2</code>'s automatic preemption), VPRN-100 25G untagged SAP, eBGP <code>1/1/1</code>, bidirectional pings, and strict Base &harr; VPRN isolation. A completed reference config is saved in <code>solutions/sr1.partial.sros.cfg</code>.
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>Passed: 29, Failed: 0</code> &mdash; <code>All Lab 0 (full) verification checks PASSED!</code>
+                <span class="callout-expected-label">Expected:</span> <code>Passed: 31, Failed: 0</code> &mdash; <code>All Lab 0 (full) verification checks PASSED!</code>
               </div>
             </div>
             <div class="substep-right">
@@ -6768,20 +7118,20 @@ No Matching Entries</pre>
                 <summary class="sample-output-summary">
                   <span class="sample-output-label">
                     <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <span>Sample output: <code>./scripts/verify.sh</code> (full 29/29 pass)</span>
+                    <span>Sample output: <code>./scripts/verify.sh</code> (full 31/31 pass)</span>
                   </span>
                   <span class="sample-output-badge">Host</span>
                 </summary>
                 <div class="sample-output-body">
                   <pre class="sample-pre"><span class="out-dim">  [INFO] Running Lab 0 verification in mode: full
-  1. Container Health &amp; Hardware Readiness (sr1, sr2) ............. 4/4 PASS
+  1. Container Health &amp; Hardware Readiness (sr1, sr2) ............. 6/6 PASS
   2. Reference Router (sr2) Pre-Configured Blueprint .............. 5/5 PASS
   3. Hands-On Router (sr1) Ports &amp; LLDP ........................... 4/4 PASS
   4. router "Base" — IS-IS L2 Routing &amp; System Ping ............... 6/6 PASS
   5. service vprn "CUST-100" (ID 100) — Untagged SAP &amp; eBGP ....... 8/8 PASS
   6. Routing Table Isolation Proof (Base &lt;-&gt; VPRN-100) ............ 2/2 PASS
 ========================================================================</span>
-<span class="out-ok">  Passed: 29
+<span class="out-ok">  Passed: 31
   Failed: 0
 
 All Lab 0 (full) verification checks PASSED!</span></pre>
@@ -6921,7 +7271,7 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
       </div>
       <div class="modal-body modal-body--sheet">
         <p class="cheatsheet-summary">
-          <strong>Lab 0 Links:</strong> Link 1 (<code>1/1/c1/1</code>, <code>mode network</code>) carries <code>router "Base"</code> (<code>10.0.12.0/30</code>, Static &rarr; IS-IS L2) &middot; Link 2 (<code>1/1/c2/1</code>, <code>mode access</code>, untagged <code>sap</code>) carries <code>vprn "CUST-100"</code> (<code>192.168.100.0/30</code>, Static &rarr; eBGP AS <code>65101</code> &harr; <code>65102</code>).
+          <strong>Lab 0 Links:</strong> Link 1 (<code>1/1/c1/1</code>, <code>mda 1</code> 100G QSFP28, <code>mode network</code>) carries <code>router "Base"</code> (<code>10.0.12.0/30</code>, Static &rarr; IS-IS L2) &middot; Link 2 (<code>1/2/c1/1</code>, <code>mda 2</code> 25G SFP28, <code>mode access</code>, untagged <code>sap</code>) carries <code>vprn "CUST-100"</code> (<code>192.168.100.0/30</code>, Static &rarr; eBGP AS <code>65101</code> &harr; <code>65102</code>).
         </p>
         <div id="cheatsheetTableMount"></div>
         <div id="cheatsheetCommandsMount" style="margin-top: 18px;"></div>
@@ -7009,24 +7359,24 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
             "localPort": "1/1/c1/1",
             "neighbor": "sr2",
             "remotePort": "1/1/c1/1",
-            "encap": "mode network · null",
+            "encap": "mode network · 100G null",
             "pill": "Base · 10.0.12.0/30",
-            "details": "Link 1: router Base to-sr2 (10.0.12.1/30) · LLDP + Static → IS-IS L2"
+            "details": "Link 1 (mda 1 me12-100gb-qsfp28): router Base to-sr2 (10.0.12.1/30) · LLDP + Static → IS-IS L2"
           },
           {
             "dir": "south",
-            "localPort": "1/1/c2/1",
+            "localPort": "1/2/c1/1",
             "neighbor": "sr2",
-            "remotePort": "1/1/c2/1",
-            "encap": "mode access · null",
-            "pill": "VPRN-100 · SAP null",
-            "details": "Link 2: vprn CUST-100 sap 1/1/c2/1 (192.168.100.1/30) · Static → eBGP AS 65101"
+            "remotePort": "1/2/c1/1",
+            "encap": "mode access · 25G null",
+            "pill": "VPRN-100 · 25G SAP",
+            "details": "Link 2 (mda 2 me16-25gb-sfp28+2-100gb-qsfp28): vprn CUST-100 sap 1/2/c1/1 (192.168.100.1/30) · Static → eBGP AS 65101"
           }
         ],
         "servicesTitle": "Routing & services",
         "services": [
-          { "name": "router \"Base\" (IS-IS 0)", "endpoints": "system 10.255.0.1/32 · to-sr2 10.0.12.1/30", "details": "Link 1 underlay: Static (Step 5) → IS-IS L2 (Step 6)", "status": "You build", "statusRole": "configure" },
-          { "name": "vprn \"CUST-100\" (100)", "endpoints": "sap 1/1/c2/1 · lo-vprn100 172.16.100.1/32", "details": "Isolated L3 VRF: Static (Step 7a) → eBGP AS 65101 (Step 7b)", "status": "You build", "statusRole": "configure" }
+          { "name": "router \"Base\" (IS-IS 0)", "endpoints": "system 10.255.0.1/32 · to-sr2 10.0.12.1/30", "details": "Link 1 underlay (mda 1, 100G QSFP28): Static (Step 5) → IS-IS L2 (Step 6)", "status": "You build", "statusRole": "configure" },
+          { "name": "vprn \"CUST-100\" (100)", "endpoints": "sap 1/2/c1/1 · lo-vprn100 172.16.100.1/32", "details": "Isolated L3 VRF (mda 2, 25G SFP28): Static (Step 7a) → eBGP AS 65101 (Step 7b)", "status": "You build", "statusRole": "configure" }
         ]
       },
       "sr2": {
@@ -7049,24 +7399,24 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
             "localPort": "1/1/c1/1",
             "neighbor": "sr1",
             "remotePort": "1/1/c1/1",
-            "encap": "mode network · null",
+            "encap": "mode network · 100G null",
             "pill": "Base · 10.0.12.0/30",
-            "details": "Link 1: router Base to-sr1 (10.0.12.2/30) · IS-IS L2 + floating static pref 200"
+            "details": "Link 1 (mda 1 me12-100gb-qsfp28): router Base to-sr1 (10.0.12.2/30) · IS-IS L2 + floating static pref 200"
           },
           {
             "dir": "south",
-            "localPort": "1/1/c2/1",
+            "localPort": "1/2/c1/1",
             "neighbor": "sr1",
-            "remotePort": "1/1/c2/1",
-            "encap": "mode access · null",
-            "pill": "VPRN-100 · SAP null",
-            "details": "Link 2: vprn CUST-100 sap 1/1/c2/1 (192.168.100.2/30) · eBGP AS 65102 + floating static pref 200"
+            "remotePort": "1/2/c1/1",
+            "encap": "mode access · 25G null",
+            "pill": "VPRN-100 · 25G SAP",
+            "details": "Link 2 (mda 2 me16-25gb-sfp28+2-100gb-qsfp28): vprn CUST-100 sap 1/2/c1/1 (192.168.100.2/30) · eBGP AS 65102 + floating static pref 200"
           }
         ],
         "servicesTitle": "Routing & services",
         "services": [
           { "name": "router \"Base\" (IS-IS 0)", "endpoints": "system 10.255.0.2/32 · to-sr1 10.0.12.2/30", "details": "IS-IS L2 (pref 18) + floating static to 10.255.0.1/32 (pref 200)", "status": "Pre-configured", "statusRole": "reference" },
-          { "name": "vprn \"CUST-100\" (100)", "endpoints": "sap 1/1/c2/1 · lo-vprn100 172.16.100.2/32", "details": "eBGP AS 65102 (pref 170) + floating static to 172.16.100.1/32 (pref 200)", "status": "Pre-configured", "statusRole": "reference" }
+          { "name": "vprn \"CUST-100\" (100)", "endpoints": "sap 1/2/c1/1 · lo-vprn100 172.16.100.2/32", "details": "eBGP AS 65102 (pref 170) + floating static to 172.16.100.1/32 (pref 200)", "status": "Pre-configured", "statusRole": "reference" }
         ]
       }
     }
@@ -8787,36 +9137,62 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
       'use strict';
 
       // =========================================================================
-      // Visual 1: Interactive 7750 SR-1 Hardware & Port Anatomy (1/1/c1/1)
+      // Visual 1: Real 7750 SR-1 Faceplate & Dual-MDA Anatomy (1/1/c1/1 & 1/2/c1/1)
       // =========================================================================
       var HW_INFO = {
+        cpm: {
+          title: 'Slot A: Control Plane Module (cpm-1)',
+          badge: 'Control Plane & Mgmt',
+          badgeClass: 'l0-detail-badge',
+          chipClass: 'l0-fp-chip',
+          chipText: 'Slot A · cpm-1 — Console, Mgmt (A/1), 1588/SyncE, CF2 & CF3',
+          copy: 'Runs the SR OS control plane (RTM, IS-IS, BGP, MD-CLI, gNMI) separately from forwarding. The top faceplate strip exposes Status LEDs, Console, USB, Mgmt (A/1 = 172.20.40.11/24), timing ports, and CompactFlash bays CF2/CF3 where config.cfg and .commit-history/ live.',
+          cli: '/configure card A {\n    # Auto-equipped as cpm-1 (up/active)\n}\n# Inspect OOB Mgmt & flash:\nstate bof\nfile list cf3:/'
+        },
         card: {
-          title: 'Token 1: Card / Slot (1)',
+          title: 'Token 1: Card / IOM (card 1)',
           badge: 'IOM Forwarding Engine',
           badgeClass: 'l0-detail-badge',
-          copy: 'Identifies the I/O Module (IOM) slot in the chassis. On the 7750 SR-1, Slot A hosts the active cpm-1 control plane while Slot 1 hosts the iom-1 data-plane forwarding engine that holds the hardware FIB.',
-          cli: '/configure card 1 {\n    admin-state enable\n    card-type iom-1\n}'
+          chipClass: 'l0-fp-chip',
+          chipText: 'card 1 · iom-1:he — hosts both MDA 1 & MDA 2',
+          copy: 'Identifies the I/O Module (IOM) slot in the chassis. On the 7750 SR-1, integrated Slot 1 (iom-1:he) is the single forwarding ASIC that holds the hardware FIB and encloses BOTH removable MDA bays (1/1 and 1/2).',
+          cli: '/configure card 1 {\n    admin-state enable\n    card-type iom-1\n}\n# show card reports: 1  iom-1:he  up  up'
         },
-        mda: {
-          title: 'Token 2: MDA Module (1)',
-          badge: 'Media Dependent Adapter',
+        mda1: {
+          title: 'Token 2 (Bay 1): MDA 1 (1/1)',
+          badge: '12× 100G QSFP28 · Core',
           badgeClass: 'l0-detail-badge',
-          copy: 'Identifies the Media Dependent Adapter (MDA) bay inside Card 1. Lab 0 provisions me12-100gb-qsfp28 (twelve 100G QSFP28 optical cages) at Slot 1 / MDA 1.',
+          chipClass: 'l0-fp-chip l0-fp-chip--sky',
+          chipText: 'mda 1 · me12-100gb-qsfp28 — Link 1 (router "Base")',
+          copy: 'Left removable bay (1/1) populated with me12-100gb-qsfp28 (twelve 100G QSFP28 cages, 1/1/c1..c12). Lab 0 uses 1/1/c1/1 in mode network for Link 1 (router "Base", LLDP + Static → IS-IS L2).',
           cli: '/configure card 1 mda 1 {\n    admin-state enable\n    mda-type me12-100gb-qsfp28\n}'
+        },
+        mda2: {
+          title: 'Token 2 (Bay 2): MDA 2 (1/2)',
+          badge: '16× 25G SFP28 + 2× 100G',
+          badgeClass: 'l0-detail-badge l0-detail-badge--amber',
+          chipClass: 'l0-fp-chip l0-fp-chip--amber',
+          chipText: 'mda 2 · me16-25gb-sfp28+2-100gb-qsfp28 — Link 2 (VPRN-100)',
+          copy: 'Right removable bay (1/2) populated in this lab with me16-25gb-sfp28+2-100gb-qsfp28 (16× 25G SFP28 cages c1..c16 plus 2× 100G QSFP28 uplinks c17..c18). Lab 0 uses 1/2/c1/1 in mode access for VPRN-100. (Real reference photo shows a second ME12-100GE-QSFP28 in Bay 2.)',
+          cli: '/configure card 1 mda 2 {\n    admin-state enable\n    mda-type me16-25gb-sfp28+2-100gb-qsfp28\n}'
         },
         conn: {
           title: 'Token 3: Physical Connector (c1)',
-          badge: 'QSFP28 Optical Cage',
+          badge: 'QSFP28 & SFP28 Cages',
           badgeClass: 'l0-detail-badge l0-detail-badge--amber',
-          copy: 'Identifies the physical transceiver cage (c1 through c12) on MDA 1. Before a logical Ethernet port exists, you enable the connector and assign a breakout profile (c1-100g = 1x100G, or c4-25g = 4x25G). Optical power stats live here.',
-          cli: '/configure port 1/1/c1 {\n    admin-state enable\n    connector { breakout c1-100g }\n}'
+          chipClass: 'l0-fp-chip l0-fp-chip--amber',
+          chipText: '1/1/c1 (c1-100g QSFP28) · 1/2/c1 (c1-25g SFP28)',
+          copy: 'The physical optical cage on an MDA. Before a logical Ethernet port exists, enable the connector and assign a breakout profile: c1-100g on 1/1/c1 (100G QSFP28) and c1-25g on 1/2/c1 (25G SFP28). DDM laser power and temperature live at the connector level.',
+          cli: '/configure port 1/1/c1 { admin-state enable  connector { breakout c1-100g } }\n/configure port 1/2/c1 { admin-state enable  connector { breakout c1-25g } }'
         },
         chan: {
-          title: 'Token 4: Breakout Channel (1)',
+          title: 'Token 4: Breakout Channel (/1)',
           badge: 'Logical Ethernet Port',
           badgeClass: 'l0-detail-badge l0-detail-badge--emerald',
-          copy: 'The logical Ethernet interface created by the connector breakout (1/1/c1/1). Here you set mode network (for router "Base" links) or mode access (for service SAPs), encap-type (null / dot1q / qinq), and LLDP.',
-          cli: '/configure port 1/1/c1/1 {\n    admin-state enable\n    ethernet { mode network  encap-type null }\n}'
+          chipClass: 'l0-fp-chip l0-fp-chip--emerald',
+          chipText: '1/1/c1/1 (100G netw) · 1/2/c1/1 (25G accs SAP)',
+          copy: 'The logical Ethernet interface created inside each cage by the breakout profile (c1-100g / c1-25g → single port /1; a 4-lane breakout like c4-25g creates /1../4). Set mode network or mode access, encap-type (null / dot1q / qinq), and LLDP here.',
+          cli: '/configure port 1/1/c1/1 { ethernet { mode network  encap-type null } }\n/configure port 1/2/c1/1 { ethernet { mode access   encap-type null } }'
         }
       };
 
@@ -8824,22 +9200,39 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
       if (hwBand) {
         var hwBtns = hwBand.querySelectorAll('[data-hw-token]');
         var hwSvgs = hwBand.querySelectorAll('[data-hw-svg]');
+        var fpSvg = document.getElementById('l0FpSvg');
+        var fpChip = document.getElementById('l0FpChip');
+        var fpChipText = document.getElementById('l0FpChipText');
+        var fpModeHint = document.getElementById('l0FpModeHint');
         var hwTitle = document.getElementById('l0HwTitle');
         var hwBadge = document.getElementById('l0HwBadge');
         var hwCopy = document.getElementById('l0HwCopy');
         var hwCli = document.getElementById('l0HwCli');
+        var panelBtns = hwBand.querySelectorAll('[data-fp-view]');
+        var fpFront = document.getElementById('l0FpFront');
+        var fpRear = document.getElementById('l0FpRear');
 
-        function selectHw(part) {
+        var lockedHw = 'card';
+
+        function renderHw(part, isPreview) {
           var data = HW_INFO[part];
           if (!data) return;
           hwBtns.forEach(function (b) {
             var active = b.dataset.hwToken === part;
             b.classList.toggle('is-active', active);
-            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            b.setAttribute('aria-pressed', b.dataset.hwToken === lockedHw ? 'true' : 'false');
           });
           hwSvgs.forEach(function (g) {
             g.classList.toggle('is-active', g.dataset.hwSvg === part);
           });
+          if (fpSvg) fpSvg.classList.add('has-active');
+          if (fpChip) fpChip.className = data.chipClass;
+          if (fpChipText) fpChipText.textContent = data.chipText;
+          if (fpModeHint) {
+            fpModeHint.textContent = isPreview
+              ? 'Previewing · click to lock'
+              : 'Locked · hover any region to preview';
+          }
           if (hwTitle) hwTitle.textContent = data.title;
           if (hwBadge) {
             hwBadge.textContent = data.badge;
@@ -8849,17 +9242,42 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
           if (hwCli) hwCli.textContent = data.cli;
         }
 
+        function lockHw(part) {
+          if (!HW_INFO[part]) return;
+          lockedHw = part;
+          renderHw(part, false);
+        }
+
         hwBtns.forEach(function (b) {
-          b.addEventListener('click', function () { selectHw(b.dataset.hwToken); });
-          b.addEventListener('mouseenter', function () { selectHw(b.dataset.hwToken); });
+          b.addEventListener('click', function () { lockHw(b.dataset.hwToken); });
+          b.addEventListener('mouseenter', function () { renderHw(b.dataset.hwToken, b.dataset.hwToken !== lockedHw); });
+          b.addEventListener('mouseleave', function () { renderHw(lockedHw, false); });
+          b.addEventListener('focus', function () { renderHw(b.dataset.hwToken, b.dataset.hwToken !== lockedHw); });
+          b.addEventListener('blur', function () { renderHw(lockedHw, false); });
         });
         hwSvgs.forEach(function (g) {
-          g.addEventListener('click', function () { selectHw(g.dataset.hwSvg); });
+          g.addEventListener('click', function () { lockHw(g.dataset.hwSvg); });
+          g.addEventListener('mouseenter', function () { renderHw(g.dataset.hwSvg, g.dataset.hwSvg !== lockedHw); });
+          g.addEventListener('mouseleave', function () { renderHw(lockedHw, false); });
           g.addEventListener('keydown', function (e) {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              selectHw(g.dataset.hwSvg);
+              lockHw(g.dataset.hwSvg);
             }
+          });
+        });
+
+        panelBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var view = btn.dataset.fpView;
+            var showRear = view === 'rear';
+            panelBtns.forEach(function (b) {
+              var active = b.dataset.fpView === view;
+              b.classList.toggle('is-active', active);
+              b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            if (fpFront) fpFront.hidden = showRear;
+            if (fpRear) fpRear.hidden = !showRear;
           });
         });
       }

@@ -13,11 +13,15 @@ Build every core Nokia SR OS `26.10.R1` mental model hands-on across two Nokia 7
 
 ## 1. Lab overview, hardware model & deploy
 
-Nokia 7750 SR-1 ports follow a 4-part hardware address: **`card / mda / connector / channel`** (`1/1/c1/1`). Before a logical Ethernet port exists, the chassis must have `card 1` (`iom-1`), `mda 1` (`me12-100gb-qsfp28`), and a `breakout` profile (`c1-100g`) on connector `1/1/c1`.
+Nokia 7750 SR-1 ports follow a 4-part hardware address: **`card / mda / connector / channel`** (`1/1/c1/1`, `1/2/c1/1`). Integrated `card 1` (`iom-1:he`) is the forwarding engine hosting **two heterogeneous MDAs**:
+- **`mda 1` (`me12-100gb-qsfp28`)**: 12× 100G QSFP28 cages — Link 1 uses `1/1/c1` (`breakout c1-100g`) → `1/1/c1/1` (`router "Base"`).
+- **`mda 2` (`me16-25gb-sfp28+2-100gb-qsfp28`)**: 16× 25G SFP28 + 2× 100G QSFP28 cages — Link 2 uses `1/2/c1` (`breakout c1-25g`) → `1/2/c1/1` (`vprn "CUST-100"`).
+
+> **Note on deploy warning:** `containerlab` 0.83.0 prints a harmless `WARN` that `me16-25gb-sfp28+2-100gb-qsfp28` in slot 2 is not listed for `sr-1` — SR-SIM `26.10.R1` boots both MDAs `up/up` cleanly under `iom-1:he`.
 
 ### Addressing & service reference
 
-| Node | Role | Mgmt IP | `router "Base"` `system` | Link 1 (`1/1/c1/1`, `Base`) | Link 2 (`1/1/c2/1`, `VPRN-100`) | `VPRN-100` Loopback & AS |
+| Node | Role | Mgmt IP | `router "Base"` `system` | Link 1 (`1/1/c1/1`, 100G `Base`) | Link 2 (`1/2/c1/1`, 25G `VPRN-100`) | `VPRN-100` Loopback & AS |
 |---|---|---|---|---|---|---|
 | [sr1](node:sr1) | **Configure (Hands-on)** | `172.20.40.11` | `10.255.0.1/32` | `10.0.12.1/30` | `192.168.100.1/30` | `172.16.100.1/32` · AS `65101` |
 | [sr2](node:sr2) | **Reference (Blueprint)** | `172.20.40.12` | `10.255.0.2/32` | `10.0.12.2/30` | `192.168.100.2/30` | `172.16.100.2/32` · AS `65102` |
@@ -30,7 +34,7 @@ Wait 15–30 seconds after deploy for SR-SIM to finish booting, then run the bas
 ./scripts/verify.sh --baseline
 ```
 
-> **Expected:** `Passed: 12, Failed: 0` — both containers and MDA `1/1` are up, [sr2](node:sr2) is fully configured as the reference blueprint, and [sr1](node:sr1) is in its clean starter state.
+> **Expected:** `Passed: 14, Failed: 0` — both containers and MDAs `1/1` & `1/2` are up, [sr2](node:sr2) is fully configured as the reference blueprint, and [sr1](node:sr1) is in its clean starter state.
 
 ---
 
@@ -54,7 +58,7 @@ info
 exit all
 ```
 
-> **Expected:** SR OS `26.10.R1` on `Nokia 7750 SR-1`, `card 1` (`iom-1:he`) + `cpm-1` (`up/active`), `mda 1/1` (`me12-100gb-qsfp28`), ports `1/1/c1/1` (`netw`) and `1/1/c2/1` (`accs`), `cf3:\config.cfg` plus `.commit-history/`, and `bof` management IP `172.20.40.12/24`.
+> **Expected:** SR OS `26.10.R1` on `Nokia 7750 SR-1`, `card 1` (`iom-1:he`) + `cpm-1` (`up/active`), `mda 1/1` (`me12-100gb-qsfp28`), `mda 1/2` (`me16-25gb-sfp28+2-100gb-qsfp28`), ports `1/1/c1/1` (`netw`, `100GBASE-LR4*`) and `1/2/c1/1` (`accs`, `25GBASE-SR`), `cf3:\config.cfg` plus `.commit-history/`, and `bof` management IP `172.20.40.12/24`.
 
 ### 2. Query `/state` and explore `/configure` read-only on sr2
 
@@ -299,22 +303,22 @@ ping 10.255.0.2 source-address 10.255.0.1 count 3
 
 ## 7. Build your first SR OS service (VPRN: static → eBGP)
 
-Every customer-facing service in SR OS (`ies`, `vprn`, `epipe`, `vpls`) attaches to the edge via a **Service Access Point (SAP)** on a `mode access` port. Here you'll build an isolated L3 `vprn "CUST-100"` (`service-id 100`, `customer "1"`) on untagged `sap 1/1/c2/1` (`encap-type null`), prove isolation with a static route, and then migrate to eBGP (`AS 65101` ↔ `AS 65102`) with an explicit `policy-statement` (required by RFC 8212 default-reject in MD-CLI).
+Every customer-facing service in SR OS (`ies`, `vprn`, `epipe`, `vpls`) attaches to the edge via a **Service Access Point (SAP)** on a `mode access` port. Here you'll build an isolated L3 `vprn "CUST-100"` (`service-id 100`, `customer "1"`) on untagged `sap 1/2/c1/1` (`encap-type null`, 25G SFP28 on `mda 2`), prove isolation with a static route, and then migrate to eBGP (`AS 65101` ↔ `AS 65102`) with an explicit `policy-statement` (required by RFC 8212 default-reject in MD-CLI).
 
-### 1. Configure access port `1/1/c2/1`, `vprn "CUST-100"` & static route on sr1
+### 1. Configure access port `1/2/c1/1`, `vprn "CUST-100"` & static route on sr1
 
 ```text
 configure private
-port 1/1/c2 {
+port 1/2/c1 {
     admin-state enable
-    description "100G QSFP28 connector to sr2 (Link 2: VPRN-100)"
+    description "25G SFP28 access connector on mda 2 to sr2 (Link 2: VPRN-100)"
     connector {
-        breakout c1-100g
+        breakout c1-25g
     }
 }
-port 1/1/c2/1 {
+port 1/2/c1/1 {
     admin-state enable
-    description "to-sr2:1/1/c2/1 (VPRN-100 untagged access SAP)"
+    description "to-sr2:1/2/c1/1 (VPRN-100 untagged access SAP)"
     ethernet {
         mode access
         encap-type null
@@ -336,7 +340,7 @@ service {
                     prefix-length 30
                 }
             }
-            sap 1/1/c2/1 {
+            sap 1/2/c1/1 {
             }
         }
         interface "lo-vprn100" {
@@ -454,7 +458,7 @@ show router 100 fib 1
 ping 172.16.100.2 router-instance "CUST-100" source-address 172.16.100.1 count 3
 ```
 
-> **Expected:** `VPRN 100` and `sap:1/1/c2/1` are `Up/Up`, eBGP peer `192.168.100.2` shows `1/1/1 (IPv4)`, `hunt` shows `Flags: Used Valid Best In-RTM` (`u*>i`), `172.16.100.2/32` is learned via `BGP` (`Pref 170`) in both RTM and FIB `1`, and VPRN loopback ping passes.
+> **Expected:** `VPRN 100` and `sap:1/2/c1/1` are `Up/Up`, eBGP peer `192.168.100.2` shows `1/1/1 (IPv4)`, `hunt` shows `Flags: Used Valid Best In-RTM` (`u*>i`), `172.16.100.2/32` is learned via `BGP` (`Pref 170`) in both RTM and FIB `1`, and VPRN loopback ping passes.
 
 ---
 
@@ -465,7 +469,8 @@ ping 172.16.100.2 router-instance "CUST-100" source-address 172.16.100.1 count 3
 ```text
 monitor port 1/1/c1/1 interval 3 repeat 2
 show port 1/1/c1 detail
-show port 1/1/c1/1 detail
+show port 1/2/c1 detail
+show port 1/2/c1/1 detail
 show log log-id 99 application "isis"
 show log log-id 99 application "bgp"
 show log log-id 100
@@ -474,7 +479,7 @@ show system cpu
 show system memory-pools
 ```
 
-> **Expected:** Delta counters from `monitor port`, QSFP28 optical power on `1/1/c1` vs. Ethernet packet counters on `1/1/c1/1`, IS-IS adjacency and BGP Established events in `log-id 99`, serious events in `log-id 100`, and `Total:0` alarms.
+> **Expected:** Delta counters from `monitor port`, 100G QSFP28 optical power on `1/1/c1`, 25G SFP28 (`c1-25g`, `25GBASE-SR`) on `1/2/c1`, `Oper Speed : 25 Gbps` and Ethernet packet counters on `1/2/c1/1`, IS-IS adjacency and BGP Established events in `log-id 99`, serious events in `log-id 100`, and `Total:0` alarms.
 
 ### 2. Run the full automated verification suite
 
@@ -484,6 +489,6 @@ From a host terminal in `labs/lab00-sros-intro`:
 ./scripts/verify.sh
 ```
 
-> **Expected:** `Passed: 29, Failed: 0` — hardware, LLDP, IS-IS L2 (`sr1` and `sr2` auto-flip), VPRN-100 SAP + eBGP, loopback pings, and strict Base ↔ VPRN isolation all pass. A completed reference config is saved in `solutions/sr1.partial.sros.cfg`.
+> **Expected:** `Passed: 31, Failed: 0` — both heterogeneous MDAs, LLDP, IS-IS L2 (`sr1` and `sr2` auto-flip), VPRN-100 25G SAP + eBGP, loopback pings, and strict Base ↔ VPRN isolation all pass. A completed reference config is saved in `solutions/sr1.partial.sros.cfg`.
 
 > **Cleaning up:** Click **■ Stop / Destroy (with cleanup)** on the VS Code Containerlab Topology View toolbar, or run `containerlab destroy -t lab00-sros-intro.clab.yml --cleanup` from `labs/lab00-sros-intro`. Next up: **Lab 1 — Basic L2 VPWS (Epipe)**.
