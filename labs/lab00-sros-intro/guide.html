@@ -5056,12 +5056,526 @@
         background: #e2e8f0 !important;
       }
     }
+  
+
+    /* =========================================================================
+       Lab 0 Calm Editorial Whitespace & Declutter Layer (v3 — 12-Step Pacing)
+       Zero new hidden controls; familiar original layout with generous breathing
+       room, open hairline surfaces, quiet monochrome chrome, and wide code room.
+       ========================================================================= */
+
+    :root {
+      --rail-width: 280px;
+      --topbar-height: 60px;
+    }
+
+    body {
+      line-height: 1.68;
+    }
+
+    /* Calm Left Step Rail */
+    .sidebar-masthead {
+      padding: 20px 20px 18px;
+    }
+
+    .sidebar-progress {
+      padding: 16px 20px 14px;
+    }
+
+    .progress-track {
+      height: 2px;
+      border-radius: 999px;
+    }
+
+    .step-nav-wrap {
+      padding: 8px 0 20px;
+    }
+
+    .step-nav-btn {
+      padding: 9.5px 20px 9.5px 18px;
+      gap: 11px;
+      line-height: 1.42;
+      border-left-width: 2.5px;
+    }
+
+    /* Quiet Monochrome Topbar (exact original controls, zero visual noise) */
+    .topbar {
+      padding: 0 clamp(20px, 3vw, 40px);
+      background-color: color-mix(in srgb, var(--bg-sheet) 92%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .menu-btn,
+    .topbar-btn {
+      border-color: transparent;
+      background-color: transparent;
+      color: var(--ink-secondary);
+    }
+
+    .menu-btn:hover,
+    .topbar-btn:hover {
+      background-color: var(--bg-rail-hover);
+      border-color: transparent;
+      color: var(--ink-primary);
+    }
+
+    .segmented {
+      background: transparent;
+      border: 0;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-radius: 0;
+      padding: 0 10px;
+      height: auto;
+      gap: 4px;
+    }
+
+    .segmented-btn {
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 0;
+      color: var(--ink-secondary);
+    }
+
+    .segmented-btn[aria-pressed="true"] {
+      background: transparent;
+      color: var(--ink-primary);
+      font-weight: 600;
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+
+    /* Generous Centered Main Canvas */
+    .content {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: clamp(40px, 4.2vw, 56px) clamp(28px, 4vw, 56px) 84px;
+    }
+
+    .step-header {
+      align-items: center;
+      gap: 16px 24px;
+    }
+
+    .step-title {
+      line-height: 1.2;
+    }
+
+    /* Quiet single-line hairline step progress */
+    .step-progress {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 14px;
+      max-width: 340px;
+    }
+
+    .step-progress-meta {
+      margin-bottom: 0;
+      gap: 8px;
+      flex-shrink: 0;
+      font-size: 12.5px;
+    }
+
+    .step-progress-track {
+      flex: 1;
+      min-width: 72px;
+      height: 2px;
+      border-radius: 999px;
+    }
+
+    .step-intro {
+      margin: 20px 0 0;
+      max-width: 68ch;
+      font-size: 0.96875rem;
+      line-height: 1.72;
+      color: var(--ink-secondary);
+    }
+
+    .rule-full {
+      margin: 32px 0 40px;
+      border-top-color: var(--border);
+      opacity: 0.85;
+    }
+
+    /* Generous Substep & Section Rhythm */
+    .substep {
+      grid-template-columns: minmax(300px, min(42%, 56ch)) minmax(0, 1fr);
+      gap: clamp(32px, 4vw, 58px);
+    }
+
+    /* Full-width stacked substep for wide code-compare boxes & long CLI commands */
+    .substep.substep--stacked {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .substep.substep--stacked .substep-left {
+      max-width: 68ch;
+    }
+
+    .substep.substep--stacked .substep-right {
+      width: 100%;
+    }
+
+    .substep.substep--stacked .term-pre {
+      padding: 15px 14px;
+      font-size: 12.25px;
+    }
+
+    .substep.substep--stacked .code-line {
+      gap: 12px;
+    }
+
+    .substep + .substep {
+      margin-top: 56px;
+      padding-top: 56px;
+    }
+
+    .l0-band + .substep,
+    .full-band + .substep {
+      margin-top: 48px;
+      padding-top: 44px;
+      border-top: 1px solid var(--border);
+    }
+
+    .substep + .full-band,
+    .l0-band + .full-band {
+      margin-top: 48px;
+      padding-top: 40px;
+      border-top: 1px solid var(--border);
+    }
+
+    .substep-prose {
+      margin-top: 14px;
+      line-height: 1.68;
+    }
+
+    .substep-right {
+      gap: 20px;
+    }
+
+    .prose-list {
+      margin: 14px 0 0;
+    }
+
+    .prose-list li + li {
+      margin-top: 10px;
+    }
+
+    .callout-note,
+    .callout-expected,
+    .callout-warn {
+      margin-top: 20px;
+      padding: 2px 0 2px 16px;
+      line-height: 1.66;
+    }
+
+    .step-complete-banner {
+      margin-top: 48px;
+      padding: 16px 0 16px 18px;
+    }
+
+    .step-footer {
+      margin-top: 64px;
+      padding-top: 28px;
+    }
+
+    body[data-view="full"] .step-section + .step-section {
+      margin-top: 88px;
+      padding-top: 64px;
+    }
+
+    /* Step 1 Open Topology Showcase */
+    .l0-topo-showcase {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .l0-topo-showcase .topology-frame {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background-color: var(--topo-bg);
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .content .l0-pipe-label code {
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .l0-overview-summary {
+      margin: 0;
+      max-width: 70ch;
+      font-size: var(--text-body);
+      line-height: 1.7;
+      color: var(--ink-secondary);
+    }
+
+    .l0-overview-summary strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    /* Dissolve Box-Soup on Visual Bands (open canvas + clean hairlines) */
+    .l0-band {
+      margin: 0 0 40px;
+      padding: 4px 0 0;
+      border: 0;
+      border-radius: 0;
+      background-color: transparent;
+      overflow: visible;
+    }
+
+    .l0-band-head {
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .l0-band-sub {
+      margin-top: 6px;
+      line-height: 1.55;
+    }
+
+    .l0-svg-canvas {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .l0-pill-row {
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .l0-pill {
+      padding: 6px 13px;
+      border-color: var(--border);
+    }
+
+    .l0-detail-card {
+      margin-top: 18px;
+      padding: 16px 20px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-rail);
+      gap: 18px;
+    }
+
+    .l0-tree-grid {
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .l0-tree-card {
+      padding: 18px 20px;
+      gap: 10px;
+    }
+
+    .l0-pref-ladder {
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .l0-flip-grid {
+      gap: 18px;
+    }
+
+    .l0-router-card {
+      padding: 18px 20px;
+    }
+
+    .l0-cutaway-grid {
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .l0-cutaway-card {
+      padding: 18px 20px;
+    }
+
+    /* Dedicated Step 2 Hardware Band: open onto sheet so the dark studio plinth shines */
+    .l0-hw-band,
+    html[data-theme="dark"] .l0-hw-band {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background-color: transparent;
+      box-shadow: none;
+    }
+
+    .l0-hw-head {
+      margin-bottom: 20px;
+    }
+
+    .l0-hw-bar {
+      margin-bottom: 16px;
+    }
+
+    .l0-hw-inspector {
+      margin-top: 22px;
+      padding: 20px 2px 6px;
+    }
+
+    .l0-hw-ledger {
+      margin-top: 22px;
+      padding-top: 18px;
+    }
+
+    .l0-hw-drawer {
+      margin-top: 22px;
+    }
+
+    /* Soften Containerlab Method Boxes, Sample Outputs & Info Drawers */
+    .clab-method-box {
+      border-radius: 10px;
+      border-color: var(--border);
+    }
+
+    .clab-method-header {
+      padding: 10px 16px;
+      background-color: transparent;
+    }
+
+    .clab-plugin-panel {
+      padding: 16px 18px 18px;
+      gap: 14px;
+    }
+
+    .clab-cli-panel .term-pre {
+      padding: 15px 14px;
+      font-size: 12.5px;
+    }
+
+    .sample-output,
+    .info-drawer {
+      background-color: transparent;
+      border-color: var(--border);
+    }
+
+    .sample-output-summary,
+    .info-drawer-summary {
+      padding: 11px 16px;
+      background-color: transparent;
+    }
+
+    .sample-output-summary:hover,
+    .info-drawer-summary:hover {
+      background-color: var(--bg-rail);
+    }
+
+    .terminal,
+    .code-compare-box {
+      border-radius: 10px;
+    }
+
+    .code-compare-header {
+      padding: 10px 16px;
+    }
+
+    .band-heading {
+      margin-bottom: 16px;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 12px 14px;
+    }
+
+    /* Responsive adjustments for calm layout */
+    @media (max-width: 1120px) {
+      .substep {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+      }
+
+      .substep-left {
+        max-width: 68ch;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        padding: 0 12px;
+      }
+
+      .segmented {
+        border: 0;
+        padding: 0 2px;
+      }
+
+      .content {
+        padding: 26px 18px 60px;
+      }
+
+      .rule-full {
+        margin: 24px 0 30px;
+      }
+
+      .substep + .substep {
+        margin-top: 40px;
+        padding-top: 40px;
+      }
+
+      .l0-band + .substep,
+      .full-band + .substep {
+        margin-top: 34px;
+        padding-top: 30px;
+      }
+
+      .substep + .full-band,
+      .l0-band + .full-band {
+        margin-top: 34px;
+        padding-top: 28px;
+      }
+
+      .step-footer {
+        margin-top: 44px;
+        padding-top: 20px;
+      }
+
+      .code-compare-header {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .code-compare-tabs {
+        flex-wrap: wrap;
+        width: 100%;
+        gap: 4px;
+      }
+
+      .code-compare-tab {
+        flex: 1 1 auto;
+        justify-content: center;
+        height: auto;
+        min-height: 28px;
+        padding: 4px 8px;
+        font-size: 12px;
+        white-space: normal;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .l0-band {
+        padding: 0;
+      }
+
+      .l0-hw-band {
+        padding: 0;
+      }
+    }
   </style>
 </head>
 <body data-view="steps">
-  <div class="app-shell">
-    <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
 
+  <div class="app-shell">
     <!-- Left Sticky Step Rail -->
     <aside class="sidebar" id="sidebar" aria-label="Lab steps">
       <div class="sidebar-masthead">
@@ -5079,7 +5593,7 @@
 
       <div class="sidebar-progress">
         <div class="progress-meta">
-          <span class="progress-count" id="progressCount">0 / 8 steps</span>
+          <span class="progress-count" id="progressCount">0 / 12 steps</span>
           <span class="progress-pct" id="progressPct">0%</span>
         </div>
         <div class="progress-track" aria-hidden="true">
@@ -5089,14 +5603,18 @@
 
       <nav class="step-nav-wrap" aria-label="Step navigation">
         <ol class="step-nav" id="stepNavList">
-          <li><button type="button" class="step-nav-btn is-active" data-step-nav="1"><span class="step-nav-num">1</span><span class="step-nav-label">Lab overview, hardware model &amp; deploy</span><span class="step-nav-meta" data-step-meta="1"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="2"><span class="step-nav-num">2</span><span class="step-nav-label">First login &amp; navigating MD-CLI</span><span class="step-nav-meta" data-step-meta="2"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="3"><span class="step-nav-num">3</span><span class="step-nav-label">Candidate config, commit confirmed &amp; rollback</span><span class="step-nav-meta" data-step-meta="3"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="4"><span class="step-nav-num">4</span><span class="step-nav-label">Ports, breakouts &amp; router "Base"</span><span class="step-nav-meta" data-step-meta="4"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="5"><span class="step-nav-num">5</span><span class="step-nav-label">Static routing &amp; pinging system IPs</span><span class="step-nav-meta" data-step-meta="5"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="6"><span class="step-nav-num">6</span><span class="step-nav-label">Replace static routing with IS-IS</span><span class="step-nav-meta" data-step-meta="6"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="7"><span class="step-nav-num">7</span><span class="step-nav-label">First SR OS service (VPRN: static &rarr; eBGP)</span><span class="step-nav-meta" data-step-meta="7"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="8"><span class="step-nav-num">8</span><span class="step-nav-label">Troubleshooting, verify &amp; cleanup</span><span class="step-nav-meta" data-step-meta="8"></span></button></li>
+          <li><button type="button" class="step-nav-btn is-active" data-step-nav="1"><span class="step-nav-num">1</span><span class="step-nav-label">Lab overview &amp; topology</span><span class="step-nav-meta" data-step-meta="1"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="2"><span class="step-nav-num">2</span><span class="step-nav-label">Inside the 7750 SR-1 hardware</span><span class="step-nav-meta" data-step-meta="2"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="3"><span class="step-nav-num">3</span><span class="step-nav-label">Deploy the lab &amp; baseline check</span><span class="step-nav-meta" data-step-meta="3"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="4"><span class="step-nav-num">4</span><span class="step-nav-label">First login &amp; reading the MD-CLI prompt</span><span class="step-nav-meta" data-step-meta="4"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="5"><span class="step-nav-num">5</span><span class="step-nav-label">Navigating, searching &amp; filtering MD-CLI</span><span class="step-nav-meta" data-step-meta="5"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="6"><span class="step-nav-num">6</span><span class="step-nav-label">Candidate config, commit confirmed &amp; rollback</span><span class="step-nav-meta" data-step-meta="6"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="7"><span class="step-nav-num">7</span><span class="step-nav-label">Ports, breakouts &amp; router "Base"</span><span class="step-nav-meta" data-step-meta="7"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="8"><span class="step-nav-num">8</span><span class="step-nav-label">Static routing &amp; pinging system IPs</span><span class="step-nav-meta" data-step-meta="8"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="9"><span class="step-nav-num">9</span><span class="step-nav-label">Replace static routing with IS-IS L2</span><span class="step-nav-meta" data-step-meta="9"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="10"><span class="step-nav-num">10</span><span class="step-nav-label">Your first SR OS service &mdash; VPRN &amp; isolation</span><span class="step-nav-meta" data-step-meta="10"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="11"><span class="step-nav-num">11</span><span class="step-nav-label">Dynamic routing in VPRN &mdash; eBGP &amp; route policy</span><span class="step-nav-meta" data-step-meta="11"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="12"><span class="step-nav-num">12</span><span class="step-nav-label">Everyday troubleshooting, verify &amp; cleanup</span><span class="step-nav-meta" data-step-meta="12"></span></button></li>
         </ol>
       </nav>
 
@@ -5115,7 +5633,7 @@
           <p class="shortcuts-popover-title">Keyboard shortcuts</p>
           <ul class="shortcuts-list">
             <li><span>Switch steps</span><span><kbd class="kbd-key">&larr;</kbd> <kbd class="kbd-key">&rarr;</kbd></span></li>
-            <li><span>Jump to step</span><span><kbd class="kbd-key">1</kbd>&ndash;<kbd class="kbd-key">8</kbd></span></li>
+            <li><span>Jump to step</span><span><kbd class="kbd-key">1</kbd>&ndash;<kbd class="kbd-key">9</kbd>, <kbd class="kbd-key">0</kbd></span></li>
             <li><span>Topology diagram</span><kbd class="kbd-key">t</kbd></li>
             <li><span>Addressing &amp; CLI sheet</span><kbd class="kbd-key">c</kbd></li>
             <li><span>Dark / light mode</span><kbd class="kbd-key">d</kbd></li>
@@ -5139,9 +5657,9 @@
             </svg>
           </button>
           <div class="breadcrumb" id="breadcrumb" aria-live="polite">
-            <span id="breadcrumbStep">Step 1 of 8</span>
+            <span id="breadcrumbStep">Step 1 of 12</span>
             <span class="breadcrumb-sep" aria-hidden="true">/</span>
-            <span class="breadcrumb-current" id="breadcrumbTitle">Lab overview, hardware model &amp; deploy</span>
+            <span class="breadcrumb-current" id="breadcrumbTitle">Lab overview &amp; topology</span>
           </div>
         </div>
 
@@ -5181,11 +5699,11 @@
       <main class="content" id="mainContent">
 
         <!-- ===================================================================
-             STEP 1: Lab overview, hardware model & deploy
+             STEP 1: Lab overview & topology
              =================================================================== -->
-        <section class="step-section is-visible" id="step-1" data-step="1" data-title="Lab overview, hardware model &amp; deploy">
+        <section class="step-section is-visible" id="step-1" data-step="1" data-title="Lab overview &amp; topology">
           <div class="step-header">
-            <h1 class="step-title">Lab overview, hardware model &amp; deploy</h1>
+            <h1 class="step-title">Lab overview &amp; topology</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="1">
               <span>Mark step complete</span>
@@ -5205,199 +5723,192 @@
           </p>
           <hr class="rule-full">
 
-          <div class="overview-split">
-            <div class="overview-prose">
-              <p>
-                <strong>How this two-node lab works:</strong> <code>sr2</code> boots pre-configured as a read-only working reference with Link 1 (<code>router "Base"</code> IS-IS L2) and Link 2 (<code>vprn "CUST-100"</code> eBGP) already operational. <code>sr1</code> boots with only its system name, LLDP global toggle, and provisioned Card/MDA hardware so you build every port, routing protocol, and service yourself.
-              </p>
+          <div class="l0-topo-showcase">
+            <p class="l0-overview-summary">
+              <strong>How this two-node lab works:</strong> <code>sr2</code> boots pre-configured as a read-only working reference with Link 1 (<code>router "Base"</code> IS-IS L2) and Link 2 (<code>vprn "CUST-100"</code> eBGP) already operational. <code>sr1</code> boots with only its system name, LLDP global toggle, and provisioned Card/MDA hardware so you build every port, routing protocol, and service yourself.
+            </p>
 
-              <div class="clab-method-box" data-clab-box="deploy">
-                <div class="clab-method-header">
-                  <span class="clab-method-title">
-                    <span class="semantic-dot semantic-dot--fixed" aria-hidden="true"></span>
-                    <span>Deploy &amp; inspect lab</span>
-                  </span>
-                  <div class="clab-tabs" role="tablist" aria-label="Containerlab method">
-                    <button type="button" class="clab-tab" role="tab" id="tab-clab-1-deploy-plugin" aria-controls="panel-clab-1-deploy-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
-                    <button type="button" class="clab-tab" role="tab" id="tab-clab-1-deploy-cli" aria-controls="panel-clab-1-deploy-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
-                  </div>
-                </div>
-                <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-1-deploy-plugin" aria-labelledby="tab-clab-1-deploy-plugin" data-clab-panel="plugin">
-                  <p class="clab-plugin-steps">
-                    Open <code>lab00-sros-intro.clab.yml</code> in VS Code and click <strong>&#9654; Deploy</strong> (or <strong>Deploy (cleanup)</strong> / <code>Ctrl+Alt+D</code>) in the editor title bar or <strong>VS Code Containerlab Topology View</strong> navbar.
-                  </p>
-                  <p class="clab-plugin-alt">
-                    Expand <strong>Running Labs &rarr; <code>lab00-sros-intro</code></strong> to confirm green running dots on <code>sr1</code> and <code>sr2</code> (wait 15&ndash;30s for SR-SIM to finish booting; first-time setup: <a href="../../getting-started.html">Getting Started</a>).
-                  </p>
-                  <div class="clab-svg-frame">
-                    <svg class="clab-mini-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 156" role="img" aria-label="VS Code Containerlab plugin: click Deploy on lab00-sros-intro.clab.yml and inspect Running Labs">
-                      <rect x="0" y="0" width="420" height="156" class="csvg-bg"/>
-                      <rect x="12" y="12" width="204" height="132" rx="7" class="csvg-card"/>
-                      <path d="M19 12 H209 Q216 12 216 19 V44 H12 V19 Q12 12 19 12 Z" class="csvg-bar"/>
-                      <line x1="12" y1="44" x2="216" y2="44" class="csvg-divider"/>
-                      <text x="18" y="31.5" class="csvg-mono csvg-text" font-size="7.5" font-weight="600">lab00-sros-intro.clab.yml</text>
-                      <rect x="144" y="15" width="66" height="26" rx="6.5" class="csvg-btn-ring"/>
-                      <rect x="146" y="17" width="62" height="22" rx="5" class="csvg-btn-primary"/>
-                      <polygon points="154,23.5 161,28 154,32.5" fill="#ffffff"/>
-                      <text x="165" y="31.5" class="csvg-sans" fill="#ffffff" font-size="10" font-weight="600">Deploy</text>
-                      <rect x="44" y="54" width="164" height="80" rx="6" class="csvg-menu-shadow" opacity="0.55"/>
-                      <rect x="42" y="52" width="164" height="80" rx="6" class="csvg-menu-bg"/>
-                      <rect x="47" y="57" width="154" height="22" rx="4" class="csvg-menu-active"/>
-                      <polygon points="55,64.5 60.5,68 55,71.5" class="csvg-accent"/>
-                      <text x="65" y="71.5" class="csvg-sans csvg-accent" font-size="9.5" font-weight="700">Deploy</text>
-                      <text x="196" y="71" class="csvg-mono csvg-muted" font-size="8" text-anchor="end">Ctrl+Alt+D</text>
-                      <polygon points="55,89 60.5,92.5 55,96" class="csvg-muted"/>
-                      <text x="65" y="96" class="csvg-sans csvg-secondary" font-size="9.5">Deploy (cleanup)</text>
-                      <line x1="48" y1="106" x2="200" y2="106" class="csvg-divider"/>
-                      <text x="65" y="122" class="csvg-sans csvg-muted" font-size="9.5">Inspect</text>
-                      <polygon points="200,34 200,47 204,43.5 208.5,48.5 210.5,47 206,42 211,41" class="csvg-cursor"/>
-                      <path d="M223 78 H236 M231.5 73.5 L236.5 78 L231.5 82.5" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                      <rect x="244" y="12" width="164" height="132" rx="7" class="csvg-card"/>
-                      <path d="M251 12 H401 Q408 12 408 19 V36 H244 V19 Q244 12 251 12 Z" class="csvg-bar"/>
-                      <line x1="244" y1="36" x2="408" y2="36" class="csvg-divider"/>
-                      <text x="254" y="27.5" class="csvg-sans csvg-muted" font-size="8.5" font-weight="700" letter-spacing="0.5">RUNNING LABS</text>
-                      <path d="M254 50 L258 54 L262 50" fill="none" stroke="var(--ink-secondary)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-                      <text x="267" y="54.5" class="csvg-mono csvg-text" font-size="9" font-weight="700">lab00-sros-intro</text>
-                      <circle cx="266" cy="76" r="3.2" class="csvg-emerald"/>
-                      <text x="275" y="79.5" class="csvg-mono csvg-text" font-size="9.5" font-weight="600">sr1</text>
-                      <text x="398" y="79.5" class="csvg-mono csvg-muted" font-size="8.5" text-anchor="end">7750 SR-1</text>
-                      <circle cx="266" cy="98" r="3.2" class="csvg-emerald"/>
-                      <text x="275" y="101.5" class="csvg-mono csvg-text" font-size="9.5" font-weight="600">sr2</text>
-                      <text x="398" y="101.5" class="csvg-mono csvg-muted" font-size="8.5" text-anchor="end">7750 SR-1</text>
-                      <text x="256" y="128" class="csvg-sans csvg-muted" font-size="8">2 nodes &middot; ~4 GiB RAM &middot; 15-30s</text>
-                    </svg>
-                  </div>
-                </div>
-                <div class="clab-cli-panel" role="tabpanel" id="panel-clab-1-deploy-cli" aria-labelledby="tab-clab-1-deploy-cli" data-clab-panel="cli">
-                  <div class="terminal">
-                    <div class="terminal-header">
-                      <div class="terminal-target">
-                        <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
-                        <span class="terminal-node">Host</span>
-                        <span class="terminal-context">labs/lab00-sros-intro</span>
-                      </div>
-                      <button type="button" class="copy-btn">Copy</button>
-                    </div>
-                    <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab deploy -t lab00-sros-intro.clab.yml --reconfigure
-containerlab inspect -t lab00-sros-intro.clab.yml</code></pre>
-                    </div>
-                  </div>
-                </div>
-              </div>
+          <div class="topology-stage">
+            <div class="topology-frame" id="inlineTopologyMount">
+              <svg class="topo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340" role="img" aria-labelledby="topo-inline-title topo-inline-desc">
+                <title id="topo-inline-title">Lab 0 — Two-Node Nokia 7750 SR-1 Topology</title>
+                <desc id="topo-inline-desc">Interactive two-node topology showing hands-on sr1 (Amber) and reference sr2 (Emerald) connected via OOB management (172.20.40.0/24), Link 1 (router Base on 1/1/c1/1, 100G QSFP28), and Link 2 (VPRN-100 untagged SAP on 1/2/c1/1, 25G SFP28).</desc>
+                <defs>
+                  <g id="topo-inline-icon-pe">
+                    <polygon points="12,1.5 21,6.7 21,17.3 12,22.5 3,17.3 3,6.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.85"/>
+                    <circle cx="12" cy="12" r="1.7" fill="currentColor"/>
+                  </g>
+                </defs>
 
-              <div class="callout-note">
-                <strong>Connecting to nodes:</strong>
-                <span class="clab-only-plugin">Right-click <code>sr1</code> or <code>sr2</code> in the <strong>VS Code Containerlab Topology View</strong> (or <strong>Containerlab Explorer</strong>) and choose <strong>SSH</strong> (<code>admin</code> / <code>admin</code>).</span>
-                <span class="clab-only-cli">Use the <strong>SSH</strong> quick-connect button on any SR OS terminal block or run <code>ssh admin@clab-lab00-sros-intro-sr1</code> / <code>sr2</code> (<code>admin</code> / <code>admin</code>).</span>
-              </div>
+                <rect x="0" y="0" width="920" height="340" class="topo-canvas" stroke="none"/>
+
+                <text x="28" y="36" class="t-sans topo-title" font-size="17" font-weight="700" letter-spacing="-0.2">Lab 0 &mdash; Nokia 7750 SR-1 Sandbox</text>
+
+                <g>
+                  <rect x="664" y="18" width="106" height="24" rx="6" class="topo-legend-box--configure"/>
+                  <circle cx="679" cy="30" r="4" class="topo-legend-dot--configure"/>
+                  <text x="690" y="34" class="t-sans topo-legend-text--configure" font-size="11.5" font-weight="500">Configure</text>
+
+                  <rect x="780" y="18" width="112" height="24" rx="6" class="topo-legend-box--ref"/>
+                  <circle cx="795" cy="30" r="4" class="topo-legend-dot--ref"/>
+                  <text x="806" y="34" class="t-sans topo-legend-text--ref" font-size="11.5" font-weight="500">Reference</text>
+                </g>
+
+                <line x1="28" y1="54" x2="892" y2="54" class="topo-divider" stroke-width="1"/>
+
+                <!-- OOB Management Plane -->
+                <path d="M 162 132 L 162 88 Q 162 82 168 82 L 752 82 Q 758 82 758 88 L 758 132" fill="none" stroke="var(--topo-mgmt-line)" stroke-width="1.5" stroke-dasharray="5 4"/>
+                <rect x="330" y="70" width="260" height="24" rx="12" fill="var(--topo-mgmt-pill-bg)" stroke="var(--topo-mgmt-pill-border)" stroke-width="1"/>
+                <text x="460" y="85.5" class="t-mono" fill="var(--topo-mgmt-pill-text)" font-size="10.5" font-weight="600" text-anchor="middle">router "management" &middot; 172.20.40.0/24</text>
+
+                <!-- Data Links -->
+                <g class="topo-link">
+                  <line x1="280" y1="176" x2="640" y2="176" stroke="var(--topo-ebgp-line)" stroke-width="2.4"/>
+                  <line x1="280" y1="242" x2="640" y2="242" stroke="var(--topo-fw-line)" stroke-width="2.4"/>
+                </g>
+
+                <!-- Link Port Endpoints -->
+                <text x="288" y="156" class="t-mono topo-node-sub" font-size="10" font-weight="600">1/1/c1/1 (.1)</text>
+                <text x="632" y="156" class="t-mono topo-node-sub" font-size="10" font-weight="600" text-anchor="end">(.2) 1/1/c1/1</text>
+
+                <text x="288" y="222" class="t-mono topo-node-sub" font-size="10" font-weight="600">1/2/c1/1 (.1)</text>
+                <text x="632" y="222" class="t-mono topo-node-sub" font-size="10" font-weight="600" text-anchor="end">(.2) 1/2/c1/1</text>
+
+                <!-- Link Center Pills -->
+                <rect x="330" y="164" width="260" height="24" rx="6" class="topo-vlan-pill"/>
+                <text x="460" y="179.5" class="t-mono topo-vlan-text" font-size="10.5" font-weight="600" text-anchor="middle">Base &middot; 100G &middot; 10.0.12.0/30 &middot; IS-IS</text>
+
+                <rect x="330" y="230" width="260" height="24" rx="6" class="topo-vlan-pill"/>
+                <text x="460" y="245.5" class="t-mono topo-vlan-text" font-size="10.5" font-weight="600" text-anchor="middle">VPRN-100 &middot; 25G &middot; 192.168.100.0/30</text>
+
+                <!-- Node: sr1 (Configure / Amber) -->
+                <g class="topo-node topo-node--configure" data-node="sr1" tabindex="0" role="button" aria-label="sr1 7750 SR-1 Hands-on router — Click to inspect interfaces and services">
+                  <rect x="44" y="132" width="236" height="148" rx="10" class="topo-node-box"/>
+                  <rect x="58" y="146" width="34" height="34" rx="7" class="topo-node-icon-bg"/>
+                  <g transform="translate(63, 151)" class="topo-node-icon"><use href="#topo-inline-icon-pe" width="24" height="24"/></g>
+                  <text x="102" y="161" class="t-sans topo-node-name" font-size="16" font-weight="700">sr1</text>
+                  <rect x="218" y="146" width="48" height="18" rx="4" class="topo-node-tag-bg"/>
+                  <text x="242" y="158.5" class="t-mono topo-node-tag-text" font-size="10" font-weight="600" text-anchor="middle">Build</text>
+                  <text x="102" y="177" class="t-sans topo-node-accent" font-size="11" font-weight="600">7750 SR-1 &middot; 26.10.R1</text>
+                  <line x1="58" y1="192" x2="266" y2="192" class="topo-divider" stroke-width="1"/>
+                  <text x="58" y="210" class="t-mono topo-node-sub" font-size="10.5">Mgmt:   172.20.40.11</text>
+                  <text x="58" y="228" class="t-mono topo-node-sub" font-size="10.5">System: 10.255.0.1/32</text>
+                  <text x="58" y="246" class="t-mono topo-node-sub" font-size="10.5">VPRN lo:172.16.100.1/32</text>
+                  <text x="58" y="264" class="t-mono topo-node-accent" font-size="10.5" font-weight="600">AS 65101 &middot; Minimal starter</text>
+                </g>
+
+                <!-- Node: sr2 (Reference / Emerald) -->
+                <g class="topo-node topo-node--ref" data-node="sr2" tabindex="0" role="button" aria-label="sr2 7750 SR-1 Reference router — Click to inspect interfaces and services">
+                  <rect x="640" y="132" width="236" height="148" rx="10" class="topo-node-box"/>
+                  <rect x="654" y="146" width="34" height="34" rx="7" class="topo-node-icon-bg"/>
+                  <g transform="translate(659, 151)" class="topo-node-icon"><use href="#topo-inline-icon-pe" width="24" height="24"/></g>
+                  <text x="698" y="161" class="t-sans topo-node-name" font-size="16" font-weight="700">sr2</text>
+                  <rect x="822" y="146" width="40" height="18" rx="4" class="topo-node-tag-bg"/>
+                  <text x="842" y="158.5" class="t-mono topo-node-tag-text" font-size="10" font-weight="600" text-anchor="middle">Ref</text>
+                  <text x="698" y="177" class="t-sans topo-node-accent" font-size="11" font-weight="600">7750 SR-1 &middot; 26.10.R1</text>
+                  <line x1="654" y1="192" x2="862" y2="192" class="topo-divider" stroke-width="1"/>
+                  <text x="654" y="210" class="t-mono topo-node-sub" font-size="10.5">Mgmt:   172.20.40.12</text>
+                  <text x="654" y="228" class="t-mono topo-node-sub" font-size="10.5">System: 10.255.0.2/32</text>
+                  <text x="654" y="246" class="t-mono topo-node-sub" font-size="10.5">VPRN lo:172.16.100.2/32</text>
+                  <text x="654" y="264" class="t-mono topo-node-accent" font-size="10.5" font-weight="600">AS 65102 &middot; Pre-configured</text>
+                </g>
+
+                <text x="460" y="314" class="t-sans topo-node-sub" font-size="11" text-anchor="middle">Click sr1 or sr2 to inspect interfaces, IP addressing, and services</text>
+              </svg>
             </div>
-
-            <div class="topology-stage">
-              <div class="topology-frame" id="inlineTopologyMount">
-                <svg class="topo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340" role="img" aria-labelledby="topo-inline-title topo-inline-desc">
-                  <title id="topo-inline-title">Lab 0 — Two-Node Nokia 7750 SR-1 Topology</title>
-                  <desc id="topo-inline-desc">Interactive two-node topology showing hands-on sr1 (Amber) and reference sr2 (Emerald) connected via OOB management (172.20.40.0/24), Link 1 (router Base on 1/1/c1/1, 100G QSFP28), and Link 2 (VPRN-100 untagged SAP on 1/2/c1/1, 25G SFP28).</desc>
-                  <defs>
-                    <g id="topo-inline-icon-pe">
-                      <polygon points="12,1.5 21,6.7 21,17.3 12,22.5 3,17.3 3,6.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-                      <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.85"/>
-                      <circle cx="12" cy="12" r="1.7" fill="currentColor"/>
-                    </g>
-                  </defs>
-
-                  <rect x="0" y="0" width="920" height="340" class="topo-canvas" stroke="none"/>
-
-                  <text x="28" y="36" class="t-sans topo-title" font-size="17" font-weight="700" letter-spacing="-0.2">Lab 0 &mdash; Nokia 7750 SR-1 Sandbox</text>
-
-                  <g>
-                    <rect x="664" y="18" width="106" height="24" rx="6" class="topo-legend-box--configure"/>
-                    <circle cx="679" cy="30" r="4" class="topo-legend-dot--configure"/>
-                    <text x="690" y="34" class="t-sans topo-legend-text--configure" font-size="11.5" font-weight="500">Configure</text>
-
-                    <rect x="780" y="18" width="112" height="24" rx="6" class="topo-legend-box--ref"/>
-                    <circle cx="795" cy="30" r="4" class="topo-legend-dot--ref"/>
-                    <text x="806" y="34" class="t-sans topo-legend-text--ref" font-size="11.5" font-weight="500">Reference</text>
-                  </g>
-
-                  <line x1="28" y1="54" x2="892" y2="54" class="topo-divider" stroke-width="1"/>
-
-                  <!-- OOB Management Plane -->
-                  <path d="M 162 132 L 162 88 Q 162 82 168 82 L 752 82 Q 758 82 758 88 L 758 132" fill="none" stroke="var(--topo-mgmt-line)" stroke-width="1.5" stroke-dasharray="5 4"/>
-                  <rect x="330" y="70" width="260" height="24" rx="12" fill="var(--topo-mgmt-pill-bg)" stroke="var(--topo-mgmt-pill-border)" stroke-width="1"/>
-                  <text x="460" y="85.5" class="t-mono" fill="var(--topo-mgmt-pill-text)" font-size="10.5" font-weight="600" text-anchor="middle">router "management" &middot; 172.20.40.0/24</text>
-
-                  <!-- Data Links -->
-                  <g class="topo-link">
-                    <line x1="280" y1="176" x2="640" y2="176" stroke="var(--topo-ebgp-line)" stroke-width="2.4"/>
-                    <line x1="280" y1="242" x2="640" y2="242" stroke="var(--topo-fw-line)" stroke-width="2.4"/>
-                  </g>
-
-                  <!-- Link Port Endpoints -->
-                  <text x="288" y="156" class="t-mono topo-node-sub" font-size="10" font-weight="600">1/1/c1/1 (.1)</text>
-                  <text x="632" y="156" class="t-mono topo-node-sub" font-size="10" font-weight="600" text-anchor="end">(.2) 1/1/c1/1</text>
-
-                  <text x="288" y="222" class="t-mono topo-node-sub" font-size="10" font-weight="600">1/2/c1/1 (.1)</text>
-                  <text x="632" y="222" class="t-mono topo-node-sub" font-size="10" font-weight="600" text-anchor="end">(.2) 1/2/c1/1</text>
-
-                  <!-- Link Center Pills -->
-                  <rect x="330" y="164" width="260" height="24" rx="6" class="topo-vlan-pill"/>
-                  <text x="460" y="179.5" class="t-mono topo-vlan-text" font-size="10.5" font-weight="600" text-anchor="middle">Base &middot; 100G &middot; 10.0.12.0/30 &middot; IS-IS</text>
-
-                  <rect x="330" y="230" width="260" height="24" rx="6" class="topo-vlan-pill"/>
-                  <text x="460" y="245.5" class="t-mono topo-vlan-text" font-size="10.5" font-weight="600" text-anchor="middle">VPRN-100 &middot; 25G &middot; 192.168.100.0/30</text>
-
-                  <!-- Node: sr1 (Configure / Amber) -->
-                  <g class="topo-node topo-node--configure" data-node="sr1" tabindex="0" role="button" aria-label="sr1 7750 SR-1 Hands-on router — Click to inspect interfaces and services">
-                    <rect x="44" y="132" width="236" height="148" rx="10" class="topo-node-box"/>
-                    <rect x="58" y="146" width="34" height="34" rx="7" class="topo-node-icon-bg"/>
-                    <g transform="translate(63, 151)" class="topo-node-icon"><use href="#topo-inline-icon-pe" width="24" height="24"/></g>
-                    <text x="102" y="161" class="t-sans topo-node-name" font-size="16" font-weight="700">sr1</text>
-                    <rect x="218" y="146" width="48" height="18" rx="4" class="topo-node-tag-bg"/>
-                    <text x="242" y="158.5" class="t-mono topo-node-tag-text" font-size="10" font-weight="600" text-anchor="middle">Build</text>
-                    <text x="102" y="177" class="t-sans topo-node-accent" font-size="11" font-weight="600">7750 SR-1 &middot; 26.10.R1</text>
-                    <line x1="58" y1="192" x2="266" y2="192" class="topo-divider" stroke-width="1"/>
-                    <text x="58" y="210" class="t-mono topo-node-sub" font-size="10.5">Mgmt:   172.20.40.11</text>
-                    <text x="58" y="228" class="t-mono topo-node-sub" font-size="10.5">System: 10.255.0.1/32</text>
-                    <text x="58" y="246" class="t-mono topo-node-sub" font-size="10.5">VPRN lo:172.16.100.1/32</text>
-                    <text x="58" y="264" class="t-mono topo-node-accent" font-size="10.5" font-weight="600">AS 65101 &middot; Minimal starter</text>
-                  </g>
-
-                  <!-- Node: sr2 (Reference / Emerald) -->
-                  <g class="topo-node topo-node--ref" data-node="sr2" tabindex="0" role="button" aria-label="sr2 7750 SR-1 Reference router — Click to inspect interfaces and services">
-                    <rect x="640" y="132" width="236" height="148" rx="10" class="topo-node-box"/>
-                    <rect x="654" y="146" width="34" height="34" rx="7" class="topo-node-icon-bg"/>
-                    <g transform="translate(659, 151)" class="topo-node-icon"><use href="#topo-inline-icon-pe" width="24" height="24"/></g>
-                    <text x="698" y="161" class="t-sans topo-node-name" font-size="16" font-weight="700">sr2</text>
-                    <rect x="822" y="146" width="40" height="18" rx="4" class="topo-node-tag-bg"/>
-                    <text x="842" y="158.5" class="t-mono topo-node-tag-text" font-size="10" font-weight="600" text-anchor="middle">Ref</text>
-                    <text x="698" y="177" class="t-sans topo-node-accent" font-size="11" font-weight="600">7750 SR-1 &middot; 26.10.R1</text>
-                    <line x1="654" y1="192" x2="862" y2="192" class="topo-divider" stroke-width="1"/>
-                    <text x="654" y="210" class="t-mono topo-node-sub" font-size="10.5">Mgmt:   172.20.40.12</text>
-                    <text x="654" y="228" class="t-mono topo-node-sub" font-size="10.5">System: 10.255.0.2/32</text>
-                    <text x="654" y="246" class="t-mono topo-node-sub" font-size="10.5">VPRN lo:172.16.100.2/32</text>
-                    <text x="654" y="264" class="t-mono topo-node-accent" font-size="10.5" font-weight="600">AS 65102 &middot; Pre-configured</text>
-                  </g>
-
-                  <text x="460" y="314" class="t-sans topo-node-sub" font-size="11" text-anchor="middle">Click sr1 or sr2 to inspect interfaces, IP addressing, and services</text>
+            <div class="topo-inspector" id="inlineTopoInspector" aria-live="polite">
+              <span class="semantic-dot semantic-dot--fixed" data-inspector-dot></span>
+              <span class="topo-inspector-text" data-inspector-text>Hover any node to preview &middot; Click any node to inspect device &amp; links</span>
+              <span class="topo-inspector-jump" data-inspector-jump></span>
+            </div>
+            <div class="topology-caption-bar">
+              <span class="topology-caption">Lab 0 two-node 7750 SR-1 topology</span>
+              <button type="button" class="text-action-btn" id="expandDiagramBtn">
+                <span>Expand diagram</span>
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M9.5 2.5h4v4M13.5 2.5L8.5 7.5M6.5 13.5h-4v-4M2.5 13.5l5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
-              </div>
-              <div class="topo-inspector" id="inlineTopoInspector" aria-live="polite">
-                <span class="semantic-dot semantic-dot--fixed" data-inspector-dot></span>
-                <span class="topo-inspector-text" data-inspector-text>Hover any node to preview &middot; Click any node to inspect device &amp; links</span>
-                <span class="topo-inspector-jump" data-inspector-jump></span>
-              </div>
-              <div class="topology-caption-bar">
-                <span class="topology-caption">Lab 0 two-node 7750 SR-1 topology</span>
-                <button type="button" class="text-action-btn" id="expandDiagramBtn">
-                  <span>Expand diagram</span>
-                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path d="M9.5 2.5h4v4M13.5 2.5L8.5 7.5M6.5 13.5h-4v-4M2.5 13.5l5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                </button>
-              </div>
+              </button>
             </div>
           </div>
+          </div>
+
+          <hr class="rule-full">
+
+          <!-- Addressing & Service Reference Table (mounted into Cheatsheet Modal) -->
+          <div class="full-band">
+            <h2 class="band-heading">Addressing &amp; service reference</h2>
+            <div class="table-scroll" id="addressingTableWrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Node</th>
+                    <th>Role</th>
+                    <th>Mgmt IP (<code>172.20.40.0/24</code>)</th>
+                    <th><code>router "Base"</code> <code>system</code></th>
+                    <th>Link 1 (<code>1/1/c1/1</code>, <code>Base</code>)</th>
+                    <th>Link 2 (<code>1/2/c1/1</code>, 25G SFP28, <code>VPRN-100</code>)</th>
+                    <th><code>VPRN-100</code> Loopback &amp; AS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="is-nowrap"><span class="semantic-dot semantic-dot--configure"></span> <strong><code>sr1</code></strong></td>
+                    <td><strong>Configure</strong> (Hands-on)</td>
+                    <td class="is-nowrap"><code>172.20.40.11</code></td>
+                    <td class="is-nowrap"><code>10.255.0.1/32</code></td>
+                    <td class="is-nowrap"><code>10.0.12.1/30</code></td>
+                    <td class="is-nowrap"><code>192.168.100.1/30</code></td>
+                    <td class="is-nowrap"><code>172.16.100.1/32</code> &middot; AS <code>65101</code></td>
+                  </tr>
+                  <tr>
+                    <td class="is-nowrap"><span class="semantic-dot semantic-dot--reference"></span> <strong><code>sr2</code></strong></td>
+                    <td>Reference (Blueprint)</td>
+                    <td class="is-nowrap"><code>172.20.40.12</code></td>
+                    <td class="is-nowrap"><code>10.255.0.2/32</code></td>
+                    <td class="is-nowrap"><code>10.0.12.2/30</code></td>
+                    <td class="is-nowrap"><code>192.168.100.2/30</code></td>
+                    <td class="is-nowrap"><code>172.16.100.2/32</code> &middot; AS <code>65102</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="step-complete-banner" data-complete-banner="1" aria-live="polite">
+            <span class="step-complete-banner-msg">
+              <svg class="step-complete-banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Lab topology and addressing reviewed</span>
+            </span>
+            <button type="button" class="step-complete-banner-btn" data-jump-step="2">Continue to Step 2 &rarr;</button>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             STEP 2: Inside the 7750 SR-1 hardware
+             =================================================================== -->
+        <section class="step-section" id="step-2" data-step="2" data-title="Inside the 7750 SR-1 hardware">
+          <div class="step-header">
+            <h1 class="step-title">Inside the 7750 SR-1 hardware</h1>
+            <label class="step-complete-toggle">
+              <input type="checkbox" class="check-input step-checkbox" data-step-check="2">
+              <span>Mark step complete</span>
+            </label>
+          </div>
+          <div class="step-progress" data-step-progress="2">
+            <div class="step-progress-meta">
+              <span class="step-progress-text">0 of 1 task completed</span>
+              <span class="step-progress-pct">0%</span>
+            </div>
+            <div class="step-progress-track" aria-hidden="true">
+              <div class="step-progress-fill"></div>
+            </div>
+          </div>
+          <p class="step-intro">
+            Every SR OS port address &mdash; like <code>1/1/c1/1</code> or <code>1/2/c1/1</code> &mdash; maps directly to physical hardware: <code>card / mda / connector / channel</code>. Explore the real front and rear panels of the Nokia 7750 SR-1 below before deploying your containers.
+          </p>
+          <hr class="rule-full">
 
           <!-- VISUAL BAND 1: Interactive Real 7750 SR-1 Faceplate & Port Anatomy -->
           <div class="l0-band l0-hw-band" id="l0HwBand">
@@ -5775,51 +6286,138 @@ Id            State      State   MTU  MTU  Bndl Mode Encp Type   MDIMDX
             </details>
           </div>
 
-          <!-- Addressing & Service Reference Table (mounted into Cheatsheet Modal) -->
-          <div class="full-band">
-            <h2 class="band-heading">Addressing &amp; service reference</h2>
-            <div class="table-scroll" id="addressingTableWrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Node</th>
-                    <th>Role</th>
-                    <th>Mgmt IP (<code>172.20.40.0/24</code>)</th>
-                    <th><code>router "Base"</code> <code>system</code></th>
-                    <th>Link 1 (<code>1/1/c1/1</code>, <code>Base</code>)</th>
-                    <th>Link 2 (<code>1/2/c1/1</code>, 25G SFP28, <code>VPRN-100</code>)</th>
-                    <th><code>VPRN-100</code> Loopback &amp; AS</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="is-nowrap"><span class="semantic-dot semantic-dot--configure"></span> <strong><code>sr1</code></strong></td>
-                    <td><strong>Configure</strong> (Hands-on)</td>
-                    <td class="is-nowrap"><code>172.20.40.11</code></td>
-                    <td class="is-nowrap"><code>10.255.0.1/32</code></td>
-                    <td class="is-nowrap"><code>10.0.12.1/30</code></td>
-                    <td class="is-nowrap"><code>192.168.100.1/30</code></td>
-                    <td class="is-nowrap"><code>172.16.100.1/32</code> &middot; AS <code>65101</code></td>
-                  </tr>
-                  <tr>
-                    <td class="is-nowrap"><span class="semantic-dot semantic-dot--reference"></span> <strong><code>sr2</code></strong></td>
-                    <td>Reference (Blueprint)</td>
-                    <td class="is-nowrap"><code>172.20.40.12</code></td>
-                    <td class="is-nowrap"><code>10.255.0.2/32</code></td>
-                    <td class="is-nowrap"><code>10.0.12.2/30</code></td>
-                    <td class="is-nowrap"><code>192.168.100.2/30</code></td>
-                    <td class="is-nowrap"><code>172.16.100.2/32</code> &middot; AS <code>65102</code></td>
-                  </tr>
-                </tbody>
-              </table>
+          <div class="step-complete-banner" data-complete-banner="2" aria-live="polite">
+            <span class="step-complete-banner-msg">
+              <svg class="step-complete-banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>7750 SR-1 hardware model and port addressing reviewed</span>
+            </span>
+            <button type="button" class="step-complete-banner-btn" data-jump-step="3">Continue to Step 3 &rarr;</button>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             STEP 3: Deploy the lab & baseline check
+             =================================================================== -->
+        <section class="step-section" id="step-3" data-step="3" data-title="Deploy the lab &amp; baseline check">
+          <div class="step-header">
+            <h1 class="step-title">Deploy the lab &amp; baseline check</h1>
+            <label class="step-complete-toggle">
+              <input type="checkbox" class="check-input step-checkbox" data-step-check="3">
+              <span>Mark step complete</span>
+            </label>
+          </div>
+          <div class="step-progress" data-step-progress="3">
+            <div class="step-progress-meta">
+              <span class="step-progress-text">0 of 2 tasks completed</span>
+              <span class="step-progress-pct">0%</span>
+            </div>
+            <div class="step-progress-track" aria-hidden="true">
+              <div class="step-progress-fill"></div>
+            </div>
+          </div>
+          <p class="step-intro">
+            Launch the two SR-SIM containers using either the VS Code Containerlab Plugin or the command line, wait 15&ndash;30 seconds for both MDAs to finish booting, and confirm a clean <code>14/14</code> baseline before logging in.
+          </p>
+          <hr class="rule-full">
+
+          <div class="substep" data-substep="3-1">
+            <div class="substep-left">
+              <label class="substep-heading-row">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-1" data-parent-step="3">
+                <h3 class="substep-title">1. Deploy &amp; inspect the 2-node lab</h3>
+              </label>
+              <p class="substep-prose">
+                Start <code>lab00-sros-intro.clab.yml</code> from <code>labs/lab00-sros-intro</code>. Both nodes run Nokia SR-SIM <code>26.10.R1</code> with a <code>100G</code> QSFP28 bay (<code>mda 1</code>) and a <code>25G</code> SFP28 bay (<code>mda 2</code>).
+              </p>
+              <div class="callout-note">
+                <strong>Connecting to nodes:</strong>
+                <span class="clab-only-plugin">Right-click <code>sr1</code> or <code>sr2</code> in the <strong>VS Code Containerlab Topology View</strong> (or <strong>Containerlab Explorer</strong>) and choose <strong>SSH</strong> (<code>admin</code> / <code>admin</code>).</span>
+                <span class="clab-only-cli">Use the <strong>SSH</strong> quick-connect button on any SR OS terminal block or run <code>ssh admin@clab-lab00-sros-intro-sr1</code> / <code>sr2</code> (<code>admin</code> / <code>admin</code>).</span>
+              </div>
+            </div>
+            <div class="substep-right">
+              <div class="clab-method-box" data-clab-box="deploy">
+                <div class="clab-method-header">
+                  <span class="clab-method-title">
+                    <span class="semantic-dot semantic-dot--fixed" aria-hidden="true"></span>
+                    <span>Deploy &amp; inspect lab</span>
+                  </span>
+                  <div class="clab-tabs" role="tablist" aria-label="Containerlab method">
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-3-deploy-plugin" aria-controls="panel-clab-3-deploy-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-3-deploy-cli" aria-controls="panel-clab-3-deploy-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
+                  </div>
+                </div>
+                <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-3-deploy-plugin" aria-labelledby="tab-clab-3-deploy-plugin" data-clab-panel="plugin">
+                  <p class="clab-plugin-steps">
+                    Open <code>lab00-sros-intro.clab.yml</code> in VS Code and click <strong>&#9654; Deploy</strong> (or <strong>Deploy (cleanup)</strong> / <code>Ctrl+Alt+D</code>) in the editor title bar or <strong>VS Code Containerlab Topology View</strong> navbar.
+                  </p>
+                  <p class="clab-plugin-alt">
+                    Expand <strong>Running Labs &rarr; <code>lab00-sros-intro</code></strong> to confirm green running dots on <code>sr1</code> and <code>sr2</code> (wait 15&ndash;30s for SR-SIM to finish booting; first-time setup: <a href="../../getting-started.html">Getting Started</a>).
+                  </p>
+                  <div class="clab-svg-frame">
+                    <svg class="clab-mini-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 156" role="img" aria-label="VS Code Containerlab plugin: click Deploy on lab00-sros-intro.clab.yml and inspect Running Labs">
+                      <rect x="0" y="0" width="420" height="156" class="csvg-bg"/>
+                      <rect x="12" y="12" width="204" height="132" rx="7" class="csvg-card"/>
+                      <path d="M19 12 H209 Q216 12 216 19 V44 H12 V19 Q12 12 19 12 Z" class="csvg-bar"/>
+                      <line x1="12" y1="44" x2="216" y2="44" class="csvg-divider"/>
+                      <text x="18" y="31.5" class="csvg-mono csvg-text" font-size="7.5" font-weight="600">lab00-sros-intro.clab.yml</text>
+                      <rect x="144" y="15" width="66" height="26" rx="6.5" class="csvg-btn-ring"/>
+                      <rect x="146" y="17" width="62" height="22" rx="5" class="csvg-btn-primary"/>
+                      <polygon points="154,23.5 161,28 154,32.5" fill="#ffffff"/>
+                      <text x="165" y="31.5" class="csvg-sans" fill="#ffffff" font-size="10" font-weight="600">Deploy</text>
+                      <rect x="44" y="54" width="164" height="80" rx="6" class="csvg-menu-shadow" opacity="0.55"/>
+                      <rect x="42" y="52" width="164" height="80" rx="6" class="csvg-menu-bg"/>
+                      <rect x="47" y="57" width="154" height="22" rx="4" class="csvg-menu-active"/>
+                      <polygon points="55,64.5 60.5,68 55,71.5" class="csvg-accent"/>
+                      <text x="65" y="71.5" class="csvg-sans csvg-accent" font-size="9.5" font-weight="700">Deploy</text>
+                      <text x="196" y="71" class="csvg-mono csvg-muted" font-size="8" text-anchor="end">Ctrl+Alt+D</text>
+                      <polygon points="55,89 60.5,92.5 55,96" class="csvg-muted"/>
+                      <text x="65" y="96" class="csvg-sans csvg-secondary" font-size="9.5">Deploy (cleanup)</text>
+                      <line x1="48" y1="106" x2="200" y2="106" class="csvg-divider"/>
+                      <text x="65" y="122" class="csvg-sans csvg-muted" font-size="9.5">Inspect</text>
+                      <polygon points="200,34 200,47 204,43.5 208.5,48.5 210.5,47 206,42 211,41" class="csvg-cursor"/>
+                      <path d="M223 78 H236 M231.5 73.5 L236.5 78 L231.5 82.5" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                      <rect x="244" y="12" width="164" height="132" rx="7" class="csvg-card"/>
+                      <path d="M251 12 H401 Q408 12 408 19 V36 H244 V19 Q244 12 251 12 Z" class="csvg-bar"/>
+                      <line x1="244" y1="36" x2="408" y2="36" class="csvg-divider"/>
+                      <text x="254" y="27.5" class="csvg-sans csvg-muted" font-size="8.5" font-weight="700" letter-spacing="0.5">RUNNING LABS</text>
+                      <path d="M254 50 L258 54 L262 50" fill="none" stroke="var(--ink-secondary)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                      <text x="267" y="54.5" class="csvg-mono csvg-text" font-size="9" font-weight="700">lab00-sros-intro</text>
+                      <circle cx="266" cy="76" r="3.2" class="csvg-emerald"/>
+                      <text x="275" y="79.5" class="csvg-mono csvg-text" font-size="9.5" font-weight="600">sr1</text>
+                      <text x="398" y="79.5" class="csvg-mono csvg-muted" font-size="8.5" text-anchor="end">7750 SR-1</text>
+                      <circle cx="266" cy="98" r="3.2" class="csvg-emerald"/>
+                      <text x="275" y="101.5" class="csvg-mono csvg-text" font-size="9.5" font-weight="600">sr2</text>
+                      <text x="398" y="101.5" class="csvg-mono csvg-muted" font-size="8.5" text-anchor="end">7750 SR-1</text>
+                      <text x="256" y="128" class="csvg-sans csvg-muted" font-size="8">2 nodes &middot; ~4 GiB RAM &middot; 15-30s</text>
+                    </svg>
+                  </div>
+                </div>
+                <div class="clab-cli-panel" role="tabpanel" id="panel-clab-3-deploy-cli" aria-labelledby="tab-clab-3-deploy-cli" data-clab-panel="cli">
+                  <div class="terminal">
+                    <div class="terminal-header">
+                      <div class="terminal-target">
+                        <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
+                        <span class="terminal-node">Host</span>
+                        <span class="terminal-context">labs/lab00-sros-intro</span>
+                      </div>
+                      <button type="button" class="copy-btn">Copy</button>
+                    </div>
+                    <div class="terminal-body">
+                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab deploy -t lab00-sros-intro.clab.yml --reconfigure
+containerlab inspect -t lab00-sros-intro.clab.yml</code></pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="substep" data-substep="1-1">
+          <div class="substep" data-substep="3-2">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="1-1" data-parent-step="1">
-                <h3 class="substep-title">1. Verify clean baseline after deploy</h3>
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-2" data-parent-step="3">
+                <h3 class="substep-title">2. Verify clean baseline after deploy</h3>
               </label>
               <p class="substep-prose">
                 Wait 15&ndash;30 seconds after deploying the lab for both SR-SIM containers to finish booting (and MDAs <code>1/1</code> &amp; <code>1/2</code> to leave <code>booting</code> state), then run the automated baseline verification from <code>labs/lab00-sros-intro</code>.
@@ -5886,29 +6484,29 @@ All Lab 0 (baseline) verification checks PASSED!</span></pre>
             </div>
           </div>
 
-          <div class="step-complete-banner" data-complete-banner="1" aria-live="polite">
+          <div class="step-complete-banner" data-complete-banner="3" aria-live="polite">
             <span class="step-complete-banner-msg">
               <svg class="step-complete-banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span>Lab deployed and baseline verified</span>
+              <span>Lab deployed and 14/14 baseline verified</span>
             </span>
-            <button type="button" class="step-complete-banner-btn" data-jump-step="2">Continue to Step 2 &rarr;</button>
+            <button type="button" class="step-complete-banner-btn" data-jump-step="4">Continue to Step 4 &rarr;</button>
           </div>
         </section>
 
         <!-- ===================================================================
-             STEP 2: First login & navigating MD-CLI
+             STEP 4: First login & reading the MD-CLI prompt
              =================================================================== -->
-        <section class="step-section" id="step-2" data-step="2" data-title="First login &amp; navigating MD-CLI">
+        <section class="step-section" id="step-4" data-step="4" data-title="First login &amp; reading the MD-CLI prompt">
           <div class="step-header">
-            <h1 class="step-title">First login &amp; navigating MD-CLI</h1>
+            <h1 class="step-title">First login &amp; reading the MD-CLI prompt</h1>
             <label class="step-complete-toggle">
-              <input type="checkbox" class="check-input step-checkbox" data-step-check="2">
+              <input type="checkbox" class="check-input step-checkbox" data-step-check="4">
               <span>Mark step complete</span>
             </label>
           </div>
-          <div class="step-progress" data-step-progress="2">
+          <div class="step-progress" data-step-progress="4">
             <div class="step-progress-meta">
-              <span class="step-progress-text">0 of 2 tasks completed</span>
+              <span class="step-progress-text">0 of 1 task completed</span>
               <span class="step-progress-pct">0%</span>
             </div>
             <div class="step-progress-track" aria-hidden="true">
@@ -5916,7 +6514,7 @@ All Lab 0 (baseline) verification checks PASSED!</span></pre>
             </div>
           </div>
           <p class="step-intro">
-            Before changing a single line of configuration, learn to read the two-line MD-CLI prompt and navigate SR OS's three operational trees on the live working reference router <code>sr2</code>. Once you master <code>pwc</code>, <code>info</code> modifiers, and <code>tree flat detail | match '...'</code>, you can inspect any SR OS router without memorizing syntax.
+            Before changing a single line of configuration, learn to read the two-line MD-CLI prompt and understand SR OS's three operational trees (<code>/configure</code>, <code>/state</code>, and <code>/show</code>) on the live working reference router <code>sr2</code>.
           </p>
           <hr class="rule-full">
 
@@ -5998,19 +6596,20 @@ show service id 100 base</pre>
             </div>
           </div>
 
-          <div class="substep" data-substep="2-1">
+          <div class="substep" data-substep="4-1">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="2-1" data-parent-step="2">
-                <h3 class="substep-title">1. Log in to reference <code>sr2</code> &amp; inspect hardware, flash, and BOF</h3>
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-1" data-parent-step="4">
+                <h3 class="substep-title">1. Log in to reference <code>sr2</code> &amp; inspect hardware, flash, BOF &amp; system state</h3>
               </label>
               <p class="substep-prose">
-                <strong>Why start on <code>sr2</code>?</strong> Inspecting a working router first shows you what healthy cards, breakout ports, flash files (<code>cf3:/</code>), and Boot Options File (<code>bof</code>) state look like before you touch <code>sr1</code>.
+                <strong>Why start on <code>sr2</code>?</strong> Inspecting a working router first shows you what healthy cards, breakout ports, flash files (<code>cf3:/</code>), system telemetry, and Boot Options File (<code>bof</code>) state look like before you touch <code>sr1</code>.
               </p>
               <ul class="prose-list">
                 <li><strong><code>environment more false</code></strong>: Disables pager prompts for your session (or append <code>| no-more</code> to any single command).</li>
-                <li><strong><code>file list cf3:/</code></strong>: Lists CompactFlash files &mdash; note <code>config.cfg</code>, <code>bof.cfg</code>, <code>license.txt</code>, and <code>.commit-history/</code> (note: <code>file dir</code> is Classic CLI, not MD-CLI).</li>
-                <li><strong><code>state bof</code> &rarr; <code>info</code></strong>: Reads the active Boot Options File &mdash; where SR OS stores primary config path and the out-of-band <code>router "management"</code> IP (<code>172.20.40.12/24</code>).</li>
+                <li><strong><code>show version</code> / <code>card</code> / <code>mda</code> / <code>port</code></strong>: Operator tables confirming SR OS release, active <code>cpm-1</code>, <code>iom-1:he</code>, and both populated MDA bays.</li>
+                <li><strong><code>state system</code> &amp; <code>state bof</code></strong>: Live YANG operational state &mdash; where SR OS exposes uptime, software version, primary config path, and the out-of-band <code>router "management"</code> IP (<code>172.20.40.12/24</code>).</li>
+                <li><strong><code>file list cf3:/</code> &amp; <code>admin show configuration</code></strong>: Lists CompactFlash files (<code>config.cfg</code>, <code>bof.cfg</code>, <code>.commit-history/</code> &mdash; note <code>file dir</code> is Classic CLI, not MD-CLI) and prints the active running configuration.</li>
               </ul>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> SR OS <code>26.10.R1</code> on <code>Nokia 7750 SR-1</code>, <code>card 1</code> (<code>iom-1:he</code>) &amp; <code>cpm-1</code> (<code>up/active</code>), <code>mda 1/1</code> (<code>me12-100gb-qsfp28</code>), <code>mda 1/2</code> (<code>me16-25gb-sfp28+2-100gb-qsfp28</code>), ports <code>1/1/c1/1</code> (<code>netw</code>, <code>100GBASE-LR4*</code>) &amp; <code>1/2/c1/1</code> (<code>accs</code>, <code>25GBASE-SR</code>), and <code>bof</code> management IP <code>172.20.40.12/24</code>.
@@ -6024,11 +6623,11 @@ show service id 100 base</pre>
                     <span>Connect to sr2 (Reference)</span>
                   </span>
                   <div class="clab-tabs" role="tablist" aria-label="Containerlab method">
-                    <button type="button" class="clab-tab" role="tab" id="tab-clab-2-ssh-sr2-plugin" aria-controls="panel-clab-2-ssh-sr2-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
-                    <button type="button" class="clab-tab" role="tab" id="tab-clab-2-ssh-sr2-cli" aria-controls="panel-clab-2-ssh-sr2-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-4-ssh-sr2-plugin" aria-controls="panel-clab-4-ssh-sr2-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-4-ssh-sr2-cli" aria-controls="panel-clab-4-ssh-sr2-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
                   </div>
                 </div>
-                <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-2-ssh-sr2-plugin" aria-labelledby="tab-clab-2-ssh-sr2-plugin" data-clab-panel="plugin">
+                <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-4-ssh-sr2-plugin" aria-labelledby="tab-clab-4-ssh-sr2-plugin" data-clab-panel="plugin">
                   <p class="clab-plugin-steps">
                     In the <strong>VS Code Containerlab Topology View</strong>, right-click <code>sr2</code> and select <strong>SSH</strong> (or in <strong>Containerlab Explorer</strong>, right-click <code>sr2</code> &rarr; <strong>Access &rarr; SSH</strong>).
                   </p>
@@ -6068,7 +6667,7 @@ show service id 100 base</pre>
                     </svg>
                   </div>
                 </div>
-                <div class="clab-cli-panel" role="tabpanel" id="panel-clab-2-ssh-sr2-cli" aria-labelledby="tab-clab-2-ssh-sr2-cli" data-clab-panel="cli">
+                <div class="clab-cli-panel" role="tabpanel" id="panel-clab-4-ssh-sr2-cli" aria-labelledby="tab-clab-4-ssh-sr2-cli" data-clab-panel="cli">
                   <div class="terminal">
                     <div class="terminal-header">
                       <div class="terminal-target">
@@ -6090,7 +6689,7 @@ show service id 100 base</pre>
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--reference" title="Reference router"></span>
                     <span class="terminal-node">sr2</span>
-                    <span class="terminal-context">Hardware, cf3:/ &amp; BOF</span>
+                    <span class="terminal-context">Hardware, /state, cf3:/ &amp; running config</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
@@ -6100,10 +6699,14 @@ show version
 show card
 show mda
 show port
-file list cf3:/
+state system
+info | match 'name|version|up-time'
+exit all
 state bof
 info
-exit all</code></pre>
+exit all
+file list cf3:/
+admin show configuration | match 'service-id' | count</code></pre>
                 </div>
               </div>
 
@@ -6150,20 +6753,54 @@ A:admin@sr2# info</span>
             </div>
           </div>
 
-          <div class="substep" data-substep="2-2">
+          <div class="step-complete-banner" data-complete-banner="4" aria-live="polite">
+            <span class="step-complete-banner-msg">
+              <svg class="step-complete-banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>MD-CLI prompt &amp; reference sr2 inspection complete</span>
+            </span>
+            <button type="button" class="step-complete-banner-btn" data-jump-step="5">Continue to Step 5 &rarr;</button>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             STEP 5: Navigating, searching & filtering MD-CLI
+             =================================================================== -->
+        <section class="step-section" id="step-5" data-step="5" data-title="Navigating, searching &amp; filtering MD-CLI">
+          <div class="step-header">
+            <h1 class="step-title">Navigating, searching &amp; filtering MD-CLI</h1>
+            <label class="step-complete-toggle">
+              <input type="checkbox" class="check-input step-checkbox" data-step-check="5">
+              <span>Mark step complete</span>
+            </label>
+          </div>
+          <div class="step-progress" data-step-progress="5">
+            <div class="step-progress-meta">
+              <span class="step-progress-text">0 of 1 task completed</span>
+              <span class="step-progress-pct">0%</span>
+            </div>
+            <div class="step-progress-track" aria-hidden="true">
+              <div class="step-progress-fill"></div>
+            </div>
+          </div>
+          <p class="step-intro">
+            Once you master <code>configure read-only</code>, <code>pwc</code>, <code>info</code> modifiers, <code>tree flat detail | match '...'</code>, and output pipes, you can inspect and discover any command path on any SR OS router without memorizing syntax.
+          </p>
+          <hr class="rule-full">
+
+          <div class="substep" data-substep="5-1">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="2-2" data-parent-step="2">
-                <h3 class="substep-title">2. Navigate <code>/state</code>, <code>configure read-only</code>, <code>info</code> &amp; <code>tree</code></h3>
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="5-1" data-parent-step="5">
+                <h3 class="substep-title">1. Browse <code>configure read-only</code>, <code>info</code> views, <code>tree</code> &amp; pipes on <code>sr2</code></h3>
               </label>
               <p class="substep-prose">
-                <strong>Always quote pipe patterns in MD-CLI:</strong> Regular expressions containing <code>|</code> or spaces must be wrapped in single quotes &mdash; e.g., <code>| match 'name|version|up-time'</code>.
+                <strong>Always single-quote pipe patterns in MD-CLI:</strong> Regular expressions containing <code>|</code> or spaces must be wrapped in single quotes &mdash; e.g., <code>| match 'admin-state|router-id'</code>. Combine pipes with <code>| count</code>, <code>| no-more</code>, or session-wide <code>environment more false</code>.
               </p>
               <ul class="prose-list">
                 <li><strong><code>configure read-only</code></strong>: Opens <code>[ro:/configure]</code> so you can browse any router's configuration with zero risk of accidental edits.</li>
-                <li><strong><code>info</code> / <code>info flat</code> / <code>info full-context</code> / <code>info detail</code></strong>: Switch instantly between nested braces, flat relative lines, copy-pasteable absolute paths, and schema defaults.</li>
+                <li><strong><code>pwc</code> &amp; <code>back</code> / <code>exit</code> / <code>exit all</code></strong>: Print your Present Working Context, step up one level (<code>back</code> or <code>exit</code>), or return straight to root <code>[/]</code> (<code>exit all</code>).</li>
+                <li><strong><code>info</code> / <code>info detail</code> / <code>info flat</code> / <code>info full-context</code></strong>: Switch instantly between nested braces, schema defaults (<code>detail</code>), flat relative lines, and copy-pasteable absolute paths.</li>
                 <li><strong><code>tree flat detail | match '...'</code></strong>: Searches the entire YANG schema below your current context to find exact command paths without guessing.</li>
-                <li><strong><code>back</code> / <code>exit</code> / <code>exit all</code></strong>: Step up one context (<code>back</code> / <code>exit</code>) or jump straight back to root <code>[/]</code> (<code>exit all</code>).</li>
               </ul>
               <details class="info-drawer">
                 <summary class="info-drawer-summary">
@@ -6178,7 +6815,7 @@ A:admin@sr2# info</span>
                 </div>
               </details>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> Prompt switches to <code>[ro:/configure router "Base"]</code>, <code>pwc json-instance-path</code> prints the YANG path, and <code>info flat</code> reveals <code>sr2</code>'s complete <code>router "Base"</code> blueprint (including its IS-IS and floating static route).
+                <span class="callout-expected-label">Expected:</span> Prompt switches to <code>[ro:/configure router "Base"]</code>, <code>pwc json-instance-path</code> prints the YANG path, <code>info detail</code> reveals schema defaults, and <code>info flat</code> displays <code>sr2</code>'s complete <code>router "Base"</code> blueprint (including IS-IS and its floating static route).
               </div>
             </div>
             <div class="substep-right">
@@ -6187,23 +6824,22 @@ A:admin@sr2# info</span>
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--reference" title="Reference router"></span>
                     <span class="terminal-node">sr2</span>
-                    <span class="terminal-context">/state &amp; /configure read-only</span>
+                    <span class="terminal-context">configure read-only, info &amp; tree</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">state system
-info | match 'name|version|up-time'
-exit all
-admin show configuration | match 'service-id' | count
-configure read-only
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure read-only
 router "Base"
 pwc
 pwc json-instance-path
+info
+info detail | match 'admin-state' | no-more
 info flat
 info full-context
 info json
 tree flat detail | match 'interface-type'
+back
 exit all</code></pre>
                 </div>
               </div>
@@ -6258,27 +6894,27 @@ exit all</code></pre>
             </div>
           </div>
 
-          <div class="step-complete-banner" data-complete-banner="2" aria-live="polite">
+          <div class="step-complete-banner" data-complete-banner="5" aria-live="polite">
             <span class="step-complete-banner-msg">
               <svg class="step-complete-banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span>MD-CLI navigation &amp; inspection mastered</span>
+              <span>MD-CLI navigation, schema search &amp; filtering mastered</span>
             </span>
-            <button type="button" class="step-complete-banner-btn" data-jump-step="3">Continue to Step 3 &rarr;</button>
+            <button type="button" class="step-complete-banner-btn" data-jump-step="6">Continue to Step 6 &rarr;</button>
           </div>
         </section>
 
         <!-- ===================================================================
-             STEP 3: Candidate config, commit confirmed & rollback
+             STEP 6: Candidate config, commit confirmed & rollback
              =================================================================== -->
-        <section class="step-section" id="step-3" data-step="3" data-title="Candidate config, commit confirmed &amp; rollback">
+        <section class="step-section" id="step-6" data-step="6" data-title="Candidate config, commit confirmed &amp; rollback">
           <div class="step-header">
-            <h1 class="step-title">Candidate config, commit confirmed &amp; rollback</h1>
+            <h1 class="step-title">Candidate config, <code>commit confirmed</code> &amp; rollback</h1>
             <label class="step-complete-toggle">
-              <input type="checkbox" class="check-input step-checkbox" data-step-check="3">
+              <input type="checkbox" class="check-input step-checkbox" data-step-check="6">
               <span>Mark step complete</span>
             </label>
           </div>
-          <div class="step-progress" data-step-progress="3">
+          <div class="step-progress" data-step-progress="6">
             <div class="step-progress-meta">
               <span class="step-progress-text">0 of 3 tasks completed</span>
               <span class="step-progress-pct">0%</span>
@@ -6288,7 +6924,7 @@ exit all</code></pre>
             </div>
           </div>
           <p class="step-intro">
-            Unlike line-by-line CLIs that apply changes immediately, SR OS MD-CLI stages every edit in a RAM candidate datastore. Practice <code>validate</code>, <code>commit confirmed 1</code>, full-tree <code>compare /configure</code>, and <code>rollback 1</code> on <code>sr1</code> so you never lock yourself out of a production router.
+            Unlike line-by-line CLIs that apply changes immediately, SR OS MD-CLI stages every edit in a RAM candidate datastore. Practice <code>edit-config private</code> vs. <code>configure private</code>, <code>validate</code>, <code>discard</code>, <code>commit confirmed 1</code>, full-tree <code>compare /configure</code>, and <code>rollback 1</code> on <code>sr1</code> so you never lock yourself out of a production router.
           </p>
           <hr class="rule-full">
 
@@ -6399,19 +7035,19 @@ motd text "Lab 0 Hands-On Router (sr1) - MD-CLI Ready"</pre>
             </div>
           </div>
 
-          <div class="substep" data-substep="3-1">
+          <div class="substep" data-substep="6-1">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-1" data-parent-step="3">
-                <h3 class="substep-title">1. Test <code>validate</code> &amp; <code>commit confirmed 1</code> on <code>sr1</code></h3>
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6-1" data-parent-step="6">
+                <h3 class="substep-title">1. Test <code>validate</code>, <code>discard</code> &amp; <code>commit confirmed 1</code> on <code>sr1</code></h3>
               </label>
               <p class="substep-prose">
                 <strong><code>commit confirmed</code> uses minutes:</strong> In SR OS 26.10.R1, <code>commit confirmed &lt;1..65535&gt;</code> sets the auto-rollback timer in <strong>minutes</strong> (default <code>10</code>). If you lose SSH access after a risky ACL or routing change, SR OS reverts automatically when the timer expires.
               </p>
               <ul class="prose-list">
-                <li><strong><code>edit-config private</code></strong>: Starts an explicit private candidate session (<code>(pr)[/]</code>).</li>
+                <li><strong><code>edit-config private</code> vs. <code>configure private</code></strong>: Explicit <code>edit-config private</code> (<code>(pr)[/]</code>) preserves uncommitted edits across <code>exit all</code> until <code>quit-config</code>; implicit <code>configure private</code> (<code>[pr:/configure]</code>) automatically discards uncommitted edits on <code>exit all</code>.</li>
+                <li><strong><code>validate</code> &amp; <code>discard</code></strong>: <code>validate</code> checks syntax and cross-references before touching running config; <code>discard</code> wipes any staged edits in RAM without committing.</li>
                 <li><strong>Pure ASCII MOTD</strong>: Use standard ASCII punctuation (<code>-</code>, not em-dash) inside <code>motd text</code>.</li>
-                <li><strong><code>validate</code></strong>: Checks syntax and cross-references before touching running config.</li>
                 <li><strong><code>commit confirmed 1</code> &rarr; <code>commit confirmed accept</code></strong>: Activates with a 1-minute safety timer, then locks it in (use <code>commit confirmed cancel</code> to trigger immediate rollback instead).</li>
               </ul>
               <div class="callout-expected">
@@ -6426,11 +7062,11 @@ motd text "Lab 0 Hands-On Router (sr1) - MD-CLI Ready"</pre>
                     <span>Connect to sr1 (Hands-on)</span>
                   </span>
                   <div class="clab-tabs" role="tablist" aria-label="Containerlab method">
-                    <button type="button" class="clab-tab" role="tab" id="tab-clab-3-ssh-sr1-plugin" aria-controls="panel-clab-3-ssh-sr1-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
-                    <button type="button" class="clab-tab" role="tab" id="tab-clab-3-ssh-sr1-cli" aria-controls="panel-clab-3-ssh-sr1-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-6-ssh-sr1-plugin" aria-controls="panel-clab-6-ssh-sr1-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-6-ssh-sr1-cli" aria-controls="panel-clab-6-ssh-sr1-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
                   </div>
                 </div>
-                <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-3-ssh-sr1-plugin" aria-labelledby="tab-clab-3-ssh-sr1-plugin" data-clab-panel="plugin">
+                <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-6-ssh-sr1-plugin" aria-labelledby="tab-clab-6-ssh-sr1-plugin" data-clab-panel="plugin">
                   <p class="clab-plugin-steps">
                     In the <strong>VS Code Containerlab Topology View</strong>, right-click <code>sr1</code> and select <strong>SSH</strong> (or in <strong>Containerlab Explorer</strong>, right-click <code>sr1</code> &rarr; <strong>Access &rarr; SSH</strong>).
                   </p>
@@ -6470,7 +7106,7 @@ motd text "Lab 0 Hands-On Router (sr1) - MD-CLI Ready"</pre>
                     </svg>
                   </div>
                 </div>
-                <div class="clab-cli-panel" role="tabpanel" id="panel-clab-3-ssh-sr1-cli" aria-labelledby="tab-clab-3-ssh-sr1-cli" data-clab-panel="cli">
+                <div class="clab-cli-panel" role="tabpanel" id="panel-clab-6-ssh-sr1-cli" aria-labelledby="tab-clab-6-ssh-sr1-cli" data-clab-panel="cli">
                   <div class="terminal">
                     <div class="terminal-header">
                       <div class="terminal-target">
@@ -6508,10 +7144,10 @@ commit confirmed accept</code></pre>
             </div>
           </div>
 
-          <div class="substep" data-substep="3-2">
+          <div class="substep" data-substep="6-2">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-2" data-parent-step="3">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6-2" data-parent-step="6">
                 <h3 class="substep-title">2. Catch the context-relative <code>compare</code> pitfall</h3>
               </label>
               <p class="substep-prose">
@@ -6543,10 +7179,10 @@ commit comment "Add Rack B location"</code></pre>
             </div>
           </div>
 
-          <div class="substep" data-substep="3-3">
+          <div class="substep" data-substep="6-3">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-3" data-parent-step="3">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6-3" data-parent-step="6">
                 <h3 class="substep-title">3. Inspect commit history, execute <code>rollback 1</code> &amp; <code>admin save</code></h3>
               </label>
               <p class="substep-prose">
@@ -6633,27 +7269,27 @@ A:admin@sr1# compare</span>
             </div>
           </div>
 
-          <div class="step-complete-banner" data-complete-banner="3" aria-live="polite">
+          <div class="step-complete-banner" data-complete-banner="6" aria-live="polite">
             <span class="step-complete-banner-msg">
               <svg class="step-complete-banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span>Candidate workflow, commit confirmed &amp; rollback verified</span>
             </span>
-            <button type="button" class="step-complete-banner-btn" data-jump-step="4">Continue to Step 4 &rarr;</button>
+            <button type="button" class="step-complete-banner-btn" data-jump-step="7">Continue to Step 7 &rarr;</button>
           </div>
         </section>
 
         <!-- ===================================================================
-             STEP 4: Ports, breakouts & router "Base" transit link
+             STEP 7: Ports, breakouts & router "Base"
              =================================================================== -->
-        <section class="step-section" id="step-4" data-step="4" data-title="Ports, breakouts &amp; router &quot;Base&quot; transit link">
+        <section class="step-section" id="step-7" data-step="7" data-title="Ports, breakouts &amp; router &quot;Base&quot;">
           <div class="step-header">
-            <h1 class="step-title">Ports, breakouts &amp; <code>router "Base"</code> transit link</h1>
+            <h1 class="step-title">Ports, breakouts &amp; <code>router "Base"</code></h1>
             <label class="step-complete-toggle">
-              <input type="checkbox" class="check-input step-checkbox" data-step-check="4">
+              <input type="checkbox" class="check-input step-checkbox" data-step-check="7">
               <span>Mark step complete</span>
             </label>
           </div>
-          <div class="step-progress" data-step-progress="4">
+          <div class="step-progress" data-step-progress="7">
             <div class="step-progress-meta">
               <span class="step-progress-text">0 of 2 tasks completed</span>
               <span class="step-progress-pct">0%</span>
@@ -6667,10 +7303,10 @@ A:admin@sr1# compare</span>
           </p>
           <hr class="rule-full">
 
-          <div class="substep" data-substep="4-1">
+          <div class="substep substep--stacked" data-substep="7-1">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-1" data-parent-step="4">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-1" data-parent-step="7">
                 <h3 class="substep-title">1. Break out <code>1/1/c1</code>, enable LLDP &amp; configure <code>router "Base"</code></h3>
               </label>
               <p class="substep-prose">
@@ -6678,7 +7314,7 @@ A:admin@sr1# compare</span>
               </p>
               <ul class="prose-list">
                 <li><strong><code>admin-state disable</code> by default</strong>: Every new connector, breakout port, and router interface starts shut down until you explicitly configure <code>admin-state enable</code>.</li>
-                <li><strong><code>mode network</code> vs. <code>mode access</code></strong>: Use <code>mode network</code> for core/transit links in <code>router "Base"</code> (default 8912-byte MTU for MPLS/L2 overhead) and <code>mode access</code> for customer-facing service SAPs (Step 7). Changing a port's mode later requires disabling the port and unbinding any interface or SAP first.</li>
+                <li><strong><code>mode network</code> vs. <code>mode access</code></strong>: Use <code>mode network</code> for core/transit links in <code>router "Base"</code> (default 8912-byte MTU for MPLS/L2 overhead) and <code>mode access</code> for customer-facing service SAPs (Step 10). Changing a port's mode later requires disabling the port and unbinding any interface or SAP first.</li>
                 <li><strong><code>router "management"</code> vs. <code>router "Base"</code></strong>: Management SSH lives on CPM's isolated <code>router "management"</code> (configured in BOF). Data-plane routing lives in <code>router "Base"</code>, anchored by the special loopback <code>interface "system"</code> (<code>10.255.0.1/32</code>).</li>
               </ul>
               <div class="callout-note">
@@ -6750,17 +7386,17 @@ router "Base" {
         }
     }
 }
-commit comment "Step 4: Link 1 + LLDP + Base system and transit"
+commit comment "Step 7: Link 1 + LLDP + Base system and transit"
 exit all</code></pre>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="substep" data-substep="4-2">
+          <div class="substep" data-substep="7-2">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-2" data-parent-step="4">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-2" data-parent-step="7">
                 <h3 class="substep-title">2. Verify physical link, LLDP neighbor, ARP &amp; transit ping</h3>
               </label>
               <p class="substep-prose">
@@ -6818,27 +7454,27 @@ to-sr2                           Up        Up/Down     Network 1/1/c1/1
             </div>
           </div>
 
-          <div class="step-complete-banner" data-complete-banner="4" aria-live="polite">
+          <div class="step-complete-banner" data-complete-banner="7" aria-live="polite">
             <span class="step-complete-banner-msg">
               <svg class="step-complete-banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span>Link 1, LLDP &amp; router "Base" transit verified</span>
             </span>
-            <button type="button" class="step-complete-banner-btn" data-jump-step="5">Continue to Step 5 &rarr;</button>
+            <button type="button" class="step-complete-banner-btn" data-jump-step="8">Continue to Step 8 &rarr;</button>
           </div>
         </section>
 
         <!-- ===================================================================
-             STEP 5: Static routing & pinging system IPs
+             STEP 8: Static routing & pinging system IPs
              =================================================================== -->
-        <section class="step-section" id="step-5" data-step="5" data-title="Static routing &amp; pinging system IPs">
+        <section class="step-section" id="step-8" data-step="8" data-title="Static routing &amp; pinging system IPs">
           <div class="step-header">
             <h1 class="step-title">Static routing &amp; pinging <code>system</code> IPs</h1>
             <label class="step-complete-toggle">
-              <input type="checkbox" class="check-input step-checkbox" data-step-check="5">
+              <input type="checkbox" class="check-input step-checkbox" data-step-check="8">
               <span>Mark step complete</span>
             </label>
           </div>
-          <div class="step-progress" data-step-progress="5">
+          <div class="step-progress" data-step-progress="8">
             <div class="step-progress-meta">
               <span class="step-progress-text">0 of 2 tasks completed</span>
               <span class="step-progress-pct">0%</span>
@@ -6848,7 +7484,7 @@ to-sr2                           Up        Up/Down     Network 1/1/c1/1
             </div>
           </div>
           <p class="step-intro">
-            Link 1 connects <code>10.0.12.1</code> and <code>10.0.12.2</code> directly, but neither router yet reaches the other's <code>system</code> loopback dynamically. Add a static route on <code>sr1</code> first so you see SR OS's Route Preference hierarchy and how routes move from CPM <strong>RTM</strong> into IOM <strong>FIB</strong> before replacing static routing with IS-IS in Step 6.
+            Link 1 connects <code>10.0.12.1</code> and <code>10.0.12.2</code> directly, but neither router yet reaches the other's <code>system</code> loopback dynamically. Add a static route on <code>sr1</code> first so you see SR OS's Route Preference hierarchy and how routes move from CPM <strong>RTM</strong> into IOM <strong>FIB</strong> before replacing static routing with IS-IS in Step 9.
           </p>
           <hr class="rule-full">
 
@@ -6858,11 +7494,11 @@ to-sr2                           Up        Up/Down     Network 1/1/c1/1
               <div class="l0-band-titles">
                 <span class="l0-band-eyebrow">Visual Concept 4 &middot; Route Preference &amp; RTM &rarr; FIB</span>
                 <h2 class="l0-band-title">SR OS Route Preference Ladder &amp; Live Static &harr; IS-IS Flip</h2>
-                <p class="l0-band-sub">Lowest preference wins the Route Table Manager (RTM). Toggle between Step 5 and Step 6 to watch both <code>sr1</code> and <code>sr2</code> flip protocols without touching <code>sr2</code>.</p>
+                <p class="l0-band-sub">Lowest preference wins the Route Table Manager (RTM). Toggle between Step 8 and Step 9 to watch both <code>sr1</code> and <code>sr2</code> flip protocols without touching <code>sr2</code>.</p>
               </div>
               <div class="l0-pill-row" style="margin-bottom: 0;" role="group" aria-label="Routing progression phase">
-                <button type="button" class="l0-pill is-active" data-route-mode="static" aria-pressed="true">Step 5: Static (Pref 5 / 200)</button>
-                <button type="button" class="l0-pill" data-route-mode="isis" aria-pressed="false">Step 6: IS-IS L2 (Pref 18)</button>
+                <button type="button" class="l0-pill is-active" data-route-mode="static" aria-pressed="true">Step 8: Static (Pref 5 / 200)</button>
+                <button type="button" class="l0-pill" data-route-mode="isis" aria-pressed="false">Step 9: IS-IS L2 (Pref 18)</button>
               </div>
             </div>
 
@@ -6875,7 +7511,7 @@ to-sr2                           Up        Up/Down     Network 1/1/c1/1
               <div class="l0-pref-step is-win-amber" data-pref-proto="static">
                 <span class="l0-pref-num">5</span>
                 <span class="l0-pref-proto">Static</span>
-                <span class="l0-pref-tag">sr1 Step 5</span>
+                <span class="l0-pref-tag">sr1 Step 8</span>
               </div>
               <div class="l0-pref-step" data-pref-proto="ospf">
                 <span class="l0-pref-num">10</span>
@@ -6890,12 +7526,12 @@ to-sr2                           Up        Up/Down     Network 1/1/c1/1
               <div class="l0-pref-step is-standby" data-pref-proto="isis2">
                 <span class="l0-pref-num">18</span>
                 <span class="l0-pref-proto">IS-IS L2</span>
-                <span class="l0-pref-tag">Step 6</span>
+                <span class="l0-pref-tag">Step 9</span>
               </div>
               <div class="l0-pref-step" data-pref-proto="bgp">
                 <span class="l0-pref-num">170</span>
                 <span class="l0-pref-proto">eBGP / iBGP</span>
-                <span class="l0-pref-tag">Step 7 VPRN</span>
+                <span class="l0-pref-tag">Step 11 VPRN</span>
               </div>
               <div class="l0-pref-step is-win-emerald" data-pref-proto="float">
                 <span class="l0-pref-num">200</span>
@@ -6947,10 +7583,10 @@ to-sr2                           Up        Up/Down     Network 1/1/c1/1
             </div>
           </div>
 
-          <div class="substep" data-substep="5-1">
+          <div class="substep substep--stacked" data-substep="8-1">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="5-1" data-parent-step="5">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-1" data-parent-step="8">
                 <h3 class="substep-title">1. Prove <code>system</code> ping fails, then add a static route on <code>sr1</code></h3>
               </label>
               <p class="substep-prose">
@@ -6965,7 +7601,7 @@ to-sr2                           Up        Up/Down     Network 1/1/c1/1
                   <span class="info-drawer-badge">Design note</span>
                 </summary>
                 <div class="info-drawer-body">
-                  <p>So <code>sr2</code> stays a 100% read-only reference for the entire lab, it carries both <code>isis 0</code> and a backup static route to <code>10.255.0.1/32</code> configured with <code>preference 200</code>. During Step 5, <code>sr2</code> replies using that floating static; the instant you bring up IS-IS L2 on <code>sr1</code> in Step 6, <code>sr2</code>'s RTM automatically prefers IS-IS L2 (<code>18 &lt; 200</code>) and installs IS-IS into FIB 1.</p>
+                  <p>So <code>sr2</code> stays a 100% read-only reference for the entire lab, it carries both <code>isis 0</code> and a backup static route to <code>10.255.0.1/32</code> configured with <code>preference 200</code>. During Step 8, <code>sr2</code> replies using that floating static; the instant you bring up IS-IS L2 on <code>sr1</code> in Step 9, <code>sr2</code>'s RTM automatically prefers IS-IS L2 (<code>18 &lt; 200</code>) and installs IS-IS into FIB 1.</p>
                 </div>
               </details>
               <div class="callout-expected">
@@ -6994,17 +7630,17 @@ router "Base" {
         }
     }
 }
-commit comment "Step 5: Add Base static route to sr2 system IP"
+commit comment "Step 8: Add Base static route to sr2 system IP"
 exit all</code></pre>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="substep" data-substep="5-2">
+          <div class="substep" data-substep="8-2">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="5-2" data-parent-step="5">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-2" data-parent-step="8">
                 <h3 class="substep-title">2. Verify CPM RTM, IOM FIB <code>1</code>, <code>system</code> ping &amp; optional <code>--static</code> check</h3>
               </label>
               <p class="substep-prose">
@@ -7036,7 +7672,7 @@ traceroute 10.255.0.2 source-address 10.255.0.1</code></pre>
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
                     <span class="terminal-node">Host</span>
-                    <span class="terminal-context">Optional Step 5 checkpoint</span>
+                    <span class="terminal-context">Optional Step 8 checkpoint</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
@@ -7081,27 +7717,27 @@ Prefix [Flags]                                              Protocol
             </div>
           </div>
 
-          <div class="step-complete-banner" data-complete-banner="5" aria-live="polite">
+          <div class="step-complete-banner" data-complete-banner="8" aria-live="polite">
             <span class="step-complete-banner-msg">
               <svg class="step-complete-banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span>Static routing &amp; RTM &rarr; FIB verified</span>
             </span>
-            <button type="button" class="step-complete-banner-btn" data-jump-step="6">Continue to Step 6 &rarr;</button>
+            <button type="button" class="step-complete-banner-btn" data-jump-step="9">Continue to Step 9 &rarr;</button>
           </div>
         </section>
 
         <!-- ===================================================================
-             STEP 6: Replace static routing with IS-IS
+             STEP 9: Replace static routing with IS-IS L2
              =================================================================== -->
-        <section class="step-section" id="step-6" data-step="6" data-title="Replace static routing with IS-IS">
+        <section class="step-section" id="step-9" data-step="9" data-title="Replace static routing with IS-IS L2">
           <div class="step-header">
-            <h1 class="step-title">Replace static routing with IS-IS</h1>
+            <h1 class="step-title">Replace static routing with IS-IS L2</h1>
             <label class="step-complete-toggle">
-              <input type="checkbox" class="check-input step-checkbox" data-step-check="6">
+              <input type="checkbox" class="check-input step-checkbox" data-step-check="9">
               <span>Mark step complete</span>
             </label>
           </div>
-          <div class="step-progress" data-step-progress="6">
+          <div class="step-progress" data-step-progress="9">
             <div class="step-progress-meta">
               <span class="step-progress-text">0 of 2 tasks completed</span>
               <span class="step-progress-pct">0%</span>
@@ -7115,8 +7751,8 @@ Prefix [Flags]                                              Protocol
           </p>
           <hr class="rule-full">
 
-          <!-- Step 6 Paired Visual Band (synced with Step 5 toggle, defaults to IS-IS L2) -->
-          <div class="l0-band" id="l0Step6FlipBand" data-l0-route-band data-default-mode="isis">
+          <!-- Step 9 Paired Visual Band (defaults to IS-IS L2) -->
+          <div class="l0-band" id="l0Step9FlipBand" data-l0-route-band data-default-mode="isis">
             <div class="l0-band-head">
               <div class="l0-band-titles">
                 <span class="l0-band-eyebrow">Visual Concept 4 (Part 2) &middot; Live Protocol Migration</span>
@@ -7170,10 +7806,10 @@ Prefix [Flags]                                              Protocol
             </div>
           </div>
 
-          <div class="substep" data-substep="6-1">
+          <div class="substep substep--stacked" data-substep="9-1">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6-1" data-parent-step="6">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="9-1" data-parent-step="9">
                 <h3 class="substep-title">1. Delete the static route &amp; enable <code>isis 0</code> L2 on <code>sr1</code></h3>
               </label>
               <p class="substep-prose">
@@ -7188,13 +7824,13 @@ Prefix [Flags]                                              Protocol
             <div class="substep-right">
               <div class="code-compare-box" data-compare-box>
                 <div class="code-compare-header">
-                  <div class="code-compare-tabs" role="tablist" aria-label="Compare Step 5 static route with Step 6 IS-IS L2">
-                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-6-isis" aria-controls="panel-cmp-6-isis" aria-selected="true" tabindex="0" data-compare-tab="isis"><span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>Step 6: IS-IS L2 (Apply)</button>
-                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-6-static" aria-controls="panel-cmp-6-static" aria-selected="false" tabindex="-1" data-compare-tab="static"><span class="semantic-dot semantic-dot--fixed" aria-hidden="true"></span>Step 5: Static (Removed)</button>
+                  <div class="code-compare-tabs" role="tablist" aria-label="Compare Step 8 static route with Step 9 IS-IS L2">
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-9-isis" aria-controls="panel-cmp-9-isis" aria-selected="true" tabindex="0" data-compare-tab="isis"><span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>Step 9: IS-IS L2 (Apply)</button>
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-9-static" aria-controls="panel-cmp-9-static" aria-selected="false" tabindex="-1" data-compare-tab="static"><span class="semantic-dot semantic-dot--fixed" aria-hidden="true"></span>Step 8: Static (Removed)</button>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
-                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-6-isis" aria-labelledby="tab-cmp-6-isis" data-compare-panel="isis">
+                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-9-isis" aria-labelledby="tab-cmp-9-isis" data-compare-panel="isis">
                   <div class="code-compare-meta">
                     <span class="code-compare-meta-label">sr1 &middot; router "Base"</span>
                     <span class="code-compare-meta-path">Atomic swap: delete static &rarr; enable IS-IS L2</span>
@@ -7218,13 +7854,13 @@ router "Base" {
         }
     }
 }
-commit comment "Step 6: Replace Base static route with IS-IS L2"
+commit comment "Step 9: Replace Base static route with IS-IS L2"
 exit all</code></pre>
                   </div>
                 </div>
-                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-6-static" aria-labelledby="tab-cmp-6-static" data-compare-panel="static" hidden>
+                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-9-static" aria-labelledby="tab-cmp-9-static" data-compare-panel="static" hidden>
                   <div class="code-compare-meta">
-                    <span class="code-compare-meta-label">sr1 &middot; router "Base" (previous Step 5)</span>
+                    <span class="code-compare-meta-label">sr1 &middot; router "Base" (previous Step 8)</span>
                     <span class="code-compare-meta-path">Manual static route (Pref 5) being replaced</span>
                   </div>
                   <div class="terminal-body">
@@ -7243,10 +7879,10 @@ exit all</code></pre>
             </div>
           </div>
 
-          <div class="substep" data-substep="6-2">
+          <div class="substep" data-substep="9-2">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6-2" data-parent-step="6">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="9-2" data-parent-step="9">
                 <h3 class="substep-title">2. Verify IS-IS adjacency, RTM/FIB protocol flip &amp; <code>system</code> ping</h3>
               </label>
               <p class="substep-prose">
@@ -7302,29 +7938,29 @@ A:admin@sr2# show router route-table 10.255.0.1/32</span>
             </div>
           </div>
 
-          <div class="step-complete-banner" data-complete-banner="6" aria-live="polite">
+          <div class="step-complete-banner" data-complete-banner="9" aria-live="polite">
             <span class="step-complete-banner-msg">
               <svg class="step-complete-banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span>IS-IS L2 dynamic underlay routing verified</span>
             </span>
-            <button type="button" class="step-complete-banner-btn" data-jump-step="7">Continue to Step 7 &rarr;</button>
+            <button type="button" class="step-complete-banner-btn" data-jump-step="10">Continue to Step 10 &rarr;</button>
           </div>
         </section>
 
         <!-- ===================================================================
-             STEP 7: Build your first SR OS service (VPRN: static -> eBGP)
+             STEP 10: Your first SR OS service — VPRN & isolation
              =================================================================== -->
-        <section class="step-section" id="step-7" data-step="7" data-title="Build your first SR OS service (VPRN: static &rarr; eBGP)">
+        <section class="step-section" id="step-10" data-step="10" data-title="Your first SR OS service &mdash; VPRN &amp; isolation">
           <div class="step-header">
-            <h1 class="step-title">Build your first SR OS service (<code>VPRN</code>: static &rarr; eBGP)</h1>
+            <h1 class="step-title">Your first SR OS service &mdash; <code>VPRN</code> &amp; isolation</h1>
             <label class="step-complete-toggle">
-              <input type="checkbox" class="check-input step-checkbox" data-step-check="7">
+              <input type="checkbox" class="check-input step-checkbox" data-step-check="10">
               <span>Mark step complete</span>
             </label>
           </div>
-          <div class="step-progress" data-step-progress="7">
+          <div class="step-progress" data-step-progress="10">
             <div class="step-progress-meta">
-              <span class="step-progress-text">0 of 3 tasks completed</span>
+              <span class="step-progress-text">0 of 2 tasks completed</span>
               <span class="step-progress-pct">0%</span>
             </div>
             <div class="step-progress-track" aria-hidden="true">
@@ -7332,7 +7968,7 @@ A:admin@sr2# show router route-table 10.255.0.1/32</span>
             </div>
           </div>
           <p class="step-intro">
-            Nokia SR OS is a service-oriented router: customer traffic does not belong in <code>router "Base"</code> &mdash; it attaches to dedicated <code>service</code> instances via <strong>Service Access Points (SAPs)</strong> on <code>mode access</code> ports. Build your first isolated Layer 3 <code>vprn "CUST-100"</code> (<code>service-id 100</code>) on Link 2, prove routing-table isolation with a static route, and migrate it to eBGP with an explicit routing policy.
+            Nokia SR OS is a service-oriented router: customer traffic does not belong in <code>router "Base"</code> &mdash; it attaches to dedicated <code>service</code> instances via <strong>Service Access Points (SAPs)</strong> on <code>mode access</code> ports. Build your first isolated Layer 3 <code>vprn "CUST-100"</code> (<code>service-id 100</code>) on Link 2 and prove strict routing-table isolation before migrating it to eBGP in Step 11.
           </p>
           <hr class="rule-full">
 
@@ -7464,33 +8100,30 @@ A:admin@sr2# show router route-table 10.255.0.1/32</span>
             </div>
           </div>
 
-          <div class="substep" data-substep="7-1">
+          <div class="substep substep--stacked" data-substep="10-1">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-1" data-parent-step="7">
-                <h3 class="substep-title">1. Provision access port <code>1/2/c1/1</code>, <code>vprn "CUST-100"</code> &amp; prove isolation</h3>
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="10-1" data-parent-step="10">
+                <h3 class="substep-title">1. Provision 25G access port <code>1/2/c1/1</code> &amp; <code>vprn "CUST-100"</code></h3>
               </label>
               <p class="substep-prose">
                 Break out SFP28 connector <code>1/2/c1</code> on <code>mda 2</code> (<code>breakout c1-25g</code>) as <code>mode access</code> / <code>encap-type null</code>, create <code>service vprn "CUST-100"</code> (<code>service-id 100</code>, built-in <code>customer "1"</code>), attach untagged <code>sap 1/2/c1/1</code> plus loopback <code>lo-vprn100</code>, and start with a static route to <code>172.16.100.2/32</code>.
               </p>
               <ul class="prose-list">
                 <li><strong><code>service-name</code> &amp; <code>service-id</code></strong>: MD-CLI addresses services by name (<code>vprn "CUST-100"</code>) while operational tables reference the numeric ID (<code>show router 100 ...</code> / <code>show service id 100 base</code>).</li>
-                <li><strong>Proof of isolation</strong>: Pinging <code>172.16.100.2</code> inside <code>router-instance "CUST-100"</code> succeeds, while a default <code>router "Base"</code> ping fails with <code>No route to destination</code>.</li>
+                <li><strong><code>mode access</code> + <code>sap</code></strong>: Unlike <code>router "Base"</code> interfaces that bind directly to a <code>mode network</code> port, service interfaces attach via a <code>sap</code> on a <code>mode access</code> port.</li>
               </ul>
-              <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> VPRN ping passes (<code>0.00% packet loss</code>); Base ping fails with <code>No route to destination. Address: 172.16.100.2, Router Instance: "Base"</code>.
-              </div>
             </div>
             <div class="substep-right">
               <div class="code-compare-box" data-compare-box>
                 <div class="code-compare-header">
                   <div class="code-compare-tabs" role="tablist" aria-label="Compare router Base with service vprn CUST-100">
-                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-7-vprn" aria-controls="panel-cmp-7-vprn" aria-selected="true" tabindex="0" data-compare-tab="vprn"><span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>Step 7a: vprn "CUST-100" (Apply)</button>
-                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-7-base" aria-controls="panel-cmp-7-base" aria-selected="false" tabindex="-1" data-compare-tab="base"><span class="semantic-dot semantic-dot--reference" aria-hidden="true"></span>Compare: router "Base"</button>
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-10-vprn" aria-controls="panel-cmp-10-vprn" aria-selected="true" tabindex="0" data-compare-tab="vprn"><span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>Step 10: vprn "CUST-100" (Apply)</button>
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-10-base" aria-controls="panel-cmp-10-base" aria-selected="false" tabindex="-1" data-compare-tab="base"><span class="semantic-dot semantic-dot--reference" aria-hidden="true"></span>Compare: router "Base"</button>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
-                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-7-vprn" aria-labelledby="tab-cmp-7-vprn" data-compare-panel="vprn">
+                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-10-vprn" aria-labelledby="tab-cmp-10-vprn" data-compare-panel="vprn">
                   <div class="code-compare-meta">
                     <span class="code-compare-meta-label">sr1 &middot; 25G SFP28 mode access + sap 1/2/c1/1</span>
                     <span class="code-compare-meta-path">Isolated VRF (service-id 100)</span>
@@ -7551,11 +8184,11 @@ service {
         }
     }
 }
-commit comment "Step 7a: VPRN CUST-100 untagged SAP + static route"
+commit comment "Step 10: VPRN CUST-100 untagged SAP + static route"
 exit all</code></pre>
                   </div>
                 </div>
-                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-7-base" aria-labelledby="tab-cmp-7-base" data-compare-panel="base" hidden>
+                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-10-base" aria-labelledby="tab-cmp-10-base" data-compare-panel="base" hidden>
                   <div class="code-compare-meta">
                     <span class="code-compare-meta-label">sr1 &middot; mode network + port 1/1/c1/1</span>
                     <span class="code-compare-meta-path">Global underlay routing table</span>
@@ -7576,32 +8209,118 @@ router "Base" {
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
 
+          <div class="substep substep--stacked" data-substep="10-2">
+            <div class="substep-left">
+              <label class="substep-heading-row">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="10-2" data-parent-step="10">
+                <h3 class="substep-title">2. Verify service base, SAP &amp; prove Base &harr; VPRN isolation</h3>
+              </label>
+              <p class="substep-prose">
+                Inspect the VPRN service status and SAP binding, then prove strict routing-table separation: pinging <code>172.16.100.2</code> inside <code>router-instance "CUST-100"</code> succeeds, while a default <code>router "Base"</code> ping fails with <code>No route to destination</code>.
+              </p>
+              <div class="callout-expected">
+                <span class="callout-expected-label">Expected:</span> Service <code>100</code> and <code>sap:1/2/c1/1</code> are <code>Up/Up</code> (<code>SDP Bind Count : 0</code>), VPRN ping passes (<code>0.00% packet loss</code>), and Base ping fails with <code>No route to destination. Address: 172.16.100.2, Router Instance: "Base"</code>.
+              </div>
+            </div>
+            <div class="substep-right">
               <div class="terminal">
                 <div class="terminal-header">
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--configure" title="Configure router"></span>
                     <span class="terminal-node">sr1</span>
-                    <span class="terminal-context">VPRN ping &amp; Base isolation test</span>
+                    <span class="terminal-context">Service base, SAP &amp; Base isolation test</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">ping 172.16.100.2 router-instance "CUST-100" source-address 172.16.100.1 count 3
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">show service id 100 base
+show service sap-using
+ping 172.16.100.2 router-instance "CUST-100" source-address 172.16.100.1 count 3
 ping 172.16.100.2 count 2 timeout 1</code></pre>
                 </div>
               </div>
+              <details class="sample-output">
+                <summary class="sample-output-summary">
+                  <span class="sample-output-label">
+                    <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Sample output: <code>show service id 100 base</code> &amp; <code>show service sap-using</code></span>
+                  </span>
+                  <span class="sample-output-badge">sr1</span>
+                </summary>
+                <div class="sample-output-body">
+                  <pre class="sample-pre"><span class="out-dim">[/]
+A:admin@sr1# show service id 100 base</span>
+Service Id        : <span class="out-key">100</span>                 Vpn Id            : 0
+Service Type      : <span class="out-key">VPRN</span>                
+Name              : CUST-100
+Description       : Customer 100 Isolated L3 VPRN
+Customer Id       : 1                   Creation Origin   : manual
+Admin State       : <span class="out-ok">Up</span>                  Oper State        : <span class="out-ok">Up</span>
+Router Oper State : <span class="out-ok">Up</span>                  
+AS Number         : 65101               Router Id         : 10.255.0.1
+SAP Count         : <span class="out-ok">1</span>                   SDP Bind Count    : 0
+-------------------------------------------------------------------------------
+Identifier                               Type         AdmMTU  OprMTU  Adm  Opr
+-------------------------------------------------------------------------------
+sap:1/2/c1/1                             null         1514    1514    <span class="out-ok">Up   Up</span>
+
+<span class="out-dim">[/]
+A:admin@sr1# show service sap-using</span>
+PortId                          SvcId      Ing.  Ing.    Egr.  Egr.   Adm  Opr
+                                           QoS   Fltr    QoS   Fltr        
+-------------------------------------------------------------------------------
+1/2/c1/1                        100        1     none    1     none   <span class="out-ok">Up   Up</span>
+Number of SAPs : 1</pre>
+                </div>
+              </details>
             </div>
           </div>
 
-          <div class="substep" data-substep="7-2">
+          <div class="step-complete-banner" data-complete-banner="10" aria-live="polite">
+            <span class="step-complete-banner-msg">
+              <svg class="step-complete-banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>VPRN-100 untagged SAP &amp; strict Base isolation verified</span>
+            </span>
+            <button type="button" class="step-complete-banner-btn" data-jump-step="11">Continue to Step 11 &rarr;</button>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             STEP 11: Dynamic routing in VPRN — eBGP & route policy
+             =================================================================== -->
+        <section class="step-section" id="step-11" data-step="11" data-title="Dynamic routing in VPRN &mdash; eBGP &amp; route policy">
+          <div class="step-header">
+            <h1 class="step-title">Dynamic routing in VPRN &mdash; eBGP &amp; route policy</h1>
+            <label class="step-complete-toggle">
+              <input type="checkbox" class="check-input step-checkbox" data-step-check="11">
+              <span>Mark step complete</span>
+            </label>
+          </div>
+          <div class="step-progress" data-step-progress="11">
+            <div class="step-progress-meta">
+              <span class="step-progress-text">0 of 2 tasks completed</span>
+              <span class="step-progress-pct">0%</span>
+            </div>
+            <div class="step-progress-track" aria-hidden="true">
+              <div class="step-progress-fill"></div>
+            </div>
+          </div>
+          <p class="step-intro">
+            Replace the manual VPRN static route with dynamic <strong>eBGP</strong> (AS <code>65101</code> &harr; <code>65102</code>). In SR OS MD-CLI, eBGP strictly enforces <strong>RFC 8212 default-reject</strong> &mdash; meaning a newly established eBGP neighbor will neither send nor accept a single prefix until you attach explicit <code>export</code> and <code>import</code> policies under <code>policy-options</code>.
+          </p>
+          <hr class="rule-full">
+
+          <div class="substep substep--stacked" data-substep="11-1">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-2" data-parent-step="7">
-                <h3 class="substep-title">2. Replace VPRN static with eBGP (AS <code>65101</code> &harr; <code>65102</code>) &amp; <code>policy-options</code></h3>
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="11-1" data-parent-step="11">
+                <h3 class="substep-title">1. Delete VPRN static &amp; configure <code>policy-options</code> + eBGP (AS <code>65101</code> &harr; <code>65102</code>)</h3>
               </label>
               <p class="substep-prose">
-                <strong>Why does eBGP need a <code>policy-statement</code>?</strong> SR OS MD-CLI strictly enforces <strong>RFC 8212</strong>: eBGP sessions reject all inbound and outbound routes by default until explicit <code>import</code> and <code>export</code> policies are attached.
+                Delete the VPRN static route (remembering the composite <code>route-type unicast</code> key), define a minimal <code>prefix-list</code> and two <code>policy-statement</code> entries, and bring up eBGP inside <code>vprn "CUST-100"</code>.
               </p>
               <ul class="prose-list">
                 <li><strong><code>policy-statement "export-vprn100-lo"</code></strong>: Advertises only <code>sr1</code>'s directly connected VPRN loopback (<code>172.16.100.1/32</code>) matched by <code>prefix-list "vprn100-lo"</code>.</li>
@@ -7692,24 +8411,24 @@ service {
         }
     }
 }
-commit comment "Step 7b: Replace VPRN static with eBGP + policy-options"
+commit comment "Step 11: Replace VPRN static with eBGP + policy-options"
 exit all</code></pre>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="substep" data-substep="7-3">
+          <div class="substep substep--stacked" data-substep="11-2">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-3" data-parent-step="7">
-                <h3 class="substep-title">3. Verify service base, SAP, eBGP <code>u*&gt;i</code> flags, <code>hunt</code> &amp; <code>policy-test</code></h3>
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="11-2" data-parent-step="11">
+                <h3 class="substep-title">2. Verify eBGP <code>1/1/1</code>, <code>u*&gt;i</code> flags, <code>hunt</code>, <code>policy-test</code> &amp; VPRN ping</h3>
               </label>
               <p class="substep-prose">
-                Inspect the VPRN service status, verify BGP session state (<code>1/1/1 (IPv4)</code> = Received / Active / Sent), decode the four BGP route flags (<strong><code>u</code></strong> Used, <strong><code>*</code></strong> Valid, <strong><code>&gt;</code></strong> Best, <strong><code>i</code></strong> Internal/IGP origin), and dry-run routing policies live with <code>policy-test</code>.
+                Confirm BGP session state (<code>1/1/1 (IPv4)</code> = Received / Active / Sent), decode the four BGP route flags (<strong><code>u</code></strong> Used, <strong><code>*</code></strong> Valid, <strong><code>&gt;</code></strong> Best, <strong><code>i</code></strong> Internal/IGP origin), dry-run your policies live with <code>policy-test</code>, and verify <code>BGP</code> (<code>Pref 170</code>) in both VPRN RTM and FIB <code>1</code>.
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> Service <code>100</code> and <code>sap:1/2/c1/1</code> are <code>Up/Up</code> (<code>SDP Bind Count : 0</code>), eBGP shows <code>1/1/1 (IPv4)</code>, <code>hunt</code> displays <code>Flags          : Used Valid Best In-RTM</code>, <code>172.16.100.2/32</code> is <code>BGP</code> (<code>Pref 170</code>) in both RTM &amp; FIB <code>1</code>, and VPRN loopback ping passes.
+                <span class="callout-expected-label">Expected:</span> eBGP shows <code>1/1/1 (IPv4)</code>, <code>hunt</code> displays <code>Flags          : Used Valid Best In-RTM</code>, <code>172.16.100.2/32</code> is <code>BGP</code> (<code>Pref 170</code>) in both <code>show router 100 route-table</code> &amp; <code>fib 1</code>, and VPRN loopback ping passes with <code>0.00% packet loss</code>.
               </div>
             </div>
             <div class="substep-right">
@@ -7718,14 +8437,12 @@ exit all</code></pre>
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--configure" title="Configure router"></span>
                     <span class="terminal-node">sr1</span>
-                    <span class="terminal-context">VPRN 100 service, eBGP &amp; policy-test</span>
+                    <span class="terminal-context">VPRN 100 eBGP, hunt, policy-test &amp; FIB</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show service id 100 base
-show service sap-using
-show router 100 bgp summary
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">show router 100 bgp summary
 show router 100 bgp routes 172.16.100.2/32
 show router 100 bgp routes 172.16.100.2/32 hunt
 show router 100 bgp policy-test plcy-or-long-expr "accept-all" family ipv4 prefix 0.0.0.0/0 longer
@@ -7739,36 +8456,12 @@ ping 172.16.100.2 router-instance "CUST-100" source-address 172.16.100.1 count 3
                 <summary class="sample-output-summary">
                   <span class="sample-output-label">
                     <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <span>Sample output: <code>show service id 100 base</code>, <code>bgp summary</code>, <code>hunt</code> &amp; <code>policy-test</code></span>
+                    <span>Sample output: <code>bgp summary</code>, <code>hunt</code> &amp; <code>show router 100 route-table</code></span>
                   </span>
                   <span class="sample-output-badge">sr1</span>
                 </summary>
                 <div class="sample-output-body">
                   <pre class="sample-pre"><span class="out-dim">[/]
-A:admin@sr1# show service id 100 base</span>
-Service Id        : <span class="out-key">100</span>                 Vpn Id            : 0
-Service Type      : <span class="out-key">VPRN</span>                
-Name              : CUST-100
-Description       : Customer 100 Isolated L3 VPRN
-Customer Id       : 1                   Creation Origin   : manual
-Admin State       : <span class="out-ok">Up</span>                  Oper State        : <span class="out-ok">Up</span>
-Router Oper State : <span class="out-ok">Up</span>                  
-AS Number         : 65101               Router Id         : 10.255.0.1
-SAP Count         : <span class="out-ok">1</span>                   SDP Bind Count    : 0
--------------------------------------------------------------------------------
-Identifier                               Type         AdmMTU  OprMTU  Adm  Opr
--------------------------------------------------------------------------------
-sap:1/2/c1/1                             null         1514    1514    <span class="out-ok">Up   Up</span>
-
-<span class="out-dim">[/]
-A:admin@sr1# show service sap-using</span>
-PortId                          SvcId      Ing.  Ing.    Egr.  Egr.   Adm  Opr
-                                           QoS   Fltr    QoS   Fltr        
--------------------------------------------------------------------------------
-1/2/c1/1                        100        1     none    1     none   <span class="out-ok">Up   Up</span>
-Number of SAPs : 1
-
-<span class="out-dim">[/]
 A:admin@sr1# show router 100 bgp summary</span>
 192.168.100.2
 sr2 CUST-100 eBGP peer (AS 65102)
@@ -7803,27 +8496,27 @@ Dest Prefix[Flags]                            Type    Proto     Age        Pref
             </div>
           </div>
 
-          <div class="step-complete-banner" data-complete-banner="7" aria-live="polite">
+          <div class="step-complete-banner" data-complete-banner="11" aria-live="polite">
             <span class="step-complete-banner-msg">
               <svg class="step-complete-banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span>VPRN-100 untagged SAP, eBGP &amp; strict isolation verified</span>
+              <span>VPRN-100 eBGP &amp; RFC 8212 route policy verified</span>
             </span>
-            <button type="button" class="step-complete-banner-btn" data-jump-step="8">Continue to Step 8 &rarr;</button>
+            <button type="button" class="step-complete-banner-btn" data-jump-step="12">Continue to Step 12 &rarr;</button>
           </div>
         </section>
 
         <!-- ===================================================================
-             STEP 8: Everyday troubleshooting, verify & cleanup
+             STEP 12: Everyday troubleshooting, verify & cleanup
              =================================================================== -->
-        <section class="step-section" id="step-8" data-step="8" data-title="Everyday troubleshooting, verify &amp; cleanup">
+        <section class="step-section" id="step-12" data-step="12" data-title="Everyday troubleshooting, verify &amp; cleanup">
           <div class="step-header">
             <h1 class="step-title">Everyday troubleshooting, verify &amp; cleanup</h1>
             <label class="step-complete-toggle">
-              <input type="checkbox" class="check-input step-checkbox" data-step-check="8">
+              <input type="checkbox" class="check-input step-checkbox" data-step-check="12">
               <span>Mark step complete</span>
             </label>
           </div>
-          <div class="step-progress" data-step-progress="8">
+          <div class="step-progress" data-step-progress="12">
             <div class="step-progress-meta">
               <span class="step-progress-text">0 of 3 tasks completed</span>
               <span class="step-progress-pct">0%</span>
@@ -7837,10 +8530,10 @@ Dest Prefix[Flags]                            Type    Proto     Age        Pref
           </p>
           <hr class="rule-full">
 
-          <div class="substep" data-substep="8-1">
+          <div class="substep" data-substep="12-1">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-1" data-parent-step="8">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="12-1" data-parent-step="12">
                 <h3 class="substep-title">1. Inspect live counters, optical health, event logs &amp; system resources</h3>
               </label>
               <p class="substep-prose">
@@ -7938,10 +8631,10 @@ No Matching Entries</pre>
             </div>
           </div>
 
-          <div class="substep" data-substep="8-2">
+          <div class="substep" data-substep="12-2">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-2" data-parent-step="8">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="12-2" data-parent-step="12">
                 <h3 class="substep-title">2. Run the full 31-check automated verification suite</h3>
               </label>
               <p class="substep-prose">
@@ -7991,10 +8684,10 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
             </div>
           </div>
 
-          <div class="substep" data-substep="8-3">
+          <div class="substep" data-substep="12-3">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-3" data-parent-step="8">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="12-3" data-parent-step="12">
                 <h3 class="substep-title">3. Tear down the lab cleanly</h3>
               </label>
               <p class="substep-prose">
@@ -8012,11 +8705,11 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
                     <span>Teardown lab</span>
                   </span>
                   <div class="clab-tabs" role="tablist" aria-label="Containerlab method">
-                    <button type="button" class="clab-tab" role="tab" id="tab-clab-8-destroy-plugin" aria-controls="panel-clab-8-destroy-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
-                    <button type="button" class="clab-tab" role="tab" id="tab-clab-8-destroy-cli" aria-controls="panel-clab-8-destroy-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-12-destroy-plugin" aria-controls="panel-clab-12-destroy-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-12-destroy-cli" aria-controls="panel-clab-12-destroy-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
                   </div>
                 </div>
-                <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-8-destroy-plugin" aria-labelledby="tab-clab-8-destroy-plugin" data-clab-panel="plugin">
+                <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-12-destroy-plugin" aria-labelledby="tab-clab-12-destroy-plugin" data-clab-panel="plugin">
                   <p class="clab-plugin-steps">
                     In <strong>Containerlab Explorer</strong> under <strong>Running Labs</strong>, right-click <code>lab00-sros-intro</code> and select <strong>Destroy (Cleanup)</strong>.
                   </p>
@@ -8057,7 +8750,7 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
                     </svg>
                   </div>
                 </div>
-                <div class="clab-cli-panel" role="tabpanel" id="panel-clab-8-destroy-cli" aria-labelledby="tab-clab-8-destroy-cli" data-clab-panel="cli">
+                <div class="clab-cli-panel" role="tabpanel" id="panel-clab-12-destroy-cli" aria-labelledby="tab-clab-12-destroy-cli" data-clab-panel="cli">
                   <div class="terminal">
                     <div class="terminal-header">
                       <div class="terminal-target">
@@ -8076,7 +8769,7 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
             </div>
           </div>
 
-          <div class="step-complete-banner" data-complete-banner="8" aria-live="polite">
+          <div class="step-complete-banner" data-complete-banner="12" aria-live="polite">
             <span class="step-complete-banner-msg">
               <svg class="step-complete-banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span>Lab 0 verified and complete &mdash; ready to build L2 VPWS services!</span>
@@ -8089,7 +8782,7 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
         <footer class="step-footer" id="stepFooter">
           <button type="button" class="nav-btn-secondary" id="prevStepBtn">&larr; Previous</button>
           <span class="kbd-hint">Use &larr; and &rarr; keys to switch steps</span>
-          <button type="button" class="nav-btn-primary" id="nextStepBtn">Next: First login &amp; navigating MD-CLI &rarr;</button>
+          <button type="button" class="nav-btn-primary" id="nextStepBtn">Next: Inside the 7750 SR-1 hardware &rarr;</button>
         </footer>
       </main>
     </div>
@@ -8176,8 +8869,9 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
 
   <script id="guide-data" type="application/json">
   {
-    "progressKey": "sros-lab00-progress-v1",
-    "totalSteps": 8,
+    "progressKey": "sros-lab00-progress-v2",
+    "legacyProgressKey": "sros-lab00-progress-v1",
+    "totalSteps": 12,
     "labPrefix": "clab-lab00-sros-intro",
     "completeLabel": "Complete Lab 0",
     "nextLab": {
@@ -8200,7 +8894,7 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
         "roleSummary": "Hands-on router (Build Base + IS-IS + VPRN-100)",
         "loopback": "10.255.0.1/32 (Base) · 172.16.100.1/32 (VPRN-100)",
         "detail": "Mgmt 172.20.40.11 · Base system 10.255.0.1/32 · VPRN-100 AS 65101",
-        "step": 3,
+        "step": 6,
         "connectLabel": "SSH",
         "connectCmd": "ssh admin@clab-lab00-sros-intro-sr1",
         "pluginConnect": "Right-click sr1 → SSH (admin / admin)",
@@ -8226,8 +8920,8 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
         ],
         "servicesTitle": "Routing & services",
         "services": [
-          { "name": "router \"Base\" (IS-IS 0)", "endpoints": "system 10.255.0.1/32 · to-sr2 10.0.12.1/30", "details": "Link 1 underlay (mda 1, 100G QSFP28): Static (Step 5) → IS-IS L2 (Step 6)", "status": "You build", "statusRole": "configure" },
-          { "name": "vprn \"CUST-100\" (100)", "endpoints": "sap 1/2/c1/1 · lo-vprn100 172.16.100.1/32", "details": "Isolated L3 VRF (mda 2, 25G SFP28): Static (Step 7a) → eBGP AS 65101 (Step 7b)", "status": "You build", "statusRole": "configure" }
+          { "name": "router \"Base\" (IS-IS 0)", "endpoints": "system 10.255.0.1/32 · to-sr2 10.0.12.1/30", "details": "Link 1 underlay (mda 1, 100G QSFP28): Static (Step 8) → IS-IS L2 (Step 9)", "status": "You build", "statusRole": "configure" },
+          { "name": "vprn \"CUST-100\" (100)", "endpoints": "sap 1/2/c1/1 · lo-vprn100 172.16.100.1/32", "details": "Isolated L3 VRF (mda 2, 25G SFP28): Static (Step 10) → eBGP AS 65101 (Step 11)", "status": "You build", "statusRole": "configure" }
         ]
       },
       "sr2": {
@@ -8240,7 +8934,7 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
         "roleSummary": "Pre-configured reference blueprint (Read-only)",
         "loopback": "10.255.0.2/32 (Base) · 172.16.100.2/32 (VPRN-100)",
         "detail": "Mgmt 172.20.40.12 · Base IS-IS L2 + VPRN-100 AS 65102 + floating statics",
-        "step": 2,
+        "step": 4,
         "connectLabel": "SSH",
         "connectCmd": "ssh admin@clab-lab00-sros-intro-sr2",
         "pluginConnect": "Right-click sr2 → SSH (admin / admin)",
