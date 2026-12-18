@@ -1,0 +1,87 @@
+# Lab 0: Introduction to Nokia SR OS (MD-CLI)
+
+Build every core Nokia SR OS mental model hands-on using a fast-booting two-router 7750 SR-1 lab (`sr1` ↔ `sr2`, ~4 GiB RAM, 15–30s boot) before entering the service-provider VPWS and EVPN curriculum. You'll navigate native MD-CLI, practice safe `commit confirmed` and `rollback` workflows, progress `router "Base"` from static routing to IS-IS L2, and build your first isolated L3 `vprn` service with an untagged SAP and eBGP routing policy.
+
+> **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab00-sros-intro.clab.md`](lab00-sros-intro.clab.md) in the VS Code Containerlab Topology View Guide tab)
+>
+> Follow the **8-step interactive lab guide** in [`guide.html`](guide.html) for five interactive visual teaching diagrams, the topology inspector, copy-ready SR OS 26.10.R1 commands, real sample outputs, and verification checks. Supports both the **VS Code Containerlab extension** and **command-line** workflows.
+
+---
+
+## Lab Topology
+
+![Lab 0 Topology](images/topology.svg)
+
+| Node | Role | Platform | Mgmt IP | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `sr1` | Hands-on router (`10.255.0.1/32` · VPRN-100 AS `65101`) | Nokia 7750 SR-1 (SR OS 26.10.R1) | `172.20.40.11` | **Configure** |
+| `sr2` | Working blueprint (`10.255.0.2/32` · VPRN-100 AS `65102`) | Nokia 7750 SR-1 (SR OS 26.10.R1) | `172.20.40.12` | Reference |
+
+*Link 1 (`1/1/c1/1`, `mode network`, `10.0.12.0/30`) carries `router "Base"` (LLDP + Static → IS-IS L2). Link 2 (`1/1/c2/1`, `mode access`, untagged `sap 1/1/c2/1`, `192.168.100.0/30`) carries `vprn "CUST-100"` (Static → eBGP). Management subnet: `172.20.40.0/24`.*
+
+---
+
+## What You'll Practice
+
+- **Decode SR OS hardware & filesystems**: Map `card 1 → mda 1 → connector 1/1/c1 → port 1/1/c1/1`, inspect `file list cf3:/`, and read BOF state with `state bof`.
+- **Navigate native MD-CLI fluently**: Read the 2-line prompt, contrast `/configure`, `/state`, and `/show`, and filter output with `tree flat detail | match '...'` and `info` modifiers.
+- **Operate candidate transactions safely**: Catch context-relative `compare /configure` diffs, run `commit confirmed 1` with `accept`/`cancel`, inspect `commit-history`, and execute `rollback 1`.
+- **Progress `router "Base"` from Static to IS-IS L2**: Bring up a 100G breakout port with LLDP, verify CPM RTM vs. IOM FIB (`show router fib 1`), and watch IS-IS L2 (pref `18`) preempt static routing.
+- **Build your first isolated SR OS `service`**: Provision `vprn "CUST-100"` (`service-id 100`) on untagged `sap 1/1/c2/1`, migrate from static routing to eBGP with an explicit `policy-statement` (RFC 8212), and prove Base ↔ VPRN isolation.
+- **Run everyday operator diagnostics**: Inspect `monitor port`, optical connector vs. Ethernet counters, event logs (`log-id 99` & `100`), alarms, CPU, and memory pools.
+
+---
+
+## Prerequisites
+
+- **Environment setup**: Docker, Containerlab (or the VS Code Containerlab extension), and the `localhost/nokia/srsim:26.10.R1` image + license — see the [Repository Overview](../../README.md) and [Getting Started Guide](../../getting-started.html).
+- **Resources**: 2 containers (~4 GiB RAM, 15–30s boot).
+
+---
+
+## Quick Start
+
+1. Deploy the lab using either method:
+   - **VS Code Containerlab extension**: Open [`lab00-sros-intro.clab.yml`](lab00-sros-intro.clab.yml) and click **▶ Deploy** (or right-click under Undeployed Local Labs → **Deploy (Cleanup)**).
+   - **Command line**:
+
+     ```bash
+     containerlab deploy -t lab00-sros-intro.clab.yml --reconfigure
+     ```
+
+2. Open [`guide.html`](guide.html) in your browser and follow Steps 1–8. Run the automated verification suite from this directory at each milestone:
+
+   ```bash
+   ./scripts/verify.sh --baseline   # Confirm clean sr1 starter & healthy sr2 blueprint
+   ./scripts/verify.sh --static     # Optional checkpoint after Step 5 (Base static routing)
+   ./scripts/verify.sh              # Full 29-check grade after Step 7 (IS-IS + VPRN eBGP + isolation)
+   ```
+
+3. Tear down cleanly when finished (VS Code **Destroy (Cleanup)** or CLI):
+
+   ```bash
+   containerlab destroy -t lab00-sros-intro.clab.yml --cleanup
+   ```
+
+---
+
+## Lab Directory Layout
+
+```text
+lab00-sros-intro/
+├── guide.html                              # 8-step interactive browser guide (start here)
+├── lab00-sros-intro.clab.md                # VS Code Containerlab Topology View Guide tab walkthrough
+├── lab00-sros-intro.clab.yml               # Containerlab topology (2 SR-1 nodes, ~4 GiB RAM)
+├── configs/sros/                           # Starter config (sr1) & pre-configured blueprint (sr2)
+├── solutions/                              # Completed final reference config for sr1
+├── scripts/verify.sh                       # Automated --baseline, --static, and full verification suite
+└── images/topology.svg                     # Static topology diagram
+```
+
+---
+
+## Navigation
+
+- **Previous**: [← Getting Started](../../getting-started.html)
+- **Curriculum**: [All Labs Overview](../../README.md)
+- **Next**: [Lab 1: Basic L2 VPWS (Epipe) & VLAN Translation →](../lab01-vpws-basic/README.md)
