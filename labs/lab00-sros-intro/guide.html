@@ -4951,16 +4951,16 @@ containerlab inspect -t lab00-sros-intro.clab.yml</code></pre>
                       <rect class="l0-hw-box" x="920" y="205" width="807" height="151" rx="6"/>
                     </g>
 
-                    <!-- Physical connectors: 1/1/c1 & 1/2/c1 (QSFP28 cages) -->
+                    <!-- Physical connectors: 1/1/c1 (100G QSFP28) & 1/2/c1 (25G SFP28) -->
                     <g class="l0-hw-part l0-hw-part--conn" data-hw-svg="conn" tabindex="0" role="button" aria-label="Physical connectors 1/1/c1 (c1-100g) and 1/2/c1 (c1-25g)">
                       <rect class="l0-hw-box l0-hw-box--sky" x="208" y="234" width="87" height="45" rx="4"/>
-                      <rect class="l0-hw-box" x="1019" y="235" width="88" height="45" rx="4"/>
+                      <rect class="l0-hw-box" x="1031" y="234" width="63" height="44" rx="4"/>
                     </g>
 
                     <!-- Breakout channel /1 sub-port apertures inside 1/1/c1 and 1/2/c1 -->
                     <g class="l0-hw-part l0-hw-part--chan" data-hw-svg="chan" tabindex="0" role="button" aria-label="Breakout channel /1 creating logical ports 1/1/c1/1 and 1/2/c1/1">
                       <rect class="l0-hw-box" x="219" y="243" width="66" height="27" rx="3"/>
-                      <rect class="l0-hw-box" x="1030" y="244" width="66" height="27" rx="3"/>
+                      <rect class="l0-hw-box" x="1040" y="243" width="45" height="26" rx="3"/>
                     </g>
 
                     <!-- Always-visible clickable/hoverable handle nubs (top layer, zero silkscreen/port overlap) -->
@@ -4997,7 +4997,7 @@ containerlab inspect -t lab00-sros-intro.clab.yml</code></pre>
                         <text class="l0-hw-nub-label" x="1240" y="178.5">MDA 2 · 25G+100G</text>
                       </g>
 
-                      <!-- Connector c1 nubs tucked in empty metal between Stat/Pwr and c1▲ silkscreen -->
+                      <!-- Connector c1 nubs tucked in empty metal above 1/1/c1 and 1/2/c1 -->
                       <g class="l0-hw-nub l0-hw-nub--conn l0-hw-nub--conn-sky" data-hw-part="conn">
                         <line class="l0-hw-nub-stem" x1="208" y1="230" x2="208" y2="234"/>
                         <rect class="l0-hw-nub-pill" x="169" y="208" width="46" height="22" rx="11"/>
@@ -5005,10 +5005,10 @@ containerlab inspect -t lab00-sros-intro.clab.yml</code></pre>
                         <text class="l0-hw-nub-label l0-hw-nub-label--sm" x="189.5" y="224">c1</text>
                       </g>
                       <g class="l0-hw-nub l0-hw-nub--conn" data-hw-part="conn">
-                        <line class="l0-hw-nub-stem" x1="1019" y1="231" x2="1019" y2="235"/>
-                        <rect class="l0-hw-nub-pill" x="985" y="209" width="46" height="22" rx="11"/>
-                        <circle class="l0-hw-nub-dot" cx="996.5" cy="220" r="3.6"/>
-                        <text class="l0-hw-nub-label l0-hw-nub-label--sm" x="1005.5" y="225">c1</text>
+                        <line class="l0-hw-nub-stem" x1="1062" y1="231" x2="1062" y2="234"/>
+                        <rect class="l0-hw-nub-pill" x="1039" y="209" width="46" height="22" rx="11"/>
+                        <circle class="l0-hw-nub-dot" cx="1050.5" cy="220" r="3.6"/>
+                        <text class="l0-hw-nub-label l0-hw-nub-label--sm" x="1059.5" y="225">c1</text>
                       </g>
 
                       <!-- Channel /1 contrasting grab-handle nubs on bottom-right corner of 1/1/c1/1 and 1/2/c1/1 -->
@@ -5018,16 +5018,16 @@ containerlab inspect -t lab00-sros-intro.clab.yml</code></pre>
                         <text class="l0-hw-nub-label l0-hw-nub-label--xs" x="269" y="277.5">/1</text>
                       </g>
                       <g class="l0-hw-nub l0-hw-nub--chan" data-hw-part="chan">
-                        <rect class="l0-hw-nub-pill" x="1062" y="263" width="44" height="21" rx="10.5"/>
-                        <circle class="l0-hw-nub-dot" cx="1072" cy="273.5" r="3.4"/>
-                        <text class="l0-hw-nub-label l0-hw-nub-label--xs" x="1080" y="278.5">/1</text>
+                        <rect class="l0-hw-nub-pill" x="1050" y="255" width="44" height="21" rx="10.5"/>
+                        <circle class="l0-hw-nub-dot" cx="1060" cy="265.5" r="3.4"/>
+                        <text class="l0-hw-nub-label l0-hw-nub-label--xs" x="1068" y="270.5">/1</text>
                       </g>
                     </g>
                   </svg>
                 </div>
               </div>
               <p class="l0-fp-caption">
-                <strong>Photo note:</strong> Official high-resolution Nokia 7750 SR-1 front-panel image showing two <code>ME12-100GE-QSFP28</code> cards in Bays <code>1</code> &amp; <code>2</code>. <strong>This lab populates Bay <code>2</code> (<code>1/2</code>) with <code>me16-25gb-sfp28+2-100gb-qsfp28</code></strong> (16&times; 25G SFP28 + 2&times; 100G QSFP28) so you work across two different port types under one IOM (<code>card 1</code>).
+                <strong>Photo note:</strong> Official high-resolution Nokia 7750 SR-1 chassis front panel composited with the official Nokia <code>ME16-10/25GB-SFP28+2-100GB-Q</code> MDA-e-XP in Bay <code>2</code> (<code>1/2</code>), matching this lab's exact heterogeneous layout: <code>me12-100gb-qsfp28</code> in Bay <code>1</code> (12&times; 100G QSFP28) and <code>me16-25gb-sfp28+2-100gb-qsfp28</code> in Bay <code>2</code> (16&times; 25G SFP28 + 2&times; 100G QSFP28) under one IOM (<code>card 1</code>).
               </p>
             </div>
 
@@ -9372,7 +9372,7 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
           badgeClass: 'l0-detail-badge l0-detail-badge--amber',
           chipClass: 'l0-fp-chip l0-fp-chip--amber',
           chipText: 'mda 2 · me16-25gb-sfp28+2-100gb-qsfp28 — Link 2 (VPRN-100)',
-          copy: 'Right removable bay (1/2) populated in this lab with me16-25gb-sfp28+2-100gb-qsfp28 (16× 25G SFP28 cages c1..c16 plus 2× 100G QSFP28 uplinks c17..c18). Lab 0 uses 1/2/c1/1 in mode access for VPRN-100. (Real reference photo shows a second ME12-100GE-QSFP28 in Bay 2.)',
+          copy: 'Right removable bay (1/2) populated with me16-25gb-sfp28+2-100gb-qsfp28 (ME16-10/25GB-SFP28+2-100GB-Q: 16× 25G SFP28 cages c1..c16 plus 2× 100G QSFP28 uplinks c17..c18). Lab 0 uses 1/2/c1/1 in mode access for VPRN-100.',
           cli: '/configure card 1 mda 2 {\n    admin-state enable\n    mda-type me16-25gb-sfp28+2-100gb-qsfp28\n}'
         },
         conn: {
