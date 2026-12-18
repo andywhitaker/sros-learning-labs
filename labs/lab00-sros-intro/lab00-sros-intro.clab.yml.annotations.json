@@ -1,0 +1,383 @@
+{
+  "freeTextAnnotations": [
+    {
+      "id": "title-main",
+      "text": "Lab 0 — Introduction to Nokia SR OS (MD-CLI)",
+      "position": {
+        "x": 60,
+        "y": -84
+      },
+      "fontSize": 20,
+      "fontColor": "#38bdf8",
+      "backgroundColor": "transparent",
+      "fontWeight": "bold",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 760
+    },
+    {
+      "id": "subtitle-arch",
+      "text": "2-Node 7750 SR-1 Onboarding  |  Link 1: router \"Base\" (LLDP · Static → IS-IS L2)  |  Link 2: VPRN-100 (Untagged SAP · Static → eBGP)",
+      "position": {
+        "x": 60,
+        "y": -44
+      },
+      "fontSize": 12,
+      "fontColor": "#94a3b8",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 980
+    },
+    {
+      "id": "legend-scope-title",
+      "text": "**LAB SCOPE LEGEND**",
+      "position": {
+        "x": -202,
+        "y": 34
+      },
+      "fontSize": 11.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "transparent",
+      "fontWeight": "bold",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 216
+    },
+    {
+      "id": "legend-scope-configure",
+      "text": "**Configure (Hands-on)**\nBuild & verify all tasks on sr1",
+      "position": {
+        "x": -176,
+        "y": 66
+      },
+      "fontSize": 10.5,
+      "fontColor": "#fbbf24",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 196
+    },
+    {
+      "id": "legend-scope-reference",
+      "text": "**Reference (Inspect)**\nWorking blueprint on sr2 — read only",
+      "position": {
+        "x": -176,
+        "y": 118
+      },
+      "fontSize": 10.5,
+      "fontColor": "#34d399",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 196
+    },
+    {
+      "id": "note-sr1",
+      "text": "**[YOUR TASK · CONFIGURE] sr1 (7750 SR-1)**\nMgmt: 172.20.40.11  |  Base system: 10.255.0.1/32\nLink 1 (1/1/c1/1): mode network · 10.0.12.1/30\nLink 2 (1/1/c2/1): mode access (null) · sap → 192.168.100.1/30\nVPRN-100 lo: 172.16.100.1/32  |  eBGP AS 65101",
+      "position": {
+        "x": 84,
+        "y": 246
+      },
+      "fontSize": 10,
+      "fontColor": "#fef3c7",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 356,
+      "groupId": "group-sr1"
+    },
+    {
+      "id": "note-sr2",
+      "text": "**[REFERENCE · PRE-CONFIGURED] sr2 (7750 SR-1)**\nMgmt: 172.20.40.12  |  Base system: 10.255.0.2/32\nLink 1 (1/1/c1/1): mode network · 10.0.12.2/30\nLink 2 (1/1/c2/1): mode access (null) · sap → 192.168.100.2/30\nVPRN-100 lo: 172.16.100.2/32  |  eBGP AS 65102",
+      "position": {
+        "x": 780,
+        "y": 246
+      },
+      "fontSize": 10,
+      "fontColor": "#d1fae5",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 356,
+      "groupId": "group-sr2"
+    },
+    {
+      "id": "note-link1",
+      "text": "**Link 1 (1/1/c1/1): Base · 10.0.12.0/30 · Static → IS-IS**\nmode network · encap-type null · LLDP TX/RX",
+      "position": {
+        "x": 456,
+        "y": 54
+      },
+      "fontSize": 10,
+      "fontColor": "#7dd3fc",
+      "backgroundColor": "rgba(15, 23, 42, 0.92)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 308
+    },
+    {
+      "id": "note-link2",
+      "text": "**Link 2 (1/1/c2/1): VPRN-100 · Untagged SAP · 192.168.100.0/30 · Static → eBGP**\nmode access · encap-type null · AS 65101 ↔ AS 65102",
+      "position": {
+        "x": 424,
+        "y": 220
+      },
+      "fontSize": 10,
+      "fontColor": "#c4b5fd",
+      "backgroundColor": "rgba(15, 23, 42, 0.92)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 372
+    },
+    {
+      "id": "legend-flow",
+      "text": "**Hands-On Learning Progression on sr1**\n1. Inspect reference sr2 (MD-CLI trees, state, info, filters) & practice candidate/commit confirmed/rollback on sr1\n2. Bring up 1/1/c1/1 (network) + LLDP + router \"Base\" system & transit -> Static route -> replace with IS-IS L2\n3. Bring up 1/1/c2/1 (access/null) + service vprn \"CUST-100\" (ID 100) -> Static route -> replace with eBGP + policy",
+      "position": {
+        "x": 76,
+        "y": 422
+      },
+      "fontSize": 10.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 544
+    },
+    {
+      "id": "legend-isolation",
+      "text": "**3 Isolated Routing Worlds & Zero-Touch sr2 Transitions**\n• router \"management\" (172.20.40.0/24 OOB)  |  router \"Base\" (10.x)  |  vprn \"CUST-100\" (192.168.100.x & 172.16.100.x)\n• sr2 runs floating static routes (preference 200) alongside IS-IS (pref 18) and eBGP (pref 170),\n  so sr1 seamlessly transitions Static → Dynamic in both Base and VPRN-100 without touching sr2.",
+      "position": {
+        "x": 656,
+        "y": 422
+      },
+      "fontSize": 10.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 484
+    }
+  ],
+  "freeShapeAnnotations": [
+    {
+      "id": "legend-scope-bg",
+      "shapeType": "rectangle",
+      "position": {
+        "x": -220,
+        "y": 20
+      },
+      "width": 250,
+      "height": 154,
+      "fillColor": "#0f172a",
+      "fillOpacity": 0.92,
+      "borderColor": "#334155",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "cornerRadius": 12,
+      "zIndex": -1
+    },
+    {
+      "id": "legend-swatch-configure",
+      "shapeType": "rectangle",
+      "position": {
+        "x": -202,
+        "y": 72
+      },
+      "width": 16,
+      "height": 16,
+      "fillColor": "#f59e0b",
+      "fillOpacity": 1,
+      "borderColor": "#fbbf24",
+      "borderWidth": 2,
+      "borderStyle": "solid",
+      "cornerRadius": 4,
+      "zIndex": 0
+    },
+    {
+      "id": "legend-swatch-reference",
+      "shapeType": "rectangle",
+      "position": {
+        "x": -202,
+        "y": 124
+      },
+      "width": 16,
+      "height": 16,
+      "fillColor": "#10b981",
+      "fillOpacity": 1,
+      "borderColor": "#34d399",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "cornerRadius": 4,
+      "zIndex": 0
+    },
+    {
+      "id": "card-flow-bg",
+      "shapeType": "rectangle",
+      "position": {
+        "x": 60,
+        "y": 408
+      },
+      "width": 564,
+      "height": 116,
+      "fillColor": "#0f172a",
+      "fillOpacity": 0.88,
+      "borderColor": "#f59e0b",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "cornerRadius": 10,
+      "zIndex": -1
+    },
+    {
+      "id": "card-isolation-bg",
+      "shapeType": "rectangle",
+      "position": {
+        "x": 640,
+        "y": 408
+      },
+      "width": 520,
+      "height": 116,
+      "fillColor": "#0f172a",
+      "fillOpacity": 0.88,
+      "borderColor": "#38bdf8",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "cornerRadius": 10,
+      "zIndex": -1
+    }
+  ],
+  "trafficRateAnnotations": [],
+  "scriptButtonAnnotations": [],
+  "groupStyleAnnotations": [
+    {
+      "id": "group-sr1",
+      "name": "sr1 — 7750 SR-1  [YOUR TASK · CONFIGURE HERE]",
+      "level": "1",
+      "position": {
+        "x": 60,
+        "y": 20
+      },
+      "width": 404,
+      "height": 346,
+      "backgroundColor": "#f59e0b",
+      "backgroundOpacity": 12,
+      "borderColor": "#f59e0b",
+      "borderWidth": 2.5,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#fbbf24",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "group-sr2",
+      "name": "sr2 — 7750 SR-1  [REFERENCE · INSPECT ONLY]",
+      "level": "1",
+      "position": {
+        "x": 756,
+        "y": 20
+      },
+      "width": 404,
+      "height": 346,
+      "backgroundColor": "#10b981",
+      "backgroundOpacity": 8,
+      "borderColor": "#10b981",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#34d399",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    }
+  ],
+  "networkNodeAnnotations": [],
+  "nodeAnnotations": [
+    {
+      "id": "sr1",
+      "icon": "pe",
+      "iconColor": "#f59e0b",
+      "box": {
+        "color": "#451a03",
+        "opacity": 92,
+        "borderColor": "#f59e0b",
+        "borderWidth": 2.5,
+        "textColor": "#fef3c7"
+      },
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "group-sr1",
+      "position": {
+        "x": 262,
+        "y": 146
+      }
+    },
+    {
+      "id": "sr2",
+      "icon": "pe",
+      "iconColor": "#10b981",
+      "box": {
+        "color": "#022c22",
+        "opacity": 88,
+        "borderColor": "#10b981",
+        "borderWidth": 1.5,
+        "textColor": "#d1fae5"
+      },
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "group-sr2",
+      "position": {
+        "x": 958,
+        "y": 146
+      }
+    }
+  ],
+  "edgeAnnotations": [],
+  "aliasEndpointAnnotations": [],
+  "viewerSettings": {
+    "nodeStyle": "boxed",
+    "linkStyle": "curve",
+    "linkCurvature": 0.45,
+    "gridLineWidth": 0.5,
+    "gridStyle": "dotted"
+  }
+}
