@@ -83,6 +83,6 @@ lab01-vpws-basic/
 
 ## Navigation
 
-- **Previous**: [← Getting Started](../../getting-started.html)
+- **Previous**: [← Lab 0: Introduction to Nokia SR OS (MD-CLI)](../lab00-sros-intro/README.md)
 - **Curriculum**: [All Labs Overview](../../README.md)
 - **Next**: [Lab 2: Full QinQ L2 VPWS (Double-Tagging) →](../lab02-vpws-qinq/README.md)

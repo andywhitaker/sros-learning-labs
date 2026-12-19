@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">Lab 0 — Introduction to Nokia SR OS (MD-CLI)</title>
+  <desc id="desc">Two-node Nokia 7750 SR-1 dual-MDA topology connecting hands-on sr1 (Amber) and pre-configured reference sr2 (Emerald) across two parallel links: Link 1 (1/1/c1/1, 100G QSFP28 on mda 1) for router Base with LLDP and Static to IS-IS L2 routing, and Link 2 (1/2/c1/1, 25G SFP28 on mda 2) for isolated service VPRN-100 with an untagged null SAP and Static to eBGP routing.</desc>
+
+  <defs>
+    <style>
+      .sans { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+
+    <linearGradient id="grad-amber" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f213d"/>
+      <stop offset="100%" stop-color="#131927"/>
+    </linearGradient>
+    <linearGradient id="grad-emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f2321"/>
+      <stop offset="100%" stop-color="#131927"/>
+    </linearGradient>
+
+    <!-- Core PE hexagon icon (24x24) -->
+    <g id="icon-pe">
+      <polygon points="12,1.5 21,6.7 21,17.3 12,22.5 3,17.3 3,6.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.85"/>
+      <circle cx="12" cy="12" r="1.7" fill="currentColor"/>
+    </g>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="1" y="1" width="958" height="438" rx="14" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="28" y="37" class="sans" font-size="18" font-weight="700" fill="#f8fafc" letter-spacing="-0.2">
+    Lab 0 — Introduction to Nokia SR OS (MD-CLI)
+  </text>
+
+  <!-- Inline 2-pill legend -->
+  <g id="legend">
+    <rect x="724" y="19" width="98" height="24" rx="12" fill="#0f213d" stroke="#3b82f6" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="739" cy="31" r="4" fill="#3b82f6"/>
+    <text x="750" y="35" class="sans" font-size="11" font-weight="500" fill="#dbeafe">Configure</text>
+
+    <rect x="830" y="19" width="102" height="24" rx="12" fill="#0f1f22" stroke="#4d8f7e" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="845" cy="31" r="4" fill="#4d8f7e"/>
+    <text x="856" y="35" class="sans" font-size="11" font-weight="500" fill="#cde8e1">Reference</text>
+  </g>
+
+  <line x1="28" y1="56" x2="932" y2="56" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- Connectors (drawn behind cards and badges) -->
+  <g id="connectors" fill="none" stroke-linecap="round">
+    <!-- Link 1: Base Router (Sky Blue) -->
+    <line x1="304" y1="164" x2="656" y2="164" stroke="#38bdf8" stroke-width="2.2"/>
+    <circle cx="304" cy="164" r="4" fill="#38bdf8"/>
+    <circle cx="656" cy="164" r="4" fill="#38bdf8"/>
+
+    <!-- Link 2: VPRN-100 Service (Violet) -->
+    <line x1="304" y1="264" x2="656" y2="264" stroke="#a78bfa" stroke-width="2.2" stroke-dasharray="7 4"/>
+    <circle cx="304" cy="264" r="4" fill="#a78bfa"/>
+    <circle cx="656" cy="264" r="4" fill="#a78bfa"/>
+  </g>
+
+  <!-- Link 1 Pill & Port Endpoints -->
+  <g id="link1-labels">
+    <text x="314" y="154" class="mono" font-size="10.5" font-weight="600" fill="#7dd3fc">1/1/c1/1</text>
+    <text x="314" y="180" class="mono" font-size="10" fill="#94a3b8">.1</text>
+
+    <text x="646" y="154" class="mono" font-size="10.5" font-weight="600" fill="#7dd3fc" text-anchor="end">1/1/c1/1</text>
+    <text x="646" y="180" class="mono" font-size="10" fill="#94a3b8" text-anchor="end">.2</text>
+
+    <rect x="372" y="128" width="216" height="46" rx="10" fill="#0c192c" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.2"/>
+    <text x="480" y="147" class="sans" font-size="11.5" font-weight="700" fill="#7dd3fc" text-anchor="middle">Link 1 · router "Base"</text>
+    <text x="480" y="164" class="mono" font-size="10" fill="#cbd5e1" text-anchor="middle">10.0.12.0/30 · LLDP · Static → IS-IS</text>
+    <text x="480" y="191" class="mono" font-size="9.5" fill="#64748b" text-anchor="middle">100G QSFP28 · mda 1 · mode network · null</text>
+  </g>
+
+  <!-- Link 2 Pill & Port Endpoints -->
+  <g id="link2-labels">
+    <text x="314" y="254" class="mono" font-size="10.5" font-weight="600" fill="#c4b5fd">1/2/c1/1</text>
+    <text x="314" y="280" class="mono" font-size="10" fill="#94a3b8">.1</text>
+
+    <text x="646" y="254" class="mono" font-size="10.5" font-weight="600" fill="#c4b5fd" text-anchor="end">1/2/c1/1</text>
+    <text x="646" y="280" class="mono" font-size="10" fill="#94a3b8" text-anchor="end">.2</text>
+
+    <rect x="358" y="228" width="244" height="46" rx="10" fill="#18132d" stroke="#a78bfa" stroke-opacity="0.55" stroke-width="1.2"/>
+    <text x="480" y="247" class="sans" font-size="11.5" font-weight="700" fill="#c4b5fd" text-anchor="middle">Link 2 · service vprn "CUST-100"</text>
+    <text x="480" y="264" class="mono" font-size="10" fill="#cbd5e1" text-anchor="middle">192.168.100.0/30 · Static → eBGP</text>
+    <text x="480" y="291" class="mono" font-size="9.5" fill="#64748b" text-anchor="middle">25G SFP28 · mda 2 · mode access · null SAP</text>
+  </g>
+
+  <!-- Node 1: sr1 (Configure / Amber) -->
+  <g id="node-sr1">
+    <rect x="34" y="84" width="270" height="232" rx="12" fill="url(#grad-amber)" stroke="#3b82f6" stroke-width="2"/>
+
+    <!-- Header bar -->
+    <rect x="48" y="98" width="38" height="38" rx="8" fill="rgba(245,158,11,0.14)" stroke="rgba(245,158,11,0.38)" stroke-width="1"/>
+    <g transform="translate(55, 105)" color="#60a5fa">
+      <use href="#icon-pe" width="24" height="24"/>
+    </g>
+    <text x="98" y="115" class="sans" font-size="17" font-weight="700" fill="#f8fafc">sr1</text>
+    <rect x="234" y="100" width="54" height="19" rx="5" fill="rgba(245,158,11,0.2)" stroke="#3b82f6" stroke-opacity="0.7" stroke-width="1"/>
+    <text x="261" y="113" class="mono" font-size="9.5" font-weight="700" fill="#60a5fa" text-anchor="middle">BUILD</text>
+    <text x="98" y="132" class="sans" font-size="11.5" fill="#dbeafe">7750 SR-1 · 26.10.R1</text>
+
+    <line x1="48" y1="148" x2="290" y2="148" stroke="#3b82f6" stroke-opacity="0.22" stroke-width="1"/>
+
+    <!-- Base Router sub-box -->
+    <rect x="48" y="158" width="242" height="58" rx="8" fill="#0f172a" fill-opacity="0.82" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="60" y="175" class="sans" font-size="11" font-weight="700" fill="#7dd3fc">router "Base"</text>
+    <text x="60" y="192" class="mono" font-size="10.5" fill="#e2e8f0">system: 10.255.0.1/32</text>
+    <text x="60" y="207" class="mono" font-size="10" fill="#94a3b8">to-sr2: 10.0.12.1/30 · IS-IS L2</text>
+
+    <!-- VPRN-100 sub-box -->
+    <rect x="48" y="226" width="242" height="58" rx="8" fill="#0f172a" fill-opacity="0.82" stroke="#a78bfa" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="60" y="243" class="sans" font-size="11" font-weight="700" fill="#c4b5fd">vprn "CUST-100" (ID 100)</text>
+    <text x="60" y="260" class="mono" font-size="10.5" fill="#e2e8f0">lo-vprn100: 172.16.100.1/32</text>
+    <text x="60" y="275" class="mono" font-size="10" fill="#94a3b8">sap 1/2/c1/1 · eBGP AS 65101</text>
+
+    <!-- Mgmt footer -->
+    <text x="169" y="304" class="mono" font-size="10" fill="#94a3b8" text-anchor="middle">mgmt: 172.20.40.11 (OOB)</text>
+  </g>
+
+  <!-- Node 2: sr2 (Reference / Emerald) -->
+  <g id="node-sr2">
+    <rect x="656" y="84" width="270" height="232" rx="12" fill="url(#grad-emerald)" stroke="#4d8f7e" stroke-width="1.8"/>
+
+    <!-- Header bar -->
+    <rect x="670" y="98" width="38" height="38" rx="8" fill="rgba(16,185,129,0.14)" stroke="rgba(16,185,129,0.38)" stroke-width="1"/>
+    <g transform="translate(677, 105)" color="#7bc4b2">
+      <use href="#icon-pe" width="24" height="24"/>
+    </g>
+    <text x="720" y="115" class="sans" font-size="17" font-weight="700" fill="#f8fafc">sr2</text>
+    <rect x="866" y="100" width="44" height="19" rx="5" fill="rgba(16,185,129,0.2)" stroke="#4d8f7e" stroke-opacity="0.7" stroke-width="1"/>
+    <text x="888" y="113" class="mono" font-size="9.5" font-weight="700" fill="#7bc4b2" text-anchor="middle">REF</text>
+    <text x="720" y="132" class="sans" font-size="11.5" fill="#cde8e1">7750 SR-1 · 26.10.R1</text>
+
+    <line x1="670" y1="148" x2="912" y2="148" stroke="#4d8f7e" stroke-opacity="0.22" stroke-width="1"/>
+
+    <!-- Base Router sub-box -->
+    <rect x="670" y="158" width="242" height="58" rx="8" fill="#0f172a" fill-opacity="0.82" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="682" y="175" class="sans" font-size="11" font-weight="700" fill="#7dd3fc">router "Base"</text>
+    <text x="682" y="192" class="mono" font-size="10.5" fill="#e2e8f0">system: 10.255.0.2/32</text>
+    <text x="682" y="207" class="mono" font-size="10" fill="#94a3b8">IS-IS L2 + float static (pref 200)</text>
+
+    <!-- VPRN-100 sub-box -->
+    <rect x="670" y="226" width="242" height="58" rx="8" fill="#0f172a" fill-opacity="0.82" stroke="#a78bfa" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="682" y="243" class="sans" font-size="11" font-weight="700" fill="#c4b5fd">vprn "CUST-100" (ID 100)</text>
+    <text x="682" y="260" class="mono" font-size="10.5" fill="#e2e8f0">lo-vprn100: 172.16.100.2/32</text>
+    <text x="682" y="275" class="mono" font-size="10" fill="#94a3b8">eBGP AS 65102 + float static (200)</text>
+
+    <!-- Mgmt footer -->
+    <text x="791" y="304" class="mono" font-size="10" fill="#94a3b8" text-anchor="middle">mgmt: 172.20.40.12 (OOB)</text>
+  </g>
+
+  <!-- Bottom Summary Strip: 3 Isolated Routing Worlds -->
+  <g id="footer-strip">
+    <rect x="34" y="340" width="892" height="74" rx="10" fill="#131c31" stroke="#1e293b" stroke-width="1.2"/>
+    <text x="52" y="362" class="sans" font-size="11.5" font-weight="700" fill="#e2e8f0">Three Isolated Routing Tables on Each 7750 SR-1</text>
+
+    <!-- World 1 -->
+    <circle cx="60" cy="384" r="4" fill="#94a3b8"/>
+    <text x="72" y="388" class="mono" font-size="10.5" font-weight="600" fill="#cbd5e1">router "management"</text>
+    <text x="72" y="403" class="sans" font-size="10" fill="#94a3b8">OOB SSH · 172.20.40.0/24</text>
+
+    <!-- World 2 -->
+    <circle cx="348" cy="384" r="4" fill="#38bdf8"/>
+    <text x="360" y="388" class="mono" font-size="10.5" font-weight="600" fill="#7dd3fc">router "Base"</text>
+    <text x="360" y="403" class="sans" font-size="10" fill="#94a3b8">100G · mda 1 · 1/1/c1/1 · Static → IS-IS L2</text>
+
+    <!-- World 3 -->
+    <circle cx="648" cy="384" r="4" fill="#a78bfa"/>
+    <text x="660" y="388" class="mono" font-size="10.5" font-weight="600" fill="#c4b5fd">vprn "CUST-100" (ID 100)</text>
+    <text x="660" y="403" class="sans" font-size="10" fill="#94a3b8">25G · mda 2 · SAP 1/2/c1/1 · Static → eBGP</text>
+  </g>
+</svg>

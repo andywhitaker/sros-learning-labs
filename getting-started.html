@@ -121,14 +121,14 @@
       --topo-mgmt-pill-bg: #eef4ff;
       --topo-mgmt-pill-border: #93c5fd;
       --topo-mgmt-pill-text: #0047cc;
-      --topo-configure-stroke: #d97706;
-      --topo-configure-fill: #fffbeb;
-      --topo-configure-text: #b45309;
-      --topo-configure-icon-bg: rgba(217, 119, 6, 0.12);
-      --topo-ref-stroke: #059669;
-      --topo-ref-fill: #ecfdf5;
-      --topo-ref-text: #047857;
-      --topo-ref-icon-bg: rgba(5, 150, 105, 0.12);
+      --topo-configure-stroke: #005aff;
+      --topo-configure-fill: #eff6ff;
+      --topo-configure-text: #0047cc;
+      --topo-configure-icon-bg: rgba(0, 90, 255, 0.12);
+      --topo-ref-stroke: #5b9a8b;
+      --topo-ref-fill: #f3faf8;
+      --topo-ref-text: #2e6f60;
+      --topo-ref-icon-bg: rgba(46, 111, 96, 0.09);
       --topo-fixed-stroke: #94a3b8;
       --topo-fixed-fill: #f8fafc;
       --topo-fixed-icon-bg: #eef2f6;
@@ -223,14 +223,14 @@
       --topo-mgmt-pill-bg: #122038;
       --topo-mgmt-pill-border: #2563eb;
       --topo-mgmt-pill-text: #93c5fd;
-      --topo-configure-stroke: #f59e0b;
-      --topo-configure-fill: #201a12;
-      --topo-configure-text: #fbbf24;
-      --topo-configure-icon-bg: rgba(245, 158, 11, 0.14);
-      --topo-ref-stroke: #10b981;
-      --topo-ref-fill: #0f2220;
-      --topo-ref-text: #34d399;
-      --topo-ref-icon-bg: rgba(16, 185, 129, 0.14);
+      --topo-configure-stroke: #3b82f6;
+      --topo-configure-fill: #0f213d;
+      --topo-configure-text: #7cb3ff;
+      --topo-configure-icon-bg: rgba(59, 130, 246, 0.18);
+      --topo-ref-stroke: #4d8f7e;
+      --topo-ref-fill: #10211e;
+      --topo-ref-text: #7bc4b2;
+      --topo-ref-icon-bg: rgba(77, 143, 126, 0.14);
       --topo-fixed-stroke: #64748b;
       --topo-fixed-fill: #161e2e;
       --topo-fixed-icon-bg: #1e293b;
@@ -1532,11 +1532,11 @@
     .topo-node--configure .topo-node-box {
       fill: var(--topo-configure-fill);
       stroke: var(--topo-configure-stroke);
-      stroke-width: 1.65;
+      stroke-width: 2.2;
     }
 
     .topo-node--configure.topo-node--core .topo-node-box {
-      stroke-width: 1.8;
+      stroke-width: 2.4;
     }
 
     .topo-node--configure .topo-node-icon-bg {
@@ -1559,7 +1559,7 @@
     .topo-node--ref .topo-node-box {
       fill: var(--topo-ref-fill);
       stroke: var(--topo-ref-stroke);
-      stroke-width: 1.65;
+      stroke-width: 1.25;
     }
 
     .topo-node--ref .topo-node-icon-bg {
@@ -1891,8 +1891,10 @@
       display: inline-block;
     }
 
-    .semantic-dot--configure { background-color: #f59e0b; }
-    .semantic-dot--reference { background-color: #10b981; }
+    .semantic-dot--configure { background-color: #005aff; }
+    .semantic-dot--reference { background-color: #5b9a8b; }
+    html[data-theme="dark"] .semantic-dot--configure { background-color: #4f8cff; }
+    html[data-theme="dark"] .semantic-dot--reference { background-color: #5da694; }
     .semantic-dot--fixed { background-color: #94a3b8; }
     .semantic-dot--accent { background-color: var(--accent); }
 
@@ -2858,7 +2860,7 @@
       overflow: hidden;
     }
 
-    .modal-dialog--wide { max-width: 1240px; }
+    .modal-dialog--wide { max-width: min(1440px, 94vw); }
     .modal-dialog--device { max-width: 940px; }
 
     .modal-header {
@@ -3340,6 +3342,433 @@
       .code-compare-meta { padding: 7px 12px; }
     }
 
+    /* =========================================================================
+       Calm Editorial Whitespace & Declutter Layer (v3)
+       Zero new hidden controls; familiar original layout with generous breathing
+       room, open hairline surfaces, quiet monochrome chrome, and wide code room.
+       ========================================================================= */
+
+    :root {
+      --rail-width: 280px;
+      --topbar-height: 60px;
+    }
+
+    body {
+      line-height: 1.68;
+    }
+
+    /* Calm Left Step Rail */
+    .sidebar-masthead {
+      padding: 20px 20px 18px;
+    }
+
+    .sidebar-progress {
+      padding: 16px 20px 14px;
+    }
+
+    .progress-track {
+      height: 2px;
+      border-radius: 999px;
+    }
+
+    .step-nav-wrap {
+      padding: 8px 0 20px;
+    }
+
+    .step-nav-btn {
+      padding: 9.5px 20px 9.5px 18px;
+      gap: 11px;
+      line-height: 1.42;
+      border-left-width: 2.5px;
+    }
+
+    /* Quiet Monochrome Topbar (exact original controls, zero visual noise) */
+    .topbar {
+      padding: 0 clamp(20px, 3vw, 40px);
+      background-color: color-mix(in srgb, var(--bg-sheet) 92%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .menu-btn,
+    .topbar-btn {
+      border-color: transparent;
+      background-color: transparent;
+      color: var(--ink-secondary);
+    }
+
+    .menu-btn:hover,
+    .topbar-btn:hover {
+      background-color: var(--bg-rail-hover);
+      border-color: transparent;
+      color: var(--ink-primary);
+    }
+
+    .segmented {
+      background: transparent;
+      border: 0;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-radius: 0;
+      padding: 0 10px;
+      height: auto;
+      gap: 4px;
+    }
+
+    .segmented-btn {
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 0;
+      color: var(--ink-secondary);
+    }
+
+    .segmented-btn[aria-pressed="true"] {
+      background: transparent;
+      color: var(--ink-primary);
+      font-weight: 600;
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+
+    /* Generous Centered Main Canvas */
+    @media (min-width: 1280px) {
+      html { font-size: 18.5px; }
+      :root {
+        --rail-width: 312px;
+        --topbar-height: 64px;
+      }
+    }
+
+    @media (min-width: 1600px) {
+      html { font-size: 19.5px; }
+      :root {
+        --rail-width: 324px;
+        --topbar-height: 66px;
+      }
+    }
+
+    .content {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: clamp(36px, 3.8vw, 52px) clamp(24px, 2.8vw, 44px) 84px;
+    }
+
+    .step-header {
+      align-items: center;
+      gap: 16px 24px;
+    }
+
+    .step-title {
+      line-height: 1.2;
+    }
+
+    /* Quiet single-line hairline step progress */
+    .step-progress {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 14px;
+      max-width: 340px;
+    }
+
+    .step-progress-meta {
+      margin-bottom: 0;
+      gap: 8px;
+      flex-shrink: 0;
+      font-size: 0.78rem;
+    }
+
+    .step-progress-track {
+      flex: 1;
+      min-width: 72px;
+      height: 2px;
+      border-radius: 999px;
+    }
+
+    .step-intro {
+      margin: 20px 0 0;
+      max-width: 68ch;
+      font-size: 0.96875rem;
+      line-height: 1.72;
+      color: var(--ink-secondary);
+    }
+
+    .rule-full {
+      margin: 32px 0 40px;
+      border-top-color: var(--border);
+      opacity: 0.85;
+    }
+
+    .rule-section {
+      margin: 40px 0;
+      border-top-color: var(--border);
+      opacity: 0.85;
+    }
+
+    /* Harmonized Split Gaps & Generous Substep / Section Rhythm */
+    .overview-split,
+    .task-split {
+      gap: clamp(32px, 4vw, 56px);
+    }
+
+    /* Full-width Step 1 topology showcase (Labs 1-7; leaves Getting Started intact) */
+    .overview-split:has(> .topology-stage),
+    html[data-sidebar="collapsed"] .overview-split:has(> .topology-stage) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 36px;
+    }
+
+    .overview-split:has(> .topology-stage) > .topology-stage {
+      order: -1;
+      width: 100%;
+    }
+
+    .overview-split:has(> .topology-stage) > .overview-prose {
+      max-width: 72ch;
+    }
+
+    /* Wider, sticky Step 2 packet-walk diagram alongside numbered steps */
+    .packet-walk-split {
+      grid-template-columns: minmax(290px, 41%) minmax(0, 59%);
+      gap: clamp(28px, 3.5vw, 48px);
+    }
+
+    .packet-walk-split > .topology-stage {
+      position: sticky;
+      top: calc(var(--topbar-height) + 24px);
+    }
+
+    body[data-view="full"] .packet-walk-split > .topology-stage {
+      position: static;
+    }
+
+    .substep {
+      grid-template-columns: minmax(300px, min(42%, 56ch)) minmax(0, 1fr);
+      gap: clamp(32px, 4vw, 58px);
+    }
+
+    /* Full-width stacked substep for wide code-compare boxes & long CLI commands */
+    .substep.substep--stacked,
+    html[data-sidebar="collapsed"] .substep.substep--stacked {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .substep.substep--stacked .substep-left {
+      max-width: 68ch;
+    }
+
+    .substep.substep--stacked .substep-right {
+      width: 100%;
+    }
+
+    .substep.substep--stacked .term-pre {
+      padding: 15px 14px;
+      font-size: clamp(12.25px, 0.70rem, 14px);
+    }
+
+    .substep.substep--stacked .code-line {
+      gap: 12px;
+    }
+
+    .substep + .substep {
+      margin-top: 56px;
+      padding-top: 56px;
+    }
+
+    .full-band + .substep {
+      margin-top: 48px;
+      padding-top: 44px;
+      border-top: 1px solid var(--border);
+    }
+
+    .substep + .full-band {
+      margin-top: 48px;
+      padding-top: 40px;
+      border-top: 1px solid var(--border);
+    }
+
+    .substep-prose {
+      margin-top: 14px;
+      line-height: 1.68;
+    }
+
+    .substep-right {
+      gap: 20px;
+    }
+
+    .prose-list {
+      margin: 14px 0 0;
+    }
+
+    .prose-list li + li {
+      margin-top: 10px;
+    }
+
+    .callout-note,
+    .callout-expected,
+    .callout-warn {
+      margin-top: 20px;
+      padding: 2px 0 2px 16px;
+      line-height: 1.66;
+    }
+
+    .step-complete-banner {
+      margin-top: 48px;
+      padding: 16px 0 16px 18px;
+    }
+
+    .step-footer {
+      margin-top: 64px;
+      padding-top: 28px;
+    }
+
+    body[data-view="full"] .step-section + .step-section {
+      margin-top: 88px;
+      padding-top: 64px;
+    }
+
+    /* Soften Containerlab Method Boxes, Sample Outputs & Info Drawers */
+    .clab-method-box {
+      border-radius: 10px;
+      border-color: var(--border);
+    }
+
+    .clab-method-header {
+      padding: 10px 16px;
+      background-color: transparent;
+    }
+
+    .clab-plugin-panel {
+      padding: 16px 18px 18px;
+      gap: 14px;
+    }
+
+    .clab-cli-panel .term-pre {
+      padding: 15px 14px;
+      font-size: clamp(12.5px, 0.74rem, 14.5px);
+    }
+
+    .sample-output,
+    .info-drawer {
+      background-color: transparent;
+      border-color: var(--border);
+    }
+
+    .sample-output-summary,
+    .info-drawer-summary {
+      padding: 11px 16px;
+      background-color: transparent;
+    }
+
+    .sample-output-summary:hover,
+    .info-drawer-summary:hover {
+      background-color: var(--bg-rail);
+    }
+
+    .terminal,
+    .code-compare-box {
+      border-radius: 10px;
+    }
+
+    .code-compare-header {
+      padding: 10px 16px;
+    }
+
+    .band-heading {
+      margin-bottom: 16px;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 12px 14px;
+    }
+
+    /* Responsive adjustments for calm layout */
+    @media (max-width: 1120px) {
+      .packet-walk-split {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+      }
+
+      .packet-walk-split > .topology-stage {
+        position: static;
+      }
+
+      .substep {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+      }
+
+      .substep-left {
+        max-width: 68ch;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        padding: 0 12px;
+      }
+
+      .segmented {
+        border: 0;
+        padding: 0 2px;
+      }
+
+      .content {
+        padding: 26px 18px 60px;
+      }
+
+      .rule-full {
+        margin: 24px 0 30px;
+      }
+
+      .rule-section {
+        margin: 30px 0;
+      }
+
+      .substep + .substep {
+        margin-top: 40px;
+        padding-top: 40px;
+      }
+
+      .full-band + .substep {
+        margin-top: 34px;
+        padding-top: 30px;
+      }
+
+      .substep + .full-band {
+        margin-top: 34px;
+        padding-top: 28px;
+      }
+
+      .step-footer {
+        margin-top: 44px;
+        padding-top: 20px;
+      }
+
+      .code-compare-header {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .code-compare-tabs {
+        flex-wrap: wrap;
+        width: 100%;
+        gap: 4px;
+      }
+
+      .code-compare-tab {
+        flex: 1 1 auto;
+        justify-content: center;
+        height: auto;
+        min-height: 28px;
+        padding: 4px 8px;
+        font-size: 12px;
+        white-space: normal;
+        text-align: center;
+      }
+    }
+
     @media (max-width: 440px) {
       .topbar { padding: 0 8px; gap: 4px; }
       .topbar-left { gap: 6px; }
@@ -3423,7 +3852,8 @@
       .step-section { display: block !important; break-after: page; page-break-after: always; }
       .step-section:last-of-type { break-after: auto; page-break-after: auto; }
       .overview-split, .packet-walk-split, .task-split, .substep { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-      .visual-stage { position: static; }
+      .visual-stage,
+      .packet-walk-split > .topology-stage { position: static; }
       .lab-launch-item { flex-direction: column; align-items: flex-start; }
 
       .terminal, .code-compare-box, .code-compare, .clab-method-box, .topology-frame,
@@ -3491,20 +3921,20 @@
 
       <nav class="step-nav-wrap" aria-label="Step navigation">
         <ol class="step-nav" id="stepNavList">
-          <li><button type="button" class="step-nav-btn is-active" data-step-nav="1"><span class="step-nav-num">1</span><span class="step-nav-label">Install extensions &amp; connect remotely</span><span class="step-nav-meta" data-step-meta="1"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="2"><span class="step-nav-num">2</span><span class="step-nav-label">Read lab guides (Integrated Browser &amp; Guide tab)</span><span class="step-nav-meta" data-step-meta="2"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="3"><span class="step-nav-num">3</span><span class="step-nav-label">Open the lab topology</span><span class="step-nav-meta" data-step-meta="3"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="4"><span class="step-nav-num">4</span><span class="step-nav-label">Start (Deploy) a lab &amp; wait for SR OS boot</span><span class="step-nav-meta" data-step-meta="4"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="5"><span class="step-nav-num">5</span><span class="step-nav-label">Connect to nodes: SSH vs. Shell</span><span class="step-nav-meta" data-step-meta="5"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="6"><span class="step-nav-num">6</span><span class="step-nav-label">Run live packet captures with Wireshark</span><span class="step-nav-meta" data-step-meta="6"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="7"><span class="step-nav-num">7</span><span class="step-nav-label">Verify your work &amp; reset if needed</span><span class="step-nav-meta" data-step-meta="7"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="8"><span class="step-nav-num">8</span><span class="step-nav-label">Stop / Destroy a lab &amp; cleanup</span><span class="step-nav-meta" data-step-meta="8"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="9"><span class="step-nav-num">9</span><span class="step-nav-label">Ready to start — launch your first lab</span><span class="step-nav-meta" data-step-meta="9"></span></button></li>
+          <li><button type="button" class="step-nav-btn is-active" data-step-nav="1"><span class="step-nav-num">1</span><span class="step-nav-label">Install Extensions &amp; Connect Remotely</span><span class="step-nav-meta" data-step-meta="1"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="2"><span class="step-nav-num">2</span><span class="step-nav-label">Read Lab Guides (Integrated Browser &amp; Guide Tab)</span><span class="step-nav-meta" data-step-meta="2"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="3"><span class="step-nav-num">3</span><span class="step-nav-label">Open the Lab Topology</span><span class="step-nav-meta" data-step-meta="3"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="4"><span class="step-nav-num">4</span><span class="step-nav-label">Start (Deploy) a Lab &amp; Wait for SR OS Boot</span><span class="step-nav-meta" data-step-meta="4"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="5"><span class="step-nav-num">5</span><span class="step-nav-label">Connect to Nodes: SSH vs. Shell</span><span class="step-nav-meta" data-step-meta="5"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="6"><span class="step-nav-num">6</span><span class="step-nav-label">Run Live Packet Captures with Wireshark</span><span class="step-nav-meta" data-step-meta="6"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="7"><span class="step-nav-num">7</span><span class="step-nav-label">Verify Your Work &amp; Reset If Needed</span><span class="step-nav-meta" data-step-meta="7"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="8"><span class="step-nav-num">8</span><span class="step-nav-label">Stop / Destroy a Lab &amp; Cleanup</span><span class="step-nav-meta" data-step-meta="8"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="9"><span class="step-nav-num">9</span><span class="step-nav-label">Ready to Start — Launch Your First Lab</span><span class="step-nav-meta" data-step-meta="9"></span></button></li>
         </ol>
       </nav>
 
       <div class="sidebar-series-nav" aria-label="Lab series navigation">
-        <a class="series-nav-btn series-nav-btn--single" href="./labs/lab01-vpws-basic/guide.html">Start Lab 1: Basic L2 VPWS &rarr;</a>
+        <a class="series-nav-btn series-nav-btn--single" href="./labs/lab00-sros-intro/guide.html">Start Lab 0: Intro to SR OS &rarr;</a>
       </div>
 
       <div class="sidebar-footer">
@@ -3540,7 +3970,7 @@
           <div class="breadcrumb" id="breadcrumb" aria-live="polite">
             <span id="breadcrumbStep">Step 1 of 9</span>
             <span class="breadcrumb-sep" aria-hidden="true">/</span>
-            <span class="breadcrumb-current" id="breadcrumbTitle">Install extensions &amp; connect remotely</span>
+            <span class="breadcrumb-current" id="breadcrumbTitle">Install Extensions &amp; Connect Remotely</span>
           </div>
         </div>
 
@@ -3572,9 +4002,9 @@
         <!-- ===================================================================
              STEP 1: Install Extensions & Connect Remotely
              =================================================================== -->
-        <section class="step-section is-visible" id="step-1" data-step="1" data-title="Install extensions &amp; connect remotely">
+        <section class="step-section is-visible" id="step-1" data-step="1" data-title="Install Extensions &amp; Connect Remotely">
           <div class="step-header">
-            <h1 class="step-title">Install extensions &amp; connect remotely</h1>
+            <h1 class="step-title">Install Extensions &amp; Connect Remotely</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="1">
               <span>Mark step complete</span>
@@ -3597,7 +4027,7 @@
           <div class="task-item task-block" data-substep="1-1">
             <label class="substep-heading-row">
               <input type="checkbox" class="check-input substep-checkbox" data-substep-check="1-1" data-parent-step="1">
-              <h2 class="substep-title">1. Install the required VS Code extensions</h2>
+              <h2 class="substep-title">1. Install the Required VS Code Extensions</h2>
             </label>
             <p class="substep-prose">
               Open the <strong>Extensions</strong> panel (<code>Ctrl+Shift+X</code> / <code>Cmd+Shift+X</code>) and install the two required extensions below—modern VS Code includes a built-in <strong>Integrated Browser</strong>, so no Live Preview extension is needed to view the HTML lab guides. Once connected to your Linux server, VS Code will also offer to install <strong>Containerlab</strong> on the remote host—click <strong>Install in SSH</strong> if prompted.
@@ -3643,7 +4073,7 @@
               <div class="task-item task-block" data-substep="1-2">
                 <label class="substep-heading-row">
                   <input type="checkbox" class="check-input substep-checkbox" data-substep-check="1-2" data-parent-step="1">
-                  <h2 class="substep-title">2. Connect to your Linux lab server over SSH</h2>
+                  <h2 class="substep-title">2. Connect to Your Linux Lab Server over SSH</h2>
                 </label>
                 <p class="substep-prose">
                   Click the <strong>Remote Explorer</strong> icon in the left Activity Bar, pick <strong>SSH</strong>, click <strong>+</strong> to add your host (<code>ssh user@lab-host</code>), and click <strong>Connect in Current Window</strong>. Then choose <strong>File &rarr; Open Folder</strong> and open <code>sros-learning-labs</code>.
@@ -3815,7 +4245,7 @@
               <div class="task-item task-block" data-substep="1-3">
                 <label class="substep-heading-row">
                   <input type="checkbox" class="check-input substep-checkbox" data-substep-check="1-3" data-parent-step="1">
-                  <h2 class="substep-title">3. Optional: run a quick 1-line sanity check</h2>
+                  <h2 class="substep-title">3. Optional: Run a Quick 1-Line Sanity Check</h2>
                 </label>
                 <p class="substep-prose">
                   Open VS Code's integrated terminal (<code>Ctrl+`</code>) and run this command to verify Containerlab and the Nokia / FRR container images are present.
@@ -3852,9 +4282,9 @@
         <!-- ===================================================================
              STEP 2: Read Lab Guides (Integrated Browser & VS Code Containerlab Topology View Guide Tab)
              =================================================================== -->
-        <section class="step-section" id="step-2" data-step="2" data-title="Read lab guides (Integrated Browser &amp; Guide tab)">
+        <section class="step-section" id="step-2" data-step="2" data-title="Read Lab Guides (Integrated Browser &amp; Guide Tab)">
           <div class="step-header">
-            <h1 class="step-title">Read lab guides (Integrated Browser &amp; Guide tab)</h1>
+            <h1 class="step-title">Read Lab Guides (Integrated Browser &amp; Guide Tab)</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="2">
               <span>Mark step complete</span>
@@ -3880,7 +4310,7 @@
                 <li class="task-item" data-substep="2-1">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="2-1" data-parent-step="2">
-                    <h2 class="substep-title">1. Method A: Open an HTML guide in Integrated Browser</h2>
+                    <h2 class="substep-title">1. Method A: Open an HTML Guide in Integrated Browser</h2>
                   </label>
                   <p class="substep-prose">
                     Right-click <code>getting-started.html</code> or any lab's <code>labs/&lt;lab&gt;/guide.html</code> in the VS Code Explorer and select <strong><code>Open in Integrated Browser</code></strong>. Built directly into modern VS Code, it works with <strong>zero extensions</strong> and <strong>zero port collisions</strong> across multiple windows—drag the tab into a split pane or pop it out onto a second monitor. Over Remote-SSH, make sure <code>workbench.browser.enableRemoteProxy</code> is enabled (see <strong>Step 1</strong>).
@@ -3889,7 +4319,7 @@
                 <li class="task-item" data-substep="2-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="2-2" data-parent-step="2">
-                    <h2 class="substep-title">2. Method B: Use the VS Code Containerlab Topology View's built-in Guide tab</h2>
+                    <h2 class="substep-title">2. Method B: Use the VS Code Containerlab Topology View's Built-In Guide Tab</h2>
                   </label>
                   <p class="substep-prose">
                     Every lab also includes a <code>*.clab.md</code> walkthrough that loads <strong>automatically</strong> when you open the lab topology in <strong>Step 3</strong>. Click the <strong><code>Guide</code></strong> tab in the VS Code Containerlab Topology View side drawer to read paginated steps right beside the live canvas—complete with node highlighting and <strong>click-to-run FRR commands</strong> (no extra extension needed).
@@ -4032,7 +4462,7 @@
           <hr class="rule-full">
 
           <div class="full-band">
-            <h2 class="band-heading">Comparing guide formats</h2>
+            <h2 class="band-heading">Comparing Guide Formats</h2>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -4070,9 +4500,9 @@
         <!-- ===================================================================
              STEP 3: Open the Lab Topology
              =================================================================== -->
-        <section class="step-section" id="step-3" data-step="3" data-title="Open the lab topology">
+        <section class="step-section" id="step-3" data-step="3" data-title="Open the Lab Topology">
           <div class="step-header">
-            <h1 class="step-title">Open the lab topology</h1>
+            <h1 class="step-title">Open the Lab Topology</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="3">
               <span>Mark step complete</span>
@@ -4098,7 +4528,7 @@
                 <li class="task-item" data-substep="3-1">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-1" data-parent-step="3">
-                    <h2 class="substep-title">1. Click the Containerlab icon in the Activity Bar</h2>
+                    <h2 class="substep-title">1. Click the Containerlab Icon in the Activity Bar</h2>
                   </label>
                   <p class="substep-prose">
                     Click the <strong>Containerlab</strong> icon (the hexagon with a lab flask) in VS Code's far-left Activity Bar to open the Containerlab sidebar.
@@ -4110,7 +4540,7 @@
                 <li class="task-item" data-substep="3-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-2" data-parent-step="3">
-                    <h2 class="substep-title">2. Expand the lab folder &amp; left-click the .clab.yml file</h2>
+                    <h2 class="substep-title">2. Expand the Lab Folder &amp; Left-Click the .clab.yml File</h2>
                   </label>
                   <p class="substep-prose">
                     Expand the lab folder tree in the Containerlab sidebar (<code>labs/lab01-vpws-basic/</code>) until you see <code>lab01-vpws-basic.clab.yml</code>, then <strong>left-click</strong> on it to open the interactive <strong>VS Code Containerlab Topology View</strong> canvas directly inside VS Code.
@@ -4119,7 +4549,7 @@
                 <li class="task-item" data-substep="3-3">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-3" data-parent-step="3">
-                    <h2 class="substep-title">3. Explore the VS Code Containerlab Topology View &amp; the built-in Guide tab</h2>
+                    <h2 class="substep-title">3. Explore the VS Code Containerlab Topology View &amp; the Built-In Guide Tab</h2>
                   </label>
                   <p class="substep-prose">
                     Inspect the live topology diagram using the 3-color node legend below, and click the <strong><code>Guide</code></strong> tab in the VS Code Containerlab Topology View side drawer to open the built-in <code>.clab.md</code> walkthrough (with node highlighting and click-to-run FRR commands) right alongside the canvas.
@@ -4308,7 +4738,7 @@
           <hr class="rule-full">
 
           <div class="full-band">
-            <h2 class="band-heading">VS Code Containerlab Topology View 3-color node legend</h2>
+            <h2 class="band-heading">VS Code Containerlab Topology View 3-Color Node Legend</h2>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -4320,7 +4750,7 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="cell-nowrap"><span class="status-cell status-cell--build"><span class="semantic-dot semantic-dot--configure"></span>Amber</span></td>
+                    <td class="cell-nowrap"><span class="status-cell status-cell--build"><span class="semantic-dot semantic-dot--configure"></span>Blue</span></td>
                     <td><strong>Configure</strong> — routers you build step-by-step</td>
                     <td class="cell-nowrap"><code>sr1a</code>, <code>ixr-b1</code>, <code>ixr-b2</code></td>
                   </tr>
@@ -4351,9 +4781,9 @@
         <!-- ===================================================================
              STEP 4: Start (Deploy) a Lab & Wait for SR OS Boot
              =================================================================== -->
-        <section class="step-section" id="step-4" data-step="4" data-title="Start (Deploy) a lab &amp; wait for SR OS boot">
+        <section class="step-section" id="step-4" data-step="4" data-title="Start (Deploy) a Lab &amp; Wait for SR OS Boot">
           <div class="step-header">
-            <h1 class="step-title">Start (Deploy) a lab &amp; wait for SR OS boot</h1>
+            <h1 class="step-title">Start (Deploy) a Lab &amp; Wait for SR OS Boot</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="4">
               <span>Mark step complete</span>
@@ -4369,7 +4799,7 @@
             </div>
           </div>
           <p class="step-intro">
-            Deploy either lab with one click on the VS Code Containerlab Topology View's <strong>&#9654; Play (Deploy)</strong> button—or run <code>containerlab deploy</code> in the terminal—with zero custom Docker builds. Allow 15–30 seconds after container start for Nokia SR OS to finish booting.
+            Deploy any of the 8 labs with one click on the VS Code Containerlab Topology View's <strong>&#9654; Play (Deploy)</strong> button—or run <code>containerlab deploy</code> in the terminal—with zero custom Docker builds. Allow 15–30 seconds after container start for Nokia SR OS to finish booting.
           </p>
           <hr class="rule-full">
 
@@ -4379,25 +4809,25 @@
                 <li class="task-item" data-substep="4-1">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-1" data-parent-step="4">
-                    <h2 class="substep-title">1. Click &#9654; Play (Deploy) on the VS Code Containerlab Topology View toolbar</h2>
+                    <h2 class="substep-title">1. Click &#9654; Play (Deploy) on the VS Code Containerlab Topology View Toolbar</h2>
                   </label>
                   <p class="substep-prose">
-                    With either lab's <code>.clab.yml</code> open in the <strong>VS Code Containerlab Topology View</strong>, click the <strong><code>&#9654; Play (Deploy)</code></strong> button on the top toolbar to launch the topology (you can also right-click the lab in the Containerlab sidebar &rarr; <strong><code>Deploy</code></strong> or <strong><code>Deploy (cleanup)</code></strong>). Every lab starts directly with zero custom Docker build step.
+                    With any lab's <code>.clab.yml</code> open in the <strong>VS Code Containerlab Topology View</strong>, click the <strong><code>&#9654; Play (Deploy)</code></strong> button on the top toolbar to launch the topology (you can also right-click the lab in the Containerlab sidebar &rarr; <strong><code>Deploy</code></strong> or <strong><code>Deploy (cleanup)</code></strong>). Every lab—including Lab 7's stateful firewall (<code>ghcr.io/nicolaka/netshoot:v0.17</code>)—starts directly with zero build step.
                   </p>
                 </li>
                 <li class="task-item" data-substep="4-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-2" data-parent-step="4">
-                    <h2 class="substep-title">2. Wait 15–30 seconds for SR OS to finish booting</h2>
+                    <h2 class="substep-title">2. Wait 15–30 Seconds for SR OS to Finish Booting</h2>
                   </label>
                   <p class="substep-prose">
-                    Watch the node status indicators while the 5 <code>srsim</code> routers initialize TiMOS and provision their cards and MDAs.
+                    Watch the node status indicators while the 2–6 <code>srsim</code> routers initialize TiMOS and provision their cards and MDAs.
                   </p>
                 </li>
               </ul>
 
               <div class="callout-warn">
-                <span class="callout-warn-label">SR OS boot-time guide:</span> Docker starts all 12 containers in about <strong>5 seconds</strong>, and SR Linux + FRR respond in about <strong>10–15 seconds</strong>—while Nokia SR OS (<code>srsim</code>) needs <strong>~15–30 seconds</strong> to boot TiMOS, bring cards/MDAs online, and open SSH. Seeing <code>Connection refused</code> right after deploy is completely normal; just wait a few seconds and try again.
+                <span class="callout-warn-label">SR OS boot-time guide:</span> Docker starts all containers (2 in Lab 0; 12–15 in Labs 1–7) in about <strong>5 seconds</strong>, and SR Linux + FRR respond in about <strong>10–15 seconds</strong>—while Nokia SR OS (<code>srsim</code>) needs <strong>~15–30 seconds</strong> to boot TiMOS, bring cards/MDAs online, and open SSH. Seeing <code>Connection refused</code> right after deploy is completely normal; just wait a few seconds and try again.
               </div>
             </div>
 
@@ -4406,14 +4836,14 @@
                 <div class="topology-frame" data-diagram-frame="4">
                   <svg class="ui-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="svg4-title svg4-desc">
                     <title id="svg4-title">VS Code Containerlab Topology View Play (Deploy) toolbar button and SR OS 15 to 30 second boot timeline</title>
-                    <desc id="svg4-desc">VS Code Containerlab Topology View top toolbar highlighting the Play (Deploy) button for any lab next to a three-stage boot timeline showing Docker ready at 5 seconds, SR Linux and FRR ready at 10 to 15 seconds, and Nokia SR OS srsim ready at 15 to 30 seconds.</desc>
+                    <desc id="svg4-desc">VS Code Containerlab Topology View top toolbar highlighting the Play (Deploy) button for any of the 8 labs next to a three-stage boot timeline showing Docker ready at 5 seconds, SR Linux and FRR ready at 10 to 15 seconds, and Nokia SR OS srsim ready at 15 to 30 seconds.</desc>
                     <rect x="0" y="0" width="640" height="440" class="u-canvas"/>
 
                     <!-- Window Frame -->
                     <rect x="18" y="16" width="604" height="360" rx="8" class="u-window"/>
                     <path d="M26 16 H614 Q622 16 622 24 V44 H18 V24 Q18 16 26 16 Z" class="u-titlebar"/>
                     <line x1="18" y1="44" x2="622" y2="44" class="u-divider"/>
-                    <text x="34" y="34" class="t-sans u-text" font-size="11" font-weight="600">VS Code Containerlab Topology View <tspan class="u-muted" font-weight="400" font-size="10.5">— Deploying a lab</tspan></text>
+                    <text x="34" y="34" class="t-sans u-text" font-size="11" font-weight="600">VS Code Containerlab Topology View <tspan class="u-muted" font-weight="400" font-size="10.5">— Deploying any of the 8 labs</tspan></text>
 
                     <!-- Left Pane: VS Code Containerlab Topology View Toolbar + Canvas -->
                     <rect x="18" y="44" width="246" height="332" class="u-sidebar"/>
@@ -4455,14 +4885,14 @@
                     <rect x="160" y="232" width="72" height="24" rx="5" class="u-amber-box"/>
                     <text x="196" y="248" class="t-mono u-amber-text" font-size="9.5" font-weight="600" text-anchor="middle">ixr-b1</text>
                     <circle cx="40" cy="268" r="3.5" class="u-emerald-dot"/>
-                    <text x="49" y="271.5" class="t-sans u-muted" font-size="9">Starting 12 containers…</text>
+                    <text x="49" y="271.5" class="t-sans u-muted" font-size="9">Starting lab containers…</text>
 
                     <!-- Alternate Launch Methods Box -->
                     <rect x="26" y="288" width="230" height="76" rx="6" class="u-fixed-solid"/>
-                    <text x="36" y="305" class="t-sans u-text" font-size="10" font-weight="600">Also works for every lab:</text>
+                    <text x="36" y="305" class="t-sans u-text" font-size="10" font-weight="600">Also works for all 8 labs:</text>
                     <text x="36" y="323" class="t-sans u-muted" font-size="9.5">&bull; Sidebar right-click &rarr; Deploy</text>
                     <text x="36" y="340" class="t-mono u-muted" font-size="8.6">&bull; containerlab deploy -t ...</text>
-                    <text x="36" y="356" class="t-sans u-emerald-text" font-size="9.2" font-weight="600">Zero custom Docker builds</text>
+                    <text x="36" y="356" class="t-sans u-emerald-text" font-size="9.2" font-weight="600">Zero custom builds (incl. Lab 7)</text>
 
                     <!-- Right Pane: 3-Stage Boot Timeline -->
                     <text x="284" y="72" class="t-sans u-text" font-size="13" font-weight="700">Expected boot timeline</text>
@@ -4478,7 +4908,7 @@
                     <rect x="320" y="92" width="284" height="58" rx="6" class="u-fixed-solid"/>
                     <text x="334" y="112" class="t-sans u-text" font-size="12" font-weight="600">Docker started</text>
                     <text x="590" y="112" class="t-mono u-emerald-text" font-size="10.5" font-weight="600" text-anchor="end">~5 s</text>
-                    <text x="334" y="132" class="t-sans u-muted" font-size="10.5">All 12 containers created &amp; links wired</text>
+                    <text x="334" y="132" class="t-sans u-muted" font-size="10.5">All lab containers created &amp; links wired</text>
 
                     <!-- Stage 2: SR Linux & FRR Ready (~10-15s) -->
                     <circle cx="298" cy="192" r="9" class="u-emerald-box"/>
@@ -4486,7 +4916,7 @@
                     <rect x="320" y="170" width="284" height="58" rx="6" class="u-fixed-solid"/>
                     <text x="334" y="190" class="t-sans u-text" font-size="12" font-weight="600">SR Linux &amp; FRR ready</text>
                     <text x="590" y="190" class="t-mono u-emerald-text" font-size="10.5" font-weight="600" text-anchor="end">~10–15 s</text>
-                    <text x="334" y="210" class="t-sans u-muted" font-size="10.5">agg1, ce-* &amp; cust*-colo ready</text>
+                    <text x="334" y="210" class="t-sans u-muted" font-size="10.5">agg1, ce-*, cust*-colo, isp1 &amp; fw1 ready</text>
 
                     <!-- Stage 3: SR OS srsim Ready (~15-30s) -->
                     <circle cx="298" cy="282" r="9" class="u-amber-box"/>
@@ -4531,14 +4961,14 @@
               <div class="task-item task-block" data-substep="4-3">
                 <label class="substep-heading-row">
                   <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-3" data-parent-step="4">
-                  <h2 class="substep-title">3. Confirm the lab is ready</h2>
+                  <h2 class="substep-title">3. Confirm the Lab Is Ready</h2>
                 </label>
                 <p class="substep-prose">
                   You know the lab is ready when VS Code Containerlab Topology View node indicators turn healthy, SSH to <code>sr1a</code> prompts for a password instead of returning <code>Connection refused</code>, or <code>./scripts/verify.sh --baseline</code> passes.
                 </p>
               </div>
               <div class="callout-note">
-                <strong>Prefer the terminal?</strong> Every lab deploys identically with the standard Containerlab CLI (zero custom build scripts required):
+                <strong>Prefer the terminal?</strong> Every lab—from Lab 0 through Lab 7—deploys identically with the standard Containerlab CLI (zero custom build scripts required):
               </div>
             </div>
 
@@ -4587,9 +5017,9 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
         <!-- ===================================================================
              STEP 5: Connect to Nodes: SSH vs. Shell (and the Duplicate-Tab Fix)
              =================================================================== -->
-        <section class="step-section" id="step-5" data-step="5" data-title="Connect to nodes: SSH vs. Shell">
+        <section class="step-section" id="step-5" data-step="5" data-title="Connect to Nodes: SSH vs. Shell">
           <div class="step-header">
-            <h1 class="step-title">Connect to nodes: SSH vs. Shell</h1>
+            <h1 class="step-title">Connect to Nodes: SSH vs. Shell</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="5">
               <span>Mark step complete</span>
@@ -4624,7 +5054,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                 <li class="task-item" data-substep="5-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="5-2" data-parent-step="5">
-                    <h2 class="substep-title">2. Use Attach shell for customer FRR routers</h2>
+                    <h2 class="substep-title">2. Use Attach Shell for Customer FRR Routers</h2>
                   </label>
                   <p class="substep-prose">
                     Right-click any customer FRR node (<code>ce-*</code> or <code>cust*-colo</code>) and click <strong><code>Attach shell</code></strong>. It drops you straight into a root Linux shell with no password—ready for <code>ping</code>, <code>ip</code>, or <code>vtysh</code>.
@@ -4633,7 +5063,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                 <li class="task-item" data-substep="5-3">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="5-3" data-parent-step="5">
-                    <h2 class="substep-title">3. Know the duplicate terminal tab fix</h2>
+                    <h2 class="substep-title">3. Know the Duplicate Terminal Tab Fix</h2>
                   </label>
                   <p class="substep-prose">
                     Remember the troubleshooting tip below—it saves minutes of head-scratching if a router terminal ever refuses to open!
@@ -4765,7 +5195,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
           <hr class="rule-full">
 
           <div class="full-band">
-            <h2 class="band-heading">Node connection methods &amp; default credentials</h2>
+            <h2 class="band-heading">Node Connection Methods &amp; Default Credentials</h2>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -4779,7 +5209,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                 <tbody>
                   <tr>
                     <td class="cell-nowrap"><strong>Nokia 7750 SR-1 &amp; 7250 IXR-e2n</strong></td>
-                    <td class="cell-nowrap"><code>sr1a</code>, <code>ixr-*</code></td>
+                    <td class="cell-nowrap"><code>sr1a</code>, <code>sr1b</code>, <code>ixr-*</code></td>
                     <td class="cell-nowrap"><strong><code>Connect (SSH)</code></strong></td>
                     <td><code>admin</code> / <code>admin</code></td>
                   </tr>
@@ -4791,7 +5221,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                   </tr>
                   <tr>
                     <td class="cell-nowrap"><strong>Linux / FRR endpoints</strong></td>
-                    <td class="cell-nowrap"><code>ce-*</code>, <code>cust*-colo</code></td>
+                    <td class="cell-nowrap"><code>ce-*</code>, <code>cust*-colo</code>, <code>isp1</code>, <code>fw1</code></td>
                     <td class="cell-nowrap"><strong><code>Attach shell</code></strong></td>
                     <td>Root shell (no password; run <code>ping</code>, <code>ip</code>, <code>vtysh</code>)</td>
                   </tr>
@@ -4812,9 +5242,9 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
         <!-- ===================================================================
              STEP 6: Run Live Packet Captures with Wireshark
              =================================================================== -->
-        <section class="step-section" id="step-6" data-step="6" data-title="Run live packet captures with Wireshark">
+        <section class="step-section" id="step-6" data-step="6" data-title="Run Live Packet Captures with Wireshark">
           <div class="step-header">
-            <h1 class="step-title">Run live packet captures with Wireshark</h1>
+            <h1 class="step-title">Run Live Packet Captures with Wireshark</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="6">
               <span>Mark step complete</span>
@@ -4840,7 +5270,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                 <li class="task-item" data-substep="6-1">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6-1" data-parent-step="6">
-                    <h2 class="substep-title">1. Right-click a link in the VS Code Containerlab Topology View &amp; launch Wireshark</h2>
+                    <h2 class="substep-title">1. Right-click a Link in the VS Code Containerlab Topology View &amp; Launch Wireshark</h2>
                   </label>
                   <p class="substep-prose">
                     On the <strong>VS Code Containerlab Topology View</strong> canvas, <strong>right-click directly on a link</strong> (for example, the trunk link between <code>sr1a</code> and <code>agg1</code>, or between <code>sr1a</code> and <code>custB-colo</code>), click <strong><code>Capture</code></strong>, choose which end of the link to capture (such as <code>sr1a:1/1/c1/1</code> or <code>agg1:e1-1</code>), and click <strong><code>Capture &lt;interface&gt;</code></strong> to launch live Wireshark right inside a VS Code tab.
@@ -4849,7 +5279,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                 <li class="task-item" data-substep="6-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6-2" data-parent-step="6">
-                    <h2 class="substep-title">2. Apply a display filter to inspect VLAN tags</h2>
+                    <h2 class="substep-title">2. Apply a Display Filter to Inspect VLAN Tags</h2>
                   </label>
                   <p class="substep-prose">
                     Type a filter from the cheat sheet below into Wireshark's top display filter bar, press <strong>Enter</strong>, and trigger a <code>ping</code> from a customer CE to watch frames cross the link in real time.
@@ -4858,7 +5288,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                 <li class="task-item" data-substep="6-3">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6-3" data-parent-step="6">
-                    <h2 class="substep-title">3. Know how to clean up stuck VNC capture windows</h2>
+                    <h2 class="substep-title">3. Know How to Clean Up Stuck VNC Capture Windows</h2>
                   </label>
                   <p class="substep-prose">
                     If a Wireshark VNC capture tab ever hangs or stays running in the background, open VS Code's Command Palette (<code>Ctrl+Shift+P</code> / <code>Cmd+Shift+P</code>) and run <strong><code>Kill all Wireshark VNC containers</code></strong>.
@@ -5018,7 +5448,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
           <hr class="rule-full">
 
           <div class="full-band">
-            <h2 class="band-heading">Wireshark display filter cheat sheet</h2>
+            <h2 class="band-heading">Wireshark Display Filter Cheat Sheet</h2>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -5065,9 +5495,9 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
         <!-- ===================================================================
              STEP 7: Verify Your Work & Reset If Something Breaks
              =================================================================== -->
-        <section class="step-section" id="step-7" data-step="7" data-title="Verify your work &amp; reset if needed">
+        <section class="step-section" id="step-7" data-step="7" data-title="Verify Your Work &amp; Reset If Needed">
           <div class="step-header">
-            <h1 class="step-title">Verify your work &amp; reset if needed</h1>
+            <h1 class="step-title">Verify Your Work &amp; Reset If Needed</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="7">
               <span>Mark step complete</span>
@@ -5093,7 +5523,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                 <li class="task-item" data-substep="7-1">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-1" data-parent-step="7">
-                    <h2 class="substep-title">1. Run baseline verification before configuring</h2>
+                    <h2 class="substep-title">1. Run Baseline Verification Before Configuring</h2>
                   </label>
                   <p class="substep-prose">
                     From the lab folder (for example, <code>labs/lab01-vpws-basic</code>), run <code>./scripts/verify.sh --baseline</code> right after boot finishes to confirm Customer A works and Customer B is clean.
@@ -5102,10 +5532,10 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                 <li class="task-item" data-substep="7-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-2" data-parent-step="7">
-                    <h2 class="substep-title">2. Run completion verification when you finish</h2>
+                    <h2 class="substep-title">2. Run Completion Verification When You Finish</h2>
                   </label>
                   <p class="substep-prose">
-                    Run <code>./scripts/verify.sh</code> after provisioning Customer B. It checks SR OS port and service states, end-to-end pings, customer isolation, and wire-level VLAN tags automatically.
+                    Run <code>./scripts/verify.sh</code> after provisioning Customer B (or <code>sr1</code> in Lab 0). It checks SR OS port and service states, end-to-end pings, customer isolation, and wire-level VLAN tags automatically.
                   </p>
                 </li>
               </ul>
@@ -5139,7 +5569,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
               <div class="task-item task-block" data-substep="7-3">
                 <label class="substep-heading-row">
                   <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-3" data-parent-step="7">
-                  <h2 class="substep-title">3. Compare solutions/ or reset with Redeploy (cleanup)</h2>
+                  <h2 class="substep-title">3. Compare solutions/ or Reset with Redeploy (Cleanup)</h2>
                 </label>
                 <p class="substep-prose">
                   Complete working reference configs live in each lab's <code>solutions/</code> folder (for example, <code>labs/lab01-vpws-basic/solutions/</code>). If something breaks and you want a clean slate, click <strong><code>&#9632; Stop (Cleanup)</code></strong> then <strong><code>&#9654; Play (Deploy)</code></strong> in the VS Code Containerlab Topology View, right-click the lab in the Containerlab sidebar &rarr; <strong><code>Redeploy (cleanup)</code></strong>, or run the standard Containerlab CLI reset below.
@@ -5276,9 +5706,9 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
         <!-- ===================================================================
              STEP 8: Stop / Destroy a Lab & What Cleanup Does
              =================================================================== -->
-        <section class="step-section" id="step-8" data-step="8" data-title="Stop / Destroy a lab &amp; cleanup">
+        <section class="step-section" id="step-8" data-step="8" data-title="Stop / Destroy a Lab &amp; Cleanup">
           <div class="step-header">
-            <h1 class="step-title">Stop / Destroy a lab &amp; what cleanup does</h1>
+            <h1 class="step-title">Stop / Destroy a Lab &amp; What Cleanup Does</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="8">
               <span>Mark step complete</span>
@@ -5304,7 +5734,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                 <li class="task-item" data-substep="8-1">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-1" data-parent-step="8">
-                    <h2 class="substep-title">1. Click &#9632; Stop (Cleanup) / Destroy (cleanup) for a guaranteed clean slate</h2>
+                    <h2 class="substep-title">1. Click &#9632; Stop (Cleanup) / Destroy (Cleanup) for a Guaranteed Clean Slate</h2>
                   </label>
                   <p class="substep-prose">
                     Click the <strong><code>&#9632; Stop (Cleanup)</code></strong> button on the VS Code Containerlab Topology View toolbar—or right-click the running lab in the Containerlab sidebar and select <strong><code>Destroy (cleanup)</code></strong>—so Containerlab removes both the containers and the <code>clab-&lt;lab&gt;/</code> runtime folder. From the terminal, run <code>containerlab destroy -t &lt;lab&gt;.clab.yml --cleanup</code>.
@@ -5313,7 +5743,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                 <li class="task-item" data-substep="8-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-2" data-parent-step="8">
-                    <h2 class="substep-title">2. Destroy one lab before deploying the next (recommended)</h2>
+                    <h2 class="substep-title">2. Destroy One Lab Before Deploying the Next (Recommended)</h2>
                   </label>
                   <p class="substep-prose">
                     On larger hosts with plenty of memory, Containerlab can run multiple labs concurrently—each lab in this series uses its own isolated management subnet. For this training, however, we recommend always destroying one lab before deploying the next to save on host RAM.
@@ -5322,7 +5752,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
               </ul>
 
               <div class="callout-warn">
-                <span class="callout-warn-label">Host RAM tip:</span> Each published lab (Labs 1–2) runs <strong>5 <code>srsim</code> VMs</strong> (~10 GiB RAM, 12 nodes). We recommend <strong>16 GiB RAM minimum</strong> (24–32 GiB comfortable). Larger hosts can run multiple labs side by side, but to keep plenty of free RAM during this training we recommend clicking <strong><code>&#9632; Stop (Cleanup)</code></strong> / <strong><code>Destroy (cleanup)</code></strong> (or running <code>containerlab destroy -t &lt;lab&gt;.clab.yml --cleanup</code>) before starting the next lab.
+                <span class="callout-warn-label">Host RAM tip:</span> Lab 0 runs just <strong>2 <code>srsim</code> VMs</strong> (~4 GiB RAM, 2 nodes), and Labs 1–2 run <strong>5 <code>srsim</code> VMs</strong> (~10 GiB RAM, 12 nodes). We recommend <strong>16 GiB RAM minimum</strong> (24–32 GiB comfortable). Larger hosts can run multiple labs side by side, but to keep plenty of free RAM during this training we recommend clicking <strong><code>&#9632; Stop (Cleanup)</code></strong> / <strong><code>Destroy (cleanup)</code></strong> (or running <code>containerlab destroy -t &lt;lab&gt;.clab.yml --cleanup</code>) before starting the next lab.
               </div>
 
               <div class="terminal">
@@ -5410,10 +5840,10 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                     <text x="560" y="116" class="t-sans u-highlight-text" font-size="10.5" font-weight="700" text-anchor="middle">Cleanup</text>
                     <line x1="278" y1="124" x2="604" y2="124" class="u-divider"/>
 
-                    <!-- Row 1: 12 Containers -->
+                    <!-- Row 1: Lab Containers -->
                     <rect x="278" y="134" width="326" height="44" rx="6" class="u-fixed-solid"/>
-                    <text x="292" y="153" class="t-sans u-text" font-size="11.5" font-weight="600">12 lab containers</text>
-                    <text x="292" y="169" class="t-sans u-muted" font-size="9.5">SR OS · SR Linux · FRR</text>
+                    <text x="292" y="153" class="t-sans u-text" font-size="11.5" font-weight="600">All lab containers (2–15)</text>
+                    <text x="292" y="169" class="t-sans u-muted" font-size="9.5">SR OS · SR Linux · FRR · netshoot</text>
                     <text x="480" y="160" class="t-sans u-emerald-text" font-size="10.5" font-weight="600" text-anchor="middle">Removed</text>
                     <text x="560" y="160" class="t-sans u-emerald-text" font-size="10.5" font-weight="600" text-anchor="middle">Removed</text>
 
@@ -5467,7 +5897,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
           <hr class="rule-full">
 
           <div class="full-band">
-            <h2 class="band-heading">Destroy vs. &#9632; Stop (Cleanup) / Destroy (cleanup)</h2>
+            <h2 class="band-heading">Destroy vs. &#9632; Stop (Cleanup) / Destroy (Cleanup)</h2>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -5505,9 +5935,9 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
         <!-- ===================================================================
              STEP 9: Ready to Start — Launch Your First Lab
              =================================================================== -->
-        <section class="step-section" id="step-9" data-step="9" data-title="Ready to start — launch your first lab">
+        <section class="step-section" id="step-9" data-step="9" data-title="Ready to Start — Launch Your First Lab">
           <div class="step-header">
-            <h1 class="step-title">Ready to start — launch your first lab</h1>
+            <h1 class="step-title">Ready to Start — Launch Your First Lab</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="9">
               <span>Mark step complete</span>
@@ -5523,7 +5953,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
             </div>
           </div>
           <p class="step-intro">
-            You now have the complete VS Code + Containerlab loop: connect over SSH, open the VS Code Containerlab Topology View, deploy and wait ~15–30 seconds for SR OS, connect via SSH or shell, capture packets, verify, and clean up. Launch Lab 1 below to start building.
+            You now have the complete VS Code + Containerlab loop: connect over SSH, open the VS Code Containerlab Topology View, deploy and wait ~15–30 seconds for SR OS, connect via SSH or shell, capture packets, verify, and clean up. Launch Lab 0 below to learn Nokia SR OS MD-CLI fundamentals—or jump straight to Lab 1 if you already know SR OS.
           </p>
           <hr class="rule-full">
 
@@ -5533,7 +5963,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                 <li class="task-item" data-substep="9-1">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="9-1" data-parent-step="9">
-                    <h2 class="substep-title">1. Bookmark the Quick Reference cheatsheet</h2>
+                    <h2 class="substep-title">1. Bookmark the Quick Reference Cheatsheet</h2>
                   </label>
                   <p class="substep-prose">
                     Press <code>c</code> from any step (or click <strong>Cheatsheet</strong> in the top bar) whenever you need node credentials, Wireshark filters, extension IDs, or lifecycle commands.
@@ -5542,16 +5972,16 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                 <li class="task-item" data-substep="9-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="9-2" data-parent-step="9">
-                    <h2 class="substep-title">2. Launch Lab 1 to build your first SR OS Epipes</h2>
+                    <h2 class="substep-title">2. Launch Lab 0 (SR OS Intro) — Or Jump to Lab 1</h2>
                   </label>
                   <p class="substep-prose">
-                    Start with <strong>Lab 1</strong> to learn Nokia SR OS breakout ports and Layer 2 VPWS (<code>epipe</code>) VLAN translation, then continue to <strong>Lab 2</strong> for end-to-end QinQ double-tagging (upcoming SR-MPLS, EVPN, L3VPN, and firewall labs are on the roadmap). Every lab uses the same <strong>Customer A (live reference) / Customer B (hands-on build)</strong> model.
+                    Start with <strong>Lab 0</strong> (2 routers, ~4 GiB RAM) to master Nokia SR OS MD-CLI navigation, candidate/rollback, ports, IS-IS, and your first <code>vprn</code>, then progress through all <strong>8 labs</strong>—basic L2 VPWS (<code>epipe</code>), QinQ double-tagging, dual-headend Active/Active multihoming (with L2-only remote PEs), SR-MPLS &amp; EVPN-VPWS with ECMP aliasing, multipoint EVPN-MPLS E-LAN, EVPN-IRB with multi-tenant VPRNs, and the Managed Internet Gateway &amp; Stateful Firewall (<code>VPRN-999</code>). Every lab provides a live working reference (<code>sr2</code> in Lab 0; <strong>Customer A</strong> in Labs 1–7) alongside your hands-on build.
                   </p>
                 </li>
               </ul>
 
               <div class="callout-expected">
-                <span class="callout-expected-label">5-step lab loop:</span> Repeat <strong>&#9654; Play (Deploy) &rarr; Wait 15–30s &rarr; Build &amp; capture &rarr; Verify &rarr; &#9632; Stop (Cleanup)</strong> for every lab (~10 GiB RAM per lab; 16 GiB minimum / 24–32 GiB comfortable).
+                <span class="callout-expected-label">5-step lab loop:</span> Repeat <strong>&#9654; Play (Deploy) &rarr; Wait 15–30s &rarr; Build &amp; capture &rarr; Verify &rarr; &#9632; Stop (Cleanup)</strong> for every lab. Run one lab at a time (~4 GiB RAM for Lab 0; ~10 GiB for Labs 1–2; 16 GiB minimum / 24–32 GiB comfortable).
               </div>
             </div>
 
@@ -5560,7 +5990,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                 <div class="topology-frame" data-diagram-frame="9">
                   <svg class="ui-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="svg9-title svg9-desc">
                     <title id="svg9-title">Complete five-stage Nokia SR OS lab workflow</title>
-                    <desc id="svg9-desc">Five-step visual workflow summarizing Play (Deploy), Wait 15 to 30 seconds, Configure and Capture, Verify with verify.sh, and Stop (Cleanup) across Labs 1 and 2 plus the roadmap.</desc>
+                    <desc id="svg9-desc">Five-step visual workflow summarizing Play (Deploy), Wait 15 to 30 seconds, Configure and Capture, Verify with verify.sh, and Stop (Cleanup) across the 8-lab progression.</desc>
                     <rect x="0" y="0" width="640" height="440" class="u-canvas"/>
 
                     <rect x="18" y="16" width="604" height="360" rx="8" class="u-window"/>
@@ -5626,30 +6056,30 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                     <text x="354" y="246" class="t-mono u-text" font-size="9.5">containerlab destroy --cleanup</text>
                     <text x="354" y="264" class="t-sans u-muted" font-size="9.5">Frees host RAM before next lab</text>
 
-                    <!-- Bottom Lab Progression Bar (Published Labs & Roadmap) -->
+                    <!-- Bottom Lab Progression Bar (8-Lab Series) -->
                     <line x1="38" y1="302" x2="602" y2="302" class="u-divider"/>
                     <rect x="38" y="316" width="172" height="44" rx="6" class="u-emerald-box"/>
-                    <text x="50" y="335" class="t-sans u-emerald-text" font-size="11" font-weight="700">Lab 1 · Basic L2 VPWS</text>
-                    <text x="50" y="350" class="t-sans u-muted" font-size="9.5">Epipe &amp; VLAN translation</text>
+                    <text x="50" y="335" class="t-sans u-emerald-text" font-size="11" font-weight="700">Labs 0–2 · Intro &amp; VPWS</text>
+                    <text x="50" y="350" class="t-sans u-muted" font-size="9.5">MD-CLI, Epipe &amp; QinQ</text>
 
                     <path d="M210 338 H234 M229 333 L234 338 L229 343" class="u-line"/>
 
-                    <rect x="234" y="316" width="172" height="44" rx="6" class="u-emerald-box"/>
-                    <text x="246" y="335" class="t-sans u-emerald-text" font-size="11" font-weight="700">Lab 2 · QinQ L2 VPWS</text>
-                    <text x="246" y="350" class="t-sans u-muted" font-size="9.5">Double-tagged S.C SAPs</text>
+                    <rect x="234" y="316" width="172" height="44" rx="6" class="u-fixed-solid"/>
+                    <text x="246" y="335" class="t-sans u-text" font-size="11" font-weight="700">Labs 3–5 · EVPN &amp; MPLS</text>
+                    <text x="246" y="350" class="t-sans u-muted" font-size="9.5">Headend MH, VPWS &amp; E-LAN</text>
 
                     <path d="M406 338 H430 M425 333 L430 338 L425 343" class="u-line"/>
 
                     <rect x="430" y="316" width="172" height="44" rx="6" class="u-fixed-solid"/>
-                    <text x="442" y="335" class="t-sans u-text" font-size="11" font-weight="700">Roadmap · Upcoming</text>
-                    <text x="442" y="350" class="t-sans u-muted" font-size="9.5">SR-MPLS, EVPN, VPRN &amp; FW</text>
+                    <text x="442" y="335" class="t-sans u-text" font-size="11" font-weight="700">Labs 6–7 · L3VPN &amp; IGW</text>
+                    <text x="442" y="350" class="t-sans u-muted" font-size="9.5">EVPN-IRB, VPRN &amp; FW</text>
 
                     <!-- Footer Hint -->
                     <text x="320" y="406" class="t-sans u-muted" font-size="11" text-anchor="middle">Press c at any time to open the Quick Reference cheatsheet · Press d to toggle dark mode</text>
                   </svg>
                 </div>
                 <div class="topology-caption-bar">
-                  <span class="topology-caption">End-to-end lab lifecycle across Labs 1–2 and the upcoming SR-MPLS/EVPN roadmap</span>
+                  <span class="topology-caption">End-to-end lab lifecycle and 8-lab progression from SR OS Intro to Managed Internet Gateway</span>
                   <button type="button" class="text-action-btn" data-expand-diagram="9" data-diagram-title="Step 9 — Your lab workflow at a glance">
                     <span>Expand diagram</span>
                     <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -5664,16 +6094,31 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
           <hr class="rule-full">
 
           <div class="full-band">
-            <h2 class="band-heading">Available learning labs</h2>
+            <h2 class="band-heading">Available Learning Labs (8-Lab Progression)</h2>
             <p class="substep-prose">
-              Every lab boots <strong>Customer A</strong> as a live working reference while you build <strong>Customer B</strong> step by step. Each published lab runs <strong>12 nodes</strong> (<strong>5 <code>srsim</code> VMs</strong>, <strong>~10 GiB RAM</strong>; <strong>16 GiB minimum</strong> / <strong>24–32 GiB comfortable</strong>).
+              Every lab boots a live working reference (<code>sr2</code> in Lab 0; <strong>Customer A</strong> in Labs 1–2) while you build your side step by step. Run one lab at a time (<strong>~4 GiB RAM</strong> for Lab 0; <strong>~10 GiB RAM</strong> for Labs 1–2; <strong>16 GiB minimum</strong> / <strong>24–32 GiB comfortable</strong>). Upcoming SR-MPLS, EVPN, L3VPN, and firewall labs are on the roadmap.
             </p>
             <ul class="lab-launch-grid">
               <li class="lab-launch-item">
                 <div class="lab-launch-info">
+                  <h3 class="lab-launch-title">Lab 0 — Introduction to Nokia SR OS (MD-CLI)</h3>
+                  <p class="lab-launch-desc">Hardware &amp; port anatomy, MD-CLI navigation, <code>commit confirmed</code> &amp; rollback, <code>router "Base"</code> (Static &rarr; IS-IS L2), and your first <code>vprn</code> (Static &rarr; eBGP).</p>
+                  <p class="lab-launch-meta"><code>labs/lab00-sros-intro</code> · 2 nodes · ~4 GiB RAM · <code>--static</code></p>
+                </div>
+                <div class="lab-launch-actions">
+                  <span class="lab-launch-links">
+                    <a href="./labs/lab00-sros-intro/README.md">README</a>
+                    <span aria-hidden="true">&middot;</span>
+                    <a href="./labs/lab00-sros-intro/lab00-sros-intro.clab.md">.clab.md</a>
+                  </span>
+                  <a class="nav-btn-primary" href="./labs/lab00-sros-intro/guide.html">Open Lab 0 guide &rarr;</a>
+                </div>
+              </li>
+              <li class="lab-launch-item">
+                <div class="lab-launch-info">
                   <h3 class="lab-launch-title">Lab 1 — Basic L2 VPWS (<code>epipe</code>) &amp; VLAN Translation</h3>
                   <p class="lab-launch-desc">Single-PE local <code>epipe</code>, SR Linux P2P MAC-VRFs, and SP-to-customer dot1q VLAN swap (no MPLS or BGP).</p>
-                  <p class="lab-launch-meta"><code>labs/lab01-vpws-basic</code> · 12 nodes · 5 <code>srsim</code> VMs · ~10 GiB RAM</p>
+                  <p class="lab-launch-meta"><code>labs/lab01-vpws-basic</code> · 12 nodes · ~10 GiB RAM</p>
                 </div>
                 <div class="lab-launch-actions">
                   <span class="lab-launch-links">
@@ -5681,14 +6126,14 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                     <span aria-hidden="true">&middot;</span>
                     <a href="./labs/lab01-vpws-basic/lab01-vpws-basic.clab.md">.clab.md</a>
                   </span>
-                  <a class="nav-btn-primary" href="./labs/lab01-vpws-basic/guide.html">Open Lab 1 guide &rarr;</a>
+                  <a class="nav-btn-secondary" href="./labs/lab01-vpws-basic/guide.html">Open Lab 1 guide &rarr;</a>
                 </div>
               </li>
               <li class="lab-launch-item">
                 <div class="lab-launch-info">
                   <h3 class="lab-launch-title">Lab 2 — QinQ L2 VPWS (Double-Tagging)</h3>
                   <p class="lab-launch-desc">End-to-end 802.1Q-in-802.1Q double-tagging, transparent IXR-e2n pass-through, S-Tag stacking, and <code>S.C</code> SAPs.</p>
-                  <p class="lab-launch-meta"><code>labs/lab02-vpws-qinq</code> · 12 nodes · 5 <code>srsim</code> VMs · ~10 GiB RAM</p>
+                  <p class="lab-launch-meta"><code>labs/lab02-vpws-qinq</code> · 12 nodes · ~10 GiB RAM</p>
                 </div>
                 <div class="lab-launch-actions">
                   <span class="lab-launch-links">
@@ -5700,15 +6145,12 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                 </div>
               </li>
             </ul>
-            <div class="callout-note" style="margin-top: 16px;">
-              <strong>On the roadmap:</strong> Upcoming labs will expand this topology into dual-headend Active/Active EVPN multihoming, SR-MPLS &amp; EVPN-VPWS with ECMP aliasing, multipoint EVPN-MPLS E-LAN (<code>vpls</code>), EVPN-IRB &amp; multi-tenant customer VPRNs, and a Managed Internet Gateway with a stateful firewall.
-            </div>
           </div>
 
           <hr class="rule-full">
 
           <div class="full-band">
-            <h2 class="band-heading">Quick credentials reminder</h2>
+            <h2 class="band-heading">Quick Credentials Reminder</h2>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -5720,7 +6162,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="cell-nowrap"><strong>Nokia SR OS</strong> (<code>sr1a</code>, <code>ixr-*</code>)</td>
+                    <td class="cell-nowrap"><strong>Nokia SR OS</strong> (<code>sr1</code>, <code>sr2</code>, <code>sr1a</code>, <code>sr1b</code>, <code>ixr-*</code>)</td>
                     <td class="cell-nowrap"><code>Connect (SSH)</code></td>
                     <td class="cell-nowrap"><code>admin</code> / <code>admin</code></td>
                   </tr>
@@ -5730,7 +6172,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                     <td class="cell-nowrap"><code>admin</code> / <code>NokiaSrl1!</code></td>
                   </tr>
                   <tr>
-                    <td class="cell-nowrap"><strong>Linux / FRR</strong> (<code>ce-*</code>, <code>cust*-colo</code>)</td>
+                    <td class="cell-nowrap"><strong>Linux / FRR</strong> (<code>ce-*</code>, <code>cust*-colo</code>, <code>isp1</code>, <code>fw1</code>)</td>
                     <td class="cell-nowrap"><code>Attach shell</code></td>
                     <td>Root shell (no password)</td>
                   </tr>
@@ -5742,9 +6184,9 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
           <div class="step-complete-banner" data-complete-banner="9" aria-live="polite">
             <span class="step-complete-banner-msg">
               <svg class="step-complete-banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span>Walkthrough complete &mdash; ready for Lab 1!</span>
+              <span>Walkthrough complete &mdash; ready for Lab 0!</span>
             </span>
-            <a class="step-complete-banner-btn" href="./labs/lab01-vpws-basic/guide.html">Start Lab 1: Basic L2 VPWS &rarr;</a>
+            <a class="step-complete-banner-btn" href="./labs/lab00-sros-intro/guide.html">Start Lab 0: Introduction to SR OS &rarr;</a>
           </div>
         </section>
 
@@ -5762,7 +6204,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
   <div class="modal-overlay" id="diagramModal" role="dialog" aria-modal="true" aria-labelledby="diagramModalTitle">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h2 class="modal-title" id="diagramModalTitle">Annotated UI diagram</h2>
+        <h2 class="modal-title" id="diagramModalTitle">Annotated UI Diagram</h2>
         <button type="button" class="modal-close" id="closeDiagramBtn">Close (Esc)</button>
       </div>
       <div class="modal-body">
@@ -5775,14 +6217,14 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
   <div class="modal-overlay" id="cheatsheetModal" role="dialog" aria-modal="true" aria-labelledby="cheatsheetModalTitle">
     <div class="modal-dialog modal-dialog--wide">
       <div class="modal-header">
-        <h2 class="modal-title" id="cheatsheetModalTitle">Quick reference cheatsheet</h2>
+        <h2 class="modal-title" id="cheatsheetModalTitle">Quick Reference Cheatsheet</h2>
         <button type="button" class="modal-close" id="closeCheatsheetBtn">Close (Esc)</button>
       </div>
       <div class="modal-body modal-body--sheet">
         <div class="cheatsheet-grid">
           <!-- 1. Default Node Credentials & Connection Method -->
           <div class="cheatsheet-section">
-            <h3 class="cheatsheet-heading">1. Default node credentials &amp; connection</h3>
+            <h3 class="cheatsheet-heading">1. Default Node Credentials &amp; Connection</h3>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -5794,7 +6236,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                 </thead>
                 <tbody>
                   <tr>
-                    <td><strong>Nokia SR OS</strong> (<code>sr1a</code>, <code>ixr-*</code>)</td>
+                    <td><strong>Nokia SR OS</strong> (<code>sr1</code>, <code>sr2</code>, <code>sr1a</code>, <code>sr1b</code>, <code>ixr-*</code>)</td>
                     <td><code>Connect (SSH)</code></td>
                     <td><code>admin</code> / <code>admin</code></td>
                   </tr>
@@ -5804,7 +6246,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                     <td><code>admin</code> / <code>NokiaSrl1!</code></td>
                   </tr>
                   <tr>
-                    <td><strong>Linux / FRR</strong> (<code>ce-*</code>, <code>cust*-colo</code>)</td>
+                    <td><strong>Linux / FRR</strong> (<code>ce-*</code>, <code>cust*-colo</code>, <code>isp1</code>, <code>fw1</code>)</td>
                     <td><code>Attach shell</code></td>
                     <td>Root shell (no password)</td>
                   </tr>
@@ -5818,7 +6260,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
 
           <!-- 2. Required & Optional VS Code Extensions -->
           <div class="cheatsheet-section">
-            <h3 class="cheatsheet-heading">2. VS Code extensions</h3>
+            <h3 class="cheatsheet-heading">2. VS Code Extensions</h3>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -5854,7 +6296,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
 
           <!-- 3. Common Wireshark Filters -->
           <div class="cheatsheet-section">
-            <h3 class="cheatsheet-heading">3. Common Wireshark filters</h3>
+            <h3 class="cheatsheet-heading">3. Common Wireshark Filters</h3>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -5894,7 +6336,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
 
           <!-- 4. Core Lab Lifecycle Actions -->
           <div class="cheatsheet-section">
-            <h3 class="cheatsheet-heading">4. Core lab lifecycle actions</h3>
+            <h3 class="cheatsheet-heading">4. Core Lab Lifecycle Actions</h3>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -5910,15 +6352,15 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                   </tr>
                   <tr>
                     <td><code>&#9654; Play (Deploy)</code><br><code>containerlab deploy -t &lt;lab&gt;.clab.yml --reconfigure</code></td>
-                    <td>Start either lab (zero builds; wait ~15–30s for SR OS)</td>
+                    <td>Start any of the 8 labs (zero builds; wait ~15–30s for SR OS)</td>
                   </tr>
                   <tr>
                     <td><code>./scripts/verify.sh --baseline</code></td>
-                    <td>Confirm Customer A works &amp; Customer B is clean</td>
+                    <td>Confirm reference node(s) work &amp; hands-on side is clean</td>
                   </tr>
                   <tr>
-                    <td><code>./scripts/verify.sh</code></td>
-                    <td>Run full automated verification (configs, pings, isolation, tags)</td>
+                    <td><code>./scripts/verify.sh</code><br><code>./scripts/verify.sh --failover</code></td>
+                    <td>Run full automated verification (<code>--static</code> checkpoint available on Lab 0)</td>
                   </tr>
                   <tr>
                     <td><code>Redeploy (cleanup)</code></td>
@@ -5944,9 +6386,9 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
     "totalSteps": 9,
     "completeLabel": "Complete walkthrough",
     "nextLab": {
-      "label": "Start Lab 1: Basic L2 VPWS",
-      "title": "Lab 1 — Basic L2 VPWS",
-      "href": "./labs/lab01-vpws-basic/guide.html"
+      "label": "Start Lab 0: Introduction to SR OS",
+      "title": "Lab 0 — Introduction to Nokia SR OS (MD-CLI)",
+      "href": "./labs/lab00-sros-intro/guide.html"
     },
     "nodes": {}
   }

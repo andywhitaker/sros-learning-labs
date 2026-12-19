@@ -1,12 +1,19 @@
 # Curriculum Map & Plain-English Glossary
 
-This lab sequence starts with plain Layer 2 circuits with zero MPLS or BGP and progresses into double-tagged QinQ services, with upcoming roadmap labs expanding into dual-headend EVPN-MPLS, SR-MPLS, multipoint E-LAN, distributed Anycast IRB L3VPNs, and a Managed Internet Gateway with a stateful firewall. See the [root README](../README.md) for prerequisites and Docker images, or open [`getting-started.html`](../getting-started.html) for VS Code and Containerlab setup.
+This series progresses from hands-on Nokia SR OS MD-CLI fundamentals and your first local VPRN (Lab 0) through plain Layer 2 circuits with zero MPLS or BGP (Labs 1–2), with upcoming roadmap labs expanding into dual-headend EVPN-MPLS, multipoint E-LAN, distributed Anycast IRB L3VPNs, and a dedicated Managed Internet Gateway with a stateful firewall. See the [root README](../README.md) for prerequisites and Docker images, or open [`getting-started.html`](../getting-started.html) for VS Code and Containerlab setup.
 
-**How every lab works:** Each topology boots **Customer A** fully configured as a live reference alongside `agg1` and all customer FRR endpoints. Your job is to configure **Customer B** on the Nokia PE routers and verify your build automatically with the custom `./scripts/verify.sh` script shipped with each lab (complete reference configs live in each lab's `solutions/` folder). Diagrams use a consistent 3-color legend: **Amber** (configure), **Green** (working reference), and **Gray dashed** (pre-configured infrastructure and endpoints).
+**How every lab works:** Each topology boots a live working reference (`sr2` in Lab 0; **Customer A**, `agg1`, and all customer FRR endpoints in Labs 1–2). Your job is to configure the hands-on router(s) (`sr1` in Lab 0; **Customer B** on the Nokia PE routers in Labs 1–2) and verify your build with the included `./scripts/verify.sh` helper script (complete reference configs live in each lab's `solutions/` folder). Diagrams use a consistent 3-color legend: **Blue** (configure), **Green** (working reference), and **Gray dashed** (pre-configured infrastructure and endpoints).
 
 ---
 
-## Available Labs
+## Published Labs
+
+### Lab 0 — Introduction to Nokia SR OS (MD-CLI)
+*Problem solved: Build core Nokia SR OS mental models—hardware/port addressing, MD-CLI trees, transactional commits & rollback, routing, and service isolation—on a fast 2-router lab before diving into multi-tenant service provider topologies.*
+
+Using two `7750 SR-1` routers (`sr1` hands-on, `sr2` live reference, ~4 GiB RAM), you explore `chassis → card → mda → connector → port`, navigate `/configure`, `/state`, and `/show`, practice `commit confirmed` and `rollback`, and build `router "Base"` (`Static → IS-IS L2`) alongside your first isolated `vprn "CUST-100"` service (`mode access`, untagged `sap 1/1/c2/1`, `Static → eBGP` with a minimal `policy-statement`). Everyday operator diagnostics (`monitor port`, `log-id 99`/`100`, `show router fib 1`) bridge directly into Lab 1.
+
+- **Links:** [HTML Guide](lab00-sros-intro/guide.html) · [README](lab00-sros-intro/README.md) · [VS Code Containerlab Topology View `.clab.md`](lab00-sros-intro/lab00-sros-intro.clab.md) · [`solutions/`](lab00-sros-intro/solutions/)
 
 ### Lab 1 — Basic L2 VPWS (`epipe`) & VLAN Translation
 *Problem solved: Connect two branch offices across a shared provider network to a customer hub without overlapping VLAN IDs between tenants.*
@@ -22,17 +29,7 @@ You configure `ixr-b1` and `ixr-b2` as jumbo-MTU transparent access PEs (`mtu 92
 
 - **Links:** [HTML Guide](lab02-vpws-qinq/guide.html) · [README](lab02-vpws-qinq/README.md) · [VS Code Containerlab Topology View `.clab.md`](lab02-vpws-qinq/lab02-vpws-qinq.clab.md) · [`solutions/`](lab02-vpws-qinq/solutions/)
 
----
-
-## Roadmap
-
-Upcoming labs will expand this topology step by step into full MPLS, EVPN, L3VPN, and managed Internet edge architectures:
-
-- **Dual-Headend Active/Active Multihoming**: Dual `7750 SR-1` headends with LACP + All-Active EVPN ESIs, `oper-group` protection, and hairpin failover while remote access PEs stay pure Layer 2.
-- **SR-MPLS & EVPN-VPWS on Remote PEs**: End-to-end IS-IS Level-2 with SR-ISIS Node-SIDs, iBGP EVPN Route Reflectors, and RFC 8214 EVPN-VPWS with `ecmp 2` dual-headend aliasing.
-- **EVPN-MPLS E-LAN (Multipoint `vpls`)**: Flat `/24` multipoint switching with EVPN Type-2 MAC learning, Type-3 IMET flooding, and Designated Forwarder (DF) election.
-- **EVPN-IRB & Multi-Tenant Customer VPRNs**: Distributed Anycast IRB gateways (`routed-vpls`), `EvL[I]` ARP sync, and isolated MP-BGP `vpn-ipv4` L3VPNs.
-- **Managed Internet Gateway & Stateful Firewall**: Dedicated Internet VPRN (`0` Internet routes in `Base`), upstream eBGP transit, stateful SNAT firewall, and `cpe-check` health failover.
+*Upcoming roadmap labs (Dual-Headend EVPN Multihoming, SR-MPLS & EVPN-VPWS, EVPN-MPLS E-LAN, EVPN-IRB & VPRNs, and Managed Internet Gateway & Firewall) are listed in the [root README](../README.md#roadmap).*
 
 ---
 
@@ -40,30 +37,32 @@ Upcoming labs will expand this topology step by step into full MPLS, EVPN, L3VPN
 
 | Term | What It Means |
 | :--- | :--- |
-| **PE vs. CE** | **PE** (*Provider Edge*) is a service provider router you configure (`ixr-*`, `sr1a`). **CE** (*Customer Edge*) is the customer's router at a branch or data center (`ce-*`, `cust*-colo`). |
+| **MD-CLI, Candidate & `commit confirmed`** | Nokia SR OS's YANG-backed transactional CLI. Edits stage in a private candidate buffer (`compare`, `validate`) until committed; `commit confirmed` automatically rolls back if you don't run `commit confirmed accept` in time. |
+| **PE vs. CE** | **PE** (*Provider Edge*) is a service provider router you configure (`ixr-*`, `sr1a`, `sr1b`). **CE** (*Customer Edge*) is the customer's router at a branch or data center (`ce-*`, `cust*-colo`). |
 | **Epipe / VPWS** | A point-to-point Layer 2 virtual Ethernet cable across the provider network. *VPWS* is the industry term; `epipe` is Nokia SR OS's name for it. |
 | **SAP** | *Service Access Point* — the port (and optional VLAN tag) where customer frames enter or leave an SR OS service, such as `1/1/c3/1:11`. |
 | **VLAN Translation** | Swapping one 802.1Q VLAN tag for another as frames pass through a service so provider internal VLANs stay decoupled from each customer's hub VLANs. |
 | **QinQ (S-Tag & C-Tag)** | Double VLAN tagging ("VLAN inside a VLAN"): an outer provider **S-Tag** wraps the customer's inner **C-Tag** so branches can reuse overlapping inner VLANs without clashing. |
-| **MAC-VRF** | A virtual Layer 2 switch on Nokia SR Linux. Here, `agg1` uses isolated point-to-point MAC-VRFs to bridge traffic between remote `ixr-*` PEs and the headend router. |
-| **SR-MPLS & EVPN (Roadmap)** | *Segment Routing over MPLS* + *Ethernet VPN* (MP-BGP control plane) used in upcoming labs for Active/Active multihoming, EVPN-VPWS, multipoint E-LAN (`vpls`), and distributed Anycast IRB. |
-| **VPRN (Roadmap)** | *Virtual Private Routed Network* — Nokia SR OS's MPLS Layer 3 VPN (VRF) signaled via MP-BGP `vpn-ipv4` for isolated multi-tenant routing and managed Internet breakout. |
+| **MAC-VRF** | A virtual Layer 2 switch on Nokia SR Linux. Here, `agg1` uses isolated point-to-point MAC-VRFs to bridge traffic between remote `ixr-*` PEs and the headend routers. |
+| **VPRN** | *Virtual Private Routed Network* — Nokia SR OS's isolated Layer 3 routing instance (VRF), introduced locally in Lab 0 and extended with MP-BGP `vpn-ipv4` in upcoming labs. |
 
 ---
 
 ## Lifecycle & Verification Reference
 
-Each published lab uses **~10 GiB RAM** (`5× srsim`, 12 nodes). Larger hosts can run multiple labs concurrently (each uses its own isolated management subnet), though we recommend destroying one lab before starting the next to keep host RAM free. Commands below assume sudo-less `containerlab` (prefix `sudo` if your host requires it).
+Lab 0 uses **~4 GiB RAM** (`2× srsim`); Labs 1–2 use **~10 GiB RAM** (`5× srsim`, 12 nodes). Larger hosts can run multiple labs concurrently (each uses its own isolated management subnet), though we recommend destroying one lab before starting the next to keep host RAM free. Commands below assume sudo-less `containerlab` (prefix `sudo` if your host requires it).
 
 ```bash
 cd labs/<lab-folder>
 containerlab deploy -t <lab>.clab.yml --reconfigure     # Deploy topology (~15–30s SR OS boot)
-./scripts/verify.sh --baseline                          # Confirm Customer A works & Customer B is clean
-./scripts/verify.sh                                     # Verify Customer B config, pings, and isolation
+./scripts/verify.sh --baseline                          # Confirm reference works & hands-on side is clean
+./scripts/verify.sh --static                            # Lab 0: intermediate checkpoint after Static routing
+./scripts/verify.sh                                     # Verify config, data plane, and isolation
 containerlab destroy -t <lab>.clab.yml --cleanup        # Tear down containers & delete clab-<lab>/ state
 ```
 
-| Lab | Directory | Topology File | Mgmt Subnet | Approx. RAM |
-| :--- | :--- | :--- | :--- | :--- |
-| **Lab 1** | `labs/lab01-vpws-basic` | `lab01-vpws-basic.clab.yml` | `172.20.41.0/24` | ~10 GiB |
-| **Lab 2** | `labs/lab02-vpws-qinq` | `lab02-vpws-qinq.clab.yml` | `172.20.42.0/24` | ~10 GiB |
+| Lab | Directory | Topology File | Mgmt Subnet | Approx. RAM | Extra Verify |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Lab 0** | `labs/lab00-sros-intro` | `lab00-sros-intro.clab.yml` | `172.20.40.0/24` | ~4 GiB | `./scripts/verify.sh --static` |
+| **Lab 1** | `labs/lab01-vpws-basic` | `lab01-vpws-basic.clab.yml` | `172.20.41.0/24` | ~10 GiB | — |
+| **Lab 2** | `labs/lab02-vpws-qinq` | `lab02-vpws-qinq.clab.yml` | `172.20.42.0/24` | ~10 GiB | — |

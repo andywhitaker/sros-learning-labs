@@ -86,6 +86,4 @@ lab02-vpws-qinq/
 
 - **Previous**: [← Lab 1: Basic L2 VPWS (Epipe)](../lab01-vpws-basic/README.md)
 - **Curriculum**: [All Labs Overview](../../README.md)
-- **Getting Started**: [VS Code & Containerlab Walkthrough](../../getting-started.html)
-
 *Upcoming SR-MPLS, EVPN, L3VPN, and firewall labs are on the roadmap — see the [Repository Overview](../../README.md#roadmap) for what's next.*

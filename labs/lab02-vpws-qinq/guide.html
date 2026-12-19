@@ -121,14 +121,14 @@
       --topo-mgmt-pill-bg: #eef4ff;
       --topo-mgmt-pill-border: #93c5fd;
       --topo-mgmt-pill-text: #0047cc;
-      --topo-configure-stroke: #d97706;
-      --topo-configure-fill: #fffbeb;
-      --topo-configure-text: #b45309;
-      --topo-configure-icon-bg: rgba(217, 119, 6, 0.12);
-      --topo-ref-stroke: #059669;
-      --topo-ref-fill: #ecfdf5;
-      --topo-ref-text: #047857;
-      --topo-ref-icon-bg: rgba(5, 150, 105, 0.12);
+      --topo-configure-stroke: #005aff;
+      --topo-configure-fill: #eff6ff;
+      --topo-configure-text: #0047cc;
+      --topo-configure-icon-bg: rgba(0, 90, 255, 0.12);
+      --topo-ref-stroke: #5b9a8b;
+      --topo-ref-fill: #f3faf8;
+      --topo-ref-text: #2e6f60;
+      --topo-ref-icon-bg: rgba(46, 111, 96, 0.09);
       --topo-fixed-stroke: #94a3b8;
       --topo-fixed-fill: #f8fafc;
       --topo-fixed-icon-bg: #eef2f6;
@@ -223,14 +223,14 @@
       --topo-mgmt-pill-bg: #122038;
       --topo-mgmt-pill-border: #2563eb;
       --topo-mgmt-pill-text: #93c5fd;
-      --topo-configure-stroke: #f59e0b;
-      --topo-configure-fill: #201a12;
-      --topo-configure-text: #fbbf24;
-      --topo-configure-icon-bg: rgba(245, 158, 11, 0.14);
-      --topo-ref-stroke: #10b981;
-      --topo-ref-fill: #0f2220;
-      --topo-ref-text: #34d399;
-      --topo-ref-icon-bg: rgba(16, 185, 129, 0.14);
+      --topo-configure-stroke: #3b82f6;
+      --topo-configure-fill: #0f213d;
+      --topo-configure-text: #7cb3ff;
+      --topo-configure-icon-bg: rgba(59, 130, 246, 0.18);
+      --topo-ref-stroke: #4d8f7e;
+      --topo-ref-fill: #10211e;
+      --topo-ref-text: #7bc4b2;
+      --topo-ref-icon-bg: rgba(77, 143, 126, 0.14);
       --topo-fixed-stroke: #64748b;
       --topo-fixed-fill: #161e2e;
       --topo-fixed-icon-bg: #1e293b;
@@ -1532,11 +1532,11 @@
     .topo-node--configure .topo-node-box {
       fill: var(--topo-configure-fill);
       stroke: var(--topo-configure-stroke);
-      stroke-width: 1.65;
+      stroke-width: 2.2;
     }
 
     .topo-node--configure.topo-node--core .topo-node-box {
-      stroke-width: 1.8;
+      stroke-width: 2.4;
     }
 
     .topo-node--configure .topo-node-icon-bg {
@@ -1559,7 +1559,7 @@
     .topo-node--ref .topo-node-box {
       fill: var(--topo-ref-fill);
       stroke: var(--topo-ref-stroke);
-      stroke-width: 1.65;
+      stroke-width: 1.25;
     }
 
     .topo-node--ref .topo-node-icon-bg {
@@ -1891,8 +1891,10 @@
       display: inline-block;
     }
 
-    .semantic-dot--configure { background-color: #f59e0b; }
-    .semantic-dot--reference { background-color: #10b981; }
+    .semantic-dot--configure { background-color: #005aff; }
+    .semantic-dot--reference { background-color: #5b9a8b; }
+    html[data-theme="dark"] .semantic-dot--configure { background-color: #4f8cff; }
+    html[data-theme="dark"] .semantic-dot--reference { background-color: #5da694; }
     .semantic-dot--fixed { background-color: #94a3b8; }
     .semantic-dot--accent { background-color: var(--accent); }
 
@@ -2858,7 +2860,7 @@
       overflow: hidden;
     }
 
-    .modal-dialog--wide { max-width: 1240px; }
+    .modal-dialog--wide { max-width: min(1440px, 94vw); }
     .modal-dialog--device { max-width: 940px; }
 
     .modal-header {
@@ -3340,6 +3342,433 @@
       .code-compare-meta { padding: 7px 12px; }
     }
 
+    /* =========================================================================
+       Calm Editorial Whitespace & Declutter Layer (v3)
+       Zero new hidden controls; familiar original layout with generous breathing
+       room, open hairline surfaces, quiet monochrome chrome, and wide code room.
+       ========================================================================= */
+
+    :root {
+      --rail-width: 280px;
+      --topbar-height: 60px;
+    }
+
+    body {
+      line-height: 1.68;
+    }
+
+    /* Calm Left Step Rail */
+    .sidebar-masthead {
+      padding: 20px 20px 18px;
+    }
+
+    .sidebar-progress {
+      padding: 16px 20px 14px;
+    }
+
+    .progress-track {
+      height: 2px;
+      border-radius: 999px;
+    }
+
+    .step-nav-wrap {
+      padding: 8px 0 20px;
+    }
+
+    .step-nav-btn {
+      padding: 9.5px 20px 9.5px 18px;
+      gap: 11px;
+      line-height: 1.42;
+      border-left-width: 2.5px;
+    }
+
+    /* Quiet Monochrome Topbar (exact original controls, zero visual noise) */
+    .topbar {
+      padding: 0 clamp(20px, 3vw, 40px);
+      background-color: color-mix(in srgb, var(--bg-sheet) 92%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .menu-btn,
+    .topbar-btn {
+      border-color: transparent;
+      background-color: transparent;
+      color: var(--ink-secondary);
+    }
+
+    .menu-btn:hover,
+    .topbar-btn:hover {
+      background-color: var(--bg-rail-hover);
+      border-color: transparent;
+      color: var(--ink-primary);
+    }
+
+    .segmented {
+      background: transparent;
+      border: 0;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-radius: 0;
+      padding: 0 10px;
+      height: auto;
+      gap: 4px;
+    }
+
+    .segmented-btn {
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 0;
+      color: var(--ink-secondary);
+    }
+
+    .segmented-btn[aria-pressed="true"] {
+      background: transparent;
+      color: var(--ink-primary);
+      font-weight: 600;
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+
+    /* Generous Centered Main Canvas */
+    @media (min-width: 1280px) {
+      html { font-size: 18.5px; }
+      :root {
+        --rail-width: 312px;
+        --topbar-height: 64px;
+      }
+    }
+
+    @media (min-width: 1600px) {
+      html { font-size: 19.5px; }
+      :root {
+        --rail-width: 324px;
+        --topbar-height: 66px;
+      }
+    }
+
+    .content {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: clamp(36px, 3.8vw, 52px) clamp(24px, 2.8vw, 44px) 84px;
+    }
+
+    .step-header {
+      align-items: center;
+      gap: 16px 24px;
+    }
+
+    .step-title {
+      line-height: 1.2;
+    }
+
+    /* Quiet single-line hairline step progress */
+    .step-progress {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 14px;
+      max-width: 340px;
+    }
+
+    .step-progress-meta {
+      margin-bottom: 0;
+      gap: 8px;
+      flex-shrink: 0;
+      font-size: 0.78rem;
+    }
+
+    .step-progress-track {
+      flex: 1;
+      min-width: 72px;
+      height: 2px;
+      border-radius: 999px;
+    }
+
+    .step-intro {
+      margin: 20px 0 0;
+      max-width: 68ch;
+      font-size: 0.96875rem;
+      line-height: 1.72;
+      color: var(--ink-secondary);
+    }
+
+    .rule-full {
+      margin: 32px 0 40px;
+      border-top-color: var(--border);
+      opacity: 0.85;
+    }
+
+    .rule-section {
+      margin: 40px 0;
+      border-top-color: var(--border);
+      opacity: 0.85;
+    }
+
+    /* Harmonized Split Gaps & Generous Substep / Section Rhythm */
+    .overview-split,
+    .task-split {
+      gap: clamp(32px, 4vw, 56px);
+    }
+
+    /* Full-width Step 1 topology showcase (Labs 1-7; leaves Getting Started intact) */
+    .overview-split:has(> .topology-stage),
+    html[data-sidebar="collapsed"] .overview-split:has(> .topology-stage) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 36px;
+    }
+
+    .overview-split:has(> .topology-stage) > .topology-stage {
+      order: -1;
+      width: 100%;
+    }
+
+    .overview-split:has(> .topology-stage) > .overview-prose {
+      max-width: 72ch;
+    }
+
+    /* Wider, sticky Step 2 packet-walk diagram alongside numbered steps */
+    .packet-walk-split {
+      grid-template-columns: minmax(290px, 41%) minmax(0, 59%);
+      gap: clamp(28px, 3.5vw, 48px);
+    }
+
+    .packet-walk-split > .topology-stage {
+      position: sticky;
+      top: calc(var(--topbar-height) + 24px);
+    }
+
+    body[data-view="full"] .packet-walk-split > .topology-stage {
+      position: static;
+    }
+
+    .substep {
+      grid-template-columns: minmax(300px, min(42%, 56ch)) minmax(0, 1fr);
+      gap: clamp(32px, 4vw, 58px);
+    }
+
+    /* Full-width stacked substep for wide code-compare boxes & long CLI commands */
+    .substep.substep--stacked,
+    html[data-sidebar="collapsed"] .substep.substep--stacked {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .substep.substep--stacked .substep-left {
+      max-width: 68ch;
+    }
+
+    .substep.substep--stacked .substep-right {
+      width: 100%;
+    }
+
+    .substep.substep--stacked .term-pre {
+      padding: 15px 14px;
+      font-size: clamp(12.25px, 0.70rem, 14px);
+    }
+
+    .substep.substep--stacked .code-line {
+      gap: 12px;
+    }
+
+    .substep + .substep {
+      margin-top: 56px;
+      padding-top: 56px;
+    }
+
+    .full-band + .substep {
+      margin-top: 48px;
+      padding-top: 44px;
+      border-top: 1px solid var(--border);
+    }
+
+    .substep + .full-band {
+      margin-top: 48px;
+      padding-top: 40px;
+      border-top: 1px solid var(--border);
+    }
+
+    .substep-prose {
+      margin-top: 14px;
+      line-height: 1.68;
+    }
+
+    .substep-right {
+      gap: 20px;
+    }
+
+    .prose-list {
+      margin: 14px 0 0;
+    }
+
+    .prose-list li + li {
+      margin-top: 10px;
+    }
+
+    .callout-note,
+    .callout-expected,
+    .callout-warn {
+      margin-top: 20px;
+      padding: 2px 0 2px 16px;
+      line-height: 1.66;
+    }
+
+    .step-complete-banner {
+      margin-top: 48px;
+      padding: 16px 0 16px 18px;
+    }
+
+    .step-footer {
+      margin-top: 64px;
+      padding-top: 28px;
+    }
+
+    body[data-view="full"] .step-section + .step-section {
+      margin-top: 88px;
+      padding-top: 64px;
+    }
+
+    /* Soften Containerlab Method Boxes, Sample Outputs & Info Drawers */
+    .clab-method-box {
+      border-radius: 10px;
+      border-color: var(--border);
+    }
+
+    .clab-method-header {
+      padding: 10px 16px;
+      background-color: transparent;
+    }
+
+    .clab-plugin-panel {
+      padding: 16px 18px 18px;
+      gap: 14px;
+    }
+
+    .clab-cli-panel .term-pre {
+      padding: 15px 14px;
+      font-size: clamp(12.5px, 0.74rem, 14.5px);
+    }
+
+    .sample-output,
+    .info-drawer {
+      background-color: transparent;
+      border-color: var(--border);
+    }
+
+    .sample-output-summary,
+    .info-drawer-summary {
+      padding: 11px 16px;
+      background-color: transparent;
+    }
+
+    .sample-output-summary:hover,
+    .info-drawer-summary:hover {
+      background-color: var(--bg-rail);
+    }
+
+    .terminal,
+    .code-compare-box {
+      border-radius: 10px;
+    }
+
+    .code-compare-header {
+      padding: 10px 16px;
+    }
+
+    .band-heading {
+      margin-bottom: 16px;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 12px 14px;
+    }
+
+    /* Responsive adjustments for calm layout */
+    @media (max-width: 1120px) {
+      .packet-walk-split {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+      }
+
+      .packet-walk-split > .topology-stage {
+        position: static;
+      }
+
+      .substep {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+      }
+
+      .substep-left {
+        max-width: 68ch;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        padding: 0 12px;
+      }
+
+      .segmented {
+        border: 0;
+        padding: 0 2px;
+      }
+
+      .content {
+        padding: 26px 18px 60px;
+      }
+
+      .rule-full {
+        margin: 24px 0 30px;
+      }
+
+      .rule-section {
+        margin: 30px 0;
+      }
+
+      .substep + .substep {
+        margin-top: 40px;
+        padding-top: 40px;
+      }
+
+      .full-band + .substep {
+        margin-top: 34px;
+        padding-top: 30px;
+      }
+
+      .substep + .full-band {
+        margin-top: 34px;
+        padding-top: 28px;
+      }
+
+      .step-footer {
+        margin-top: 44px;
+        padding-top: 20px;
+      }
+
+      .code-compare-header {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .code-compare-tabs {
+        flex-wrap: wrap;
+        width: 100%;
+        gap: 4px;
+      }
+
+      .code-compare-tab {
+        flex: 1 1 auto;
+        justify-content: center;
+        height: auto;
+        min-height: 28px;
+        padding: 4px 8px;
+        font-size: 12px;
+        white-space: normal;
+        text-align: center;
+      }
+    }
+
     @media (max-width: 440px) {
       .topbar { padding: 0 8px; gap: 4px; }
       .topbar-left { gap: 6px; }
@@ -3423,7 +3852,8 @@
       .step-section { display: block !important; break-after: page; page-break-after: always; }
       .step-section:last-of-type { break-after: auto; page-break-after: auto; }
       .overview-split, .packet-walk-split, .task-split, .substep { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-      .visual-stage { position: static; }
+      .visual-stage,
+      .packet-walk-split > .topology-stage { position: static; }
       .lab-launch-item { flex-direction: column; align-items: flex-start; }
 
       .terminal, .code-compare-box, .code-compare, .clab-method-box, .topology-frame,
@@ -3491,14 +3921,14 @@
 
       <nav class="step-nav-wrap" aria-label="Step navigation">
         <ol class="step-nav" id="stepNavList">
-          <li><button type="button" class="step-nav-btn is-active" data-step-nav="1"><span class="step-nav-num">1</span><span class="step-nav-label">Lab scope &amp; overview</span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="2"><span class="step-nav-num">2</span><span class="step-nav-label">Trace double tagging &amp; QinQ map</span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="3"><span class="step-nav-num">3</span><span class="step-nav-label">Verify Customer A as a working reference</span><span class="step-nav-meta" data-step-meta="3"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="4"><span class="step-nav-num">4</span><span class="step-nav-label">Confirm Customer B is currently unconfigured</span><span class="step-nav-meta" data-step-meta="4"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="5"><span class="step-nav-num">5</span><span class="step-nav-label">Configure transparent access PE ixr-b1</span><span class="step-nav-meta" data-step-meta="5"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="6"><span class="step-nav-num">6</span><span class="step-nav-label">Configure transparent access PE ixr-b2</span><span class="step-nav-meta" data-step-meta="6"></span></button></li>
+          <li><button type="button" class="step-nav-btn is-active" data-step-nav="1"><span class="step-nav-num">1</span><span class="step-nav-label">Lab Scope &amp; Overview</span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="2"><span class="step-nav-num">2</span><span class="step-nav-label">Trace Double Tagging &amp; QinQ Map</span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="3"><span class="step-nav-num">3</span><span class="step-nav-label">Verify Customer A as a Working Reference</span><span class="step-nav-meta" data-step-meta="3"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="4"><span class="step-nav-num">4</span><span class="step-nav-label">Confirm Customer B Is Currently Unconfigured</span><span class="step-nav-meta" data-step-meta="4"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="5"><span class="step-nav-num">5</span><span class="step-nav-label">Configure Transparent Access PE ixr-b1</span><span class="step-nav-meta" data-step-meta="5"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="6"><span class="step-nav-num">6</span><span class="step-nav-label">Configure Transparent Access PE ixr-b2</span><span class="step-nav-meta" data-step-meta="6"></span></button></li>
           <li><button type="button" class="step-nav-btn" data-step-nav="7"><span class="step-nav-num">7</span><span class="step-nav-label">Configure Customer B QinQ Epipes on sr1a</span><span class="step-nav-meta" data-step-meta="7"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="8"><span class="step-nav-num">8</span><span class="step-nav-label">Verify Customer B QinQ end-to-end</span><span class="step-nav-meta" data-step-meta="8"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="8"><span class="step-nav-num">8</span><span class="step-nav-label">Verify Customer B QinQ End-to-End</span><span class="step-nav-meta" data-step-meta="8"></span></button></li>
         </ol>
       </nav>
 
@@ -3506,7 +3936,6 @@
         <a class="series-nav-home" href="../../getting-started.html">&larr; Getting Started</a>
         <div class="series-nav-pager">
           <a class="series-nav-btn" href="../lab01-vpws-basic/guide.html">&larr; Lab 1</a>
-          <a class="series-nav-btn" href="../../getting-started.html">Overview &rarr;</a>
         </div>
       </div>
 
@@ -3543,7 +3972,7 @@
           <div class="breadcrumb" id="breadcrumb" aria-live="polite">
             <span id="breadcrumbStep">Step 1 of 8</span>
             <span class="breadcrumb-sep" aria-hidden="true">/</span>
-            <span class="breadcrumb-current" id="breadcrumbTitle">Lab scope &amp; overview</span>
+            <span class="breadcrumb-current" id="breadcrumbTitle">Lab Scope &amp; Overview</span>
           </div>
         </div>
 
@@ -3585,9 +4014,9 @@
         <!-- ===================================================================
              STEP 1: Lab scope & overview
              =================================================================== -->
-        <section class="step-section is-visible" id="step-1" data-step="1" data-title="Lab scope &amp; overview">
+        <section class="step-section is-visible" id="step-1" data-step="1" data-title="Lab Scope &amp; Overview">
           <div class="step-header">
-            <h1 class="step-title">Lab scope &amp; overview</h1>
+            <h1 class="step-title">Lab Scope &amp; Overview</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="1">
               <span>Mark step complete</span>
@@ -3725,7 +4154,7 @@ containerlab inspect -t lab02-vpws-qinq.clab.yml</code></pre>
 
               <hr class="rule-section">
 
-              <h2>What is pre-configured vs. what you will build</h2>
+              <h2>What Is Pre-Configured vs. What You Will Build</h2>
               <ul class="prose-list">
                 <li>
                   <strong>Pre-configured (live reference):</strong> All of Customer A (<code>ce-a1</code>, <code>ce-a2</code>, <code>ixr-a1</code>, <code>ixr-a2</code>, <code>sr1a</code> QinQ Epipes <code>1010</code>–<code>1040</code>, <code>custA-colo</code>), <code>agg1</code>, Customer B's FRR routers (<code>ce-b1</code>, <code>ce-b2</code>, <code>custB-colo</code>), and <code>sr1a</code> QinQ trunk port <code>1/1/c3/1</code>.
@@ -3951,9 +4380,9 @@ containerlab inspect -t lab02-vpws-qinq.clab.yml</code></pre>
         <!-- ===================================================================
              STEP 2: Trace double tagging & QinQ map
              =================================================================== -->
-        <section class="step-section" id="step-2" data-step="2" data-title="Trace double tagging &amp; QinQ map">
+        <section class="step-section" id="step-2" data-step="2" data-title="Trace Double Tagging &amp; QinQ Map">
           <div class="step-header">
-            <h1 class="step-title">Trace double tagging &amp; QinQ map</h1>
+            <h1 class="step-title">Trace Double Tagging &amp; QinQ Map</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="2">
               <span>Mark step complete</span>
@@ -4141,7 +4570,7 @@ containerlab inspect -t lab02-vpws-qinq.clab.yml</code></pre>
 
           <hr class="rule-section">
 
-          <h2 class="section-heading">QinQ service and addressing cheat sheet</h2>
+          <h2 class="section-heading">QinQ Service and Addressing Cheat Sheet</h2>
           <div class="table-scroll" id="addressingTableWrap">
             <table class="data-table">
               <thead>
@@ -4227,9 +4656,9 @@ containerlab inspect -t lab02-vpws-qinq.clab.yml</code></pre>
         <!-- ===================================================================
              STEP 3: Verify Customer A as a working reference
              =================================================================== -->
-        <section class="step-section" id="step-3" data-step="3" data-title="Verify Customer A as a working reference">
+        <section class="step-section" id="step-3" data-step="3" data-title="Verify Customer A as a Working Reference">
           <div class="step-header">
-            <h1 class="step-title">Verify Customer A as a working reference</h1>
+            <h1 class="step-title">Verify Customer A as a Working Reference</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="3">
               <span>Mark step complete</span>
@@ -4253,7 +4682,7 @@ containerlab inspect -t lab02-vpws-qinq.clab.yml</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-1" data-parent-step="3">
-                <h3 class="substep-title">1. Ping across Customer A</h3>
+                <h3 class="substep-title">1. Ping Across Customer A</h3>
               </label>
               <p class="substep-prose">
                 Confirm Customer A passes both VLAN 10 and VLAN 20 from <code>ce-a1</code> to <code>custA-colo</code>:
@@ -4424,9 +4853,9 @@ show service sap-using</code></pre>
         <!-- ===================================================================
              STEP 4: Confirm Customer B is currently unconfigured
              =================================================================== -->
-        <section class="step-section" id="step-4" data-step="4" data-title="Confirm Customer B is currently unconfigured">
+        <section class="step-section" id="step-4" data-step="4" data-title="Confirm Customer B Is Currently Unconfigured">
           <div class="step-header">
-            <h1 class="step-title">Confirm Customer B is currently unconfigured</h1>
+            <h1 class="step-title">Confirm Customer B Is Currently Unconfigured</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="4">
               <span>Mark step complete</span>
@@ -4450,7 +4879,7 @@ show service sap-using</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-1" data-parent-step="4">
-                <h3 class="substep-title">1. Inspect custB-colo QinQ interfaces</h3>
+                <h3 class="substep-title">1. Inspect custB-colo QinQ Interfaces</h3>
               </label>
               <p class="substep-prose">
                 Check the nested Linux QinQ subinterfaces (<code>eth1.201.10</code>, <code>eth1.201.20</code>, <code>eth1.202.10</code>, <code>eth1.202.20</code>) already ready on <code>custB-colo</code>:
@@ -4479,7 +4908,7 @@ show service sap-using</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-2" data-parent-step="4">
-                <h3 class="substep-title">2. Confirm Customer B pings fail</h3>
+                <h3 class="substep-title">2. Confirm Customer B Pings Fail</h3>
               </label>
               <p class="substep-prose">
                 Try pinging <code>custB-colo</code> from <code>ce-b1</code> on VLAN 10:
@@ -4538,7 +4967,7 @@ show service service-using</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-4" data-parent-step="4">
-                <h3 class="substep-title">4. Run optional baseline check</h3>
+                <h3 class="substep-title">4. Run Optional Baseline Check</h3>
               </label>
               <p class="substep-prose">
                 Optional: from a host terminal in <code>labs/lab02-vpws-qinq</code>, confirm the baseline starting state:
@@ -4574,9 +5003,9 @@ show service service-using</code></pre>
         <!-- ===================================================================
              STEP 5: Configure transparent access PE ixr-b1
              =================================================================== -->
-        <section class="step-section" id="step-5" data-step="5" data-title="Configure transparent access PE ixr-b1">
+        <section class="step-section" id="step-5" data-step="5" data-title="Configure Transparent Access PE ixr-b1">
           <div class="step-header">
-            <h1 class="step-title">Configure transparent access PE ixr-b1</h1>
+            <h1 class="step-title">Configure Transparent Access PE ixr-b1</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="5">
               <span>Mark step complete</span>
@@ -4596,11 +5025,11 @@ show service service-using</code></pre>
           </p>
           <hr class="rule-full">
 
-          <div class="substep" data-substep="5-1">
+          <div class="substep substep--stacked" data-substep="5-1">
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="5-1" data-parent-step="5">
-                <h3 class="substep-title">1. Apply configuration on ixr-b1</h3>
+                <h3 class="substep-title">1. Apply Configuration on ixr-b1</h3>
               </label>
               <p class="substep-prose">
                 <strong>Why <code>encap-type null</code> still passes C-Tags untouched:</strong> On SR OS, a <code>null</code> SAP does not inspect, pop, or rewrite 802.1Q headers — it treats every customer VLAN tag (<code>10</code> and <code>20</code>) as opaque Ethernet payload and forwards it verbatim into <code>agg1</code>.
@@ -4723,7 +5152,7 @@ service epipe "CUST-B-ACCESS" sap 1/1/c1/1 description "Northbound null uplink t
 service epipe "CUST-B-ACCESS" sap 1/1/c1/1 admin-state enable
 service epipe "CUST-B-ACCESS" admin-state enable
 commit
-exit all</code></pre>
+/</code></pre>
                 </div>
               </div>
 
@@ -4806,9 +5235,9 @@ show service sap-using</code></pre>
         <!-- ===================================================================
              STEP 6: Configure transparent access PE ixr-b2
              =================================================================== -->
-        <section class="step-section" id="step-6" data-step="6" data-title="Configure transparent access PE ixr-b2">
+        <section class="step-section" id="step-6" data-step="6" data-title="Configure Transparent Access PE ixr-b2">
           <div class="step-header">
-            <h1 class="step-title">Configure transparent access PE ixr-b2</h1>
+            <h1 class="step-title">Configure Transparent Access PE ixr-b2</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="6">
               <span>Mark step complete</span>
@@ -4828,11 +5257,11 @@ show service sap-using</code></pre>
           </p>
           <hr class="rule-full">
 
-          <div class="substep" data-substep="6-1">
+          <div class="substep substep--stacked" data-substep="6-1">
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6-1" data-parent-step="6">
-                <h3 class="substep-title">1. Apply configuration on ixr-b2</h3>
+                <h3 class="substep-title">1. Apply Configuration on ixr-b2</h3>
               </label>
               <p class="substep-prose">
                 <strong>Delta from <code>ixr-b1</code>:</strong> Identical <code>encap-type null</code>, <code>mtu 9212</code>, and local <code>service-id 200</code> — only the neighbor descriptions update for Site 2 (<code>agg1:e1-5</code> &rarr; S-Tag <code>202</code> northbound, <code>ce-b2:eth1</code> southbound).
@@ -4876,7 +5305,7 @@ service epipe "CUST-B-ACCESS" sap 1/1/c1/1 description "Northbound null uplink t
 service epipe "CUST-B-ACCESS" sap 1/1/c1/1 admin-state enable
 service epipe "CUST-B-ACCESS" admin-state enable
 commit
-exit all</code></pre>
+/</code></pre>
                 </div>
               </div>
             </div>
@@ -4946,11 +5375,11 @@ show service sap-using</code></pre>
           </p>
           <hr class="rule-full">
 
-          <div class="substep" data-substep="7-1">
+          <div class="substep substep--stacked" data-substep="7-1">
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-1" data-parent-step="7">
-                <h3 class="substep-title">1. Apply configuration on sr1a</h3>
+                <h3 class="substep-title">1. Apply Configuration on sr1a</h3>
               </label>
               <p class="substep-prose">
                 <strong>How <code>S-Tag.C-Tag</code> QinQ SAP syntax works:</strong> On a <code>qinq</code> port, <code>1/1/c1/1:201.10</code> matches outer SP S-Tag <code>201</code> and inner customer C-Tag <code>10</code> simultaneously. Using the same <code>S.C</code> pair on both SAPs preserves both tags verbatim onto <code>custB-colo</code>'s nested Linux subinterfaces (<code>eth1.201.10</code>, etc.):
@@ -5019,7 +5448,7 @@ service epipe "CUST-B-R2-V20" sap 1/1/c3/1:202.20 description "custB-colo:eth1.2
 service epipe "CUST-B-R2-V20" sap 1/1/c3/1:202.20 admin-state enable
 service epipe "CUST-B-R2-V20" admin-state enable
 commit
-exit all</code></pre>
+/</code></pre>
                 </div>
               </div>
 
@@ -5135,9 +5564,9 @@ Number of SAPs : 16
         <!-- ===================================================================
              STEP 8: Verify Customer B QinQ end-to-end
              =================================================================== -->
-        <section class="step-section" id="step-8" data-step="8" data-title="Verify Customer B QinQ end-to-end">
+        <section class="step-section" id="step-8" data-step="8" data-title="Verify Customer B QinQ End-to-End">
           <div class="step-header">
-            <h1 class="step-title">Verify Customer B QinQ end-to-end</h1>
+            <h1 class="step-title">Verify Customer B QinQ End-to-End</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="8">
               <span>Mark step complete</span>
@@ -5161,7 +5590,7 @@ Number of SAPs : 16
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-1" data-parent-step="8">
-                <h3 class="substep-title">1. Ping across Customer B</h3>
+                <h3 class="substep-title">1. Ping Across Customer B</h3>
               </label>
               <p class="substep-prose">
                 Test both VLAN 10 and VLAN 20 from <code>ce-b1</code> and <code>ce-b2</code> to <code>custB-colo</code>:
@@ -5233,7 +5662,7 @@ Number of SAPs : 16
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-2" data-parent-step="8">
-                <h3 class="substep-title">2. Confirm customer isolation</h3>
+                <h3 class="substep-title">2. Confirm Customer Isolation</h3>
               </label>
               <p class="substep-prose">
                 Confirm Customer B cannot reach Customer A:
@@ -5258,11 +5687,11 @@ Number of SAPs : 16
             </div>
           </div>
 
-          <div class="substep" data-substep="8-3">
+          <div class="substep substep--stacked" data-substep="8-3">
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-3" data-parent-step="8">
-                <h3 class="substep-title">3. Capture preserved double-tagged frames on the wire</h3>
+                <h3 class="substep-title">3. Capture Preserved Double-Tagged Frames on the Wire</h3>
               </label>
               <p class="substep-prose">
                 To confirm both tags survive end-to-end, capture on <code>agg1:e1-1</code> via SSH (<code>admin</code> / <code>NokiaSrl1!</code>) and on <code>custB-colo:eth1</code> from a host terminal (since the FRR container does not bundle <code>tcpdump</code>).
@@ -5385,7 +5814,7 @@ Number of SAPs : 16
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-4" data-parent-step="8">
-                <h3 class="substep-title">4. Run the automated completion check &amp; tear down</h3>
+                <h3 class="substep-title">4. Run the Automated Completion Check &amp; Tear Down</h3>
               </label>
               <p class="substep-prose">
                 From a host terminal in <code>labs/lab02-vpws-qinq</code>, run the automated grading suite (which also proves per-VLAN Epipe independence by toggling VLAN 20 while VLAN 10 keeps passing):
@@ -5513,7 +5942,7 @@ Number of SAPs : 16
           <div class="step-complete-banner" data-complete-banner="8" aria-live="polite">
             <span class="step-complete-banner-msg">
               <svg class="step-complete-banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span>Lab 2 verified and complete — upcoming SR-MPLS &amp; EVPN labs are on the roadmap!</span>
+              <span>Lab 2 verified and complete!</span>
             </span>
             <a class="step-complete-banner-btn" href="../../getting-started.html">Back to Getting Started &rarr;</a>
           </div>
@@ -5533,7 +5962,7 @@ Number of SAPs : 16
   <div class="modal-overlay" id="topologyModal" role="dialog" aria-modal="true" aria-labelledby="topologyModalTitle">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h2 class="modal-title" id="topologyModalTitle">Lab 2 QinQ topology diagram</h2>
+        <h2 class="modal-title" id="topologyModalTitle">Lab 2 QinQ Topology Diagram</h2>
         <button type="button" class="modal-close" id="closeTopologyBtn">Close (Esc)</button>
       </div>
       <div class="modal-body">
@@ -5551,7 +5980,7 @@ Number of SAPs : 16
   <div class="modal-overlay" id="cheatsheetModal" role="dialog" aria-modal="true" aria-labelledby="cheatsheetModalTitle">
     <div class="modal-dialog modal-dialog--wide">
       <div class="modal-header">
-        <h2 class="modal-title" id="cheatsheetModalTitle">QinQ service &amp; addressing quick reference</h2>
+        <h2 class="modal-title" id="cheatsheetModalTitle">QinQ Service &amp; Addressing Quick Reference</h2>
         <button type="button" class="modal-close" id="closeCheatsheetBtn">Close (Esc)</button>
       </div>
       <div class="modal-body modal-body--sheet">
@@ -5592,7 +6021,7 @@ Number of SAPs : 16
         <div class="device-diagram-wrap" id="deviceDiagramMount"></div>
         <dl class="device-meta-strip" id="deviceMetaStrip"></dl>
         <div class="device-section">
-          <h3 class="device-section-heading">Interfaces &amp; connections</h3>
+          <h3 class="device-section-heading">Interfaces &amp; Connections</h3>
           <div class="table-scroll" id="deviceLinksMount"></div>
         </div>
         <div class="device-section" id="deviceServicesSection">

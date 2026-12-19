@@ -1,0 +1,53 @@
+name: lab00-sros-intro
+
+mgmt:
+  network: lab00-sros-intro-mgmt
+  ipv4-subnet: 172.20.40.0/24
+
+topology:
+  kinds:
+    nokia_srsim:
+      image: localhost/nokia/srsim:26.10.R1
+      license: ~/licenses/srsim26.lic
+      type: sr-1
+
+  nodes:
+    # =========================================================================
+    # Hands-On Router (Nokia 7750 SR-1) — Minimal starter config
+    # Learners build ports, Base routing (Static -> IS-IS), and VPRN-100 (Static -> eBGP)
+    # =========================================================================
+    sr1:
+      kind: nokia_srsim
+      mgmt-ipv4: 172.20.40.11
+      startup-config: configs/sros/sr1.partial.sros.cfg
+      components:
+        - slot: A
+          type: cpm-1
+          mda:
+            - slot: 1
+              type: me12-100gb-qsfp28
+            - slot: 2
+              type: me16-25gb-sfp28+2-100gb-qsfp28
+
+    # =========================================================================
+    # Reference Router (Nokia 7750 SR-1) — Pre-configured working peer
+    # Inspect-only blueprint with Base IS-IS + floating static, VPRN-100 eBGP + floating static
+    # =========================================================================
+    sr2:
+      kind: nokia_srsim
+      mgmt-ipv4: 172.20.40.12
+      startup-config: configs/sros/sr2.partial.sros.cfg
+      components:
+        - slot: A
+          type: cpm-1
+          mda:
+            - slot: 1
+              type: me12-100gb-qsfp28
+            - slot: 2
+              type: me16-25gb-sfp28+2-100gb-qsfp28
+
+  links:
+    # Link 1: router "Base" network transit on mda 1 (100G QSFP28, LLDP + Static -> IS-IS L2)
+    - endpoints: ["sr1:1/1/c1/1", "sr2:1/1/c1/1"]
+    # Link 2: service VPRN-100 untagged access link on mda 2 (25G SFP28, SAP 1/2/c1/1, Static -> eBGP)
+    - endpoints: ["sr1:1/2/c1/1", "sr2:1/2/c1/1"]
