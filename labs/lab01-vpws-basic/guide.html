@@ -2860,7 +2860,7 @@
       overflow: hidden;
     }
 
-    .modal-dialog--wide { max-width: 1240px; }
+    .modal-dialog--wide { max-width: min(1440px, 94vw); }
     .modal-dialog--device { max-width: 940px; }
 
     .modal-header {
@@ -3430,10 +3430,26 @@
     }
 
     /* Generous Centered Main Canvas */
+    @media (min-width: 1280px) {
+      html { font-size: 18.5px; }
+      :root {
+        --rail-width: 312px;
+        --topbar-height: 64px;
+      }
+    }
+
+    @media (min-width: 1600px) {
+      html { font-size: 19.5px; }
+      :root {
+        --rail-width: 324px;
+        --topbar-height: 66px;
+      }
+    }
+
     .content {
-      max-width: 1120px;
+      max-width: 1380px;
       margin: 0 auto;
-      padding: clamp(40px, 4.2vw, 56px) clamp(28px, 4vw, 56px) 84px;
+      padding: clamp(36px, 3.8vw, 52px) clamp(24px, 2.8vw, 44px) 84px;
     }
 
     .step-header {
@@ -3458,7 +3474,7 @@
       margin-bottom: 0;
       gap: 8px;
       flex-shrink: 0;
-      font-size: 12.5px;
+      font-size: 0.78rem;
     }
 
     .step-progress-track {
@@ -3547,7 +3563,7 @@
 
     .substep.substep--stacked .term-pre {
       padding: 15px 14px;
-      font-size: 12.25px;
+      font-size: clamp(12.25px, 0.70rem, 14px);
     }
 
     .substep.substep--stacked .code-line {
@@ -3629,7 +3645,7 @@
 
     .clab-cli-panel .term-pre {
       padding: 15px 14px;
-      font-size: 12.5px;
+      font-size: clamp(12.5px, 0.74rem, 14.5px);
     }
 
     .sample-output,
@@ -5109,7 +5125,7 @@ service epipe "CUST-B-ACCESS" sap 1/1/c1/1 description "Northbound untagged upli
 service epipe "CUST-B-ACCESS" sap 1/1/c1/1 admin-state enable
 service epipe "CUST-B-ACCESS" admin-state enable
 commit
-exit all</code></pre>
+/</code></pre>
                 </div>
               </div>
 
@@ -5283,7 +5299,7 @@ service epipe "CUST-B-ACCESS" sap 1/1/c1/1 description "Northbound untagged upli
 service epipe "CUST-B-ACCESS" sap 1/1/c1/1 admin-state enable
 service epipe "CUST-B-ACCESS" admin-state enable
 commit
-exit all</code></pre>
+/</code></pre>
                 </div>
               </div>
             </div>
@@ -5409,7 +5425,7 @@ service epipe "CUST-B-SITE2" sap 1/1/c3/1:12 description "custB-colo:eth1.12 (cu
 service epipe "CUST-B-SITE2" sap 1/1/c3/1:12 admin-state enable
 service epipe "CUST-B-SITE2" admin-state enable
 commit
-exit all</code></pre>
+/</code></pre>
                 </div>
               </div>
 

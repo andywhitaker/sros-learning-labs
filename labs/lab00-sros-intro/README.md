@@ -4,7 +4,7 @@ Get hands-on with Nokia SR OS (`26.10.R1` MD-CLI) using two 7750 SR-1 routers (`
 
 > **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab00-sros-intro.clab.md`](lab00-sros-intro.clab.md) in the VS Code Containerlab Topology View Guide tab)
 >
-> Follow the **8-step interactive lab guide** in [`guide.html`](guide.html) for the real 7750 SR-1 interactive faceplate (front & rear views), visual teaching diagrams, topology inspector, copy-ready SR OS 26.10.R1 commands, live sample outputs, and verification checks. Supports both the **VS Code Containerlab extension** and **command-line** workflows.
+> Follow the **15-step interactive lab guide** in [`guide.html`](guide.html) for the real 7750 SR-1 interactive faceplate (front & rear views), visual teaching diagrams, topology inspector, copy-ready SR OS 26.10.R1 commands, live sample outputs, and verification checks. Supports both the **VS Code Containerlab extension** and **command-line** workflows.
 
 ---
 

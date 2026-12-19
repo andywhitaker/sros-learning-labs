@@ -2860,7 +2860,7 @@
       overflow: hidden;
     }
 
-    .modal-dialog--wide { max-width: 1240px; }
+    .modal-dialog--wide { max-width: min(1440px, 94vw); }
     .modal-dialog--device { max-width: 940px; }
 
     .modal-header {
@@ -3430,10 +3430,26 @@
     }
 
     /* Generous Centered Main Canvas */
+    @media (min-width: 1280px) {
+      html { font-size: 18.5px; }
+      :root {
+        --rail-width: 312px;
+        --topbar-height: 64px;
+      }
+    }
+
+    @media (min-width: 1600px) {
+      html { font-size: 19.5px; }
+      :root {
+        --rail-width: 324px;
+        --topbar-height: 66px;
+      }
+    }
+
     .content {
-      max-width: 1120px;
+      max-width: 1380px;
       margin: 0 auto;
-      padding: clamp(40px, 4.2vw, 56px) clamp(28px, 4vw, 56px) 84px;
+      padding: clamp(36px, 3.8vw, 52px) clamp(24px, 2.8vw, 44px) 84px;
     }
 
     .step-header {
@@ -3458,7 +3474,7 @@
       margin-bottom: 0;
       gap: 8px;
       flex-shrink: 0;
-      font-size: 12.5px;
+      font-size: 0.78rem;
     }
 
     .step-progress-track {
@@ -3547,7 +3563,7 @@
 
     .substep.substep--stacked .term-pre {
       padding: 15px 14px;
-      font-size: 12.25px;
+      font-size: clamp(12.25px, 0.70rem, 14px);
     }
 
     .substep.substep--stacked .code-line {
@@ -3629,7 +3645,7 @@
 
     .clab-cli-panel .term-pre {
       padding: 15px 14px;
-      font-size: 12.5px;
+      font-size: clamp(12.5px, 0.74rem, 14.5px);
     }
 
     .sample-output,
@@ -5126,7 +5142,7 @@ router "Base" isis 0 interface "system" ipv4-node-sid index 121
 router "Base" isis 0 interface "to-sr1a" interface-type point-to-point
 router "Base" isis 0 interface "to-sr1a" level 2 metric 100
 commit
-exit all</code></pre>
+/</code></pre>
                 </div>
               </div>
 
@@ -5205,7 +5221,7 @@ router "Base" isis 0 interface "system" ipv4-node-sid index 122
 router "Base" isis 0 interface "to-sr1b" interface-type point-to-point
 router "Base" isis 0 interface "to-sr1b" level 2 metric 100
 commit
-exit all</code></pre>
+/</code></pre>
                 </div>
               </div>
             </div>
@@ -5355,7 +5371,7 @@ router "Base" bgp neighbor "10.0.0.1" group "ibgp-rr"
 router "Base" bgp neighbor "10.0.0.2" description "sr1b (Headend RR &amp; ESI PE-B)"
 router "Base" bgp neighbor "10.0.0.2" group "ibgp-rr"
 commit
-exit all</code></pre>
+/</code></pre>
                 </div>
               </div>
             </div>
@@ -5402,7 +5418,7 @@ router "Base" bgp neighbor "10.0.0.1" group "ibgp-rr"
 router "Base" bgp neighbor "10.0.0.2" description "sr1b (Headend RR &amp; ESI PE-B)"
 router "Base" bgp neighbor "10.0.0.2" group "ibgp-rr"
 commit
-exit all</code></pre>
+/</code></pre>
                 </div>
               </div>
             </div>
@@ -5568,7 +5584,7 @@ service epipe "CUST-B-SITE2" sap lag-2:12 description "Cust-B Colo VLAN 12 (ESI-
 service epipe "CUST-B-SITE2" sap lag-2:12 admin-state enable
 service epipe "CUST-B-SITE2" admin-state enable
 commit
-exit all</code></pre>
+/</code></pre>
                 </div>
               </div>
             </div>
@@ -5632,7 +5648,7 @@ service epipe "CUST-B-SITE2" sap lag-2:12 description "Cust-B Colo VLAN 12 (ESI-
 service epipe "CUST-B-SITE2" sap lag-2:12 admin-state enable
 service epipe "CUST-B-SITE2" admin-state enable
 commit
-exit all</code></pre>
+/</code></pre>
                 </div>
               </div>
             </div>
@@ -5692,7 +5708,7 @@ service epipe "CUST-B-SITE1" sap 1/1/c2/1 description "Cust-B Site 1 CE untagged
 service epipe "CUST-B-SITE1" sap 1/1/c2/1 admin-state enable
 service epipe "CUST-B-SITE1" admin-state enable
 commit
-exit all</code></pre>
+/</code></pre>
                 </div>
               </div>
 
@@ -5774,7 +5790,7 @@ service epipe "CUST-B-SITE2" sap 1/1/c2/1 description "Cust-B Site 2 CE untagged
 service epipe "CUST-B-SITE2" sap 1/1/c2/1 admin-state enable
 service epipe "CUST-B-SITE2" admin-state enable
 commit
-exit all</code></pre>
+/</code></pre>
                 </div>
               </div>
             </div>
@@ -5925,7 +5941,7 @@ ping -c 2 -W 1 -I 10.20.11.1 10.10.11.1</code></pre>
                   <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
 port 1/1/c4/1 admin-state disable
 commit
-exit all</code></pre>
+/</code></pre>
                 </div>
               </div>
               <div class="terminal">
@@ -5984,7 +6000,7 @@ exit all</code></pre>
                   <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
 port 1/1/c4/1 admin-state enable
 commit
-exit all</code></pre>
+/</code></pre>
                 </div>
               </div>
               <div class="terminal">
