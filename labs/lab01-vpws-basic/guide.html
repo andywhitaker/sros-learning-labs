@@ -121,14 +121,14 @@
       --topo-mgmt-pill-bg: #eef4ff;
       --topo-mgmt-pill-border: #93c5fd;
       --topo-mgmt-pill-text: #0047cc;
-      --topo-configure-stroke: #d97706;
-      --topo-configure-fill: #fffbeb;
-      --topo-configure-text: #b45309;
-      --topo-configure-icon-bg: rgba(217, 119, 6, 0.12);
-      --topo-ref-stroke: #059669;
-      --topo-ref-fill: #ecfdf5;
-      --topo-ref-text: #047857;
-      --topo-ref-icon-bg: rgba(5, 150, 105, 0.12);
+      --topo-configure-stroke: #005aff;
+      --topo-configure-fill: #eff6ff;
+      --topo-configure-text: #0047cc;
+      --topo-configure-icon-bg: rgba(0, 90, 255, 0.12);
+      --topo-ref-stroke: #5b9a8b;
+      --topo-ref-fill: #f3faf8;
+      --topo-ref-text: #2e6f60;
+      --topo-ref-icon-bg: rgba(46, 111, 96, 0.09);
       --topo-fixed-stroke: #94a3b8;
       --topo-fixed-fill: #f8fafc;
       --topo-fixed-icon-bg: #eef2f6;
@@ -223,14 +223,14 @@
       --topo-mgmt-pill-bg: #122038;
       --topo-mgmt-pill-border: #2563eb;
       --topo-mgmt-pill-text: #93c5fd;
-      --topo-configure-stroke: #f59e0b;
-      --topo-configure-fill: #201a12;
-      --topo-configure-text: #fbbf24;
-      --topo-configure-icon-bg: rgba(245, 158, 11, 0.14);
-      --topo-ref-stroke: #10b981;
-      --topo-ref-fill: #0f2220;
-      --topo-ref-text: #34d399;
-      --topo-ref-icon-bg: rgba(16, 185, 129, 0.14);
+      --topo-configure-stroke: #3b82f6;
+      --topo-configure-fill: #0f213d;
+      --topo-configure-text: #7cb3ff;
+      --topo-configure-icon-bg: rgba(59, 130, 246, 0.18);
+      --topo-ref-stroke: #4d8f7e;
+      --topo-ref-fill: #10211e;
+      --topo-ref-text: #7bc4b2;
+      --topo-ref-icon-bg: rgba(77, 143, 126, 0.14);
       --topo-fixed-stroke: #64748b;
       --topo-fixed-fill: #161e2e;
       --topo-fixed-icon-bg: #1e293b;
@@ -1532,11 +1532,11 @@
     .topo-node--configure .topo-node-box {
       fill: var(--topo-configure-fill);
       stroke: var(--topo-configure-stroke);
-      stroke-width: 1.65;
+      stroke-width: 2.2;
     }
 
     .topo-node--configure.topo-node--core .topo-node-box {
-      stroke-width: 1.8;
+      stroke-width: 2.4;
     }
 
     .topo-node--configure .topo-node-icon-bg {
@@ -1559,7 +1559,7 @@
     .topo-node--ref .topo-node-box {
       fill: var(--topo-ref-fill);
       stroke: var(--topo-ref-stroke);
-      stroke-width: 1.65;
+      stroke-width: 1.25;
     }
 
     .topo-node--ref .topo-node-icon-bg {
@@ -1891,8 +1891,10 @@
       display: inline-block;
     }
 
-    .semantic-dot--configure { background-color: #f59e0b; }
-    .semantic-dot--reference { background-color: #10b981; }
+    .semantic-dot--configure { background-color: #005aff; }
+    .semantic-dot--reference { background-color: #5b9a8b; }
+    html[data-theme="dark"] .semantic-dot--configure { background-color: #4f8cff; }
+    html[data-theme="dark"] .semantic-dot--reference { background-color: #5da694; }
     .semantic-dot--fixed { background-color: #94a3b8; }
     .semantic-dot--accent { background-color: var(--accent); }
 
@@ -3903,14 +3905,14 @@
 
       <nav class="step-nav-wrap" aria-label="Step navigation">
         <ol class="step-nav" id="stepNavList">
-          <li><button type="button" class="step-nav-btn is-active" data-step-nav="1"><span class="step-nav-num">1</span><span class="step-nav-label">Lab scope &amp; overview</span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="2"><span class="step-nav-num">2</span><span class="step-nav-label">Trace the packet walk &amp; VLAN map</span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="3"><span class="step-nav-num">3</span><span class="step-nav-label">Verify Customer A as a working reference</span><span class="step-nav-meta" data-step-meta="3"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="4"><span class="step-nav-num">4</span><span class="step-nav-label">Confirm Customer B is currently unconfigured</span><span class="step-nav-meta" data-step-meta="4"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="5"><span class="step-nav-num">5</span><span class="step-nav-label">Configure access PE ixr-b1</span><span class="step-nav-meta" data-step-meta="5"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="6"><span class="step-nav-num">6</span><span class="step-nav-label">Configure access PE ixr-b2</span><span class="step-nav-meta" data-step-meta="6"></span></button></li>
+          <li><button type="button" class="step-nav-btn is-active" data-step-nav="1"><span class="step-nav-num">1</span><span class="step-nav-label">Lab Scope &amp; Overview</span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="2"><span class="step-nav-num">2</span><span class="step-nav-label">Trace the Packet Walk &amp; VLAN Map</span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="3"><span class="step-nav-num">3</span><span class="step-nav-label">Verify Customer A as a Working Reference</span><span class="step-nav-meta" data-step-meta="3"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="4"><span class="step-nav-num">4</span><span class="step-nav-label">Confirm Customer B Is Currently Unconfigured</span><span class="step-nav-meta" data-step-meta="4"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="5"><span class="step-nav-num">5</span><span class="step-nav-label">Configure Access PE ixr-b1</span><span class="step-nav-meta" data-step-meta="5"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="6"><span class="step-nav-num">6</span><span class="step-nav-label">Configure Access PE ixr-b2</span><span class="step-nav-meta" data-step-meta="6"></span></button></li>
           <li><button type="button" class="step-nav-btn" data-step-nav="7"><span class="step-nav-num">7</span><span class="step-nav-label">Configure Customer B Epipes on sr1a</span><span class="step-nav-meta" data-step-meta="7"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="8"><span class="step-nav-num">8</span><span class="step-nav-label">Verify Customer B end-to-end</span><span class="step-nav-meta" data-step-meta="8"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="8"><span class="step-nav-num">8</span><span class="step-nav-label">Verify Customer B End-to-End</span><span class="step-nav-meta" data-step-meta="8"></span></button></li>
         </ol>
       </nav>
 
@@ -3955,7 +3957,7 @@
           <div class="breadcrumb" id="breadcrumb" aria-live="polite">
             <span id="breadcrumbStep">Step 1 of 8</span>
             <span class="breadcrumb-sep" aria-hidden="true">/</span>
-            <span class="breadcrumb-current" id="breadcrumbTitle">Lab scope &amp; overview</span>
+            <span class="breadcrumb-current" id="breadcrumbTitle">Lab Scope &amp; Overview</span>
           </div>
         </div>
 
@@ -3997,9 +3999,9 @@
         <!-- ===================================================================
              STEP 1: Lab scope & overview
              =================================================================== -->
-        <section class="step-section is-visible" id="step-1" data-step="1" data-title="Lab scope &amp; overview">
+        <section class="step-section is-visible" id="step-1" data-step="1" data-title="Lab Scope &amp; Overview">
           <div class="step-header">
-            <h1 class="step-title">Lab scope &amp; overview</h1>
+            <h1 class="step-title">Lab Scope &amp; Overview</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="1">
               <span>Mark step complete</span>
@@ -4116,7 +4118,7 @@ containerlab inspect -t lab01-vpws-basic.clab.yml</code></pre>
 
               <hr class="rule-section">
 
-              <h2>What is pre-configured vs. what you will build</h2>
+              <h2>What Is Pre-Configured vs. What You Will Build</h2>
               <ul class="prose-list">
                 <li>
                   <strong>Pre-configured (live reference)</strong>: All of Customer A (<code>ce-a1</code>, <code>ce-a2</code>, <code>ixr-a1</code>, <code>ixr-a2</code>, <code>sr1a</code> Epipes <code>101</code> &amp; <code>102</code>, <code>custA-colo</code>), <code>agg1</code>, Customer B's FRR routers (<code>ce-b1</code>, <code>ce-b2</code>, <code>custB-colo</code>), and <code>sr1a</code> trunk port <code>1/1/c3/1</code>.
@@ -4342,9 +4344,9 @@ containerlab inspect -t lab01-vpws-basic.clab.yml</code></pre>
         <!-- ===================================================================
              STEP 2: Trace the packet walk & VLAN map
              =================================================================== -->
-        <section class="step-section" id="step-2" data-step="2" data-title="Trace the packet walk &amp; VLAN map">
+        <section class="step-section" id="step-2" data-step="2" data-title="Trace the Packet Walk &amp; VLAN Map">
           <div class="step-header">
-            <h1 class="step-title">Trace the packet walk &amp; VLAN map</h1>
+            <h1 class="step-title">Trace the Packet Walk &amp; VLAN Map</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="2">
               <span>Mark step complete</span>
@@ -4541,7 +4543,7 @@ containerlab inspect -t lab01-vpws-basic.clab.yml</code></pre>
 
           <hr class="rule-section">
 
-          <h2 class="section-heading">Addressing and VLAN cheat sheet</h2>
+          <h2 class="section-heading">Addressing and VLAN Cheat Sheet</h2>
           <div class="table-scroll" id="addressingTableWrap">
             <table class="data-table">
               <thead>
@@ -4610,9 +4612,9 @@ containerlab inspect -t lab01-vpws-basic.clab.yml</code></pre>
         <!-- ===================================================================
              STEP 3: Verify Customer A as a working reference
              =================================================================== -->
-        <section class="step-section" id="step-3" data-step="3" data-title="Verify Customer A as a working reference">
+        <section class="step-section" id="step-3" data-step="3" data-title="Verify Customer A as a Working Reference">
           <div class="step-header">
-            <h1 class="step-title">Verify Customer A as a working reference</h1>
+            <h1 class="step-title">Verify Customer A as a Working Reference</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="3">
               <span>Mark step complete</span>
@@ -4636,7 +4638,7 @@ containerlab inspect -t lab01-vpws-basic.clab.yml</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-1" data-parent-step="3">
-                <h3 class="substep-title">1. Ping across Customer A</h3>
+                <h3 class="substep-title">1. Ping Across Customer A</h3>
               </label>
               <p class="substep-prose">
                 Ping from <code>ce-a1</code>'s loopback (<code>10.10.11.1</code>) to <code>custA-colo</code> (<code>10.10.10.1</code>) and across <code>custA-colo</code> to <code>ce-a2</code> (<code>10.10.12.1</code>):
@@ -4797,9 +4799,9 @@ Matching Services : 2
         <!-- ===================================================================
              STEP 4: Confirm Customer B is currently unconfigured
              =================================================================== -->
-        <section class="step-section" id="step-4" data-step="4" data-title="Confirm Customer B is currently unconfigured">
+        <section class="step-section" id="step-4" data-step="4" data-title="Confirm Customer B Is Currently Unconfigured">
           <div class="step-header">
-            <h1 class="step-title">Confirm Customer B is currently unconfigured</h1>
+            <h1 class="step-title">Confirm Customer B Is Currently Unconfigured</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="4">
               <span>Mark step complete</span>
@@ -4823,7 +4825,7 @@ Matching Services : 2
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-1" data-parent-step="4">
-                <h3 class="substep-title">1. Check custB-colo interfaces</h3>
+                <h3 class="substep-title">1. Check custB-colo Interfaces</h3>
               </label>
               <p class="substep-prose">
                 Verify <code>custB-colo</code> already has <code>eth1.11</code> (<code>10.20.1.1/30</code>), <code>eth1.12</code> (<code>10.20.2.1/30</code>), and loopback <code>10.20.10.1/32</code>:
@@ -4852,7 +4854,7 @@ Matching Services : 2
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-2" data-parent-step="4">
-                <h3 class="substep-title">2. Confirm Customer B ping fails</h3>
+                <h3 class="substep-title">2. Confirm Customer B Ping Fails</h3>
               </label>
               <p class="substep-prose">
                 Try pinging <code>custB-colo</code> from <code>ce-b1</code>:
@@ -4881,7 +4883,7 @@ Matching Services : 2
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-3" data-parent-step="4">
-                <h3 class="substep-title">3. Inspect unconfigured ixr-b1</h3>
+                <h3 class="substep-title">3. Inspect Unconfigured ixr-b1</h3>
               </label>
               <p class="substep-prose">
                 SSH into <code>ixr-b1</code> (<code>admin</code> / <code>admin</code>) and confirm it only has its system name configured (<code>card 1</code> / <code>mda 1</code> are auto-provisioned by Containerlab, with no access ports or services yet):
@@ -4911,7 +4913,7 @@ show service service-using</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-4" data-parent-step="4">
-                <h3 class="substep-title">4. Optional: run baseline check from host</h3>
+                <h3 class="substep-title">4. Optional: Run Baseline Check from Host</h3>
               </label>
               <p class="substep-prose">
                 From a host terminal in <code>labs/lab01-vpws-basic</code>, you can verify the clean baseline starting state before making changes:
@@ -4947,9 +4949,9 @@ show service service-using</code></pre>
         <!-- ===================================================================
              STEP 5: Configure access PE ixr-b1
              =================================================================== -->
-        <section class="step-section" id="step-5" data-step="5" data-title="Configure access PE ixr-b1">
+        <section class="step-section" id="step-5" data-step="5" data-title="Configure Access PE ixr-b1">
           <div class="step-header">
-            <h1 class="step-title">Configure access PE ixr-b1</h1>
+            <h1 class="step-title">Configure Access PE ixr-b1</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="5">
               <span>Mark step complete</span>
@@ -4973,7 +4975,7 @@ show service service-using</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="5-1" data-parent-step="5">
-                <h3 class="substep-title">1. Apply configuration</h3>
+                <h3 class="substep-title">1. Apply Configuration</h3>
               </label>
               <p class="substep-prose">
                 <strong><code>dot1q</code> vs. <code>null</code> encapsulation:</strong> Use <code>encap-type dot1q</code> on trunk ports that carry multiple VLANs (like <code>sr1a</code>), and <code>encap-type null</code> on single-circuit access ports like <code>ixr-b1</code> so every frame enters one service without matching a VLAN ID.
@@ -5213,9 +5215,9 @@ Number of SAPs : 2
         <!-- ===================================================================
              STEP 6: Configure access PE ixr-b2
              =================================================================== -->
-        <section class="step-section" id="step-6" data-step="6" data-title="Configure access PE ixr-b2">
+        <section class="step-section" id="step-6" data-step="6" data-title="Configure Access PE ixr-b2">
           <div class="step-header">
-            <h1 class="step-title">Configure access PE ixr-b2</h1>
+            <h1 class="step-title">Configure Access PE ixr-b2</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="6">
               <span>Mark step complete</span>
@@ -5239,7 +5241,7 @@ Number of SAPs : 2
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6-1" data-parent-step="6">
-                <h3 class="substep-title">1. Apply configuration</h3>
+                <h3 class="substep-title">1. Apply Configuration</h3>
               </label>
               <p class="substep-prose">
                 <strong>Delta from <code>ixr-b1</code>:</strong> Every port and Epipe knob is identical — only the neighbor descriptions update for Site 2 (<code>agg1:e1-5</code> &rarr; SP VLAN <code>202</code> northbound, <code>ce-b2:eth1</code> southbound).
@@ -5356,7 +5358,7 @@ show service sap-using</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-1" data-parent-step="7">
-                <h3 class="substep-title">1. Apply configuration</h3>
+                <h3 class="substep-title">1. Apply Configuration</h3>
               </label>
               <p class="substep-prose">
                 <strong>How implicit VLAN translation works:</strong> Binding two dot1q SAPs with different VLAN IDs inside one SR OS <code>epipe</code> automatically pops the ingress tag and pushes the egress tag — no separate rewrite policy needed. Because <code>custA-colo</code> (<code>1/1/c2/1</code>) and <code>custB-colo</code> (<code>1/1/c3/1</code>) use separate physical ports, both customers reuse VLANs <code>11</code> and <code>12</code> with zero collision.
@@ -5517,9 +5519,9 @@ Number of SAPs : 8
         <!-- ===================================================================
              STEP 8: Verify Customer B end-to-end
              =================================================================== -->
-        <section class="step-section" id="step-8" data-step="8" data-title="Verify Customer B end-to-end">
+        <section class="step-section" id="step-8" data-step="8" data-title="Verify Customer B End-to-End">
           <div class="step-header">
-            <h1 class="step-title">Verify Customer B end-to-end</h1>
+            <h1 class="step-title">Verify Customer B End-to-End</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="8">
               <span>Mark step complete</span>
@@ -5585,7 +5587,7 @@ Number of SAPs : 8
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-2" data-parent-step="8">
-                <h3 class="substep-title">2. Test the reverse path from ce-b2</h3>
+                <h3 class="substep-title">2. Test the Reverse Path from ce-b2</h3>
               </label>
               <p class="substep-prose">
                 Ping from <code>ce-b2</code> back to <code>ce-b1</code>:
@@ -5614,7 +5616,7 @@ Number of SAPs : 8
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-3" data-parent-step="8">
-                <h3 class="substep-title">3. Confirm strict customer isolation</h3>
+                <h3 class="substep-title">3. Confirm Strict Customer Isolation</h3>
               </label>
               <p class="substep-prose">
                 Verify Customer B cannot reach Customer A:
@@ -5643,7 +5645,7 @@ Number of SAPs : 8
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-4" data-parent-step="8">
-                <h3 class="substep-title">4. Watch VLAN translation on the wire</h3>
+                <h3 class="substep-title">4. Watch VLAN Translation on the Wire</h3>
               </label>
               <p class="substep-prose">
                 To see the VLAN swap happen live, capture traffic on both sides of <code>sr1a</code>. From your SSH session on <code>agg1</code> (<code>admin</code> / <code>NokiaSrl1!</code>), watch SP outer VLANs <code>201</code> and <code>202</code> on <code>e1-1</code>.
@@ -5729,7 +5731,7 @@ Number of SAPs : 8
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-5" data-parent-step="8">
-                <h3 class="substep-title">5. Run the automated completion check &amp; tear down</h3>
+                <h3 class="substep-title">5. Run the Automated Completion Check &amp; Tear Down</h3>
               </label>
               <p class="substep-prose">
                 From a host terminal in <code>labs/lab01-vpws-basic</code>, run the automated grading suite to verify all 12 containers, access PEs, <code>agg1</code> MAC-VRFs, <code>sr1a</code> Epipes, reachability, isolation, and wire-level VLAN translation:
@@ -5876,7 +5878,7 @@ Number of SAPs : 8
   <div class="modal-overlay" id="topologyModal" role="dialog" aria-modal="true" aria-labelledby="topologyModalTitle">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h2 class="modal-title" id="topologyModalTitle">Lab 1 topology diagram</h2>
+        <h2 class="modal-title" id="topologyModalTitle">Lab 1 Topology Diagram</h2>
         <button type="button" class="modal-close" id="closeTopologyBtn">Close (Esc)</button>
       </div>
       <div class="modal-body">
@@ -5894,7 +5896,7 @@ Number of SAPs : 8
   <div class="modal-overlay" id="cheatsheetModal" role="dialog" aria-modal="true" aria-labelledby="cheatsheetModalTitle">
     <div class="modal-dialog modal-dialog--wide">
       <div class="modal-header">
-        <h2 class="modal-title" id="cheatsheetModalTitle">Addressing &amp; VLAN quick reference</h2>
+        <h2 class="modal-title" id="cheatsheetModalTitle">Addressing &amp; VLAN Quick Reference</h2>
         <button type="button" class="modal-close" id="closeCheatsheetBtn">Close (Esc)</button>
       </div>
       <div class="modal-body modal-body--sheet">
@@ -5935,7 +5937,7 @@ Number of SAPs : 8
         <div class="device-diagram-wrap" id="deviceDiagramMount"></div>
         <dl class="device-meta-strip" id="deviceMetaStrip"></dl>
         <div class="device-section">
-          <h3 class="device-section-heading">Interfaces &amp; connections</h3>
+          <h3 class="device-section-heading">Interfaces &amp; Connections</h3>
           <div class="table-scroll" id="deviceLinksMount"></div>
         </div>
         <div class="device-section" id="deviceServicesSection">

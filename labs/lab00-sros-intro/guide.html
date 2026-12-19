@@ -121,14 +121,14 @@
       --topo-mgmt-pill-bg: #eef4ff;
       --topo-mgmt-pill-border: #93c5fd;
       --topo-mgmt-pill-text: #0047cc;
-      --topo-configure-stroke: #d97706;
-      --topo-configure-fill: #fffbeb;
-      --topo-configure-text: #b45309;
-      --topo-configure-icon-bg: rgba(217, 119, 6, 0.12);
-      --topo-ref-stroke: #059669;
-      --topo-ref-fill: #ecfdf5;
-      --topo-ref-text: #047857;
-      --topo-ref-icon-bg: rgba(5, 150, 105, 0.12);
+      --topo-configure-stroke: #005aff;
+      --topo-configure-fill: #eff6ff;
+      --topo-configure-text: #0047cc;
+      --topo-configure-icon-bg: rgba(0, 90, 255, 0.12);
+      --topo-ref-stroke: #5b9a8b;
+      --topo-ref-fill: #f3faf8;
+      --topo-ref-text: #2e6f60;
+      --topo-ref-icon-bg: rgba(46, 111, 96, 0.09);
       --topo-fixed-stroke: #94a3b8;
       --topo-fixed-fill: #f8fafc;
       --topo-fixed-icon-bg: #eef2f6;
@@ -223,14 +223,14 @@
       --topo-mgmt-pill-bg: #122038;
       --topo-mgmt-pill-border: #2563eb;
       --topo-mgmt-pill-text: #93c5fd;
-      --topo-configure-stroke: #f59e0b;
-      --topo-configure-fill: #201a12;
-      --topo-configure-text: #fbbf24;
-      --topo-configure-icon-bg: rgba(245, 158, 11, 0.14);
-      --topo-ref-stroke: #10b981;
-      --topo-ref-fill: #0f2220;
-      --topo-ref-text: #34d399;
-      --topo-ref-icon-bg: rgba(16, 185, 129, 0.14);
+      --topo-configure-stroke: #3b82f6;
+      --topo-configure-fill: #0f213d;
+      --topo-configure-text: #7cb3ff;
+      --topo-configure-icon-bg: rgba(59, 130, 246, 0.18);
+      --topo-ref-stroke: #4d8f7e;
+      --topo-ref-fill: #10211e;
+      --topo-ref-text: #7bc4b2;
+      --topo-ref-icon-bg: rgba(77, 143, 126, 0.14);
       --topo-fixed-stroke: #64748b;
       --topo-fixed-fill: #161e2e;
       --topo-fixed-icon-bg: #1e293b;
@@ -1532,11 +1532,11 @@
     .topo-node--configure .topo-node-box {
       fill: var(--topo-configure-fill);
       stroke: var(--topo-configure-stroke);
-      stroke-width: 1.65;
+      stroke-width: 2.2;
     }
 
     .topo-node--configure.topo-node--core .topo-node-box {
-      stroke-width: 1.8;
+      stroke-width: 2.4;
     }
 
     .topo-node--configure .topo-node-icon-bg {
@@ -1559,7 +1559,7 @@
     .topo-node--ref .topo-node-box {
       fill: var(--topo-ref-fill);
       stroke: var(--topo-ref-stroke);
-      stroke-width: 1.65;
+      stroke-width: 1.25;
     }
 
     .topo-node--ref .topo-node-icon-bg {
@@ -1891,8 +1891,10 @@
       display: inline-block;
     }
 
-    .semantic-dot--configure { background-color: #f59e0b; }
-    .semantic-dot--reference { background-color: #10b981; }
+    .semantic-dot--configure { background-color: #005aff; }
+    .semantic-dot--reference { background-color: #5b9a8b; }
+    html[data-theme="dark"] .semantic-dot--configure { background-color: #4f8cff; }
+    html[data-theme="dark"] .semantic-dot--reference { background-color: #5da694; }
     .semantic-dot--fixed { background-color: #94a3b8; }
     .semantic-dot--accent { background-color: var(--accent); }
 
@@ -5684,18 +5686,18 @@
 
       <nav class="step-nav-wrap" aria-label="Step navigation">
         <ol class="step-nav" id="stepNavList">
-          <li><button type="button" class="step-nav-btn is-active" data-step-nav="1"><span class="step-nav-num">1</span><span class="step-nav-label">Lab overview &amp; topology</span><span class="step-nav-meta" data-step-meta="1"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="2"><span class="step-nav-num">2</span><span class="step-nav-label">Inside the 7750 SR-1 hardware</span><span class="step-nav-meta" data-step-meta="2"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="3"><span class="step-nav-num">3</span><span class="step-nav-label">Deploy the lab &amp; baseline check</span><span class="step-nav-meta" data-step-meta="3"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="4"><span class="step-nav-num">4</span><span class="step-nav-label">First login &amp; reading the MD-CLI prompt</span><span class="step-nav-meta" data-step-meta="4"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="5"><span class="step-nav-num">5</span><span class="step-nav-label">Navigating, searching &amp; filtering MD-CLI</span><span class="step-nav-meta" data-step-meta="5"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="6"><span class="step-nav-num">6</span><span class="step-nav-label">Candidate config, commit confirmed &amp; rollback</span><span class="step-nav-meta" data-step-meta="6"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="7"><span class="step-nav-num">7</span><span class="step-nav-label">Ports, breakouts &amp; router "Base"</span><span class="step-nav-meta" data-step-meta="7"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="8"><span class="step-nav-num">8</span><span class="step-nav-label">Static routing &amp; pinging system IPs</span><span class="step-nav-meta" data-step-meta="8"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="9"><span class="step-nav-num">9</span><span class="step-nav-label">Replace static routing with IS-IS L2</span><span class="step-nav-meta" data-step-meta="9"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="10"><span class="step-nav-num">10</span><span class="step-nav-label">Your first SR OS service &mdash; VPRN &amp; isolation</span><span class="step-nav-meta" data-step-meta="10"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="11"><span class="step-nav-num">11</span><span class="step-nav-label">Dynamic routing in VPRN &mdash; eBGP &amp; route policy</span><span class="step-nav-meta" data-step-meta="11"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="12"><span class="step-nav-num">12</span><span class="step-nav-label">Everyday troubleshooting, verify &amp; cleanup</span><span class="step-nav-meta" data-step-meta="12"></span></button></li>
+          <li><button type="button" class="step-nav-btn is-active" data-step-nav="1"><span class="step-nav-num">1</span><span class="step-nav-label">Lab Overview &amp; Topology</span><span class="step-nav-meta" data-step-meta="1"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="2"><span class="step-nav-num">2</span><span class="step-nav-label">Inside the 7750 SR-1 Hardware</span><span class="step-nav-meta" data-step-meta="2"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="3"><span class="step-nav-num">3</span><span class="step-nav-label">Deploy the Lab &amp; Baseline Check</span><span class="step-nav-meta" data-step-meta="3"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="4"><span class="step-nav-num">4</span><span class="step-nav-label">First Login &amp; Reading the MD-CLI Prompt</span><span class="step-nav-meta" data-step-meta="4"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="5"><span class="step-nav-num">5</span><span class="step-nav-label">Navigating, Searching &amp; Filtering MD-CLI</span><span class="step-nav-meta" data-step-meta="5"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="6"><span class="step-nav-num">6</span><span class="step-nav-label">Candidate Config, commit confirmed &amp; Rollback</span><span class="step-nav-meta" data-step-meta="6"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="7"><span class="step-nav-num">7</span><span class="step-nav-label">Ports, Breakouts &amp; router "Base"</span><span class="step-nav-meta" data-step-meta="7"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="8"><span class="step-nav-num">8</span><span class="step-nav-label">Static Routing &amp; Pinging system IPs</span><span class="step-nav-meta" data-step-meta="8"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="9"><span class="step-nav-num">9</span><span class="step-nav-label">Replace Static Routing with IS-IS L2</span><span class="step-nav-meta" data-step-meta="9"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="10"><span class="step-nav-num">10</span><span class="step-nav-label">Your First SR OS Service &mdash; VPRN &amp; Isolation</span><span class="step-nav-meta" data-step-meta="10"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="11"><span class="step-nav-num">11</span><span class="step-nav-label">Dynamic Routing in VPRN &mdash; eBGP &amp; Route Policy</span><span class="step-nav-meta" data-step-meta="11"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="12"><span class="step-nav-num">12</span><span class="step-nav-label">Everyday Troubleshooting, Verify &amp; Cleanup</span><span class="step-nav-meta" data-step-meta="12"></span></button></li>
         </ol>
       </nav>
 
@@ -5740,7 +5742,7 @@
           <div class="breadcrumb" id="breadcrumb" aria-live="polite">
             <span id="breadcrumbStep">Step 1 of 12</span>
             <span class="breadcrumb-sep" aria-hidden="true">/</span>
-            <span class="breadcrumb-current" id="breadcrumbTitle">Lab overview &amp; topology</span>
+            <span class="breadcrumb-current" id="breadcrumbTitle">Lab Overview &amp; Topology</span>
           </div>
         </div>
 
@@ -5782,9 +5784,9 @@
         <!-- ===================================================================
              STEP 1: Lab overview & topology
              =================================================================== -->
-        <section class="step-section is-visible" id="step-1" data-step="1" data-title="Lab overview &amp; topology">
+        <section class="step-section is-visible" id="step-1" data-step="1" data-title="Lab Overview &amp; Topology">
           <div class="step-header">
-            <h1 class="step-title">Lab overview &amp; topology</h1>
+            <h1 class="step-title">Lab Overview &amp; Topology</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="1">
               <span>Mark step complete</span>
@@ -5800,7 +5802,7 @@
             </div>
           </div>
           <p class="step-intro">
-            Build every foundational Nokia SR OS (<code>26.10.R1</code> MD-CLI) mental model hands-on across a fast-booting two-router 7750 SR-1 lab (~4 GiB RAM, 15&ndash;30s boot). You'll configure <code>sr1</code> from a minimal starter state alongside a live working blueprint on <code>sr2</code> &mdash; progressing from CLI navigation and safe rollbacks to IS-IS L2 and an isolated L3 VPRN running eBGP.
+            Get hands-on with Nokia SR OS (<code>26.10.R1</code> MD-CLI) using two 7750 SR-1 routers. You'll configure <code>sr1</code> from a minimal starter config alongside a pre-configured reference router on <code>sr2</code>, covering CLI navigation, candidate commits and rollbacks, static routing to IS-IS L2, and an isolated L3 VPRN running eBGP.
           </p>
           <hr class="rule-full">
 
@@ -5813,7 +5815,7 @@
             <div class="topology-frame" id="inlineTopologyMount">
               <svg class="topo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340" role="img" aria-labelledby="topo-inline-title topo-inline-desc">
                 <title id="topo-inline-title">Lab 0 — Two-Node Nokia 7750 SR-1 Topology</title>
-                <desc id="topo-inline-desc">Interactive two-node topology showing hands-on sr1 (Amber) and reference sr2 (Emerald) connected via OOB management (172.20.40.0/24), Link 1 (router Base on 1/1/c1/1, 100G QSFP28), and Link 2 (VPRN-100 untagged SAP on 1/2/c1/1, 25G SFP28).</desc>
+                <desc id="topo-inline-desc">Interactive two-node topology showing hands-on sr1 (Blue) and reference sr2 (Green) connected via OOB management (172.20.40.0/24), Link 1 (router Base on 1/1/c1/1, 100G QSFP28), and Link 2 (VPRN-100 untagged SAP on 1/2/c1/1, 25G SFP28).</desc>
                 <defs>
                   <g id="topo-inline-icon-pe">
                     <polygon points="12,1.5 21,6.7 21,17.3 12,22.5 3,17.3 3,6.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
@@ -5919,7 +5921,7 @@
 
           <!-- Addressing & Service Reference Table (mounted into Cheatsheet Modal) -->
           <div class="full-band">
-            <h2 class="band-heading">Addressing &amp; service reference</h2>
+            <h2 class="band-heading">Addressing &amp; Service Reference</h2>
             <div class="table-scroll" id="addressingTableWrap">
               <table class="data-table">
                 <thead>
@@ -5969,9 +5971,9 @@
         <!-- ===================================================================
              STEP 2: Inside the 7750 SR-1 hardware
              =================================================================== -->
-        <section class="step-section" id="step-2" data-step="2" data-title="Inside the 7750 SR-1 hardware">
+        <section class="step-section" id="step-2" data-step="2" data-title="Inside the 7750 SR-1 Hardware">
           <div class="step-header">
-            <h1 class="step-title">Inside the 7750 SR-1 hardware</h1>
+            <h1 class="step-title">Inside the 7750 SR-1 Hardware</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="2">
               <span>Mark step complete</span>
@@ -6379,9 +6381,9 @@ Id            State      State   MTU  MTU  Bndl Mode Encp Type   MDIMDX
         <!-- ===================================================================
              STEP 3: Deploy the lab & baseline check
              =================================================================== -->
-        <section class="step-section" id="step-3" data-step="3" data-title="Deploy the lab &amp; baseline check">
+        <section class="step-section" id="step-3" data-step="3" data-title="Deploy the Lab &amp; Baseline Check">
           <div class="step-header">
-            <h1 class="step-title">Deploy the lab &amp; baseline check</h1>
+            <h1 class="step-title">Deploy the Lab &amp; Baseline Check</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="3">
               <span>Mark step complete</span>
@@ -6405,7 +6407,7 @@ Id            State      State   MTU  MTU  Bndl Mode Encp Type   MDIMDX
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-1" data-parent-step="3">
-                <h3 class="substep-title">1. Deploy &amp; inspect the 2-node lab</h3>
+                <h3 class="substep-title">1. Deploy &amp; Inspect the 2-Node Lab</h3>
               </label>
               <p class="substep-prose">
                 Start <code>lab00-sros-intro.clab.yml</code> from <code>labs/lab00-sros-intro</code>. Both nodes run Nokia SR-SIM <code>26.10.R1</code> with a <code>100G</code> QSFP28 bay (<code>mda 1</code>) and a <code>25G</code> SFP28 bay (<code>mda 2</code>).
@@ -6498,7 +6500,7 @@ containerlab inspect -t lab00-sros-intro.clab.yml</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-2" data-parent-step="3">
-                <h3 class="substep-title">2. Verify clean baseline after deploy</h3>
+                <h3 class="substep-title">2. Verify Clean Baseline After Deploy</h3>
               </label>
               <p class="substep-prose">
                 Wait 15&ndash;30 seconds after deploying the lab for both SR-SIM containers to finish booting (and MDAs <code>1/1</code> &amp; <code>1/2</code> to leave <code>booting</code> state), then run the automated baseline verification from <code>labs/lab00-sros-intro</code>.
@@ -6577,9 +6579,9 @@ All Lab 0 (baseline) verification checks PASSED!</span></pre>
         <!-- ===================================================================
              STEP 4: First login & reading the MD-CLI prompt
              =================================================================== -->
-        <section class="step-section" id="step-4" data-step="4" data-title="First login &amp; reading the MD-CLI prompt">
+        <section class="step-section" id="step-4" data-step="4" data-title="First Login &amp; Reading the MD-CLI Prompt">
           <div class="step-header">
-            <h1 class="step-title">First login &amp; reading the MD-CLI prompt</h1>
+            <h1 class="step-title">First Login &amp; Reading the MD-CLI Prompt</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="4">
               <span>Mark step complete</span>
@@ -6681,7 +6683,7 @@ show service id 100 base</pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-1" data-parent-step="4">
-                <h3 class="substep-title">1. Log in to reference <code>sr2</code> &amp; inspect hardware, flash, BOF &amp; system state</h3>
+                <h3 class="substep-title">1. Log In to Reference <code>sr2</code> &amp; Inspect Hardware, Flash, BOF &amp; System State</h3>
               </label>
               <p class="substep-prose">
                 <strong>Why start on <code>sr2</code>?</strong> Inspecting a working router first shows you what healthy cards, breakout ports, flash files (<code>cf3:/</code>), system telemetry, and Boot Options File (<code>bof</code>) state look like before you touch <code>sr1</code>.
@@ -6846,9 +6848,9 @@ A:admin@sr2# info</span>
         <!-- ===================================================================
              STEP 5: Navigating, searching & filtering MD-CLI
              =================================================================== -->
-        <section class="step-section" id="step-5" data-step="5" data-title="Navigating, searching &amp; filtering MD-CLI">
+        <section class="step-section" id="step-5" data-step="5" data-title="Navigating, Searching &amp; Filtering MD-CLI">
           <div class="step-header">
-            <h1 class="step-title">Navigating, searching &amp; filtering MD-CLI</h1>
+            <h1 class="step-title">Navigating, Searching &amp; Filtering MD-CLI</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="5">
               <span>Mark step complete</span>
@@ -6872,7 +6874,7 @@ A:admin@sr2# info</span>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="5-1" data-parent-step="5">
-                <h3 class="substep-title">1. Browse <code>configure read-only</code>, <code>info</code> views, <code>tree</code> &amp; pipes on <code>sr2</code></h3>
+                <h3 class="substep-title">1. Browse <code>configure read-only</code>, <code>info</code> Views, <code>tree</code> &amp; Pipes on <code>sr2</code></h3>
               </label>
               <p class="substep-prose">
                 <strong>Always single-quote pipe patterns in MD-CLI:</strong> Regular expressions containing <code>|</code> or spaces must be wrapped in single quotes &mdash; e.g., <code>| match 'admin-state|router-id'</code>. Combine pipes with <code>| count</code>, <code>| no-more</code>, or session-wide <code>environment more false</code>.
@@ -6929,7 +6931,7 @@ exit all</code></pre>
 
           <!-- MD-CLI Quick Reference Table (mounted into Cheatsheet Modal) -->
           <div class="full-band">
-            <h2 class="band-heading">Everyday MD-CLI navigation &amp; pipe reference</h2>
+            <h2 class="band-heading">Everyday MD-CLI Navigation &amp; Pipe Reference</h2>
             <div class="table-scroll" id="commandsTableWrap">
               <table class="data-table">
                 <thead>
@@ -6987,9 +6989,9 @@ exit all</code></pre>
         <!-- ===================================================================
              STEP 6: Candidate config, commit confirmed & rollback
              =================================================================== -->
-        <section class="step-section" id="step-6" data-step="6" data-title="Candidate config, commit confirmed &amp; rollback">
+        <section class="step-section" id="step-6" data-step="6" data-title="Candidate Config, commit confirmed &amp; Rollback">
           <div class="step-header">
-            <h1 class="step-title">Candidate config, <code>commit confirmed</code> &amp; rollback</h1>
+            <h1 class="step-title">Candidate Config, <code>commit confirmed</code> &amp; Rollback</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="6">
               <span>Mark step complete</span>
@@ -7229,7 +7231,7 @@ commit confirmed accept</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6-2" data-parent-step="6">
-                <h3 class="substep-title">2. Catch the context-relative <code>compare</code> pitfall</h3>
+                <h3 class="substep-title">2. Catch the Context-Relative <code>compare</code> Pitfall</h3>
               </label>
               <p class="substep-prose">
                 <strong>Classic MD-CLI trap:</strong> Bare <code>compare</code> only diffs beneath your current <code>pwc</code>! While parked inside <code>login-control</code>, edit the sibling path <code>/configure system location</code> and watch bare <code>compare</code> return nothing while <code>compare /configure</code> reveals the real diff.
@@ -7264,7 +7266,7 @@ commit comment "Add Rack B location"</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6-3" data-parent-step="6">
-                <h3 class="substep-title">3. Inspect commit history, execute <code>rollback 1</code> &amp; <code>admin save</code></h3>
+                <h3 class="substep-title">3. Inspect Commit History, Execute <code>rollback 1</code> &amp; <code>admin save</code></h3>
               </label>
               <p class="substep-prose">
                 Every commit automatically records an increment under <code>cf3:\.commit-history\</code>. Note that <code>rollback 1</code> must be executed from inside <code>/configure</code> (not root <code>[/]</code>) and loads the checkpoint into your <em>candidate</em> &mdash; you still inspect with <code>compare</code> and activate with <code>commit</code>.
@@ -7362,9 +7364,9 @@ A:admin@sr1# compare</span>
         <!-- ===================================================================
              STEP 7: Ports, breakouts & router "Base"
              =================================================================== -->
-        <section class="step-section" id="step-7" data-step="7" data-title="Ports, breakouts &amp; router &quot;Base&quot;">
+        <section class="step-section" id="step-7" data-step="7" data-title="Ports, Breakouts &amp; router &quot;Base&quot;">
           <div class="step-header">
-            <h1 class="step-title">Ports, breakouts &amp; <code>router "Base"</code></h1>
+            <h1 class="step-title">Ports, Breakouts &amp; <code>router "Base"</code></h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="7">
               <span>Mark step complete</span>
@@ -7388,7 +7390,7 @@ A:admin@sr1# compare</span>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-1" data-parent-step="7">
-                <h3 class="substep-title">1. Break out <code>1/1/c1</code>, enable LLDP &amp; configure <code>router "Base"</code></h3>
+                <h3 class="substep-title">1. Break Out <code>1/1/c1</code>, Enable LLDP &amp; Configure <code>router "Base"</code></h3>
               </label>
               <p class="substep-prose">
                 <strong>Three SR OS port rules to know from day one:</strong>
@@ -7478,7 +7480,7 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-2" data-parent-step="7">
-                <h3 class="substep-title">2. Verify physical link, LLDP neighbor, ARP &amp; transit ping</h3>
+                <h3 class="substep-title">2. Verify Physical Link, LLDP Neighbor, ARP &amp; Transit Ping</h3>
               </label>
               <p class="substep-prose">
                 Confirm Layer 1/2 cabling with <code>show port</code> and <code>show system lldp neighbor</code>, then verify Layer 3 directly connected reachability across <code>10.0.12.0/30</code>.
@@ -7547,9 +7549,9 @@ to-sr2                           Up        Up/Down     Network 1/1/c1/1
         <!-- ===================================================================
              STEP 8: Static routing & pinging system IPs
              =================================================================== -->
-        <section class="step-section" id="step-8" data-step="8" data-title="Static routing &amp; pinging system IPs">
+        <section class="step-section" id="step-8" data-step="8" data-title="Static Routing &amp; Pinging system IPs">
           <div class="step-header">
-            <h1 class="step-title">Static routing &amp; pinging <code>system</code> IPs</h1>
+            <h1 class="step-title">Static Routing &amp; Pinging <code>system</code> IPs</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="8">
               <span>Mark step complete</span>
@@ -7668,7 +7670,7 @@ to-sr2                           Up        Up/Down     Network 1/1/c1/1
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-1" data-parent-step="8">
-                <h3 class="substep-title">1. Prove <code>system</code> ping fails, then add a static route on <code>sr1</code></h3>
+                <h3 class="substep-title">1. Prove <code>system</code> Ping Fails, Then Add a Static Route on <code>sr1</code></h3>
               </label>
               <p class="substep-prose">
                 <strong>Destination comes first in SR OS <code>ping</code>:</strong> Always place the target IP immediately after <code>ping</code> (before <code>source-address</code> or <code>router-instance</code>). Confirm <code>10.255.0.2</code> is unreachable first, then commit a unicast static route pointing to <code>10.0.12.2</code>.
@@ -7722,7 +7724,7 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-2" data-parent-step="8">
-                <h3 class="substep-title">2. Verify CPM RTM, IOM FIB <code>1</code>, <code>system</code> ping &amp; optional <code>--static</code> check</h3>
+                <h3 class="substep-title">2. Verify CPM RTM, IOM FIB <code>1</code>, <code>system</code> Ping &amp; Optional <code>--static</code> Check</h3>
               </label>
               <p class="substep-prose">
                 Inspect both the control-plane <strong>RTM</strong> (<code>show router route-table</code>) and the Slot 1 forwarding-plane <strong>FIB</strong> (<code>show router fib 1</code>), then test loopback-to-loopback reachability with <code>ping</code> and <code>traceroute</code>.
@@ -7810,9 +7812,9 @@ Prefix [Flags]                                              Protocol
         <!-- ===================================================================
              STEP 9: Replace static routing with IS-IS L2
              =================================================================== -->
-        <section class="step-section" id="step-9" data-step="9" data-title="Replace static routing with IS-IS L2">
+        <section class="step-section" id="step-9" data-step="9" data-title="Replace Static Routing with IS-IS L2">
           <div class="step-header">
-            <h1 class="step-title">Replace static routing with IS-IS L2</h1>
+            <h1 class="step-title">Replace Static Routing with IS-IS L2</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="9">
               <span>Mark step complete</span>
@@ -7891,7 +7893,7 @@ Prefix [Flags]                                              Protocol
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="9-1" data-parent-step="9">
-                <h3 class="substep-title">1. Delete the static route &amp; enable <code>isis 0</code> L2 on <code>sr1</code></h3>
+                <h3 class="substep-title">1. Delete the Static Route &amp; Enable <code>isis 0</code> L2 on <code>sr1</code></h3>
               </label>
               <p class="substep-prose">
                 <strong>Composite-key delete syntax:</strong> SR OS static routes are keyed by both prefix and <code>route-type</code>, so deleting one requires specifying <code>route-type unicast</code>. You can perform the deletion and the IS-IS activation in a single atomic candidate commit.
@@ -7964,7 +7966,7 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="9-2" data-parent-step="9">
-                <h3 class="substep-title">2. Verify IS-IS adjacency, RTM/FIB protocol flip &amp; <code>system</code> ping</h3>
+                <h3 class="substep-title">2. Verify IS-IS Adjacency, RTM/FIB Protocol Flip &amp; <code>system</code> Ping</h3>
               </label>
               <p class="substep-prose">
                 Confirm the Level 2 adjacency with <code>sr2</code> is <code>Up</code>, verify that <code>10.255.0.2/32</code> is now owned by <code>ISIS</code> (<code>Pref 18</code>) in both RTM and FIB <code>1</code>, and check <code>sr2</code> to confirm it switched from <code>Static (200)</code> to <code>ISIS (18)</code> automatically.
@@ -8031,9 +8033,9 @@ A:admin@sr2# show router route-table 10.255.0.1/32</span>
         <!-- ===================================================================
              STEP 10: Your first SR OS service — VPRN & isolation
              =================================================================== -->
-        <section class="step-section" id="step-10" data-step="10" data-title="Your first SR OS service &mdash; VPRN &amp; isolation">
+        <section class="step-section" id="step-10" data-step="10" data-title="Your First SR OS Service &mdash; VPRN &amp; Isolation">
           <div class="step-header">
-            <h1 class="step-title">Your first SR OS service &mdash; <code>VPRN</code> &amp; isolation</h1>
+            <h1 class="step-title">Your First SR OS Service &mdash; <code>VPRN</code> &amp; Isolation</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="10">
               <span>Mark step complete</span>
@@ -8185,7 +8187,7 @@ A:admin@sr2# show router route-table 10.255.0.1/32</span>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="10-1" data-parent-step="10">
-                <h3 class="substep-title">1. Provision 25G access port <code>1/2/c1/1</code> &amp; <code>vprn "CUST-100"</code></h3>
+                <h3 class="substep-title">1. Provision 25G Access Port <code>1/2/c1/1</code> &amp; <code>vprn "CUST-100"</code></h3>
               </label>
               <p class="substep-prose">
                 Break out SFP28 connector <code>1/2/c1</code> on <code>mda 2</code> (<code>breakout c1-25g</code>) as <code>mode access</code> / <code>encap-type null</code>, create <code>service vprn "CUST-100"</code> (<code>service-id 100</code>, built-in <code>customer "1"</code>), attach untagged <code>sap 1/2/c1/1</code> plus loopback <code>lo-vprn100</code>, and start with a static route to <code>172.16.100.2/32</code>.
@@ -8297,7 +8299,7 @@ router "Base" {
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="10-2" data-parent-step="10">
-                <h3 class="substep-title">2. Verify service base, SAP &amp; prove Base &harr; VPRN isolation</h3>
+                <h3 class="substep-title">2. Verify Service Base, SAP &amp; Prove Base &harr; VPRN Isolation</h3>
               </label>
               <p class="substep-prose">
                 Inspect the VPRN service status and SAP binding, then prove strict routing-table separation: pinging <code>172.16.100.2</code> inside <code>router-instance "CUST-100"</code> succeeds, while a default <code>router "Base"</code> ping fails with <code>No route to destination</code>.
@@ -8372,9 +8374,9 @@ Number of SAPs : 1</pre>
         <!-- ===================================================================
              STEP 11: Dynamic routing in VPRN — eBGP & route policy
              =================================================================== -->
-        <section class="step-section" id="step-11" data-step="11" data-title="Dynamic routing in VPRN &mdash; eBGP &amp; route policy">
+        <section class="step-section" id="step-11" data-step="11" data-title="Dynamic Routing in VPRN &mdash; eBGP &amp; Route Policy">
           <div class="step-header">
-            <h1 class="step-title">Dynamic routing in VPRN &mdash; eBGP &amp; route policy</h1>
+            <h1 class="step-title">Dynamic Routing in VPRN &mdash; eBGP &amp; Route Policy</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="11">
               <span>Mark step complete</span>
@@ -8398,7 +8400,7 @@ Number of SAPs : 1</pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="11-1" data-parent-step="11">
-                <h3 class="substep-title">1. Delete VPRN static &amp; configure <code>policy-options</code> + eBGP (AS <code>65101</code> &harr; <code>65102</code>)</h3>
+                <h3 class="substep-title">1. Delete VPRN Static &amp; Configure <code>policy-options</code> + eBGP (AS <code>65101</code> &harr; <code>65102</code>)</h3>
               </label>
               <p class="substep-prose">
                 Delete the VPRN static route (remembering the composite <code>route-type unicast</code> key), define a minimal <code>prefix-list</code> and two <code>policy-statement</code> entries, and bring up eBGP inside <code>vprn "CUST-100"</code>.
@@ -8503,7 +8505,7 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="11-2" data-parent-step="11">
-                <h3 class="substep-title">2. Verify eBGP <code>1/1/1</code>, <code>u*&gt;i</code> flags, <code>hunt</code>, <code>policy-test</code> &amp; VPRN ping</h3>
+                <h3 class="substep-title">2. Verify eBGP <code>1/1/1</code>, <code>u*&gt;i</code> Flags, <code>hunt</code>, <code>policy-test</code> &amp; VPRN Ping</h3>
               </label>
               <p class="substep-prose">
                 Confirm BGP session state (<code>1/1/1 (IPv4)</code> = Received / Active / Sent), decode the four BGP route flags (<strong><code>u</code></strong> Used, <strong><code>*</code></strong> Valid, <strong><code>&gt;</code></strong> Best, <strong><code>i</code></strong> Internal/IGP origin), dry-run your policies live with <code>policy-test</code>, and verify <code>BGP</code> (<code>Pref 170</code>) in both VPRN RTM and FIB <code>1</code>.
@@ -8589,9 +8591,9 @@ Dest Prefix[Flags]                            Type    Proto     Age        Pref
         <!-- ===================================================================
              STEP 12: Everyday troubleshooting, verify & cleanup
              =================================================================== -->
-        <section class="step-section" id="step-12" data-step="12" data-title="Everyday troubleshooting, verify &amp; cleanup">
+        <section class="step-section" id="step-12" data-step="12" data-title="Everyday Troubleshooting, Verify &amp; Cleanup">
           <div class="step-header">
-            <h1 class="step-title">Everyday troubleshooting, verify &amp; cleanup</h1>
+            <h1 class="step-title">Everyday Troubleshooting, Verify &amp; Cleanup</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="12">
               <span>Mark step complete</span>
@@ -8615,7 +8617,7 @@ Dest Prefix[Flags]                            Type    Proto     Age        Pref
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="12-1" data-parent-step="12">
-                <h3 class="substep-title">1. Inspect live counters, optical health, event logs &amp; system resources</h3>
+                <h3 class="substep-title">1. Inspect Live Counters, Optical Health, Event Logs &amp; System Resources</h3>
               </label>
               <p class="substep-prose">
                 <strong>Connector vs. Ethernet <code>detail</code>:</strong> Check optical laser wavelength, temperature, and Tx/Rx power on the physical connector (<code>show port 1/1/c1 detail</code> or <code>1/2/c1 detail</code>), and check Ethernet speed, mode, and packet/octet/error counters on the logical breakout port (<code>show port 1/2/c1/1 detail</code>). Note that SR OS prints <code>Oper Speed : 25 Gbps</code> (with <code>Config Speed : N/A</code>).
@@ -8716,7 +8718,7 @@ No Matching Entries</pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="12-2" data-parent-step="12">
-                <h3 class="substep-title">2. Run the full 31-check automated verification suite</h3>
+                <h3 class="substep-title">2. Run the Full 31-Check Automated Verification Suite</h3>
               </label>
               <p class="substep-prose">
                 Run <code>./scripts/verify.sh</code> from <code>labs/lab00-sros-intro</code> on your host to validate every single check end-to-end: both heterogeneous MDAs, LLDP, IS-IS L2 (plus <code>sr2</code>'s automatic preemption), VPRN-100 25G untagged SAP, eBGP <code>1/1/1</code>, bidirectional pings, and strict Base &harr; VPRN isolation. A completed reference config is saved in <code>solutions/sr1.partial.sros.cfg</code>.
@@ -8769,7 +8771,7 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="12-3" data-parent-step="12">
-                <h3 class="substep-title">3. Tear down the lab cleanly</h3>
+                <h3 class="substep-title">3. Tear Down the Lab Cleanly</h3>
               </label>
               <p class="substep-prose">
                 Free the ~4 GiB RAM before moving on to Lab 1 by destroying the lab with cleanup enabled so no temporary <code>clab-lab00-sros-intro/</code> runtime directories remain.
@@ -8873,7 +8875,7 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
   <div class="modal-overlay" id="topologyModal" role="dialog" aria-modal="true" aria-labelledby="topologyModalTitle">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h2 class="modal-title" id="topologyModalTitle">Lab 0 topology diagram</h2>
+        <h2 class="modal-title" id="topologyModalTitle">Lab 0 Topology Diagram</h2>
         <button type="button" class="modal-close" id="closeTopologyBtn">Close (Esc)</button>
       </div>
       <div class="modal-body">
@@ -8891,7 +8893,7 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
   <div class="modal-overlay" id="cheatsheetModal" role="dialog" aria-modal="true" aria-labelledby="cheatsheetModalTitle">
     <div class="modal-dialog modal-dialog--wide">
       <div class="modal-header">
-        <h2 class="modal-title" id="cheatsheetModalTitle">Addressing &amp; MD-CLI quick reference</h2>
+        <h2 class="modal-title" id="cheatsheetModalTitle">Addressing &amp; MD-CLI Quick Reference</h2>
         <button type="button" class="modal-close" id="closeCheatsheetBtn">Close (Esc)</button>
       </div>
       <div class="modal-body modal-body--sheet">

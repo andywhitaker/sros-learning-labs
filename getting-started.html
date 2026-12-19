@@ -121,14 +121,14 @@
       --topo-mgmt-pill-bg: #eef4ff;
       --topo-mgmt-pill-border: #93c5fd;
       --topo-mgmt-pill-text: #0047cc;
-      --topo-configure-stroke: #d97706;
-      --topo-configure-fill: #fffbeb;
-      --topo-configure-text: #b45309;
-      --topo-configure-icon-bg: rgba(217, 119, 6, 0.12);
-      --topo-ref-stroke: #059669;
-      --topo-ref-fill: #ecfdf5;
-      --topo-ref-text: #047857;
-      --topo-ref-icon-bg: rgba(5, 150, 105, 0.12);
+      --topo-configure-stroke: #005aff;
+      --topo-configure-fill: #eff6ff;
+      --topo-configure-text: #0047cc;
+      --topo-configure-icon-bg: rgba(0, 90, 255, 0.12);
+      --topo-ref-stroke: #5b9a8b;
+      --topo-ref-fill: #f3faf8;
+      --topo-ref-text: #2e6f60;
+      --topo-ref-icon-bg: rgba(46, 111, 96, 0.09);
       --topo-fixed-stroke: #94a3b8;
       --topo-fixed-fill: #f8fafc;
       --topo-fixed-icon-bg: #eef2f6;
@@ -223,14 +223,14 @@
       --topo-mgmt-pill-bg: #122038;
       --topo-mgmt-pill-border: #2563eb;
       --topo-mgmt-pill-text: #93c5fd;
-      --topo-configure-stroke: #f59e0b;
-      --topo-configure-fill: #201a12;
-      --topo-configure-text: #fbbf24;
-      --topo-configure-icon-bg: rgba(245, 158, 11, 0.14);
-      --topo-ref-stroke: #10b981;
-      --topo-ref-fill: #0f2220;
-      --topo-ref-text: #34d399;
-      --topo-ref-icon-bg: rgba(16, 185, 129, 0.14);
+      --topo-configure-stroke: #3b82f6;
+      --topo-configure-fill: #0f213d;
+      --topo-configure-text: #7cb3ff;
+      --topo-configure-icon-bg: rgba(59, 130, 246, 0.18);
+      --topo-ref-stroke: #4d8f7e;
+      --topo-ref-fill: #10211e;
+      --topo-ref-text: #7bc4b2;
+      --topo-ref-icon-bg: rgba(77, 143, 126, 0.14);
       --topo-fixed-stroke: #64748b;
       --topo-fixed-fill: #161e2e;
       --topo-fixed-icon-bg: #1e293b;
@@ -1532,11 +1532,11 @@
     .topo-node--configure .topo-node-box {
       fill: var(--topo-configure-fill);
       stroke: var(--topo-configure-stroke);
-      stroke-width: 1.65;
+      stroke-width: 2.2;
     }
 
     .topo-node--configure.topo-node--core .topo-node-box {
-      stroke-width: 1.8;
+      stroke-width: 2.4;
     }
 
     .topo-node--configure .topo-node-icon-bg {
@@ -1559,7 +1559,7 @@
     .topo-node--ref .topo-node-box {
       fill: var(--topo-ref-fill);
       stroke: var(--topo-ref-stroke);
-      stroke-width: 1.65;
+      stroke-width: 1.25;
     }
 
     .topo-node--ref .topo-node-icon-bg {
@@ -1891,8 +1891,10 @@
       display: inline-block;
     }
 
-    .semantic-dot--configure { background-color: #f59e0b; }
-    .semantic-dot--reference { background-color: #10b981; }
+    .semantic-dot--configure { background-color: #005aff; }
+    .semantic-dot--reference { background-color: #5b9a8b; }
+    html[data-theme="dark"] .semantic-dot--configure { background-color: #4f8cff; }
+    html[data-theme="dark"] .semantic-dot--reference { background-color: #5da694; }
     .semantic-dot--fixed { background-color: #94a3b8; }
     .semantic-dot--accent { background-color: var(--accent); }
 
@@ -3903,15 +3905,15 @@
 
       <nav class="step-nav-wrap" aria-label="Step navigation">
         <ol class="step-nav" id="stepNavList">
-          <li><button type="button" class="step-nav-btn is-active" data-step-nav="1"><span class="step-nav-num">1</span><span class="step-nav-label">Install extensions &amp; connect remotely</span><span class="step-nav-meta" data-step-meta="1"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="2"><span class="step-nav-num">2</span><span class="step-nav-label">Read lab guides (Integrated Browser &amp; Guide tab)</span><span class="step-nav-meta" data-step-meta="2"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="3"><span class="step-nav-num">3</span><span class="step-nav-label">Open the lab topology</span><span class="step-nav-meta" data-step-meta="3"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="4"><span class="step-nav-num">4</span><span class="step-nav-label">Start (Deploy) a lab &amp; wait for SR OS boot</span><span class="step-nav-meta" data-step-meta="4"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="5"><span class="step-nav-num">5</span><span class="step-nav-label">Connect to nodes: SSH vs. Shell</span><span class="step-nav-meta" data-step-meta="5"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="6"><span class="step-nav-num">6</span><span class="step-nav-label">Run live packet captures with Wireshark</span><span class="step-nav-meta" data-step-meta="6"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="7"><span class="step-nav-num">7</span><span class="step-nav-label">Verify your work &amp; reset if needed</span><span class="step-nav-meta" data-step-meta="7"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="8"><span class="step-nav-num">8</span><span class="step-nav-label">Stop / Destroy a lab &amp; cleanup</span><span class="step-nav-meta" data-step-meta="8"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="9"><span class="step-nav-num">9</span><span class="step-nav-label">Ready to start — launch your first lab</span><span class="step-nav-meta" data-step-meta="9"></span></button></li>
+          <li><button type="button" class="step-nav-btn is-active" data-step-nav="1"><span class="step-nav-num">1</span><span class="step-nav-label">Install Extensions &amp; Connect Remotely</span><span class="step-nav-meta" data-step-meta="1"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="2"><span class="step-nav-num">2</span><span class="step-nav-label">Read Lab Guides (Integrated Browser &amp; Guide Tab)</span><span class="step-nav-meta" data-step-meta="2"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="3"><span class="step-nav-num">3</span><span class="step-nav-label">Open the Lab Topology</span><span class="step-nav-meta" data-step-meta="3"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="4"><span class="step-nav-num">4</span><span class="step-nav-label">Start (Deploy) a Lab &amp; Wait for SR OS Boot</span><span class="step-nav-meta" data-step-meta="4"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="5"><span class="step-nav-num">5</span><span class="step-nav-label">Connect to Nodes: SSH vs. Shell</span><span class="step-nav-meta" data-step-meta="5"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="6"><span class="step-nav-num">6</span><span class="step-nav-label">Run Live Packet Captures with Wireshark</span><span class="step-nav-meta" data-step-meta="6"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="7"><span class="step-nav-num">7</span><span class="step-nav-label">Verify Your Work &amp; Reset If Needed</span><span class="step-nav-meta" data-step-meta="7"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="8"><span class="step-nav-num">8</span><span class="step-nav-label">Stop / Destroy a Lab &amp; Cleanup</span><span class="step-nav-meta" data-step-meta="8"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="9"><span class="step-nav-num">9</span><span class="step-nav-label">Ready to Start — Launch Your First Lab</span><span class="step-nav-meta" data-step-meta="9"></span></button></li>
         </ol>
       </nav>
 
@@ -3952,7 +3954,7 @@
           <div class="breadcrumb" id="breadcrumb" aria-live="polite">
             <span id="breadcrumbStep">Step 1 of 9</span>
             <span class="breadcrumb-sep" aria-hidden="true">/</span>
-            <span class="breadcrumb-current" id="breadcrumbTitle">Install extensions &amp; connect remotely</span>
+            <span class="breadcrumb-current" id="breadcrumbTitle">Install Extensions &amp; Connect Remotely</span>
           </div>
         </div>
 
@@ -3984,9 +3986,9 @@
         <!-- ===================================================================
              STEP 1: Install Extensions & Connect Remotely
              =================================================================== -->
-        <section class="step-section is-visible" id="step-1" data-step="1" data-title="Install extensions &amp; connect remotely">
+        <section class="step-section is-visible" id="step-1" data-step="1" data-title="Install Extensions &amp; Connect Remotely">
           <div class="step-header">
-            <h1 class="step-title">Install extensions &amp; connect remotely</h1>
+            <h1 class="step-title">Install Extensions &amp; Connect Remotely</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="1">
               <span>Mark step complete</span>
@@ -4009,7 +4011,7 @@
           <div class="task-item task-block" data-substep="1-1">
             <label class="substep-heading-row">
               <input type="checkbox" class="check-input substep-checkbox" data-substep-check="1-1" data-parent-step="1">
-              <h2 class="substep-title">1. Install the required VS Code extensions</h2>
+              <h2 class="substep-title">1. Install the Required VS Code Extensions</h2>
             </label>
             <p class="substep-prose">
               Open the <strong>Extensions</strong> panel (<code>Ctrl+Shift+X</code> / <code>Cmd+Shift+X</code>) and install the two required extensions below—modern VS Code includes a built-in <strong>Integrated Browser</strong>, so no Live Preview extension is needed to view the HTML lab guides. Once connected to your Linux server, VS Code will also offer to install <strong>Containerlab</strong> on the remote host—click <strong>Install in SSH</strong> if prompted.
@@ -4055,7 +4057,7 @@
               <div class="task-item task-block" data-substep="1-2">
                 <label class="substep-heading-row">
                   <input type="checkbox" class="check-input substep-checkbox" data-substep-check="1-2" data-parent-step="1">
-                  <h2 class="substep-title">2. Connect to your Linux lab server over SSH</h2>
+                  <h2 class="substep-title">2. Connect to Your Linux Lab Server over SSH</h2>
                 </label>
                 <p class="substep-prose">
                   Click the <strong>Remote Explorer</strong> icon in the left Activity Bar, pick <strong>SSH</strong>, click <strong>+</strong> to add your host (<code>ssh user@lab-host</code>), and click <strong>Connect in Current Window</strong>. Then choose <strong>File &rarr; Open Folder</strong> and open <code>sros-learning-labs</code>.
@@ -4227,7 +4229,7 @@
               <div class="task-item task-block" data-substep="1-3">
                 <label class="substep-heading-row">
                   <input type="checkbox" class="check-input substep-checkbox" data-substep-check="1-3" data-parent-step="1">
-                  <h2 class="substep-title">3. Optional: run a quick 1-line sanity check</h2>
+                  <h2 class="substep-title">3. Optional: Run a Quick 1-Line Sanity Check</h2>
                 </label>
                 <p class="substep-prose">
                   Open VS Code's integrated terminal (<code>Ctrl+`</code>) and run this command to verify Containerlab and the Nokia / FRR container images are present.
@@ -4264,9 +4266,9 @@
         <!-- ===================================================================
              STEP 2: Read Lab Guides (Integrated Browser & VS Code Containerlab Topology View Guide Tab)
              =================================================================== -->
-        <section class="step-section" id="step-2" data-step="2" data-title="Read lab guides (Integrated Browser &amp; Guide tab)">
+        <section class="step-section" id="step-2" data-step="2" data-title="Read Lab Guides (Integrated Browser &amp; Guide Tab)">
           <div class="step-header">
-            <h1 class="step-title">Read lab guides (Integrated Browser &amp; Guide tab)</h1>
+            <h1 class="step-title">Read Lab Guides (Integrated Browser &amp; Guide Tab)</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="2">
               <span>Mark step complete</span>
@@ -4292,7 +4294,7 @@
                 <li class="task-item" data-substep="2-1">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="2-1" data-parent-step="2">
-                    <h2 class="substep-title">1. Method A: Open an HTML guide in Integrated Browser</h2>
+                    <h2 class="substep-title">1. Method A: Open an HTML Guide in Integrated Browser</h2>
                   </label>
                   <p class="substep-prose">
                     Right-click <code>getting-started.html</code> or any lab's <code>labs/&lt;lab&gt;/guide.html</code> in the VS Code Explorer and select <strong><code>Open in Integrated Browser</code></strong>. Built directly into modern VS Code, it works with <strong>zero extensions</strong> and <strong>zero port collisions</strong> across multiple windows—drag the tab into a split pane or pop it out onto a second monitor. Over Remote-SSH, make sure <code>workbench.browser.enableRemoteProxy</code> is enabled (see <strong>Step 1</strong>).
@@ -4301,7 +4303,7 @@
                 <li class="task-item" data-substep="2-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="2-2" data-parent-step="2">
-                    <h2 class="substep-title">2. Method B: Use the VS Code Containerlab Topology View's built-in Guide tab</h2>
+                    <h2 class="substep-title">2. Method B: Use the VS Code Containerlab Topology View's Built-In Guide Tab</h2>
                   </label>
                   <p class="substep-prose">
                     Every lab also includes a <code>*.clab.md</code> walkthrough that loads <strong>automatically</strong> when you open the lab topology in <strong>Step 3</strong>. Click the <strong><code>Guide</code></strong> tab in the VS Code Containerlab Topology View side drawer to read paginated steps right beside the live canvas—complete with node highlighting and <strong>click-to-run FRR commands</strong> (no extra extension needed).
@@ -4444,7 +4446,7 @@
           <hr class="rule-full">
 
           <div class="full-band">
-            <h2 class="band-heading">Comparing guide formats</h2>
+            <h2 class="band-heading">Comparing Guide Formats</h2>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -4482,9 +4484,9 @@
         <!-- ===================================================================
              STEP 3: Open the Lab Topology
              =================================================================== -->
-        <section class="step-section" id="step-3" data-step="3" data-title="Open the lab topology">
+        <section class="step-section" id="step-3" data-step="3" data-title="Open the Lab Topology">
           <div class="step-header">
-            <h1 class="step-title">Open the lab topology</h1>
+            <h1 class="step-title">Open the Lab Topology</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="3">
               <span>Mark step complete</span>
@@ -4510,7 +4512,7 @@
                 <li class="task-item" data-substep="3-1">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-1" data-parent-step="3">
-                    <h2 class="substep-title">1. Click the Containerlab icon in the Activity Bar</h2>
+                    <h2 class="substep-title">1. Click the Containerlab Icon in the Activity Bar</h2>
                   </label>
                   <p class="substep-prose">
                     Click the <strong>Containerlab</strong> icon (the hexagon with a lab flask) in VS Code's far-left Activity Bar to open the Containerlab sidebar.
@@ -4522,7 +4524,7 @@
                 <li class="task-item" data-substep="3-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-2" data-parent-step="3">
-                    <h2 class="substep-title">2. Expand the lab folder &amp; left-click the .clab.yml file</h2>
+                    <h2 class="substep-title">2. Expand the Lab Folder &amp; Left-Click the .clab.yml File</h2>
                   </label>
                   <p class="substep-prose">
                     Expand the lab folder tree in the Containerlab sidebar (<code>labs/lab01-vpws-basic/</code>) until you see <code>lab01-vpws-basic.clab.yml</code>, then <strong>left-click</strong> on it to open the interactive <strong>VS Code Containerlab Topology View</strong> canvas directly inside VS Code.
@@ -4531,7 +4533,7 @@
                 <li class="task-item" data-substep="3-3">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-3" data-parent-step="3">
-                    <h2 class="substep-title">3. Explore the VS Code Containerlab Topology View &amp; the built-in Guide tab</h2>
+                    <h2 class="substep-title">3. Explore the VS Code Containerlab Topology View &amp; the Built-In Guide Tab</h2>
                   </label>
                   <p class="substep-prose">
                     Inspect the live topology diagram using the 3-color node legend below, and click the <strong><code>Guide</code></strong> tab in the VS Code Containerlab Topology View side drawer to open the built-in <code>.clab.md</code> walkthrough (with node highlighting and click-to-run FRR commands) right alongside the canvas.
@@ -4720,7 +4722,7 @@
           <hr class="rule-full">
 
           <div class="full-band">
-            <h2 class="band-heading">VS Code Containerlab Topology View 3-color node legend</h2>
+            <h2 class="band-heading">VS Code Containerlab Topology View 3-Color Node Legend</h2>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -4732,7 +4734,7 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="cell-nowrap"><span class="status-cell status-cell--build"><span class="semantic-dot semantic-dot--configure"></span>Amber</span></td>
+                    <td class="cell-nowrap"><span class="status-cell status-cell--build"><span class="semantic-dot semantic-dot--configure"></span>Blue</span></td>
                     <td><strong>Configure</strong> — routers you build step-by-step</td>
                     <td class="cell-nowrap"><code>sr1a</code>, <code>ixr-b1</code>, <code>ixr-b2</code></td>
                   </tr>
@@ -4763,9 +4765,9 @@
         <!-- ===================================================================
              STEP 4: Start (Deploy) a Lab & Wait for SR OS Boot
              =================================================================== -->
-        <section class="step-section" id="step-4" data-step="4" data-title="Start (Deploy) a lab &amp; wait for SR OS boot">
+        <section class="step-section" id="step-4" data-step="4" data-title="Start (Deploy) a Lab &amp; Wait for SR OS Boot">
           <div class="step-header">
-            <h1 class="step-title">Start (Deploy) a lab &amp; wait for SR OS boot</h1>
+            <h1 class="step-title">Start (Deploy) a Lab &amp; Wait for SR OS Boot</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="4">
               <span>Mark step complete</span>
@@ -4791,7 +4793,7 @@
                 <li class="task-item" data-substep="4-1">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-1" data-parent-step="4">
-                    <h2 class="substep-title">1. Click &#9654; Play (Deploy) on the VS Code Containerlab Topology View toolbar</h2>
+                    <h2 class="substep-title">1. Click &#9654; Play (Deploy) on the VS Code Containerlab Topology View Toolbar</h2>
                   </label>
                   <p class="substep-prose">
                     With any lab's <code>.clab.yml</code> open in the <strong>VS Code Containerlab Topology View</strong>, click the <strong><code>&#9654; Play (Deploy)</code></strong> button on the top toolbar to launch the topology (you can also right-click the lab in the Containerlab sidebar &rarr; <strong><code>Deploy</code></strong> or <strong><code>Deploy (cleanup)</code></strong>). Every lab—including Lab 7's stateful firewall (<code>ghcr.io/nicolaka/netshoot:v0.17</code>)—starts directly with zero build step.
@@ -4800,7 +4802,7 @@
                 <li class="task-item" data-substep="4-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-2" data-parent-step="4">
-                    <h2 class="substep-title">2. Wait 15–30 seconds for SR OS to finish booting</h2>
+                    <h2 class="substep-title">2. Wait 15–30 Seconds for SR OS to Finish Booting</h2>
                   </label>
                   <p class="substep-prose">
                     Watch the node status indicators while the 2–6 <code>srsim</code> routers initialize TiMOS and provision their cards and MDAs.
@@ -4943,7 +4945,7 @@
               <div class="task-item task-block" data-substep="4-3">
                 <label class="substep-heading-row">
                   <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-3" data-parent-step="4">
-                  <h2 class="substep-title">3. Confirm the lab is ready</h2>
+                  <h2 class="substep-title">3. Confirm the Lab Is Ready</h2>
                 </label>
                 <p class="substep-prose">
                   You know the lab is ready when VS Code Containerlab Topology View node indicators turn healthy, SSH to <code>sr1a</code> prompts for a password instead of returning <code>Connection refused</code>, or <code>./scripts/verify.sh --baseline</code> passes.
@@ -4999,9 +5001,9 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
         <!-- ===================================================================
              STEP 5: Connect to Nodes: SSH vs. Shell (and the Duplicate-Tab Fix)
              =================================================================== -->
-        <section class="step-section" id="step-5" data-step="5" data-title="Connect to nodes: SSH vs. Shell">
+        <section class="step-section" id="step-5" data-step="5" data-title="Connect to Nodes: SSH vs. Shell">
           <div class="step-header">
-            <h1 class="step-title">Connect to nodes: SSH vs. Shell</h1>
+            <h1 class="step-title">Connect to Nodes: SSH vs. Shell</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="5">
               <span>Mark step complete</span>
@@ -5036,7 +5038,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                 <li class="task-item" data-substep="5-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="5-2" data-parent-step="5">
-                    <h2 class="substep-title">2. Use Attach shell for customer FRR routers</h2>
+                    <h2 class="substep-title">2. Use Attach Shell for Customer FRR Routers</h2>
                   </label>
                   <p class="substep-prose">
                     Right-click any customer FRR node (<code>ce-*</code> or <code>cust*-colo</code>) and click <strong><code>Attach shell</code></strong>. It drops you straight into a root Linux shell with no password—ready for <code>ping</code>, <code>ip</code>, or <code>vtysh</code>.
@@ -5045,7 +5047,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                 <li class="task-item" data-substep="5-3">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="5-3" data-parent-step="5">
-                    <h2 class="substep-title">3. Know the duplicate terminal tab fix</h2>
+                    <h2 class="substep-title">3. Know the Duplicate Terminal Tab Fix</h2>
                   </label>
                   <p class="substep-prose">
                     Remember the troubleshooting tip below—it saves minutes of head-scratching if a router terminal ever refuses to open!
@@ -5177,7 +5179,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
           <hr class="rule-full">
 
           <div class="full-band">
-            <h2 class="band-heading">Node connection methods &amp; default credentials</h2>
+            <h2 class="band-heading">Node Connection Methods &amp; Default Credentials</h2>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -5224,9 +5226,9 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
         <!-- ===================================================================
              STEP 6: Run Live Packet Captures with Wireshark
              =================================================================== -->
-        <section class="step-section" id="step-6" data-step="6" data-title="Run live packet captures with Wireshark">
+        <section class="step-section" id="step-6" data-step="6" data-title="Run Live Packet Captures with Wireshark">
           <div class="step-header">
-            <h1 class="step-title">Run live packet captures with Wireshark</h1>
+            <h1 class="step-title">Run Live Packet Captures with Wireshark</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="6">
               <span>Mark step complete</span>
@@ -5252,7 +5254,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                 <li class="task-item" data-substep="6-1">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6-1" data-parent-step="6">
-                    <h2 class="substep-title">1. Right-click a link in the VS Code Containerlab Topology View &amp; launch Wireshark</h2>
+                    <h2 class="substep-title">1. Right-click a Link in the VS Code Containerlab Topology View &amp; Launch Wireshark</h2>
                   </label>
                   <p class="substep-prose">
                     On the <strong>VS Code Containerlab Topology View</strong> canvas, <strong>right-click directly on a link</strong> (for example, the trunk link between <code>sr1a</code> and <code>agg1</code>, or between <code>sr1a</code> and <code>custB-colo</code>), click <strong><code>Capture</code></strong>, choose which end of the link to capture (such as <code>sr1a:1/1/c1/1</code> or <code>agg1:e1-1</code>), and click <strong><code>Capture &lt;interface&gt;</code></strong> to launch live Wireshark right inside a VS Code tab.
@@ -5261,7 +5263,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                 <li class="task-item" data-substep="6-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6-2" data-parent-step="6">
-                    <h2 class="substep-title">2. Apply a display filter to inspect VLAN tags</h2>
+                    <h2 class="substep-title">2. Apply a Display Filter to Inspect VLAN Tags</h2>
                   </label>
                   <p class="substep-prose">
                     Type a filter from the cheat sheet below into Wireshark's top display filter bar, press <strong>Enter</strong>, and trigger a <code>ping</code> from a customer CE to watch frames cross the link in real time.
@@ -5270,7 +5272,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                 <li class="task-item" data-substep="6-3">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6-3" data-parent-step="6">
-                    <h2 class="substep-title">3. Know how to clean up stuck VNC capture windows</h2>
+                    <h2 class="substep-title">3. Know How to Clean Up Stuck VNC Capture Windows</h2>
                   </label>
                   <p class="substep-prose">
                     If a Wireshark VNC capture tab ever hangs or stays running in the background, open VS Code's Command Palette (<code>Ctrl+Shift+P</code> / <code>Cmd+Shift+P</code>) and run <strong><code>Kill all Wireshark VNC containers</code></strong>.
@@ -5430,7 +5432,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
           <hr class="rule-full">
 
           <div class="full-band">
-            <h2 class="band-heading">Wireshark display filter cheat sheet</h2>
+            <h2 class="band-heading">Wireshark Display Filter Cheat Sheet</h2>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -5477,9 +5479,9 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
         <!-- ===================================================================
              STEP 7: Verify Your Work & Reset If Something Breaks
              =================================================================== -->
-        <section class="step-section" id="step-7" data-step="7" data-title="Verify your work &amp; reset if needed">
+        <section class="step-section" id="step-7" data-step="7" data-title="Verify Your Work &amp; Reset If Needed">
           <div class="step-header">
-            <h1 class="step-title">Verify your work &amp; reset if needed</h1>
+            <h1 class="step-title">Verify Your Work &amp; Reset If Needed</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="7">
               <span>Mark step complete</span>
@@ -5505,7 +5507,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                 <li class="task-item" data-substep="7-1">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-1" data-parent-step="7">
-                    <h2 class="substep-title">1. Run baseline verification before configuring</h2>
+                    <h2 class="substep-title">1. Run Baseline Verification Before Configuring</h2>
                   </label>
                   <p class="substep-prose">
                     From the lab folder (for example, <code>labs/lab01-vpws-basic</code>), run <code>./scripts/verify.sh --baseline</code> right after boot finishes to confirm Customer A works and Customer B is clean.
@@ -5514,7 +5516,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                 <li class="task-item" data-substep="7-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-2" data-parent-step="7">
-                    <h2 class="substep-title">2. Run completion verification when you finish</h2>
+                    <h2 class="substep-title">2. Run Completion Verification When You Finish</h2>
                   </label>
                   <p class="substep-prose">
                     Run <code>./scripts/verify.sh</code> after provisioning Customer B. It checks SR OS port and service states, end-to-end pings, customer isolation, and wire-level VLAN tags automatically. On <strong>Labs 3–7</strong>, you can also run <code>./scripts/verify.sh --failover</code> to test live PE, link, or firewall failover and recovery.
@@ -5551,7 +5553,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
               <div class="task-item task-block" data-substep="7-3">
                 <label class="substep-heading-row">
                   <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-3" data-parent-step="7">
-                  <h2 class="substep-title">3. Compare solutions/ or reset with Redeploy (cleanup)</h2>
+                  <h2 class="substep-title">3. Compare solutions/ or Reset with Redeploy (Cleanup)</h2>
                 </label>
                 <p class="substep-prose">
                   Complete working reference configs live in each lab's <code>solutions/</code> folder (for example, <code>labs/lab01-vpws-basic/solutions/</code>). If something breaks and you want a clean slate, click <strong><code>&#9632; Stop (Cleanup)</code></strong> then <strong><code>&#9654; Play (Deploy)</code></strong> in the VS Code Containerlab Topology View, right-click the lab in the Containerlab sidebar &rarr; <strong><code>Redeploy (cleanup)</code></strong>, or run the standard Containerlab CLI reset below.
@@ -5688,9 +5690,9 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
         <!-- ===================================================================
              STEP 8: Stop / Destroy a Lab & What Cleanup Does
              =================================================================== -->
-        <section class="step-section" id="step-8" data-step="8" data-title="Stop / Destroy a lab &amp; cleanup">
+        <section class="step-section" id="step-8" data-step="8" data-title="Stop / Destroy a Lab &amp; Cleanup">
           <div class="step-header">
-            <h1 class="step-title">Stop / Destroy a lab &amp; what cleanup does</h1>
+            <h1 class="step-title">Stop / Destroy a Lab &amp; What Cleanup Does</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="8">
               <span>Mark step complete</span>
@@ -5716,7 +5718,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                 <li class="task-item" data-substep="8-1">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-1" data-parent-step="8">
-                    <h2 class="substep-title">1. Click &#9632; Stop (Cleanup) / Destroy (cleanup) for a guaranteed clean slate</h2>
+                    <h2 class="substep-title">1. Click &#9632; Stop (Cleanup) / Destroy (Cleanup) for a Guaranteed Clean Slate</h2>
                   </label>
                   <p class="substep-prose">
                     Click the <strong><code>&#9632; Stop (Cleanup)</code></strong> button on the VS Code Containerlab Topology View toolbar—or right-click the running lab in the Containerlab sidebar and select <strong><code>Destroy (cleanup)</code></strong>—so Containerlab removes both the containers and the <code>clab-&lt;lab&gt;/</code> runtime folder. From the terminal, run <code>containerlab destroy -t &lt;lab&gt;.clab.yml --cleanup</code>.
@@ -5725,7 +5727,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                 <li class="task-item" data-substep="8-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-2" data-parent-step="8">
-                    <h2 class="substep-title">2. Destroy one lab before deploying the next (recommended)</h2>
+                    <h2 class="substep-title">2. Destroy One Lab Before Deploying the Next (Recommended)</h2>
                   </label>
                   <p class="substep-prose">
                     On larger hosts with plenty of memory, Containerlab can run multiple labs concurrently—each lab in this series uses its own isolated management subnet. For this training, however, we recommend always destroying one lab before deploying the next to save on host RAM.
@@ -5879,7 +5881,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
           <hr class="rule-full">
 
           <div class="full-band">
-            <h2 class="band-heading">Destroy vs. &#9632; Stop (Cleanup) / Destroy (cleanup)</h2>
+            <h2 class="band-heading">Destroy vs. &#9632; Stop (Cleanup) / Destroy (Cleanup)</h2>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -5917,9 +5919,9 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
         <!-- ===================================================================
              STEP 9: Ready to Start — Launch Your First Lab
              =================================================================== -->
-        <section class="step-section" id="step-9" data-step="9" data-title="Ready to start — launch your first lab">
+        <section class="step-section" id="step-9" data-step="9" data-title="Ready to Start — Launch Your First Lab">
           <div class="step-header">
-            <h1 class="step-title">Ready to start — launch your first lab</h1>
+            <h1 class="step-title">Ready to Start — Launch Your First Lab</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="9">
               <span>Mark step complete</span>
@@ -5945,7 +5947,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                 <li class="task-item" data-substep="9-1">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="9-1" data-parent-step="9">
-                    <h2 class="substep-title">1. Bookmark the Quick Reference cheatsheet</h2>
+                    <h2 class="substep-title">1. Bookmark the Quick Reference Cheatsheet</h2>
                   </label>
                   <p class="substep-prose">
                     Press <code>c</code> from any step (or click <strong>Cheatsheet</strong> in the top bar) whenever you need node credentials, Wireshark filters, extension IDs, or lifecycle commands.
@@ -5954,7 +5956,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                 <li class="task-item" data-substep="9-2">
                   <label class="substep-heading-row">
                     <input type="checkbox" class="check-input substep-checkbox" data-substep-check="9-2" data-parent-step="9">
-                    <h2 class="substep-title">2. Launch Lab 0 (SR OS Intro) — or jump to Lab 1</h2>
+                    <h2 class="substep-title">2. Launch Lab 0 (SR OS Intro) — Or Jump to Lab 1</h2>
                   </label>
                   <p class="substep-prose">
                     Start with <strong>Lab 0</strong> (2 routers, ~4 GiB RAM) to master Nokia SR OS MD-CLI navigation, candidate/rollback, ports, IS-IS, and your first <code>vprn</code>, then progress through all <strong>8 labs</strong>—basic L2 VPWS (<code>epipe</code>), QinQ double-tagging, dual-headend Active/Active multihoming (with L2-only remote PEs), SR-MPLS &amp; EVPN-VPWS with ECMP aliasing, multipoint EVPN-MPLS E-LAN, EVPN-IRB with multi-tenant VPRNs, and the Managed Internet Gateway &amp; Stateful Firewall (<code>VPRN-999</code>). Every lab provides a live working reference (<code>sr2</code> in Lab 0; <strong>Customer A</strong> in Labs 1–7) alongside your hands-on build.
@@ -6076,7 +6078,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
           <hr class="rule-full">
 
           <div class="full-band">
-            <h2 class="band-heading">Available learning labs (8-lab progression)</h2>
+            <h2 class="band-heading">Available Learning Labs (8-Lab Progression)</h2>
             <p class="substep-prose">
               Every lab boots a live working reference (<code>sr2</code> in Lab 0; <strong>Customer A</strong> in Labs 1–7) while you build your side step by step. Run one lab at a time (<strong>~4 GiB RAM</strong> for Lab 0; <strong>~10 GiB RAM</strong> for Labs 1–2; <strong>~12–15 GiB RAM</strong> for Labs 3–7; <strong>16 GiB minimum</strong> / <strong>24–32 GiB comfortable</strong>).
             </p>
@@ -6143,7 +6145,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
               </li>
               <li class="lab-launch-item">
                 <div class="lab-launch-info">
-                  <h3 class="lab-launch-title">Lab 4 — Extending SR-MPLS &amp; EVPN-VPWS to Remote PEs (with ECMP Aliasing)</h3>
+                  <h3 class="lab-launch-title">Lab 4 — Extending SR-MPLS &amp; EVPN-VPWS to Remote PEs (With ECMP Aliasing)</h3>
                   <p class="lab-launch-desc">Extends IS-IS, SR-ISIS Node-SIDs, iBGP EVPN Route Reflectors, and RFC 8214 EVPN-VPWS with <code>ecmp 2</code> aliasing out to <code>ixr-a1..b2</code>.</p>
                   <p class="lab-launch-meta"><code>labs/lab04-sr-mpls-remote-pe</code> · 13 nodes · ~12–15 GiB RAM · <code>--failover</code></p>
                 </div>
@@ -6207,7 +6209,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
           <hr class="rule-full">
 
           <div class="full-band">
-            <h2 class="band-heading">Quick credentials reminder</h2>
+            <h2 class="band-heading">Quick Credentials Reminder</h2>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -6261,7 +6263,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
   <div class="modal-overlay" id="diagramModal" role="dialog" aria-modal="true" aria-labelledby="diagramModalTitle">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h2 class="modal-title" id="diagramModalTitle">Annotated UI diagram</h2>
+        <h2 class="modal-title" id="diagramModalTitle">Annotated UI Diagram</h2>
         <button type="button" class="modal-close" id="closeDiagramBtn">Close (Esc)</button>
       </div>
       <div class="modal-body">
@@ -6274,14 +6276,14 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
   <div class="modal-overlay" id="cheatsheetModal" role="dialog" aria-modal="true" aria-labelledby="cheatsheetModalTitle">
     <div class="modal-dialog modal-dialog--wide">
       <div class="modal-header">
-        <h2 class="modal-title" id="cheatsheetModalTitle">Quick reference cheatsheet</h2>
+        <h2 class="modal-title" id="cheatsheetModalTitle">Quick Reference Cheatsheet</h2>
         <button type="button" class="modal-close" id="closeCheatsheetBtn">Close (Esc)</button>
       </div>
       <div class="modal-body modal-body--sheet">
         <div class="cheatsheet-grid">
           <!-- 1. Default Node Credentials & Connection Method -->
           <div class="cheatsheet-section">
-            <h3 class="cheatsheet-heading">1. Default node credentials &amp; connection</h3>
+            <h3 class="cheatsheet-heading">1. Default Node Credentials &amp; Connection</h3>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -6317,7 +6319,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
 
           <!-- 2. Required & Optional VS Code Extensions -->
           <div class="cheatsheet-section">
-            <h3 class="cheatsheet-heading">2. VS Code extensions</h3>
+            <h3 class="cheatsheet-heading">2. VS Code Extensions</h3>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -6353,7 +6355,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
 
           <!-- 3. Common Wireshark Filters -->
           <div class="cheatsheet-section">
-            <h3 class="cheatsheet-heading">3. Common Wireshark filters</h3>
+            <h3 class="cheatsheet-heading">3. Common Wireshark Filters</h3>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -6393,7 +6395,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
 
           <!-- 4. Core Lab Lifecycle Actions -->
           <div class="cheatsheet-section">
-            <h3 class="cheatsheet-heading">4. Core lab lifecycle actions</h3>
+            <h3 class="cheatsheet-heading">4. Core Lab Lifecycle Actions</h3>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>

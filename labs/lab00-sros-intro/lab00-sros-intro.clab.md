@@ -3,7 +3,7 @@ title: "Lab 0 — Introduction to Nokia SR OS (MD-CLI)"
 duration: 45m
 ---
 
-Build every core Nokia SR OS `26.10.R1` mental model hands-on across two Nokia 7750 SR-1 routers — [sr1](node:sr1) (minimal starter router you configure) and [sr2](node:sr2) (pre-configured working blueprint) — in ~4 GiB RAM with a 15–30s boot time. By the end of this walkthrough you will navigate native MD-CLI fluently, use candidate transactions and `commit confirmed` safely, migrate `router "Base"` from static routing to IS-IS L2, and build an isolated L3 `vprn "CUST-100"` service with an untagged SAP and eBGP routing policy.
+Get hands-on with Nokia SR OS `26.10.R1` MD-CLI using two Nokia 7750 SR-1 routers — [sr1](node:sr1) (minimal starter router you configure) and [sr2](node:sr2) (pre-configured reference router). You'll navigate MD-CLI, practice candidate commits and `commit confirmed` rollbacks, move `router "Base"` from static routing to IS-IS L2, and configure an isolated L3 `vprn "CUST-100"` service with an untagged SAP and eBGP routing policy.
 
 > **Launching & stopping this lab:** Click **▶ Play (Deploy)** on the VS Code Containerlab Topology View toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t lab00-sros-intro.clab.yml --reconfigure` from `labs/lab00-sros-intro` (inspect management IPs with `containerlab inspect -t lab00-sros-intro.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t lab00-sros-intro.clab.yml --cleanup`.
 >

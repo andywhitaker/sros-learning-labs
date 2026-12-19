@@ -1,6 +1,6 @@
 # Lab 0: Introduction to Nokia SR OS (MD-CLI)
 
-Build every core Nokia SR OS mental model hands-on using a fast-booting two-router 7750 SR-1 lab (`sr1` ↔ `sr2`, ~4 GiB RAM, 15–30s boot) before entering the service-provider VPWS and EVPN curriculum. You'll navigate native MD-CLI, practice safe `commit confirmed` and `rollback` workflows, progress `router "Base"` from static routing to IS-IS L2, and build your first isolated L3 `vprn` service with an untagged SAP and eBGP routing policy.
+Get hands-on with Nokia SR OS (`26.10.R1` MD-CLI) using two 7750 SR-1 routers (`sr1` ↔ `sr2`) before starting the VPWS and EVPN labs. You'll navigate MD-CLI, practice `commit confirmed` and `rollback`, move `router "Base"` from static routing to IS-IS L2, and configure an isolated L3 `vprn` service with an untagged SAP and eBGP routing policy.
 
 > **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab00-sros-intro.clab.md`](lab00-sros-intro.clab.md) in the VS Code Containerlab Topology View Guide tab)
 >

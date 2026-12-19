@@ -2,7 +2,7 @@
 
 This 8-lab sequence (Labs 0–7) progresses from hands-on Nokia SR OS MD-CLI fundamentals and your first local VPRN (Lab 0) through plain Layer 2 circuits with zero MPLS or BGP, dual-headend EVPN-MPLS, multipoint E-LAN, distributed Anycast IRB L3VPNs, and a dedicated Managed Internet Gateway with a stateful firewall. See the [root README](../README.md) for prerequisites and Docker images, or open [`getting-started.html`](../getting-started.html) for VS Code and Containerlab setup.
 
-**How every lab works:** Each topology boots a live working reference (`sr2` in Lab 0; **Customer A**, `agg1`, and all customer FRR endpoints in Labs 1–7). Your job is to configure the hands-on router(s) (`sr1` in Lab 0; **Customer B** on the Nokia PE routers in Labs 1–7) and verify your build automatically with `./scripts/verify.sh` (complete reference configs live in each lab's `solutions/` folder). Diagrams use a consistent 3-color legend: **Amber** (configure), **Green** (working reference), and **Gray dashed** (pre-configured infrastructure and endpoints).
+**How every lab works:** Each topology boots a live working reference (`sr2` in Lab 0; **Customer A**, `agg1`, and all customer FRR endpoints in Labs 1–7). Your job is to configure the hands-on router(s) (`sr1` in Lab 0; **Customer B** on the Nokia PE routers in Labs 1–7) and verify your build automatically with `./scripts/verify.sh` (complete reference configs live in each lab's `solutions/` folder). Diagrams use a consistent 3-color legend: **Blue** (configure), **Green** (working reference), and **Gray dashed** (pre-configured infrastructure and endpoints).
 
 ---
 

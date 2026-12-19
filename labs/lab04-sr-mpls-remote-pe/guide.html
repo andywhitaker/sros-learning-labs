@@ -121,14 +121,14 @@
       --topo-mgmt-pill-bg: #eef4ff;
       --topo-mgmt-pill-border: #93c5fd;
       --topo-mgmt-pill-text: #0047cc;
-      --topo-configure-stroke: #d97706;
-      --topo-configure-fill: #fffbeb;
-      --topo-configure-text: #b45309;
-      --topo-configure-icon-bg: rgba(217, 119, 6, 0.12);
-      --topo-ref-stroke: #059669;
-      --topo-ref-fill: #ecfdf5;
-      --topo-ref-text: #047857;
-      --topo-ref-icon-bg: rgba(5, 150, 105, 0.12);
+      --topo-configure-stroke: #005aff;
+      --topo-configure-fill: #eff6ff;
+      --topo-configure-text: #0047cc;
+      --topo-configure-icon-bg: rgba(0, 90, 255, 0.12);
+      --topo-ref-stroke: #5b9a8b;
+      --topo-ref-fill: #f3faf8;
+      --topo-ref-text: #2e6f60;
+      --topo-ref-icon-bg: rgba(46, 111, 96, 0.09);
       --topo-fixed-stroke: #94a3b8;
       --topo-fixed-fill: #f8fafc;
       --topo-fixed-icon-bg: #eef2f6;
@@ -223,14 +223,14 @@
       --topo-mgmt-pill-bg: #122038;
       --topo-mgmt-pill-border: #2563eb;
       --topo-mgmt-pill-text: #93c5fd;
-      --topo-configure-stroke: #f59e0b;
-      --topo-configure-fill: #201a12;
-      --topo-configure-text: #fbbf24;
-      --topo-configure-icon-bg: rgba(245, 158, 11, 0.14);
-      --topo-ref-stroke: #10b981;
-      --topo-ref-fill: #0f2220;
-      --topo-ref-text: #34d399;
-      --topo-ref-icon-bg: rgba(16, 185, 129, 0.14);
+      --topo-configure-stroke: #3b82f6;
+      --topo-configure-fill: #0f213d;
+      --topo-configure-text: #7cb3ff;
+      --topo-configure-icon-bg: rgba(59, 130, 246, 0.18);
+      --topo-ref-stroke: #4d8f7e;
+      --topo-ref-fill: #10211e;
+      --topo-ref-text: #7bc4b2;
+      --topo-ref-icon-bg: rgba(77, 143, 126, 0.14);
       --topo-fixed-stroke: #64748b;
       --topo-fixed-fill: #161e2e;
       --topo-fixed-icon-bg: #1e293b;
@@ -1532,11 +1532,11 @@
     .topo-node--configure .topo-node-box {
       fill: var(--topo-configure-fill);
       stroke: var(--topo-configure-stroke);
-      stroke-width: 1.65;
+      stroke-width: 2.2;
     }
 
     .topo-node--configure.topo-node--core .topo-node-box {
-      stroke-width: 1.8;
+      stroke-width: 2.4;
     }
 
     .topo-node--configure .topo-node-icon-bg {
@@ -1559,7 +1559,7 @@
     .topo-node--ref .topo-node-box {
       fill: var(--topo-ref-fill);
       stroke: var(--topo-ref-stroke);
-      stroke-width: 1.65;
+      stroke-width: 1.25;
     }
 
     .topo-node--ref .topo-node-icon-bg {
@@ -1891,8 +1891,10 @@
       display: inline-block;
     }
 
-    .semantic-dot--configure { background-color: #f59e0b; }
-    .semantic-dot--reference { background-color: #10b981; }
+    .semantic-dot--configure { background-color: #005aff; }
+    .semantic-dot--reference { background-color: #5b9a8b; }
+    html[data-theme="dark"] .semantic-dot--configure { background-color: #4f8cff; }
+    html[data-theme="dark"] .semantic-dot--reference { background-color: #5da694; }
     .semantic-dot--fixed { background-color: #94a3b8; }
     .semantic-dot--accent { background-color: var(--accent); }
 
@@ -3903,14 +3905,14 @@
 
       <nav class="step-nav-wrap" aria-label="Step navigation">
         <ol class="step-nav" id="stepNavList">
-          <li><button type="button" class="step-nav-btn is-active" data-step-nav="1"><span class="step-nav-num">1</span><span class="step-nav-label">Lab scope &amp; overview</span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="2"><span class="step-nav-num">2</span><span class="step-nav-label">Trace SR-MPLS &amp; ECMP aliasing</span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="3"><span class="step-nav-num">3</span><span class="step-nav-label">Verify Customer A as a working reference</span><span class="step-nav-meta" data-step-meta="3"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="4"><span class="step-nav-num">4</span><span class="step-nav-label">Confirm Customer B baseline state</span><span class="step-nav-meta" data-step-meta="4"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="5"><span class="step-nav-num">5</span><span class="step-nav-label">Build SR-MPLS underlay on ixr-b1 &amp; ixr-b2</span><span class="step-nav-meta" data-step-meta="5"></span></button></li>
+          <li><button type="button" class="step-nav-btn is-active" data-step-nav="1"><span class="step-nav-num">1</span><span class="step-nav-label">Lab Scope &amp; Overview</span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="2"><span class="step-nav-num">2</span><span class="step-nav-label">Trace SR-MPLS &amp; ECMP Aliasing</span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="3"><span class="step-nav-num">3</span><span class="step-nav-label">Verify Customer A as a Working Reference</span><span class="step-nav-meta" data-step-meta="3"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="4"><span class="step-nav-num">4</span><span class="step-nav-label">Confirm Customer B Baseline State</span><span class="step-nav-meta" data-step-meta="4"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="5"><span class="step-nav-num">5</span><span class="step-nav-label">Build SR-MPLS Underlay on ixr-b1 &amp; ixr-b2</span><span class="step-nav-meta" data-step-meta="5"></span></button></li>
           <li><button type="button" class="step-nav-btn" data-step-nav="6"><span class="step-nav-num">6</span><span class="step-nav-label">Peer ixr-b1 &amp; ixr-b2 with iBGP EVPN RRs</span><span class="step-nav-meta" data-step-meta="6"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="7"><span class="step-nav-num">7</span><span class="step-nav-label">Provision EVPN-VPWS with ECMP aliasing</span><span class="step-nav-meta" data-step-meta="7"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="8"><span class="step-nav-num">8</span><span class="step-nav-label">Verify aliasing, traffic &amp; live failover</span><span class="step-nav-meta" data-step-meta="8"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="7"><span class="step-nav-num">7</span><span class="step-nav-label">Provision EVPN-VPWS with ECMP Aliasing</span><span class="step-nav-meta" data-step-meta="7"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="8"><span class="step-nav-num">8</span><span class="step-nav-label">Verify Aliasing, Traffic &amp; Live Failover</span><span class="step-nav-meta" data-step-meta="8"></span></button></li>
         </ol>
       </nav>
 
@@ -3954,7 +3956,7 @@
           <div class="breadcrumb" id="breadcrumb" aria-live="polite">
             <span id="breadcrumbStep">Step 1 of 8</span>
             <span class="breadcrumb-sep" aria-hidden="true">/</span>
-            <span class="breadcrumb-current" id="breadcrumbTitle">Lab scope &amp; overview</span>
+            <span class="breadcrumb-current" id="breadcrumbTitle">Lab Scope &amp; Overview</span>
           </div>
         </div>
 
@@ -3996,9 +3998,9 @@
         <!-- ===================================================================
              STEP 1: Lab scope & overview
              =================================================================== -->
-        <section class="step-section is-visible" id="step-1" data-step="1" data-title="Lab scope &amp; overview">
+        <section class="step-section is-visible" id="step-1" data-step="1" data-title="Lab Scope &amp; Overview">
           <div class="step-header">
-            <h1 class="step-title">Lab scope &amp; overview</h1>
+            <h1 class="step-title">Lab Scope &amp; Overview</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="1">
               <span>Mark step complete</span>
@@ -4020,7 +4022,7 @@
 
           <div class="overview-split">
             <div class="overview-prose">
-              <h2>Three building blocks you will extend to the edge</h2>
+              <h2>Three Building Blocks You Will Extend to the Edge</h2>
               <ul class="prose-list">
                 <li>
                   <strong>SR-ISIS &amp; Node-SIDs:</strong> IS-IS Level-2 advertises globally consistent MPLS transport labels from a shared SRGB (<code>16000&ndash;23999</code>) and installs shortest-path tunnels automatically&mdash;zero LDP required.
@@ -4035,7 +4037,7 @@
 
               <hr class="rule-section">
 
-              <h2>Pre-configured vs. what you build</h2>
+              <h2>Pre-configured vs. What You Build</h2>
               <ul class="prose-list">
                 <li>
                   <strong>Pre-configured (live reference):</strong> Underlay SR-ISIS and iBGP EVPN RRs on <code>sr1a</code> &amp; <code>sr1b</code>, <strong>both <code>lag-1</code>/<code>ESI-CUSTA-COLO</code> and <code>lag-2</code>/<code>ESI-CUSTB-COLO</code></strong>, <code>agg1</code> (<code>mtu 9212</code>), all six FRR routers, and all of Customer A (<code>ixr-a1</code>, <code>ixr-a2</code>, Epipes <code>101</code> &amp; <code>102</code>).
@@ -4377,9 +4379,9 @@ containerlab inspect -t lab04-sr-mpls-remote-pe.clab.yml</code></pre>
         <!-- ===================================================================
              STEP 2: Trace SR-MPLS & ECMP aliasing
              =================================================================== -->
-        <section class="step-section" id="step-2" data-step="2" data-title="Trace SR-MPLS &amp; ECMP aliasing">
+        <section class="step-section" id="step-2" data-step="2" data-title="Trace SR-MPLS &amp; ECMP Aliasing">
           <div class="step-header">
-            <h1 class="step-title">Trace SR-MPLS &amp; ECMP aliasing</h1>
+            <h1 class="step-title">Trace SR-MPLS &amp; ECMP Aliasing</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="2">
               <span>Mark step complete</span>
@@ -4604,7 +4606,7 @@ containerlab inspect -t lab04-sr-mpls-remote-pe.clab.yml</code></pre>
 
           <hr class="rule-section">
 
-          <h2 class="section-heading">Addressing, SID, ESI &amp; EVPN-VPWS cheat sheet</h2>
+          <h2 class="section-heading">Addressing, SID, ESI &amp; EVPN-VPWS Cheat Sheet</h2>
           <div class="table-scroll" id="addressingTableWrap">
             <table class="data-table">
               <thead>
@@ -4663,9 +4665,9 @@ containerlab inspect -t lab04-sr-mpls-remote-pe.clab.yml</code></pre>
         <!-- ===================================================================
              STEP 3: Verify Customer A as a working reference
              =================================================================== -->
-        <section class="step-section" id="step-3" data-step="3" data-title="Verify Customer A as a working reference">
+        <section class="step-section" id="step-3" data-step="3" data-title="Verify Customer A as a Working Reference">
           <div class="step-header">
-            <h1 class="step-title">Verify Customer A as a working reference</h1>
+            <h1 class="step-title">Verify Customer A as a Working Reference</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="3">
               <span>Mark step complete</span>
@@ -4689,7 +4691,7 @@ containerlab inspect -t lab04-sr-mpls-remote-pe.clab.yml</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-1" data-parent-step="3">
-                <h3 class="substep-title">1. Ping across Customer A</h3>
+                <h3 class="substep-title">1. Ping Across Customer A</h3>
               </label>
               <p class="substep-prose">
                 Ping from <code>ce-a1</code> (<code>10.10.11.1</code>) to <code>custA-colo</code> (<code>10.10.10.1</code>) and across the colo hub to <code>ce-a2</code> (<code>10.10.12.1</code>).
@@ -4720,7 +4722,7 @@ ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-2" data-parent-step="3">
-                <h3 class="substep-title">2. Inspect working remote PE blueprint on ixr-a1</h3>
+                <h3 class="substep-title">2. Inspect Working Remote PE Blueprint on ixr-a1</h3>
               </label>
               <p class="substep-prose">
                 Connect to <code>ixr-a1</code> (<code>admin</code> / <code>admin</code>) to inspect its IS-IS L2 adjacency, SR-ISIS Node-SIDs, <code>isis (0)</code> MPLS tunnels, iBGP EVPN RR sessions, and Epipe <code>101</code> dual-PE ECMP aliasing.
@@ -4754,7 +4756,7 @@ show service id 101 evpn-mpls esi 01:00:00:00:00:01:00:00:01:00</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-3" data-parent-step="3">
-                <h3 class="substep-title">3. Inspect pre-configured headend ESIs on sr1a</h3>
+                <h3 class="substep-title">3. Inspect Pre-Configured Headend ESIs on sr1a</h3>
               </label>
               <p class="substep-prose">
                 Connect to <code>sr1a</code> (<code>admin</code> / <code>admin</code>) to confirm both <code>lag-1</code>/<code>ESI-CUSTA-COLO</code> and <code>lag-2</code>/<code>ESI-CUSTB-COLO</code> (carried forward from Lab 3) are already <code>Up</code> alongside <code>CORE-EVPN</code> and EVPN Type-4 ES routes.
@@ -4788,7 +4790,7 @@ show router bgp routes evpn eth-seg</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-4" data-parent-step="3">
-                <h3 class="substep-title">4. Inspect underlay transport bridges on agg1</h3>
+                <h3 class="substep-title">4. Inspect Underlay Transport Bridges on agg1</h3>
               </label>
               <p class="substep-prose">
                 Connect to <code>agg1</code> (<code>admin</code> / <code>NokiaSrl1!</code>) to confirm all four point-to-point underlay MAC-VRFs and <code>mtu 9212</code> ports are operational.
@@ -4827,9 +4829,9 @@ info from state interface ethernet-1/* mtu</code></pre>
         <!-- ===================================================================
              STEP 4: Confirm Customer B baseline state
              =================================================================== -->
-        <section class="step-section" id="step-4" data-step="4" data-title="Confirm Customer B baseline state">
+        <section class="step-section" id="step-4" data-step="4" data-title="Confirm Customer B Baseline State">
           <div class="step-header">
-            <h1 class="step-title">Confirm Customer B baseline state</h1>
+            <h1 class="step-title">Confirm Customer B Baseline State</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="4">
               <span>Mark step complete</span>
@@ -4853,7 +4855,7 @@ info from state interface ethernet-1/* mtu</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-1" data-parent-step="4">
-                <h3 class="substep-title">1. Confirm custB-colo LACP bond0 is already UP</h3>
+                <h3 class="substep-title">1. Confirm custB-colo LACP bond0 Is Already UP</h3>
               </label>
               <p class="substep-prose">
                 Inspect Linux 802.3ad bonding state on <code>custB-colo</code>.
@@ -4883,7 +4885,7 @@ info from state interface ethernet-1/* mtu</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-2" data-parent-step="4">
-                <h3 class="substep-title">2. Confirm Customer B ping currently fails</h3>
+                <h3 class="substep-title">2. Confirm Customer B Ping Currently Fails</h3>
               </label>
               <p class="substep-prose">
                 Try pinging <code>custB-colo</code> (<code>10.20.10.1</code>) from <code>ce-b1</code>.
@@ -4913,7 +4915,7 @@ info from state interface ethernet-1/* mtu</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-3" data-parent-step="4">
-                <h3 class="substep-title">3. Inspect base ports &amp; /31 interfaces on ixr-b1</h3>
+                <h3 class="substep-title">3. Inspect Base Ports &amp; /31 Interfaces on ixr-b1</h3>
               </label>
               <p class="substep-prose">
                 Connect to <code>ixr-b1</code> (<code>admin</code> / <code>admin</code>) to verify base ports (<code>1/1/c1/1</code> <code>mtu 9000</code> and <code>1/1/c2/1</code> access) and base IP interfaces (<code>system</code> <code>10.0.0.21/32</code>, <code>to-sr1a</code> <code>10.0.201.1/31</code>) are ready while IS-IS, BGP, and Epipes are empty.
@@ -4946,7 +4948,7 @@ show service service-using</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-4" data-parent-step="4">
-                <h3 class="substep-title">4. Optional: run baseline verification from host</h3>
+                <h3 class="substep-title">4. Optional: Run Baseline Verification from Host</h3>
               </label>
               <p class="substep-prose">
                 From a host terminal in <code>labs/lab04-sr-mpls-remote-pe</code>, run the automated baseline verification script before making changes.
@@ -4984,9 +4986,9 @@ show service service-using</code></pre>
         <!-- ===================================================================
              STEP 5: Build SR-MPLS underlay on ixr-b1 & ixr-b2
              =================================================================== -->
-        <section class="step-section" id="step-5" data-step="5" data-title="Build SR-MPLS underlay on ixr-b1 &amp; ixr-b2">
+        <section class="step-section" id="step-5" data-step="5" data-title="Build SR-MPLS Underlay on ixr-b1 &amp; ixr-b2">
           <div class="step-header">
-            <h1 class="step-title">Build SR-MPLS underlay on ixr-b1 &amp; ixr-b2</h1>
+            <h1 class="step-title">Build SR-MPLS Underlay on ixr-b1 &amp; ixr-b2</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="5">
               <span>Mark step complete</span>
@@ -5167,7 +5169,7 @@ router "Base" isis 0 interface "to-sr1a" interface-type point-to-point</code></p
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="5-2" data-parent-step="5">
-                <h3 class="substep-title">2. Mirror SR-ISIS underlay on ixr-b2</h3>
+                <h3 class="substep-title">2. Mirror SR-ISIS Underlay on ixr-b2</h3>
               </label>
               <p class="substep-prose">
                 Apply the identical SRGB and IS-IS L2 template on <code>ixr-b2</code>. Only two values differ from <code>ixr-b1</code>: Node-SID <code>index 122</code> (label <code>16122</code>) and uplink interface <code>"to-sr1b"</code>.
@@ -5213,7 +5215,7 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="5-3" data-parent-step="5">
-                <h3 class="substep-title">3. Verify all 6 SR-ISIS Node-SIDs &amp; MPLS tunnels</h3>
+                <h3 class="substep-title">3. Verify All 6 SR-ISIS Node-SIDs &amp; MPLS Tunnels</h3>
               </label>
               <p class="substep-prose">
                 Inspect IS-IS adjacency, Prefix-SIDs, and installed <code>isis (0)</code> tunnels on <code>ixr-b1</code> (and optionally <code>ixr-b2</code>).
@@ -5311,7 +5313,7 @@ Destination         Owner     Encap TunnelId  Pref    Nexthop         Metric
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6-1" data-parent-step="6">
-                <h3 class="substep-title">1. Configure iBGP EVPN peering on ixr-b1</h3>
+                <h3 class="substep-title">1. Configure iBGP EVPN Peering on ixr-b1</h3>
               </label>
               <p class="substep-prose">
                 <strong>Why Route Reflectors instead of a full mesh?</strong> Standard iBGP requires every PE to peer with every other PE. Making <code>sr1a</code> and <code>sr1b</code> inline Route Reflectors (<code>cluster-id 10.0.0.1</code> / <code>10.0.0.2</code>) means each remote IXR only configures two redundant sessions regardless of how many access sites you add.
@@ -5363,7 +5365,7 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6-2" data-parent-step="6">
-                <h3 class="substep-title">2. Mirror iBGP EVPN peering on ixr-b2</h3>
+                <h3 class="substep-title">2. Mirror iBGP EVPN Peering on ixr-b2</h3>
               </label>
               <p class="substep-prose">
                 Apply the identical <code>ibgp-rr</code> group on <code>ixr-b2</code>&mdash;only <code>local-address</code> changes from <code>10.0.0.21</code> to <code>10.0.0.22</code>.
@@ -5410,7 +5412,7 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6-3" data-parent-step="6">
-                <h3 class="substep-title">3. Verify Established iBGP EVPN RR sessions</h3>
+                <h3 class="substep-title">3. Verify Established iBGP EVPN RR Sessions</h3>
               </label>
               <p class="substep-prose">
                 Confirm both RR sessions are Established on <code>ixr-b1</code> and all 5 peers are Established on <code>sr1a</code>.
@@ -5486,9 +5488,9 @@ sr1b (Headend RR &amp; ESI PE-B)
         <!-- ===================================================================
              STEP 7: Provision EVPN-VPWS with ECMP aliasing
              =================================================================== -->
-        <section class="step-section" id="step-7" data-step="7" data-title="Provision EVPN-VPWS with ECMP aliasing">
+        <section class="step-section" id="step-7" data-step="7" data-title="Provision EVPN-VPWS with ECMP Aliasing">
           <div class="step-header">
-            <h1 class="step-title">Provision EVPN-VPWS with ECMP aliasing</h1>
+            <h1 class="step-title">Provision EVPN-VPWS with ECMP Aliasing</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="7">
               <span>Mark step complete</span>
@@ -5790,9 +5792,9 @@ exit all</code></pre>
         <!-- ===================================================================
              STEP 8: Verify aliasing, traffic & live failover
              =================================================================== -->
-        <section class="step-section" id="step-8" data-step="8" data-title="Verify aliasing, traffic &amp; live failover">
+        <section class="step-section" id="step-8" data-step="8" data-title="Verify Aliasing, Traffic &amp; Live Failover">
           <div class="step-header">
-            <h1 class="step-title">Verify aliasing, traffic &amp; live failover</h1>
+            <h1 class="step-title">Verify Aliasing, Traffic &amp; Live Failover</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="8">
               <span>Mark step complete</span>
@@ -5816,7 +5818,7 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-1" data-parent-step="8">
-                <h3 class="substep-title">1. Inspect EVPN Type-1 routes &amp; ECMP aliasing on ixr-b1</h3>
+                <h3 class="substep-title">1. Inspect EVPN Type-1 Routes &amp; ECMP Aliasing on ixr-b1</h3>
               </label>
               <p class="substep-prose">
                 On <code>ixr-b1</code> (and repeat with <code>202</code> on <code>ixr-b2</code>), verify Epipe <code>201</code> is <code>Up/Up</code> and lists both headend PEs over <code>isis:</code> tunnels.
@@ -5868,7 +5870,7 @@ Number of entries : 2 (ECMP Aliasing active across sr1a &amp; sr1b)</span></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-2" data-parent-step="8">
-                <h3 class="substep-title">2. Ping across Customer B &amp; confirm tenant isolation</h3>
+                <h3 class="substep-title">2. Ping Across Customer B &amp; Confirm Tenant Isolation</h3>
               </label>
               <p class="substep-prose">
                 Ping from <code>ce-b1</code> to <code>custB-colo</code> (<code>10.20.10.1</code>), across to <code>ce-b2</code> (<code>10.20.12.1</code>), and verify Customer A (<code>10.10.11.1</code>) stays strictly unreachable.
@@ -5900,7 +5902,7 @@ ping -c 2 -W 1 -I 10.20.11.1 10.10.11.1</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-3" data-parent-step="8">
-                <h3 class="substep-title">3. Trigger live sr1a failover &amp; confirm 0% packet loss</h3>
+                <h3 class="substep-title">3. Trigger Live sr1a Failover &amp; Confirm 0% Packet Loss</h3>
               </label>
               <p class="substep-prose">
                 Shut <code>sr1a</code>'s Customer B colo port <code>1/1/c4/1</code>, then verify <code>ixr-b1</code> withdraws <code>10.0.0.1</code> via EVPN Type-1 and shifts 100% to <code>sr1b</code> (transiting <code>sr1a</code> as an SR-MPLS LSR via SID <code>16102</code>) while <code>ce-b1</code> &rarr; <code>ce-b2</code> continues at 0% loss.
@@ -5959,7 +5961,7 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-4" data-parent-step="8">
-                <h3 class="substep-title">4. Restore sr1a port 1/1/c4/1 &amp; confirm recovery</h3>
+                <h3 class="substep-title">4. Restore sr1a Port 1/1/c4/1 &amp; Confirm Recovery</h3>
               </label>
               <p class="substep-prose">
                 Re-enable <code>1/1/c4/1</code> on <code>sr1a</code>, then confirm <code>ixr-b1</code> restores dual-PE ECMP aliasing across both <code>10.0.0.1</code> and <code>10.0.0.2</code>.
@@ -6005,7 +6007,7 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-5" data-parent-step="8">
-                <h3 class="substep-title">5. Run automated suites &amp; tear down</h3>
+                <h3 class="substep-title">5. Run Automated Suites &amp; Tear Down</h3>
               </label>
               <p class="substep-prose">
                 From a host terminal in <code>labs/lab04-sr-mpls-remote-pe</code>, run the completion verification and automated failover grading suites. Complete reference configs live in <code>solutions/</code>.
@@ -6152,7 +6154,7 @@ exit all</code></pre>
   <div class="modal-overlay" id="topologyModal" role="dialog" aria-modal="true" aria-labelledby="topologyModalTitle">
     <div class="modal-dialog modal-dialog--wide">
       <div class="modal-header">
-        <h2 class="modal-title" id="topologyModalTitle">Lab 4 topology diagram</h2>
+        <h2 class="modal-title" id="topologyModalTitle">Lab 4 Topology Diagram</h2>
         <button type="button" class="modal-close" id="closeTopologyBtn">Close (Esc)</button>
       </div>
       <div class="modal-body">
@@ -6170,7 +6172,7 @@ exit all</code></pre>
   <div class="modal-overlay" id="cheatsheetModal" role="dialog" aria-modal="true" aria-labelledby="cheatsheetModalTitle">
     <div class="modal-dialog modal-dialog--wide">
       <div class="modal-header">
-        <h2 class="modal-title" id="cheatsheetModalTitle">Addressing, SID &amp; EVPN-VPWS quick reference</h2>
+        <h2 class="modal-title" id="cheatsheetModalTitle">Addressing, SID &amp; EVPN-VPWS Quick Reference</h2>
         <button type="button" class="modal-close" id="closeCheatsheetBtn">Close (Esc)</button>
       </div>
       <div class="modal-body modal-body--sheet">
@@ -6209,7 +6211,7 @@ exit all</code></pre>
         <div class="device-diagram-wrap" id="deviceDiagramMount"></div>
         <dl class="device-meta-strip" id="deviceMetaStrip"></dl>
         <div class="device-section">
-          <h3 class="device-section-heading">Interfaces &amp; connections</h3>
+          <h3 class="device-section-heading">Interfaces &amp; Connections</h3>
           <div class="table-scroll" id="deviceLinksMount"></div>
         </div>
         <div class="device-section" id="deviceServicesSection">

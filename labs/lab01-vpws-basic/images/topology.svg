@@ -9,7 +9,7 @@
     </style>
 
     <linearGradient id="grad-amber" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#221c15"/>
+      <stop offset="0%" stop-color="#0f213d"/>
       <stop offset="100%" stop-color="#131927"/>
     </linearGradient>
     <linearGradient id="grad-emerald" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -49,13 +49,13 @@
 
   <!-- Inline 3-pill legend -->
   <g id="legend">
-    <rect x="606" y="19" width="94" height="24" rx="12" fill="#1b1a1c" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1"/>
-    <circle cx="621" cy="31" r="4" fill="#f59e0b"/>
-    <text x="632" y="35" class="sans" font-size="11" font-weight="500" fill="#fde68a">Configure</text>
+    <rect x="606" y="19" width="94" height="24" rx="12" fill="#0f213d" stroke="#3b82f6" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="621" cy="31" r="4" fill="#3b82f6"/>
+    <text x="632" y="35" class="sans" font-size="11" font-weight="500" fill="#dbeafe">Configure</text>
 
-    <rect x="708" y="19" width="94" height="24" rx="12" fill="#0f1f22" stroke="#10b981" stroke-opacity="0.45" stroke-width="1"/>
-    <circle cx="723" cy="31" r="4" fill="#10b981"/>
-    <text x="734" y="35" class="sans" font-size="11" font-weight="500" fill="#6ee7b7">Reference</text>
+    <rect x="708" y="19" width="94" height="24" rx="12" fill="#0f1f22" stroke="#4d8f7e" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="723" cy="31" r="4" fill="#4d8f7e"/>
+    <text x="734" y="35" class="sans" font-size="11" font-weight="500" fill="#cde8e1">Reference</text>
 
     <rect x="810" y="19" width="122" height="24" rx="12" fill="#131c31" stroke="#334155" stroke-width="1"/>
     <circle cx="825" cy="31" r="4.2" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="2.6 1.8"/>
@@ -140,13 +140,13 @@
 
   <!-- Layer 2: Core PE -->
   <g id="layer-core-pe">
-    <rect x="420" y="188" width="256" height="58" rx="11" fill="url(#grad-amber)" stroke="#f59e0b" stroke-width="1.8"/>
+    <rect x="420" y="188" width="256" height="58" rx="11" fill="url(#grad-amber)" stroke="#3b82f6" stroke-width="1.8"/>
     <rect x="434" y="199" width="36" height="36" rx="8" fill="rgba(245,158,11,0.14)" stroke="rgba(245,158,11,0.35)" stroke-width="1"/>
-    <g transform="translate(440, 205)" color="#fbbf24">
+    <g transform="translate(440, 205)" color="#60a5fa">
       <use href="#icon-pe" width="24" height="24"/>
     </g>
     <text x="482" y="213" class="sans" font-size="15.5" font-weight="700" fill="#f8fafc">sr1a</text>
-    <text x="482" y="232" class="sans" font-size="11.5" font-weight="500" fill="#fbbf24">7750 SR-1 PE<tspan fill="#94a3b8" font-weight="400"> · VLAN swap</tspan></text>
+    <text x="482" y="232" class="sans" font-size="11.5" font-weight="500" fill="#60a5fa">7750 SR-1 PE<tspan fill="#94a3b8" font-weight="400"> · VLAN swap</tspan></text>
   </g>
 
   <!-- Layer 3: Aggregation -->
@@ -163,47 +163,47 @@
   <!-- Layer 4: Access PEs -->
   <g id="layer-access-pes">
     <!-- ixr-a1 [REF] -->
-    <rect x="180" y="410" width="164" height="56" rx="10" fill="url(#grad-emerald)" stroke="#10b981" stroke-width="1.6"/>
+    <rect x="180" y="410" width="164" height="56" rx="10" fill="url(#grad-emerald)" stroke="#4d8f7e" stroke-width="1.6"/>
     <rect x="190" y="422" width="32" height="32" rx="7" fill="rgba(16,185,129,0.14)"/>
-    <g transform="translate(196, 428)" color="#34d399">
+    <g transform="translate(196, 428)" color="#7bc4b2">
       <use href="#icon-router" width="20" height="20"/>
     </g>
     <text x="230" y="435" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">ixr-a1</text>
-    <rect x="298" y="422" width="36" height="17" rx="4" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-opacity="0.6" stroke-width="0.9"/>
-    <text x="316" y="433.5" class="mono" font-size="9" font-weight="700" fill="#34d399" text-anchor="middle">REF</text>
+    <rect x="298" y="422" width="36" height="17" rx="4" fill="rgba(16,185,129,0.18)" stroke="#4d8f7e" stroke-opacity="0.6" stroke-width="0.9"/>
+    <text x="316" y="433.5" class="mono" font-size="9" font-weight="700" fill="#7bc4b2" text-anchor="middle">REF</text>
     <text x="230" y="452" class="sans" font-size="10.5" fill="#94a3b8">7250 IXR-e2n</text>
 
     <!-- ixr-a2 [REF] -->
-    <rect x="364" y="410" width="164" height="56" rx="10" fill="url(#grad-emerald)" stroke="#10b981" stroke-width="1.6"/>
+    <rect x="364" y="410" width="164" height="56" rx="10" fill="url(#grad-emerald)" stroke="#4d8f7e" stroke-width="1.6"/>
     <rect x="374" y="422" width="32" height="32" rx="7" fill="rgba(16,185,129,0.14)"/>
-    <g transform="translate(380, 428)" color="#34d399">
+    <g transform="translate(380, 428)" color="#7bc4b2">
       <use href="#icon-router" width="20" height="20"/>
     </g>
     <text x="414" y="435" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">ixr-a2</text>
-    <rect x="482" y="422" width="36" height="17" rx="4" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-opacity="0.6" stroke-width="0.9"/>
-    <text x="500" y="433.5" class="mono" font-size="9" font-weight="700" fill="#34d399" text-anchor="middle">REF</text>
+    <rect x="482" y="422" width="36" height="17" rx="4" fill="rgba(16,185,129,0.18)" stroke="#4d8f7e" stroke-opacity="0.6" stroke-width="0.9"/>
+    <text x="500" y="433.5" class="mono" font-size="9" font-weight="700" fill="#7bc4b2" text-anchor="middle">REF</text>
     <text x="414" y="452" class="sans" font-size="10.5" fill="#94a3b8">7250 IXR-e2n</text>
 
     <!-- ixr-b1 [BUILD] -->
-    <rect x="568" y="410" width="164" height="56" rx="10" fill="url(#grad-amber)" stroke="#f59e0b" stroke-width="1.6"/>
+    <rect x="568" y="410" width="164" height="56" rx="10" fill="url(#grad-amber)" stroke="#3b82f6" stroke-width="1.6"/>
     <rect x="578" y="422" width="32" height="32" rx="7" fill="rgba(245,158,11,0.14)"/>
-    <g transform="translate(584, 428)" color="#fbbf24">
+    <g transform="translate(584, 428)" color="#60a5fa">
       <use href="#icon-router" width="20" height="20"/>
     </g>
     <text x="618" y="435" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">ixr-b1</text>
-    <rect x="678" y="422" width="44" height="17" rx="4" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-opacity="0.65" stroke-width="0.9"/>
-    <text x="700" y="433.5" class="mono" font-size="9" font-weight="700" fill="#fbbf24" text-anchor="middle">BUILD</text>
+    <rect x="678" y="422" width="44" height="17" rx="4" fill="rgba(245,158,11,0.18)" stroke="#3b82f6" stroke-opacity="0.65" stroke-width="0.9"/>
+    <text x="700" y="433.5" class="mono" font-size="9" font-weight="700" fill="#60a5fa" text-anchor="middle">BUILD</text>
     <text x="618" y="452" class="sans" font-size="10.5" fill="#94a3b8">7250 IXR-e2n</text>
 
     <!-- ixr-b2 [BUILD] -->
-    <rect x="752" y="410" width="164" height="56" rx="10" fill="url(#grad-amber)" stroke="#f59e0b" stroke-width="1.6"/>
+    <rect x="752" y="410" width="164" height="56" rx="10" fill="url(#grad-amber)" stroke="#3b82f6" stroke-width="1.6"/>
     <rect x="762" y="422" width="32" height="32" rx="7" fill="rgba(245,158,11,0.14)"/>
-    <g transform="translate(768, 428)" color="#fbbf24">
+    <g transform="translate(768, 428)" color="#60a5fa">
       <use href="#icon-router" width="20" height="20"/>
     </g>
     <text x="802" y="435" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">ixr-b2</text>
-    <rect x="862" y="422" width="44" height="17" rx="4" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-opacity="0.65" stroke-width="0.9"/>
-    <text x="884" y="433.5" class="mono" font-size="9" font-weight="700" fill="#fbbf24" text-anchor="middle">BUILD</text>
+    <rect x="862" y="422" width="44" height="17" rx="4" fill="rgba(245,158,11,0.18)" stroke="#3b82f6" stroke-opacity="0.65" stroke-width="0.9"/>
+    <text x="884" y="433.5" class="mono" font-size="9" font-weight="700" fill="#60a5fa" text-anchor="middle">BUILD</text>
     <text x="802" y="452" class="sans" font-size="10.5" fill="#94a3b8">7250 IXR-e2n</text>
   </g>
 

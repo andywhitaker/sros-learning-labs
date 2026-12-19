@@ -121,14 +121,14 @@
       --topo-mgmt-pill-bg: #eef4ff;
       --topo-mgmt-pill-border: #93c5fd;
       --topo-mgmt-pill-text: #0047cc;
-      --topo-configure-stroke: #d97706;
-      --topo-configure-fill: #fffbeb;
-      --topo-configure-text: #b45309;
-      --topo-configure-icon-bg: rgba(217, 119, 6, 0.12);
-      --topo-ref-stroke: #059669;
-      --topo-ref-fill: #ecfdf5;
-      --topo-ref-text: #047857;
-      --topo-ref-icon-bg: rgba(5, 150, 105, 0.12);
+      --topo-configure-stroke: #005aff;
+      --topo-configure-fill: #eff6ff;
+      --topo-configure-text: #0047cc;
+      --topo-configure-icon-bg: rgba(0, 90, 255, 0.12);
+      --topo-ref-stroke: #5b9a8b;
+      --topo-ref-fill: #f3faf8;
+      --topo-ref-text: #2e6f60;
+      --topo-ref-icon-bg: rgba(46, 111, 96, 0.09);
       --topo-fixed-stroke: #94a3b8;
       --topo-fixed-fill: #f8fafc;
       --topo-fixed-icon-bg: #eef2f6;
@@ -223,14 +223,14 @@
       --topo-mgmt-pill-bg: #122038;
       --topo-mgmt-pill-border: #2563eb;
       --topo-mgmt-pill-text: #93c5fd;
-      --topo-configure-stroke: #f59e0b;
-      --topo-configure-fill: #201a12;
-      --topo-configure-text: #fbbf24;
-      --topo-configure-icon-bg: rgba(245, 158, 11, 0.14);
-      --topo-ref-stroke: #10b981;
-      --topo-ref-fill: #0f2220;
-      --topo-ref-text: #34d399;
-      --topo-ref-icon-bg: rgba(16, 185, 129, 0.14);
+      --topo-configure-stroke: #3b82f6;
+      --topo-configure-fill: #0f213d;
+      --topo-configure-text: #7cb3ff;
+      --topo-configure-icon-bg: rgba(59, 130, 246, 0.18);
+      --topo-ref-stroke: #4d8f7e;
+      --topo-ref-fill: #10211e;
+      --topo-ref-text: #7bc4b2;
+      --topo-ref-icon-bg: rgba(77, 143, 126, 0.14);
       --topo-fixed-stroke: #64748b;
       --topo-fixed-fill: #161e2e;
       --topo-fixed-icon-bg: #1e293b;
@@ -1532,11 +1532,11 @@
     .topo-node--configure .topo-node-box {
       fill: var(--topo-configure-fill);
       stroke: var(--topo-configure-stroke);
-      stroke-width: 1.65;
+      stroke-width: 2.2;
     }
 
     .topo-node--configure.topo-node--core .topo-node-box {
-      stroke-width: 1.8;
+      stroke-width: 2.4;
     }
 
     .topo-node--configure .topo-node-icon-bg {
@@ -1559,7 +1559,7 @@
     .topo-node--ref .topo-node-box {
       fill: var(--topo-ref-fill);
       stroke: var(--topo-ref-stroke);
-      stroke-width: 1.65;
+      stroke-width: 1.25;
     }
 
     .topo-node--ref .topo-node-icon-bg {
@@ -1891,8 +1891,10 @@
       display: inline-block;
     }
 
-    .semantic-dot--configure { background-color: #f59e0b; }
-    .semantic-dot--reference { background-color: #10b981; }
+    .semantic-dot--configure { background-color: #005aff; }
+    .semantic-dot--reference { background-color: #5b9a8b; }
+    html[data-theme="dark"] .semantic-dot--configure { background-color: #4f8cff; }
+    html[data-theme="dark"] .semantic-dot--reference { background-color: #5da694; }
     .semantic-dot--fixed { background-color: #94a3b8; }
     .semantic-dot--accent { background-color: var(--accent); }
 
@@ -3903,14 +3905,14 @@
 
       <nav class="step-nav-wrap" aria-label="Step navigation">
         <ol class="step-nav" id="stepNavList">
-          <li><button type="button" class="step-nav-btn is-active" data-step-nav="1"><span class="step-nav-num">1</span><span class="step-nav-label">Lab scope &amp; overview</span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="2"><span class="step-nav-num">2</span><span class="step-nav-label">Trace Internet packet flow &amp; NAT map</span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="3"><span class="step-nav-num">3</span><span class="step-nav-label">Inspect VPRN-999 &amp; Customer A reference</span><span class="step-nav-meta" data-step-meta="3"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="4"><span class="step-nav-num">4</span><span class="step-nav-label">Confirm Customer B baseline state</span><span class="step-nav-meta" data-step-meta="4"></span></button></li>
+          <li><button type="button" class="step-nav-btn is-active" data-step-nav="1"><span class="step-nav-num">1</span><span class="step-nav-label">Lab Scope &amp; Overview</span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="2"><span class="step-nav-num">2</span><span class="step-nav-label">Trace Internet Packet Flow &amp; NAT Map</span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="3"><span class="step-nav-num">3</span><span class="step-nav-label">Inspect VPRN-999 &amp; Customer A Reference</span><span class="step-nav-meta" data-step-meta="3"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="4"><span class="step-nav-num">4</span><span class="step-nav-label">Confirm Customer B Baseline State</span><span class="step-nav-meta" data-step-meta="4"></span></button></li>
           <li><button type="button" class="step-nav-btn" data-step-nav="5"><span class="step-nav-num">5</span><span class="step-nav-label">Attach Customer B to fw1 on sr1a</span><span class="step-nav-meta" data-step-meta="5"></span></button></li>
           <li><button type="button" class="step-nav-btn" data-step-nav="6"><span class="step-nav-num">6</span><span class="step-nav-label">Attach Customer B to fw1 on sr1b</span><span class="step-nav-meta" data-step-meta="6"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="7"><span class="step-nav-num">7</span><span class="step-nav-label">Verify Internet, SNAT &amp; tenant isolation</span><span class="step-nav-meta" data-step-meta="7"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="8"><span class="step-nav-num">8</span><span class="step-nav-label">Test cpe-check &amp; active PE failover</span><span class="step-nav-meta" data-step-meta="8"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="7"><span class="step-nav-num">7</span><span class="step-nav-label">Verify Internet, SNAT &amp; Tenant Isolation</span><span class="step-nav-meta" data-step-meta="7"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="8"><span class="step-nav-num">8</span><span class="step-nav-label">Test cpe-check &amp; Active PE Failover</span><span class="step-nav-meta" data-step-meta="8"></span></button></li>
         </ol>
       </nav>
 
@@ -3954,7 +3956,7 @@
           <div class="breadcrumb" id="breadcrumb" aria-live="polite">
             <span id="breadcrumbStep">Step 1 of 8</span>
             <span class="breadcrumb-sep" aria-hidden="true">/</span>
-            <span class="breadcrumb-current" id="breadcrumbTitle">Lab scope &amp; overview</span>
+            <span class="breadcrumb-current" id="breadcrumbTitle">Lab Scope &amp; Overview</span>
           </div>
         </div>
 
@@ -3996,9 +3998,9 @@
         <!-- ===================================================================
              STEP 1: Lab scope & overview
              =================================================================== -->
-        <section class="step-section is-visible" id="step-1" data-step="1" data-title="Lab scope &amp; overview">
+        <section class="step-section is-visible" id="step-1" data-step="1" data-title="Lab Scope &amp; Overview">
           <div class="step-header">
-            <h1 class="step-title">Lab scope &amp; overview</h1>
+            <h1 class="step-title">Lab Scope &amp; Overview</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="1">
               <span>Mark step complete</span>
@@ -4024,7 +4026,7 @@
                 <strong>How the three routing domains stay isolated:</strong> Private customer networks live inside <code>VPRN-100</code> (Customer A) and <code>VPRN-200</code> (Customer B), upstream eBGP to <code>isp1</code> (<code>AS 65501</code>) terminates exclusively inside dedicated <strong><code>VPRN-999</code></strong>, and <code>router "Base"</code> carries only the internal SR-ISIS underlay. The only path between private customer VPRNs and public <code>VPRN-999</code> goes through stateful firewall <code>fw1</code>, which drops cross-tenant traffic and SNATs each customer into a shared public pool (<code>198.51.100.0/24</code>).
               </p>
 
-              <h2>What is pre-configured vs. what you will build</h2>
+              <h2>What Is Pre-Configured vs. What You Will Build</h2>
               <ul class="prose-list">
                 <li>
                   <strong>Pre-configured reference &amp; infrastructure</strong>: The SR-ISIS underlay, <code>agg1</code>, all four remote Access PEs (<code>ixr-a1</code>–<code>ixr-b2</code>), <code>isp1</code>, <code>fw1</code>, <code>VPRN-999</code>, Customer A's complete Internet path (<code>VPRN-100</code>), and Customer B's internal site-to-site <code>VPRN-200</code> routing.
@@ -4396,9 +4398,9 @@ containerlab inspect -t lab07-internet-gw-fw.clab.yml</code></pre>
         <!-- ===================================================================
              STEP 2: Trace Internet packet flow & NAT map
              =================================================================== -->
-        <section class="step-section" id="step-2" data-step="2" data-title="Trace Internet packet flow &amp; NAT map">
+        <section class="step-section" id="step-2" data-step="2" data-title="Trace Internet Packet Flow &amp; NAT Map">
           <div class="step-header">
-            <h1 class="step-title">Trace Internet packet flow &amp; NAT map</h1>
+            <h1 class="step-title">Trace Internet Packet Flow &amp; NAT Map</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="2">
               <span>Mark step complete</span>
@@ -4625,7 +4627,7 @@ containerlab inspect -t lab07-internet-gw-fw.clab.yml</code></pre>
 
           <hr class="rule-section">
 
-          <h2 class="section-heading">Addressing, VPRN, firewall &amp; NAT cheat sheet</h2>
+          <h2 class="section-heading">Addressing, VPRN, Firewall &amp; NAT Cheat Sheet</h2>
           <div class="table-scroll" id="addressingTableWrap">
             <table class="data-table">
               <thead>
@@ -4695,9 +4697,9 @@ containerlab inspect -t lab07-internet-gw-fw.clab.yml</code></pre>
         <!-- ===================================================================
              STEP 3: Inspect VPRN-999 & Customer A reference
              =================================================================== -->
-        <section class="step-section" id="step-3" data-step="3" data-title="Inspect VPRN-999 &amp; Customer A reference">
+        <section class="step-section" id="step-3" data-step="3" data-title="Inspect VPRN-999 &amp; Customer A Reference">
           <div class="step-header">
-            <h1 class="step-title">Inspect VPRN-999 &amp; Customer A reference</h1>
+            <h1 class="step-title">Inspect VPRN-999 &amp; Customer A Reference</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="3">
               <span>Mark step complete</span>
@@ -4721,7 +4723,7 @@ containerlab inspect -t lab07-internet-gw-fw.clab.yml</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-1" data-parent-step="3">
-                <h3 class="substep-title">1. Verify isp1 eBGP &amp; public NAT pool</h3>
+                <h3 class="substep-title">1. Verify isp1 eBGP &amp; Public NAT Pool</h3>
               </label>
               <p class="substep-prose">
                 <strong>How upstream eBGP return routing works:</strong> Both <code>sr1a</code> and <code>sr1b</code> run eBGP inside <code>VPRN-999</code> toward <code>isp1</code> (<code>AS 65501</code>) with strict prefix policies: <code>import-isp-routes</code> admits only the upstream Internet prefixes, while <code>export-nat-pool</code> advertises only the <code>198.51.100.0/24</code> public NAT aggregate backed by <code>cpe-check</code> to <code>fw1</code>.
@@ -4750,7 +4752,7 @@ containerlab inspect -t lab07-internet-gw-fw.clab.yml</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-2" data-parent-step="3">
-                <h3 class="substep-title">2. Inspect VPRN-999 &amp; Base router isolation on sr1a</h3>
+                <h3 class="substep-title">2. Inspect VPRN-999 &amp; Base Router Isolation on sr1a</h3>
               </label>
               <p class="substep-prose">
                 <strong>Why isolate Internet transit in <code>VPRN-999</code>?</strong> Placing external eBGP peering inside <code>router "Base"</code> exposes the service-provider MPLS core to Internet BGP churn and external reachability. Terminating <code>isp1</code> inside a dedicated <code>VPRN-999</code> keeps <code>Base</code> limited strictly to internal SR-ISIS underlay routes and ensures <code>VPRN-999</code> never sees private RFC1918 customer routes.
@@ -4808,7 +4810,7 @@ Dest Prefix[Flags]      Type    Proto     Age        Pref   Next Hop</span>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-3" data-parent-step="3">
-                <h3 class="substep-title">3. Inspect Customer A's blueprint in VPRN-100</h3>
+                <h3 class="substep-title">3. Inspect Customer A's Blueprint in VPRN-100</h3>
               </label>
               <p class="substep-prose">
                 Still on <code>sr1a</code>, inspect Customer A's pre-configured inside firewall interface (<code>sap 1/1/c5/1:1000</code>), conditional default route (<code>0.0.0.0/0</code>), and ICMP <code>cpe-check</code> health monitor—this is the exact pattern you will mirror for Customer B in Steps 5 and 6.
@@ -4860,7 +4862,7 @@ show router 100 static-route 0.0.0.0/0 detail</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-4" data-parent-step="3">
-                <h3 class="substep-title">4. Verify Customer A Internet &amp; fw1 stateful SNAT</h3>
+                <h3 class="substep-title">4. Verify Customer A Internet &amp; fw1 Stateful SNAT</h3>
               </label>
               <p class="substep-prose">
                 Ping <code>8.8.8.8</code> and <code>1.1.1.1</code> from <code>ce-a1</code> (<code>10.10.11.1</code>), then open a shell on <code>fw1</code> to inspect the <code>nftables</code> policy and Customer A's live <code>conntrack</code> translation.
@@ -4985,9 +4987,9 @@ conntrack -L 2>/dev/null | head -n 15</code></pre>
         <!-- ===================================================================
              STEP 4: Confirm Customer B baseline state
              =================================================================== -->
-        <section class="step-section" id="step-4" data-step="4" data-title="Confirm Customer B baseline state">
+        <section class="step-section" id="step-4" data-step="4" data-title="Confirm Customer B Baseline State">
           <div class="step-header">
-            <h1 class="step-title">Confirm Customer B baseline state</h1>
+            <h1 class="step-title">Confirm Customer B Baseline State</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="4">
               <span>Mark step complete</span>
@@ -5011,7 +5013,7 @@ conntrack -L 2>/dev/null | head -n 15</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-1" data-parent-step="4">
-                <h3 class="substep-title">1. Confirm Customer B internal VPRN-200 routing</h3>
+                <h3 class="substep-title">1. Confirm Customer B Internal VPRN-200 Routing</h3>
               </label>
               <p class="substep-prose">
                 Ping from <code>ce-b1</code> (<code>10.20.11.1</code>) to <code>custB-colo</code> (<code>10.20.10.1</code>) and <code>ce-b2</code> (<code>10.20.12.1</code>) to confirm internal L3VPN routing is already live:
@@ -5041,7 +5043,7 @@ ping -c 3 -W 2 -I 10.20.11.1 10.20.12.1</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-2" data-parent-step="4">
-                <h3 class="substep-title">2. Confirm Customer B has no Internet breakout yet</h3>
+                <h3 class="substep-title">2. Confirm Customer B Has No Internet Breakout Yet</h3>
               </label>
               <p class="substep-prose">
                 Try pinging <code>8.8.8.8</code> from <code>ce-b1</code> before configuring <code>to-fw-custB</code>:
@@ -5113,7 +5115,7 @@ show router 200 route-table 0.0.0.0/0</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="4-4" data-parent-step="4">
-                <h3 class="substep-title">4. Optional: run baseline check from host</h3>
+                <h3 class="substep-title">4. Optional: Run Baseline Check from Host</h3>
               </label>
               <p class="substep-prose">
                 From a host terminal in <code>labs/lab07-internet-gw-fw</code>, verify the clean starting state before making changes:
@@ -5177,7 +5179,7 @@ show router 200 route-table 0.0.0.0/0</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="5-1" data-parent-step="5">
-                <h3 class="substep-title">1. Apply configuration on sr1a</h3>
+                <h3 class="substep-title">1. Apply Configuration on sr1a</h3>
               </label>
               <p class="substep-prose">
                 Physical trunk <code>1/1/c5/1</code> (<code>mode access</code>, <code>encap-type dot1q</code>) is already up toward <code>fw1:eth1</code>. Each stanza below performs one clear job inside <code>VPRN-200</code>:
@@ -5425,7 +5427,7 @@ Dest Prefix[Flags]      Type    Proto     Age        Pref   Next Hop</span>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="6-1" data-parent-step="6">
-                <h3 class="substep-title">1. Apply configuration on sr1b</h3>
+                <h3 class="substep-title">1. Apply Configuration on sr1b</h3>
               </label>
               <p class="substep-prose">
                 <strong>Only the point-to-point IP pair changes from <code>sr1a</code>:</strong> Keep the same interface name (<code>to-fw-custB</code>), VLAN SAP (<code>1/1/c5/1:2000</code>), and <code>cpe-check</code> timers, and shift the subnet to <code>10.20.250.5/30</code> &rarr; <code>10.20.250.6</code> (<code>fw1:eth2.2000</code>).
@@ -5545,9 +5547,9 @@ show router 200 static-route 0.0.0.0/0 detail</code></pre>
         <!-- ===================================================================
              STEP 7: Verify Internet, SNAT & tenant isolation
              =================================================================== -->
-        <section class="step-section" id="step-7" data-step="7" data-title="Verify Internet, SNAT &amp; tenant isolation">
+        <section class="step-section" id="step-7" data-step="7" data-title="Verify Internet, SNAT &amp; Tenant Isolation">
           <div class="step-header">
-            <h1 class="step-title">Verify Internet, SNAT &amp; tenant isolation</h1>
+            <h1 class="step-title">Verify Internet, SNAT &amp; Tenant Isolation</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="7">
               <span>Mark step complete</span>
@@ -5571,7 +5573,7 @@ show router 200 static-route 0.0.0.0/0 detail</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-1" data-parent-step="7">
-                <h3 class="substep-title">1. Ping public Internet targets from all Customer B sites</h3>
+                <h3 class="substep-title">1. Ping Public Internet Targets from All Customer B Sites</h3>
               </label>
               <p class="substep-prose">
                 Test <code>8.8.8.8</code>, <code>1.1.1.1</code>, and <code>198.18.10.1</code> from <code>ce-b1</code>, <code>ce-b2</code>, and <code>custB-colo</code>:
@@ -5628,7 +5630,7 @@ ping -c 3 -W 2 -I 10.20.11.1 198.18.10.1</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-2" data-parent-step="7">
-                <h3 class="substep-title">2. Inspect Customer B stateful SNAT &amp; conntrack on fw1</h3>
+                <h3 class="substep-title">2. Inspect Customer B Stateful SNAT &amp; conntrack on fw1</h3>
               </label>
               <p class="substep-prose">
                 Confirm <code>fw1</code> translated Customer B private sources (<code>10.20.0.0/16</code>) to public SNAT IP <code>198.51.100.20</code> and incremented the <code>nftables</code> forward and postrouting counters:
@@ -5673,7 +5675,7 @@ nft list ruleset</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-3" data-parent-step="7">
-                <h3 class="substep-title">3. Confirm strict multi-tenant &amp; VPRN-999 isolation</h3>
+                <h3 class="substep-title">3. Confirm Strict Multi-Tenant &amp; VPRN-999 Isolation</h3>
               </label>
               <p class="substep-prose">
                 Verify Customer B cannot reach Customer A laterally across VPRNs or through <code>fw1</code>, and confirm <code>VPRN-999</code> holds zero private RFC1918 routes while <code>router "Base"</code> holds zero Internet routes:
@@ -5716,7 +5718,7 @@ show router route-table 8.8.8.8/32</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-4" data-parent-step="7">
-                <h3 class="substep-title">4. Run the automated verification suite</h3>
+                <h3 class="substep-title">4. Run the Automated Verification Suite</h3>
               </label>
               <p class="substep-prose">
                 Run the full completion check from your host terminal in <code>labs/lab07-internet-gw-fw</code>:
@@ -5754,9 +5756,9 @@ show router route-table 8.8.8.8/32</code></pre>
         <!-- ===================================================================
              STEP 8: Test cpe-check & active PE failover
              =================================================================== -->
-        <section class="step-section" id="step-8" data-step="8" data-title="Test cpe-check &amp; active PE failover">
+        <section class="step-section" id="step-8" data-step="8" data-title="Test cpe-check &amp; Active PE Failover">
           <div class="step-header">
-            <h1 class="step-title">Test cpe-check &amp; active PE failover</h1>
+            <h1 class="step-title">Test cpe-check &amp; Active PE Failover</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="8">
               <span>Mark step complete</span>
@@ -5780,7 +5782,7 @@ show router route-table 8.8.8.8/32</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-1" data-parent-step="8">
-                <h3 class="substep-title">1. Shut sr1a firewall links (1/1/c5/1 &amp; 1/1/c6/1)</h3>
+                <h3 class="substep-title">1. Shut sr1a Firewall Links (1/1/c5/1 &amp; 1/1/c6/1)</h3>
               </label>
               <p class="substep-prose">
                 On <code>sr1a</code>, administratively disable both the firewall inside trunk (<code>1/1/c5/1</code>) and outside port (<code>1/1/c6/1</code>):
@@ -5831,7 +5833,7 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-2" data-parent-step="8">
-                <h3 class="substep-title">2. Verify withdrawal &amp; zero-loss failover via sr1b</h3>
+                <h3 class="substep-title">2. Verify Withdrawal &amp; Zero-Loss Failover via sr1b</h3>
               </label>
               <p class="substep-prose">
                 Confirm <code>isp1</code> routes <code>198.51.100.0/24</code> exclusively via <code>sr1b</code> (<code>192.0.2.5</code>), <code>fw1</code> switched default to <code>eth4</code>, and Customer B stays at <code>0% packet loss</code>:
@@ -5886,7 +5888,7 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-3" data-parent-step="8">
-                <h3 class="substep-title">3. Restore sr1a firewall links &amp; verify recovery</h3>
+                <h3 class="substep-title">3. Restore sr1a Firewall Links &amp; Verify Recovery</h3>
               </label>
               <p class="substep-prose">
                 Re-enable both firewall ports on <code>sr1a</code> and confirm dual-path ECMP recovers on <code>isp1</code>:
@@ -5932,7 +5934,7 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-4" data-parent-step="8">
-                <h3 class="substep-title">4. Run automated failover verification &amp; clean up</h3>
+                <h3 class="substep-title">4. Run Automated Failover Verification &amp; Clean Up</h3>
               </label>
               <p class="substep-prose">
                 Run the end-to-end automated failover and recovery suite from your host terminal in <code>labs/lab07-internet-gw-fw</code>, then destroy the topology cleanly when you are done:
@@ -6084,7 +6086,7 @@ exit all</code></pre>
   <div class="modal-overlay" id="topologyModal" role="dialog" aria-modal="true" aria-labelledby="topologyModalTitle">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h2 class="modal-title" id="topologyModalTitle">Lab 7 topology diagram</h2>
+        <h2 class="modal-title" id="topologyModalTitle">Lab 7 Topology Diagram</h2>
         <button type="button" class="modal-close" id="closeTopologyBtn">Close (Esc)</button>
       </div>
       <div class="modal-body">
@@ -6102,7 +6104,7 @@ exit all</code></pre>
   <div class="modal-overlay" id="cheatsheetModal" role="dialog" aria-modal="true" aria-labelledby="cheatsheetModalTitle">
     <div class="modal-dialog modal-dialog--wide">
       <div class="modal-header">
-        <h2 class="modal-title" id="cheatsheetModalTitle">VPRN, firewall &amp; NAT quick reference</h2>
+        <h2 class="modal-title" id="cheatsheetModalTitle">VPRN, Firewall &amp; NAT Quick Reference</h2>
         <button type="button" class="modal-close" id="closeCheatsheetBtn">Close (Esc)</button>
       </div>
       <div class="modal-body modal-body--sheet">
@@ -6140,7 +6142,7 @@ exit all</code></pre>
         <div class="device-diagram-wrap" id="deviceDiagramMount"></div>
         <dl class="device-meta-strip" id="deviceMetaStrip"></dl>
         <div class="device-section">
-          <h3 class="device-section-heading">Interfaces &amp; connections</h3>
+          <h3 class="device-section-heading">Interfaces &amp; Connections</h3>
           <div class="table-scroll" id="deviceLinksMount"></div>
         </div>
         <div class="device-section" id="deviceServicesSection">

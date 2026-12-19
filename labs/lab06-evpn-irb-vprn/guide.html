@@ -121,14 +121,14 @@
       --topo-mgmt-pill-bg: #eef4ff;
       --topo-mgmt-pill-border: #93c5fd;
       --topo-mgmt-pill-text: #0047cc;
-      --topo-configure-stroke: #d97706;
-      --topo-configure-fill: #fffbeb;
-      --topo-configure-text: #b45309;
-      --topo-configure-icon-bg: rgba(217, 119, 6, 0.12);
-      --topo-ref-stroke: #059669;
-      --topo-ref-fill: #ecfdf5;
-      --topo-ref-text: #047857;
-      --topo-ref-icon-bg: rgba(5, 150, 105, 0.12);
+      --topo-configure-stroke: #005aff;
+      --topo-configure-fill: #eff6ff;
+      --topo-configure-text: #0047cc;
+      --topo-configure-icon-bg: rgba(0, 90, 255, 0.12);
+      --topo-ref-stroke: #5b9a8b;
+      --topo-ref-fill: #f3faf8;
+      --topo-ref-text: #2e6f60;
+      --topo-ref-icon-bg: rgba(46, 111, 96, 0.09);
       --topo-fixed-stroke: #94a3b8;
       --topo-fixed-fill: #f8fafc;
       --topo-fixed-icon-bg: #eef2f6;
@@ -223,14 +223,14 @@
       --topo-mgmt-pill-bg: #122038;
       --topo-mgmt-pill-border: #2563eb;
       --topo-mgmt-pill-text: #93c5fd;
-      --topo-configure-stroke: #f59e0b;
-      --topo-configure-fill: #201a12;
-      --topo-configure-text: #fbbf24;
-      --topo-configure-icon-bg: rgba(245, 158, 11, 0.14);
-      --topo-ref-stroke: #10b981;
-      --topo-ref-fill: #0f2220;
-      --topo-ref-text: #34d399;
-      --topo-ref-icon-bg: rgba(16, 185, 129, 0.14);
+      --topo-configure-stroke: #3b82f6;
+      --topo-configure-fill: #0f213d;
+      --topo-configure-text: #7cb3ff;
+      --topo-configure-icon-bg: rgba(59, 130, 246, 0.18);
+      --topo-ref-stroke: #4d8f7e;
+      --topo-ref-fill: #10211e;
+      --topo-ref-text: #7bc4b2;
+      --topo-ref-icon-bg: rgba(77, 143, 126, 0.14);
       --topo-fixed-stroke: #64748b;
       --topo-fixed-fill: #161e2e;
       --topo-fixed-icon-bg: #1e293b;
@@ -1532,11 +1532,11 @@
     .topo-node--configure .topo-node-box {
       fill: var(--topo-configure-fill);
       stroke: var(--topo-configure-stroke);
-      stroke-width: 1.65;
+      stroke-width: 2.2;
     }
 
     .topo-node--configure.topo-node--core .topo-node-box {
-      stroke-width: 1.8;
+      stroke-width: 2.4;
     }
 
     .topo-node--configure .topo-node-icon-bg {
@@ -1559,7 +1559,7 @@
     .topo-node--ref .topo-node-box {
       fill: var(--topo-ref-fill);
       stroke: var(--topo-ref-stroke);
-      stroke-width: 1.65;
+      stroke-width: 1.25;
     }
 
     .topo-node--ref .topo-node-icon-bg {
@@ -1891,8 +1891,10 @@
       display: inline-block;
     }
 
-    .semantic-dot--configure { background-color: #f59e0b; }
-    .semantic-dot--reference { background-color: #10b981; }
+    .semantic-dot--configure { background-color: #005aff; }
+    .semantic-dot--reference { background-color: #5b9a8b; }
+    html[data-theme="dark"] .semantic-dot--configure { background-color: #4f8cff; }
+    html[data-theme="dark"] .semantic-dot--reference { background-color: #5da694; }
     .semantic-dot--fixed { background-color: #94a3b8; }
     .semantic-dot--accent { background-color: var(--accent); }
 
@@ -3903,14 +3905,14 @@
 
       <nav class="step-nav-wrap" aria-label="Step navigation">
         <ol class="step-nav" id="stepNavList">
-          <li><button type="button" class="step-nav-btn is-active" data-step-nav="1"><span class="step-nav-num">1</span><span class="step-nav-label">Lab scope &amp; overview</span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="2"><span class="step-nav-num">2</span><span class="step-nav-label">Trace the EVPN-IRB packet walk</span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="3"><span class="step-nav-num">3</span><span class="step-nav-label">Verify underlay &amp; VPRN-100 reference</span><span class="step-nav-meta" data-step-meta="3"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="4"><span class="step-nav-num">4</span><span class="step-nav-label">Confirm Customer B baseline</span><span class="step-nav-meta" data-step-meta="4"></span></button></li>
+          <li><button type="button" class="step-nav-btn is-active" data-step-nav="1"><span class="step-nav-num">1</span><span class="step-nav-label">Lab Scope &amp; Overview</span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="2"><span class="step-nav-num">2</span><span class="step-nav-label">Trace the EVPN-IRB Packet Walk</span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="3"><span class="step-nav-num">3</span><span class="step-nav-label">Verify Underlay &amp; VPRN-100 Reference</span><span class="step-nav-meta" data-step-meta="3"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="4"><span class="step-nav-num">4</span><span class="step-nav-label">Confirm Customer B Baseline</span><span class="step-nav-meta" data-step-meta="4"></span></button></li>
           <li><button type="button" class="step-nav-btn" data-step-nav="5"><span class="step-nav-num">5</span><span class="step-nav-label">Build routed-vpls &amp; VPRN-200 on sr1a</span><span class="step-nav-meta" data-step-meta="5"></span></button></li>
           <li><button type="button" class="step-nav-btn" data-step-nav="6"><span class="step-nav-num">6</span><span class="step-nav-label">Build routed-vpls &amp; VPRN-200 on sr1b</span><span class="step-nav-meta" data-step-meta="6"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="7"><span class="step-nav-num">7</span><span class="step-nav-label">Verify L3 routing, EvL[I] &amp; isolation</span><span class="step-nav-meta" data-step-meta="7"></span></button></li>
-          <li><button type="button" class="step-nav-btn" data-step-nav="8"><span class="step-nav-num">8</span><span class="step-nav-label">Test Anycast IRB PE failover</span><span class="step-nav-meta" data-step-meta="8"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="7"><span class="step-nav-num">7</span><span class="step-nav-label">Verify L3 Routing, EvL[I] &amp; Isolation</span><span class="step-nav-meta" data-step-meta="7"></span></button></li>
+          <li><button type="button" class="step-nav-btn" data-step-nav="8"><span class="step-nav-num">8</span><span class="step-nav-label">Test Anycast IRB PE Failover</span><span class="step-nav-meta" data-step-meta="8"></span></button></li>
         </ol>
       </nav>
 
@@ -3955,7 +3957,7 @@
           <div class="breadcrumb" id="breadcrumb" aria-live="polite">
             <span id="breadcrumbStep">Step 1 of 8</span>
             <span class="breadcrumb-sep" aria-hidden="true">/</span>
-            <span class="breadcrumb-current" id="breadcrumbTitle">Lab scope &amp; overview</span>
+            <span class="breadcrumb-current" id="breadcrumbTitle">Lab Scope &amp; Overview</span>
           </div>
         </div>
 
@@ -3997,9 +3999,9 @@
         <!-- ===================================================================
              STEP 1: Lab scope & overview
              =================================================================== -->
-        <section class="step-section is-visible" id="step-1" data-step="1" data-title="Lab scope &amp; overview">
+        <section class="step-section is-visible" id="step-1" data-step="1" data-title="Lab Scope &amp; Overview">
           <div class="step-header">
-            <h1 class="step-title">Lab scope &amp; overview</h1>
+            <h1 class="step-title">Lab Scope &amp; Overview</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="1">
               <span>Mark step complete</span>
@@ -4370,9 +4372,9 @@ containerlab inspect -t lab06-evpn-irb-vprn.clab.yml</code></pre>
         <!-- ===================================================================
              STEP 2: Trace the EVPN-IRB packet walk
              =================================================================== -->
-        <section class="step-section" id="step-2" data-step="2" data-title="Trace the EVPN-IRB packet walk">
+        <section class="step-section" id="step-2" data-step="2" data-title="Trace the EVPN-IRB Packet Walk">
           <div class="step-header">
-            <h1 class="step-title">Trace the EVPN-IRB packet walk</h1>
+            <h1 class="step-title">Trace the EVPN-IRB Packet Walk</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="2">
               <span>Mark step complete</span>
@@ -4575,7 +4577,7 @@ containerlab inspect -t lab06-evpn-irb-vprn.clab.yml</code></pre>
 
           <hr class="rule-section">
 
-          <h2 class="section-heading">EVPN-IRB and VPRN cheat sheet</h2>
+          <h2 class="section-heading">EVPN-IRB and VPRN Cheat Sheet</h2>
           <div class="table-scroll" id="addressingTableWrap">
             <table class="data-table">
               <thead>
@@ -4619,9 +4621,9 @@ containerlab inspect -t lab06-evpn-irb-vprn.clab.yml</code></pre>
         <!-- ===================================================================
              STEP 3: Verify underlay & VPRN-100 reference
              =================================================================== -->
-        <section class="step-section" id="step-3" data-step="3" data-title="Verify underlay &amp; VPRN-100 reference">
+        <section class="step-section" id="step-3" data-step="3" data-title="Verify Underlay &amp; VPRN-100 Reference">
           <div class="step-header">
-            <h1 class="step-title">Verify underlay &amp; VPRN-100 reference</h1>
+            <h1 class="step-title">Verify Underlay &amp; VPRN-100 Reference</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="3">
               <span>Mark step complete</span>
@@ -4645,7 +4647,7 @@ containerlab inspect -t lab06-evpn-irb-vprn.clab.yml</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input" data-substep-check="3-1" data-parent-step="3">
-                <h2 class="substep-title">Inspect agg1 underlay MAC-VRFs</h2>
+                <h2 class="substep-title">Inspect agg1 Underlay MAC-VRFs</h2>
               </label>
               <p class="substep-prose">
                 SSH into <code>agg1</code> (<code>admin</code> / <code>NokiaSrl1!</code>) to confirm all four point-to-point MPLS underlay bridges (<code>mac-vrf-ixr-a1</code> through <code>mac-vrf-ixr-b2</code>) are operational at MTU <code>9212</code>.
@@ -4710,7 +4712,7 @@ show router 100 arp</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input" data-substep-check="3-3" data-parent-step="3">
-                <h2 class="substep-title">Test Customer A Anycast IRB &amp; VPRN-100 routing</h2>
+                <h2 class="substep-title">Test Customer A Anycast IRB &amp; VPRN-100 Routing</h2>
               </label>
               <p class="substep-prose">
                 From <code>ce-a1</code>, ping Anycast IRB <code>10.10.0.1</code>, remote site loopbacks (<code>10.10.12.1</code>, <code>10.10.10.1</code>), and both Headend VPRN loopbacks (<code>10.10.254.1</code> on <code>sr1a</code> and <code>10.10.254.2</code> on <code>sr1b</code>).
@@ -4744,7 +4746,7 @@ ping -c 3 -W 2 -I 10.10.11.1 10.10.254.2</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input" data-substep-check="3-4" data-parent-step="3">
-                <h2 class="substep-title">Inspect reference VPRN-100 configuration</h2>
+                <h2 class="substep-title">Inspect Reference VPRN-100 Configuration</h2>
               </label>
               <p class="substep-prose">
                 Inspect Customer A's working <code>VPLS-100</code> and <code>VPRN-100</code> blocks on <code>sr1a</code> as your exact template for Customer B.
@@ -4787,9 +4789,9 @@ exit all</code></pre>
         <!-- ===================================================================
              STEP 4: Confirm Customer B baseline
              =================================================================== -->
-        <section class="step-section" id="step-4" data-step="4" data-title="Confirm Customer B baseline">
+        <section class="step-section" id="step-4" data-step="4" data-title="Confirm Customer B Baseline">
           <div class="step-header">
-            <h1 class="step-title">Confirm Customer B baseline</h1>
+            <h1 class="step-title">Confirm Customer B Baseline</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="4">
               <span>Mark step complete</span>
@@ -4813,7 +4815,7 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input" data-substep-check="4-1" data-parent-step="4">
-                <h2 class="substep-title">Confirm Customer B flat /24 Layer 2 works</h2>
+                <h2 class="substep-title">Confirm Customer B Flat /24 Layer 2 Works</h2>
               </label>
               <p class="substep-prose">
                 Ping directly from <code>ce-b1</code> (<code>10.20.0.11</code>) to <code>ce-b2</code> (<code>10.20.0.12</code>) and <code>custB-colo</code> (<code>10.20.0.10</code>) on the existing Layer 2 <code>VPLS-200</code> domain.
@@ -4844,7 +4846,7 @@ ping -c 3 -W 2 10.20.0.10</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input" data-substep-check="4-2" data-parent-step="4">
-                <h2 class="substep-title">Confirm Customer B Anycast IRB &amp; loopbacks fail</h2>
+                <h2 class="substep-title">Confirm Customer B Anycast IRB &amp; Loopbacks Fail</h2>
               </label>
               <p class="substep-prose">
                 Attempt to ping Anycast IRB gateway <code>10.20.0.1</code> and <code>ce-b2</code>'s loopback <code>10.20.12.1</code> from <code>ce-b1</code>.
@@ -4875,7 +4877,7 @@ ping -c 2 -W 1 -I 10.20.11.1 10.20.12.1</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input" data-substep-check="4-3" data-parent-step="4">
-                <h2 class="substep-title">Inspect baseline services on sr1a</h2>
+                <h2 class="substep-title">Inspect Baseline Services on sr1a</h2>
               </label>
               <p class="substep-prose">
                 Confirm on <code>sr1a</code> that <code>VPLS-200</code> is currently L2-only (no <code>routed-vpls</code>) and <code>VPRN-200</code> has not been created.
@@ -4908,7 +4910,7 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input" data-substep-check="4-4" data-parent-step="4">
-                <h2 class="substep-title">Optional: run baseline verification from host</h2>
+                <h2 class="substep-title">Optional: Run Baseline Verification from Host</h2>
               </label>
               <p class="substep-prose">
                 From a host terminal inside <code>labs/lab06-evpn-irb-vprn</code>, run the automated baseline verification script before making changes.
@@ -4979,7 +4981,7 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input" data-substep-check="5-1" data-parent-step="5">
-                <h2 class="substep-title">Connect &amp; apply routed-vpls + VPRN-200 on sr1a</h2>
+                <h2 class="substep-title">Connect &amp; Apply routed-vpls + VPRN-200 on sr1a</h2>
               </label>
               <p class="substep-prose">
                 <strong>How the pieces connect:</strong> Enabling <code>routed-vpls</code> turns Customer B's Layer 2 <code>VPLS-200</code> bridge into a routed domain, and <code>VPRN-200</code> binds the Layer 3 routing table to it:
@@ -5332,7 +5334,7 @@ service vprn "VPRN-200" interface "lo-vprn200" ipv4 primary address 10.20.254.2 
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input" data-substep-check="6-2" data-parent-step="6">
-                <h2 class="substep-title">Verify MP-BGP VPN-IPv4 exchange on sr1b</h2>
+                <h2 class="substep-title">Verify MP-BGP VPN-IPv4 Exchange on sr1b</h2>
               </label>
               <p class="substep-prose">
                 Check <code>VPRN-200</code>'s route table and MP-BGP <code>vpn-ipv4</code> RIB on <code>sr1b</code> to confirm <code>sr1a</code>'s <code>10.20.254.1/32</code> was imported over SR-ISIS with zero Customer A (<code>10.10.x.x</code>) leakage.
@@ -5406,9 +5408,9 @@ No. of Routes: 6  (zero 10.10.x.x routes imported)</span></pre>
         <!-- ===================================================================
              STEP 7: Verify L3 routing, EvL[I] & isolation
              =================================================================== -->
-        <section class="step-section" id="step-7" data-step="7" data-title="Verify L3 routing, EvL[I] &amp; isolation">
+        <section class="step-section" id="step-7" data-step="7" data-title="Verify L3 Routing, EvL[I] &amp; Isolation">
           <div class="step-header">
-            <h1 class="step-title">Verify L3 routing, EvL[I] &amp; isolation</h1>
+            <h1 class="step-title">Verify L3 Routing, EvL[I] &amp; Isolation</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="7">
               <span>Mark step complete</span>
@@ -5432,7 +5434,7 @@ No. of Routes: 6  (zero 10.10.x.x routes imported)</span></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input" data-substep-check="7-1" data-parent-step="7">
-                <h2 class="substep-title">Ping Anycast IRB, site loopbacks &amp; VPRN loopbacks</h2>
+                <h2 class="substep-title">Ping Anycast IRB, Site Loopbacks &amp; VPRN Loopbacks</h2>
               </label>
               <p class="substep-prose">
                 From <code>ce-b1</code>, ping Anycast IRB <code>10.20.0.1</code>, remote site loopbacks (<code>10.20.12.1</code>, <code>10.20.10.1</code>), and both Headend VPRN-200 loopbacks (<code>10.20.254.1</code> on <code>sr1a</code> and <code>10.20.254.2</code> on <code>sr1b</code>).
@@ -5466,7 +5468,7 @@ ping -c 3 -W 2 -I 10.20.11.1 10.20.254.2</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input" data-substep-check="7-2" data-parent-step="7">
-                <h2 class="substep-title">Verify EvL[I] ARP sync across sr1a and sr1b</h2>
+                <h2 class="substep-title">Verify EvL[I] ARP Sync Across sr1a and sr1b</h2>
               </label>
               <p class="substep-prose">
                 Generate L3 traffic from <code>custB-colo</code> across its dual-homed 802.3ad LACP <code>bond0</code>, then inspect <code>show router 200 arp</code> on both <code>sr1a</code> and <code>sr1b</code>.
@@ -5536,7 +5538,7 @@ No. of ARP Entries: 4</span></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input" data-substep-check="7-3" data-parent-step="7">
-                <h2 class="substep-title">Confirm strict VPRN-100 / VPRN-200 isolation</h2>
+                <h2 class="substep-title">Confirm Strict VPRN-100 / VPRN-200 Isolation</h2>
               </label>
               <p class="substep-prose">
                 Confirm Customer B cannot reach any Customer A site loopback or Headend VPRN-100 loopback. Separate Route Targets (<code>target:65000:100</code> vs <code>target:65000:200</code>) keep both VRFs completely isolated.
@@ -5567,7 +5569,7 @@ ping -c 2 -W 1 -I 10.20.11.1 10.10.254.1</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input" data-substep-check="7-4" data-parent-step="7">
-                <h2 class="substep-title">Run the automated completion check</h2>
+                <h2 class="substep-title">Run the Automated Completion Check</h2>
               </label>
               <p class="substep-prose">
                 From a host terminal in <code>labs/lab06-evpn-irb-vprn</code>, run the automated completion grading suite. Complete reference configs live in <code>solutions/</code>.
@@ -5607,9 +5609,9 @@ ping -c 2 -W 1 -I 10.20.11.1 10.10.254.1</code></pre>
         <!-- ===================================================================
              STEP 8: Test Anycast IRB PE failover
              =================================================================== -->
-        <section class="step-section" id="step-8" data-step="8" data-title="Test Anycast IRB PE failover">
+        <section class="step-section" id="step-8" data-step="8" data-title="Test Anycast IRB PE Failover">
           <div class="step-header">
-            <h1 class="step-title">Test Anycast IRB PE failover</h1>
+            <h1 class="step-title">Test Anycast IRB PE Failover</h1>
             <label class="step-complete-toggle">
               <input type="checkbox" class="check-input step-checkbox" data-step-check="8">
               <span>Mark step complete</span>
@@ -5669,7 +5671,7 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input" data-substep-check="8-2" data-parent-step="8">
-                <h2 class="substep-title">Verify ixr-b1 FDB shift &amp; zero-loss failover</h2>
+                <h2 class="substep-title">Verify ixr-b1 FDB Shift &amp; Zero-Loss Failover</h2>
               </label>
               <p class="substep-prose">
                 Inspect <code>VPLS-200</code>'s FDB on <code>ixr-b1</code>, then ping Anycast IRB <code>10.20.0.1</code>, remote loopbacks, and <code>sr1b</code>'s <code>10.20.254.2</code> from <code>ce-b1</code>.
@@ -5732,7 +5734,7 @@ ping -c 3 -W 2 -I 10.20.11.1 10.20.254.2</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input" data-substep-check="8-3" data-parent-step="8">
-                <h2 class="substep-title">Restore sr1a, run failover suite &amp; tear down</h2>
+                <h2 class="substep-title">Restore sr1a, Run Failover Suite &amp; Tear Down</h2>
               </label>
               <p class="substep-prose">
                 Re-enable <code>VPRN-200</code> on <code>sr1a</code>, run <code>./scripts/verify.sh --failover</code> from a host terminal to verify automated failover and recovery end-to-end, then tear down cleanly when finished.
@@ -5899,7 +5901,7 @@ exit all</code></pre>
   <div class="modal-overlay" id="topologyModal" role="dialog" aria-modal="true" aria-labelledby="topologyModalTitle">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h2 class="modal-title" id="topologyModalTitle">Lab 6 topology diagram</h2>
+        <h2 class="modal-title" id="topologyModalTitle">Lab 6 Topology Diagram</h2>
         <button type="button" class="modal-close" id="closeTopologyBtn">Close (Esc)</button>
       </div>
       <div class="modal-body">
@@ -5917,7 +5919,7 @@ exit all</code></pre>
   <div class="modal-overlay" id="cheatsheetModal" role="dialog" aria-modal="true" aria-labelledby="cheatsheetModalTitle">
     <div class="modal-dialog modal-dialog--wide">
       <div class="modal-header">
-        <h2 class="modal-title" id="cheatsheetModalTitle">EVPN-IRB &amp; VPRN quick reference</h2>
+        <h2 class="modal-title" id="cheatsheetModalTitle">EVPN-IRB &amp; VPRN Quick Reference</h2>
         <button type="button" class="modal-close" id="closeCheatsheetBtn">Close (Esc)</button>
       </div>
       <div class="modal-body modal-body--sheet">
@@ -5956,7 +5958,7 @@ exit all</code></pre>
         <div class="device-diagram-wrap" id="deviceDiagramMount"></div>
         <dl class="device-meta-strip" id="deviceMetaStrip"></dl>
         <div class="device-section">
-          <h3 class="device-section-heading">Interfaces &amp; connections</h3>
+          <h3 class="device-section-heading">Interfaces &amp; Connections</h3>
           <div class="table-scroll" id="deviceLinksMount"></div>
         </div>
         <div class="device-section" id="deviceServicesSection">
