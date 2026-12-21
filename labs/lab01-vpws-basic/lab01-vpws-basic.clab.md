@@ -393,7 +393,7 @@ To see the VLAN swap happen live, capture traffic on both sides of [sr1a](node:s
 From your SSH session on [agg1](node:agg1) (`admin` / `NokiaSrl1!`), watch SP outer VLANs `201` and `202` on `e1-1`:
 
 ```text
-bash sudo tcpdump -i e1-1 -e -nn
+bash sudo ip netns exec srbase tcpdump -i e1-1 -e -nn
 ```
 
 In a host terminal, watch [sr1a](node:sr1a) deliver the same packets on swapped VLANs `11` and `12` toward [custB-colo](node:custB-colo) (using `nsenter` from the host since the FRR container does not bundle `tcpdump`):

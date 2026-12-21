@@ -504,7 +504,7 @@
     },
     {
       "id": "sp-agg",
-      "name": "SP Underlay Aggregation Switch — Nokia SR Linux ixrd2l  [PRE-CONFIGURED · DO NOT EDIT]",
+      "name": "SP Underlay Aggregation Switch — Nokia SR Linux ixr-d2l  [PRE-CONFIGURED · DO NOT EDIT]",
       "level": "1",
       "position": {
         "x": 60,

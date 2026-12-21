@@ -5773,7 +5773,7 @@ show service system bgp-evpn ethernet-segment name "ESI-AGG1"</code></pre>
                 Check that <code>custB-colo</code>'s <code>bond0</code> stays up on its surviving link to <code>sr1b</code>, ping from <code>ce-b1</code> to <code>ce-b2</code> with 0% loss, then re-enable <code>1/1/c4/1</code> on <code>sr1a</code>.
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>bond0</code> shows <code>Number of ports: 1</code> and pings pass with <code>0% packet loss</code>. After re-enabling <code>1/1/c4/1</code>, <code>ESI-CUSTB-COLO</code> returns to <code>Up</code> / <code>allActive</code> and <code>bond0</code> restores to 2/2 active ports.
+                <span class="callout-expected-label">Expected:</span> <code>bond0</code> converges to <code>Number of ports: 1</code> (allow ~5–10 seconds for LACP partner timeout) and pings pass with <code>0% packet loss</code>. After re-enabling <code>1/1/c4/1</code>, <code>ESI-CUSTB-COLO</code> returns to <code>Up</code> / <code>allActive</code> and <code>bond0</code> restores to 2/2 active ports.
               </div>
             </div>
             <div class="substep-right">
@@ -5871,7 +5871,7 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
 <span class="out-dim">========================================================================
   Verification Summary (lab03-headend-evpn-mh — full + failover)
 ========================================================================</span>
-  <span class="out-ok">Passed: 54</span>
+  <span class="out-ok">Passed: 66</span>
   Failed: 0
 <span class="out-ok">All Lab 3 (full) verification checks PASSED!</span></pre>
                 </div>

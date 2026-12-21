@@ -11,7 +11,7 @@ topology:
       license: ~/licenses/srsim26.lic
     nokia_srlinux:
       image: ghcr.io/nokia/srlinux:26.7.2
-      type: ixrd2l
+      type: ixr-d2l
     linux:
       image: quay.io/frrouting/frr:10.7.1
 
@@ -48,7 +48,7 @@ topology:
               type: me12-100gb-qsfp28
 
     # =========================================================================
-    # SP Aggregation Switch (Nokia SR Linux 26.7.2 - ixrd2l, pre-configured)
+    # SP Aggregation Switch (Nokia SR Linux 26.7.2 - ixr-d2l, pre-configured)
     #   Pure L2 per-site VLAN underlay transport (MTU 9212) between
     #   4x Remote 7250 IXR-e2n Access PEs and Headend SR-1 pair:
     #     e1-3 (ixr-a1) <-> e1-1.101 (sr1a:1/1/c2/1:101)
@@ -58,7 +58,7 @@ topology:
     # =========================================================================
     agg1:
       kind: nokia_srlinux
-      type: ixrd2l
+      type: ixr-d2l
       mgmt-ipv4: 172.20.44.15
       startup-config: configs/agg/agg1.srl.cfg
 

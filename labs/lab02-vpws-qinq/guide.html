@@ -5669,7 +5669,7 @@ Number of SAPs : 16
                 Confirm Customer B cannot reach Customer A:
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>100% packet loss</code> — Customer A and Customer B remain strictly isolated.
+                <span class="callout-expected-label">Expected:</span> <code>ping: sendto: Network unreachable</code> (no route / <code>0</code> packets received) — Customer A and Customer B remain strictly isolated.
               </div>
             </div>
             <div class="substep-right">
@@ -5718,7 +5718,7 @@ Number of SAPs : 16
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="srlinux">bash sudo tcpdump -nn -e -i e1-1</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="srlinux">bash sudo ip netns exec srbase tcpdump -nn -e -i e1-1</code></pre>
                 </div>
               </div>
 
@@ -5859,8 +5859,8 @@ Number of SAPs : 16
 ========================================================================
   Verification Summary (lab02-vpws-qinq — full)
 ========================================================================</span>
-  Passed: <span class="out-ok">33+</span>
-  Failed: <span class="out-ok">0</span>
+  Total Passed: <span class="out-ok">104</span>
+  Total Failed: <span class="out-ok">0</span>
 
 <span class="out-ok">All Lab 2 (full) verification checks PASSED!</span></pre>
                 </div>

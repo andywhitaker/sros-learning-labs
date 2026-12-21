@@ -372,13 +372,13 @@ commit
 exit all
 ```
 
-> **Expected:** Within ~3 seconds, `cpe-check` withdraws `0.0.0.0/0` in `VPRN-100`/`VPRN-200` on `sr1a` and withdraws `198.51.100.0/24` from `isp1`.
+> **Expected:** Within ~3–10 seconds, `cpe-check` withdraws `0.0.0.0/0` in `VPRN-100`/`VPRN-200` on `sr1a`, `fw1` flips its default route to `eth4`, and `sr1a` withdraws `198.51.100.0/24` from `isp1` (wait ~5–10 seconds for eBGP withdrawal before checking `isp1`).
 
 ---
 
 ### 2. Verify automatic withdrawal & zero-loss failover via sr1b
 
-Check [isp1](node:isp1) to confirm `198.51.100.0/24` is now advertised exclusively by [sr1b](node:sr1b) (`192.0.2.5`), and confirm [fw1](node:fw1)'s default route flipped to `eth4` (`198.51.100.5`):
+Wait ~5–10 seconds for eBGP withdrawal, then check [isp1](node:isp1) to confirm `198.51.100.0/24` is now advertised exclusively by [sr1b](node:sr1b) (`192.0.2.5`) (a benign `Can't open configuration file /etc/frr/vtysh.conf` warning line from `vtysh` can be ignored), and confirm [fw1](node:fw1)'s default route flipped to `eth4` (`198.51.100.5`):
 
 ```sh exec=isp1
 vtysh -c "show ip bgp 198.51.100.0/24"

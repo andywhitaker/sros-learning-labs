@@ -224,7 +224,7 @@
     },
     {
       "id": "note-agg-custB",
-      "text": "**SR Linux LACP lag1 + P2P MAC-VRFs — Cust-B (Fixed)**\nmac-vrf-201: e1-5.201 (ixr-b1) ↔ lag1.201\nmac-vrf-202: e1-6.202 (ixr-b2) ↔ lag1.202\nSR Linux 26.7.2 (ixrd2l) · Do not edit — inspect only",
+      "text": "**SR Linux LACP lag1 + P2P MAC-VRFs — Cust-B (Fixed)**\nmac-vrf-201: e1-5.201 (ixr-b1) ↔ lag1.201\nmac-vrf-202: e1-6.202 (ixr-b2) ↔ lag1.202\nSR Linux 26.7.2 (ixr-d2l) · Do not edit — inspect only",
       "position": {
         "x": 1006,
         "y": 656

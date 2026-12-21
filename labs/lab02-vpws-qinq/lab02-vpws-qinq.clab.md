@@ -380,7 +380,7 @@ Confirm Customer B cannot reach Customer A:
 ping -c 2 -W 1 -I 10.20.101.2 10.10.101.1
 ```
 
-> **Expected:** `100% packet loss` — Customer A and Customer B remain strictly isolated.
+> **Expected:** `ping: sendto: Network unreachable` (no route / `0` packets received) — Customer A and Customer B remain strictly isolated.
 
 ---
 
@@ -391,7 +391,7 @@ To confirm both tags survive end-to-end, start captures on both trunks. (In VS C
 On [agg1](node:agg1) (SSH as `admin` / `NokiaSrl1!`), capture on `e1-1`:
 
 ```text
-bash sudo tcpdump -nn -e -i e1-1
+bash sudo ip netns exec srbase tcpdump -nn -e -i e1-1
 ```
 
 In a host terminal, capture on `custB-colo:eth1` (the FRR container does not bundle `tcpdump`, so run `tcpdump` from the host inside its network namespace):

@@ -49,12 +49,12 @@ Get hands-on with Nokia SR OS (`26.10.R1` MD-CLI) using two 7750 SR-1 routers (`
      containerlab deploy -t lab00-sros-intro.clab.yml --reconfigure
      ```
 
-2. Open [`guide.html`](guide.html) in your browser and follow Steps 1–8. Run the automated verification suite from this directory at each milestone:
+2. Open [`guide.html`](guide.html) in your browser and follow Steps 1–15. Run the automated verification suite from this directory at each milestone:
 
    ```bash
    ./scripts/verify.sh --baseline   # 14/14: clean sr1 starter, healthy sr2 & both MDAs up
-   ./scripts/verify.sh --static     # 18/18: optional checkpoint after Step 5 (Base static routing)
-   ./scripts/verify.sh              # 31/31: full grade after Step 7 (IS-IS + VPRN eBGP + isolation)
+   ./scripts/verify.sh --static     # 18/18: optional checkpoint after Step 11 (Base static routing)
+   ./scripts/verify.sh              # 31/31: full grade after Step 14 (IS-IS + VPRN eBGP + isolation)
    ```
 
 3. Tear down cleanly when finished (VS Code **Destroy (Cleanup)** or CLI):
@@ -69,7 +69,7 @@ Get hands-on with Nokia SR OS (`26.10.R1` MD-CLI) using two 7750 SR-1 routers (`
 
 ```text
 lab00-sros-intro/
-├── guide.html                              # 8-step interactive browser guide (start here)
+├── guide.html                              # 15-step interactive browser guide (start here)
 ├── lab00-sros-intro.clab.md                # VS Code Containerlab Topology View Guide tab walkthrough
 ├── lab00-sros-intro.clab.yml               # Containerlab topology (2 SR-1 nodes, ~4 GiB RAM)
 ├── configs/sros/                           # Starter config (sr1) & pre-configured blueprint (sr2)

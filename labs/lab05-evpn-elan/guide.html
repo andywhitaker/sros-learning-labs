@@ -5733,7 +5733,7 @@ Forwarding Database, Service 10200 (sr1a)
                 Confirm Customer B cannot reach Customer A across isolated Route Targets (<code>65000:200</code> vs. <code>65000:100</code>):
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>100% packet loss</code> on both pings.
+                <span class="callout-expected-label">Expected:</span> Both pings fail immediately with <code>ping: sendto: Network unreachable</code> (no route to Customer A's subnet — <code>VPLS-100</code> and <code>VPLS-200</code> remain strictly isolated).
               </div>
             </div>
             <div class="substep-right">
@@ -5760,7 +5760,7 @@ ping -c 2 -W 1 10.10.0.10</code></pre>
                 <h3 class="substep-title">4. Live Headend ESI Failover &amp; Recovery</h3>
               </label>
               <p class="substep-prose">
-                Shut both colo ports on <code>sr1a</code> (<code>1/1/c3/1</code> &amp; <code>1/1/c4/1</code>) to trigger EVPN Type-1 AD-per-ES mass-withdrawal and fast LACP failover to <code>sr1b</code>. Wait 5 seconds, verify <code>custB-colo</code> shifts cleanly to 1 active link while pings stay at 0% loss, then re-enable both ports on <code>sr1a</code>.
+                Shut both colo ports on <code>sr1a</code> (<code>1/1/c3/1</code> &amp; <code>1/1/c4/1</code>) to trigger EVPN Type-1 AD-per-ES mass-withdrawal and fast LACP failover to <code>sr1b</code>. Wait ~5–10 seconds (for LACP partner timeout), verify <code>custB-colo</code> shifts cleanly to 1 active link while pings stay at 0% loss, then re-enable both ports on <code>sr1a</code>.
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>bond0</code> converges to 1 active port via <code>sr1b</code> with <code>0% packet loss</code>, and re-enabling ports restores 2 active links.

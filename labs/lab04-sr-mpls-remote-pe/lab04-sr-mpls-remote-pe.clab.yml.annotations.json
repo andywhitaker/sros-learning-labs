@@ -205,7 +205,7 @@
     },
     {
       "id": "note-agg-right",
-      "text": "**4x Per-Site Underlay P2P MAC-VRFs**\nmac-vrf-ixr-a1 / a2 / b1 / b2 · SR Linux 26.7.2 (ixrd2l)\nTransparent L2 transport carrying IS-IS & SR-MPLS to SR-1 pair",
+      "text": "**4x Per-Site Underlay P2P MAC-VRFs**\nmac-vrf-ixr-a1 / a2 / b1 / b2 · SR Linux 26.7.2 (ixr-d2l)\nTransparent L2 transport carrying IS-IS & SR-MPLS to SR-1 pair",
       "position": {
         "x": 1026,
         "y": 656

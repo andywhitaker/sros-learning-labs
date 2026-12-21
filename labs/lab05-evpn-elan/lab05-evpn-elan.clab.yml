@@ -11,7 +11,7 @@ topology:
       license: ~/licenses/srsim26.lic
     nokia_srlinux:
       image: ghcr.io/nokia/srlinux:26.7.2
-      type: ixrd2l
+      type: ixr-d2l
 
   nodes:
     # =========================================================================
@@ -40,7 +40,7 @@ topology:
               type: me12-100gb-qsfp28
 
     # =========================================================================
-    # SP Access Aggregation Switch (Nokia SR Linux 26.7.2 - ixrd2l)
+    # SP Access Aggregation Switch (Nokia SR Linux 26.7.2 - ixr-d2l)
     # Switches remote IXR-e2n MPLS underlay links onto per-site VLANs 101/102/201/202
     # =========================================================================
     agg1:

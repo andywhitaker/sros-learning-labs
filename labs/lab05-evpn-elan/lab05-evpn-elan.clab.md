@@ -399,7 +399,7 @@ ping -c 2 -W 1 10.10.0.11 || echo "Isolated as expected"
 ping -c 2 -W 1 10.10.0.10 || echo "Isolated as expected"
 ```
 
-> **Expected:** `100% packet loss` — `VPLS-100` (`RT 65000:100`) and `VPLS-200` (`RT 65000:200`) remain strictly isolated at Layer 2.
+> **Expected:** `ping: sendto: Network unreachable` (no route to Customer A's subnet) — `VPLS-100` (`RT 65000:100`) and `VPLS-200` (`RT 65000:200`) remain strictly isolated at Layer 2.
 
 ---
 
@@ -415,7 +415,7 @@ commit
 exit all
 ```
 
-Wait 5 seconds, then confirm [custB-colo](node:custB-colo) `bond0` shifted to 1 active link (`eth2` -> [sr1b](node:sr1b)) and remote CEs reach both colo hubs with 0% loss:
+Wait ~5–10 seconds (for LACP partner timeout), then confirm [custB-colo](node:custB-colo) `bond0` shifted to 1 active link (`eth2` -> [sr1b](node:sr1b)) and remote CEs reach both colo hubs with 0% loss:
 
 ```sh exec=custB-colo
 cat /proc/net/bonding/bond0 | grep -E "Number of ports|Slave Interface|MII Status"

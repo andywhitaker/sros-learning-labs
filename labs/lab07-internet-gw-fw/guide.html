@@ -5804,7 +5804,7 @@ show router route-table 8.8.8.8/32</code></pre>
                 On <code>sr1a</code>, administratively disable both the firewall inside trunk (<code>1/1/c5/1</code>) and outside port (<code>1/1/c6/1</code>):
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> Within ~3 seconds, <code>cpe-check</code> withdraws <code>0.0.0.0/0</code> in <code>VPRN-100</code>/<code>200</code> on <code>sr1a</code> and withdraws <code>198.51.100.0/24</code> from <code>isp1</code>.
+                <span class="callout-expected-label">Expected:</span> Within ~3–10 seconds, <code>cpe-check</code> withdraws <code>0.0.0.0/0</code> in <code>VPRN-100</code>/<code>200</code> on <code>sr1a</code>, <code>fw1</code> flips its default route to <code>eth4</code>, and <code>sr1a</code> withdraws <code>198.51.100.0/24</code> from <code>isp1</code> (wait ~5–10 seconds for eBGP withdrawal to complete before verifying on <code>isp1</code>).
               </div>
 
               <details class="info-drawer">
@@ -5852,7 +5852,7 @@ commit
                 <h3 class="substep-title">2. Verify Withdrawal &amp; Zero-Loss Failover via sr1b</h3>
               </label>
               <p class="substep-prose">
-                Confirm <code>isp1</code> routes <code>198.51.100.0/24</code> exclusively via <code>sr1b</code> (<code>192.0.2.5</code>), <code>fw1</code> switched default to <code>eth4</code>, and Customer B stays at <code>0% packet loss</code>:
+                After ~5–10 seconds for eBGP withdrawal, confirm <code>isp1</code> routes <code>198.51.100.0/24</code> exclusively via <code>sr1b</code> (<code>192.0.2.5</code>; a benign <code>Can't open configuration file /etc/frr/vtysh.conf</code> warning line from <code>vtysh</code> can be ignored), <code>fw1</code> switched default to <code>eth4</code>, and Customer B stays at <code>0% packet loss</code>:
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>198.51.100.0/24</code> shows only <code>192.0.2.5</code> on <code>isp1</code>, <code>fw1</code> default points via <code>198.51.100.5 dev eth4</code>, and <code>ce-b1</code> reaches <code>8.8.8.8</code> with <code>0% packet loss</code>.

@@ -352,7 +352,7 @@ Now inspect `show router 200 arp` on both [sr1a](node:sr1a) and [sr1b](node:sr1b
 show router 200 arp
 ```
 
-> **Expected:** `10.20.0.10` (`custB-colo`) appears in `VPRN-200`'s ARP table on BOTH [sr1a](node:sr1a) and [sr1b](node:sr1b) with `EvL[I]` EVPN local-ES synchronization.
+> **Expected:** `10.20.0.10` (`custB-colo`) appears in `VPRN-200`'s ARP table on BOTH [sr1a](node:sr1a) and [sr1b](node:sr1b) — dynamically learned (`Dyn[I]`) on the PE that received the ARP reply, and synchronized via `EvL[I]` EVPN local-ES synchronization on its peer.
 
 ---
 

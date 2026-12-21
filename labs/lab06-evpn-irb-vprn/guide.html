@@ -5493,7 +5493,7 @@ ping -c 3 -W 2 -I 10.20.11.1 10.20.254.2</code></pre>
                 <strong>Why <code>EvL[I]</code> ARP sync matters:</strong> Over Active/Active LACP <code>bond0</code>, an ARP reply from <code>custB-colo</code> may land on <code>sr1a</code> while the very next packet hashes to <code>sr1b</code>. Syncing ARP via EVPN Type-2 MAC+IP routes guarantees <code>sr1b</code> already knows <code>custB-colo</code>'s MAC without packet drops or re-ARP delays.
               </div>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>10.20.0.10</code> (<code>custB-colo</code>) appears in <code>VPRN-200</code>'s ARP table on both <code>sr1a</code> and <code>sr1b</code> synchronized as <code>EvL[I]</code> over <code>ESI-CUSTB-COLO</code>.
+                <span class="callout-expected-label">Expected:</span> <code>10.20.0.10</code> (<code>custB-colo</code>) appears in <code>VPRN-200</code>'s ARP table on both <code>sr1a</code> and <code>sr1b</code> — dynamically learned (<code>Dyn[I]</code>) on the PE that received the ARP reply, and synchronized as <code>EvL[I]</code> over <code>ESI-CUSTB-COLO</code> on its peer.
               </div>
             </div>
             <div class="substep-right">

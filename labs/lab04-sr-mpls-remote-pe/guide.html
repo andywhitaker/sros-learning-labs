@@ -4937,7 +4937,7 @@ info from state interface ethernet-1/* mtu</code></pre>
                 Connect to <code>ixr-b1</code> (<code>admin</code> / <code>admin</code>) to verify base ports (<code>1/1/c1/1</code> <code>mtu 9000</code> and <code>1/1/c2/1</code> access) and base IP interfaces (<code>system</code> <code>10.0.0.21/32</code>, <code>to-sr1a</code> <code>10.0.201.1/31</code>) are ready while IS-IS, BGP, and Epipes are empty.
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>system</code> and <code>to-sr1a</code> are <code>Up/Up</code>; IS-IS has no adjacencies and <code>show service service-using</code> returns <code>No Matching Entries</code>.
+                <span class="callout-expected-label">Expected:</span> <code>system</code> and <code>to-sr1a</code> are <code>Up/Up</code>, <code>show router route-table</code> shows only the two local routes (no IS-IS/remote routes yet), and <code>show service service-using</code> returns <code>No Matching Entries</code>.
               </div>
             </div>
             <div class="substep-right">
@@ -4953,7 +4953,7 @@ info from state interface ethernet-1/* mtu</code></pre>
                 <div class="terminal-body">
                   <pre class="term-pre"><code class="term-code" data-lang="sros">admin show configuration
 show router interface
-show router isis adjacency
+show router route-table
 show service service-using</code></pre>
                 </div>
               </div>
@@ -5924,7 +5924,7 @@ ping -c 2 -W 1 -I 10.20.11.1 10.10.11.1</code></pre>
                 Shut <code>sr1a</code>'s Customer B colo port <code>1/1/c4/1</code>, then verify <code>ixr-b1</code> withdraws <code>10.0.0.1</code> via EVPN Type-1 and shifts 100% to <code>sr1b</code> (transiting <code>sr1a</code> as an SR-MPLS LSR via SID <code>16102</code>) while <code>ce-b1</code> &rarr; <code>ce-b2</code> continues at 0% loss.
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>custB-colo</code> <code>bond0</code> remains <code>up</code> with 1 active port (<code>eth2</code> &rarr; <code>sr1b</code>), <code>ixr-b1</code> lists only <code>10.0.0.2</code> (<code>isis:</code>) as <code>Up</code>, and pings succeed with <code>0% packet loss</code>.
+                <span class="callout-expected-label">Expected:</span> <code>custB-colo</code> <code>bond0</code> remains <code>up</code> and converges to 1 active port (<code>eth2</code> &rarr; <code>sr1b</code>; allow ~5–10 seconds for LACP partner timeout), <code>ixr-b1</code> lists only <code>10.0.0.2</code> (<code>isis:</code>) as <code>Up</code>, and pings succeed with <code>0% packet loss</code>.
               </div>
             </div>
             <div class="substep-right">

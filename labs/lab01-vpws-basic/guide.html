@@ -5118,7 +5118,7 @@ port 1/1/c2/1 ethernet autonegotiate false
 port 1/1/c2/1 admin-state enable
 service epipe "CUST-B-ACCESS" customer "1"
 service epipe "CUST-B-ACCESS" service-id 200
-service epipe "CUST-B-ACCESS" description "SP Access PE L2 wire (ce-b1:eth1 <-> agg1:e1-4)"
+service epipe "CUST-B-ACCESS" description "SP Access PE L2 wire (ce-b1:eth1 &lt;-&gt; agg1:e1-4)"
 service epipe "CUST-B-ACCESS" sap 1/1/c2/1 description "Southbound untagged UNI to ce-b1"
 service epipe "CUST-B-ACCESS" sap 1/1/c2/1 admin-state enable
 service epipe "CUST-B-ACCESS" sap 1/1/c1/1 description "Northbound untagged uplink to agg1:e1-4"
@@ -5292,7 +5292,7 @@ port 1/1/c2/1 ethernet autonegotiate false
 port 1/1/c2/1 admin-state enable
 service epipe "CUST-B-ACCESS" customer "1"
 service epipe "CUST-B-ACCESS" service-id 200
-service epipe "CUST-B-ACCESS" description "SP Access PE L2 wire (ce-b2:eth1 <-> agg1:e1-5)"
+service epipe "CUST-B-ACCESS" description "SP Access PE L2 wire (ce-b2:eth1 &lt;-&gt; agg1:e1-5)"
 service epipe "CUST-B-ACCESS" sap 1/1/c2/1 description "Southbound untagged UNI to ce-b2"
 service epipe "CUST-B-ACCESS" sap 1/1/c2/1 admin-state enable
 service epipe "CUST-B-ACCESS" sap 1/1/c1/1 description "Northbound untagged uplink to agg1:e1-5"
@@ -5410,7 +5410,7 @@ show service sap-using</code></pre>
                   <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
 service epipe "CUST-B-SITE1" customer "1"
 service epipe "CUST-B-SITE1" service-id 201
-service epipe "CUST-B-SITE1" description "Customer B Site 1 VPWS (SP VLAN 201 <-> Cust-B Colo VLAN 11)"
+service epipe "CUST-B-SITE1" description "Customer B Site 1 VPWS (SP VLAN 201 &lt;-&gt; Cust-B Colo VLAN 11)"
 service epipe "CUST-B-SITE1" sap 1/1/c1/1:201 description "ce-b1 via ixr-b1 & agg1:e1-1.201 (outer SP VLAN 201)"
 service epipe "CUST-B-SITE1" sap 1/1/c1/1:201 admin-state enable
 service epipe "CUST-B-SITE1" sap 1/1/c3/1:11 description "custB-colo:eth1.11 (customer-chosen VLAN 11)"
@@ -5418,7 +5418,7 @@ service epipe "CUST-B-SITE1" sap 1/1/c3/1:11 admin-state enable
 service epipe "CUST-B-SITE1" admin-state enable
 service epipe "CUST-B-SITE2" customer "1"
 service epipe "CUST-B-SITE2" service-id 202
-service epipe "CUST-B-SITE2" description "Customer B Site 2 VPWS (SP VLAN 202 <-> Cust-B Colo VLAN 12)"
+service epipe "CUST-B-SITE2" description "Customer B Site 2 VPWS (SP VLAN 202 &lt;-&gt; Cust-B Colo VLAN 12)"
 service epipe "CUST-B-SITE2" sap 1/1/c1/1:202 description "ce-b2 via ixr-b2 & agg1:e1-1.202 (outer SP VLAN 202)"
 service epipe "CUST-B-SITE2" sap 1/1/c1/1:202 admin-state enable
 service epipe "CUST-B-SITE2" sap 1/1/c3/1:12 description "custB-colo:eth1.12 (customer-chosen VLAN 12)"
@@ -5690,7 +5690,7 @@ Number of SAPs : 8
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="srlinux">bash sudo tcpdump -i e1-1 -e -nn</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="srlinux">bash sudo ip netns exec srbase tcpdump -i e1-1 -e -nn</code></pre>
                 </div>
               </div>
 
@@ -5790,7 +5790,7 @@ Number of SAPs : 8
 ========================================================================
   Verification Summary (lab01-vpws-basic — full)
 ========================================================================</span>
-  Passed: <span class="out-ok">29</span>
+  Passed: <span class="out-ok">71</span>
   Failed: <span class="out-ok">0</span>
 
 <span class="out-ok">All Lab 1 (full) verification checks PASSED!</span></pre>

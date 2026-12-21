@@ -480,7 +480,7 @@ exit all
 show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"
 ```
 
-> **Expected:** During the outage, `custB-colo` stays up with `Number of ports: 1` and pings pass with `0% packet loss` as `sr1a` hairpins frames over the 2-node EVPN-MPLS tunnel (`16102`) to `sr1b`. After re-enabling `1/1/c4/1`, `ESI-CUSTB-COLO` returns to `Up` / `allActive` and `bond0` restores to `2` active ports.
+> **Expected:** During the outage, `custB-colo` stays up and converges to `Number of ports: 1` (allow ~5–10 seconds for LACP partner timeout) while pings pass with `0% packet loss` as `sr1a` hairpins frames over the 2-node EVPN-MPLS tunnel (`16102`) to `sr1b`. After re-enabling `1/1/c4/1`, `ESI-CUSTB-COLO` returns to `Up` / `allActive` and `bond0` restores to `2` active ports.
 
 ---
 

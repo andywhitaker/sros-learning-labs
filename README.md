@@ -83,7 +83,7 @@ sros-learning-labs/
 └── labs/
     ├── README.md                      # Curriculum map, plain-English glossary, and lab CLI reference
     ├── lab00-sros-intro/              # Lab 0: Introduction to Nokia SR OS (MD-CLI)
-    │   ├── guide.html                 # 8-step interactive browser guide (start here)
+    │   ├── guide.html                 # 15-step interactive browser guide (start here)
     │   ├── README.md                  # Lab overview & quick start
     │   └── lab00-sros-intro.clab.md   # VS Code Containerlab Topology View Guide tab walkthrough
     ├── lab01-vpws-basic/              # Lab 1: Basic L2 VPWS (epipe) & VLAN Translation

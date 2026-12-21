@@ -163,11 +163,11 @@ SSH into [ixr-b1](node:ixr-b1) (`admin` / `admin`) and confirm base ports (`1/1/
 ```text
 admin show configuration
 show router interface
-show router isis adjacency
+show router route-table
 show service service-using
 ```
 
-> **Expected:** `system` and `to-sr1a` are `Up/Up`, while IS-IS is not configured and `show service service-using` returns `No Matching Entries`.
+> **Expected:** `system` and `to-sr1a` are `Up/Up`, `show router route-table` shows only the two local routes (IS-IS is not configured yet), and `show service service-using` returns `No Matching Entries`.
 
 ---
 
@@ -552,7 +552,7 @@ On [ixr-b1](node:ixr-b1):
 show service id 201 evpn-mpls esi 01:00:00:00:00:02:00:00:02:00
 ```
 
-> **Expected:** `sr1a` immediately withdraws its Type-1 EAD routes, `ixr-b1` lists ONLY `10.0.0.2` (`isis:`) as `Up`, `custB-colo` `bond0` stays `up` (`Number of ports: 1`), and pings pass with `0% packet loss`.
+> **Expected:** `sr1a` immediately withdraws its Type-1 EAD routes, `ixr-b1` lists ONLY `10.0.0.2` (`isis:`) as `Up`, `custB-colo` `bond0` stays `up` and converges to `Number of ports: 1` (allow ~5–10 seconds for LACP partner timeout), and pings pass with `0% packet loss`.
 
 ---
 
