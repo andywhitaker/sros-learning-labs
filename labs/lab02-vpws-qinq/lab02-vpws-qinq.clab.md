@@ -386,19 +386,26 @@ ping -c 2 -W 1 -I 10.20.101.2 10.10.101.1
 
 ### 3. Capture preserved double-tagged frames on the wire
 
-To confirm both tags survive end-to-end, start captures on both trunks. (In VS Code Containerlab, you can also right-click the `agg1:e1-1 <-> sr1a:1/1/c1/1` and `sr1a:1/1/c3/1 <-> custB-colo:eth1` links on the canvas to open live Wireshark packet captures directly.)
+To confirm both tags survive end-to-end, capture traffic on both trunks using the **VS Code Containerlab Topology View**:
 
-On [agg1](node:agg1) (SSH as `admin` / `NokiaSrl1!`), capture on `e1-1`:
+1. Right-click the `agg1:e1-1 <-> sr1a:1/1/c1/1` link → **Capture** → pick an endpoint (`agg1:e1-1` or `sr1a:1/1/c1/1`) to open a live Wireshark tab.
+2. Repeat on the `sr1a:1/1/c3/1 <-> custB-colo:eth1` link (`custB-colo:eth1` or `sr1a:1/1/c3/1`).
+3. Apply the display filter `icmp || vlan` and expand the **two stacked `802.1Q Virtual LAN` headers** (outer S-Tag `201`/`202` first, inner C-Tag `10`/`20` second; see `getting-started.html` Step 6).
 
-```text
-bash sudo ip netns exec srbase tcpdump -nn -e -i e1-1
-```
-
-In a host terminal, capture on `custB-colo:eth1` (the FRR container does not bundle `tcpdump`, so run `tcpdump` from the host inside its network namespace):
+**CLI alternative (`containerlab capture`):** From a host terminal in `labs/lab02-vpws-qinq`, stream both trunks simultaneously through `tcpdump`:
 
 ```sh
-sudo nsenter -t "$(docker inspect -f '{{.State.Pid}}' clab-lab02-vpws-qinq-custB-colo)" -n tcpdump -nn -e -i eth1
+containerlab capture -t lab02-vpws-qinq.clab.yml --target agg1:e1-1 --target custB-colo:eth1 -w - | tcpdump -l -e -nn -r -
 ```
+
+Or save a combined `.pcapng` capture to open in Wireshark (or decode via stdin to avoid AppArmor restrictions on `tcpdump -r`):
+
+```sh
+containerlab capture -t lab02-vpws-qinq.clab.yml --target agg1:e1-1 --target custB-colo:eth1 --duration 30s -w qinq-proof.pcapng
+tcpdump -e -nn -r - < qinq-proof.pcapng
+```
+
+*(Run `containerlab capture -t lab02-vpws-qinq.clab.yml --list` to inspect all capturable node/interface names; no `sudo`, `nsenter`, or in-container `tcpdump` is required when your user is in `clab_admins`.)*
 
 Send VLAN 10 and VLAN 20 pings from [ce-b1](node:ce-b1) and [ce-b2](node:ce-b2):
 

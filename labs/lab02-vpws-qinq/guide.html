@@ -5695,44 +5695,72 @@ Number of SAPs : 16
                 <h3 class="substep-title">3. Capture Preserved Double-Tagged Frames on the Wire</h3>
               </label>
               <p class="substep-prose">
-                To confirm both tags survive end-to-end, capture on <code>agg1:e1-1</code> via SSH (<code>admin</code> / <code>NokiaSrl1!</code>) and on <code>custB-colo:eth1</code> from a host terminal (since the FRR container does not bundle <code>tcpdump</code>).
+                To confirm both tags survive end-to-end, capture on both trunks: the SP link (<code>agg1:e1-1 &lt;-&gt; sr1a:1/1/c1/1</code>) and the colo link (<code>sr1a:1/1/c3/1 &lt;-&gt; custB-colo:eth1</code>).
               </p>
               <p class="substep-prose">
-                In VS Code Containerlab, you can also right-click the <code>agg1:e1-1 &lt;-&gt; sr1a:1/1/c1/1</code> and <code>sr1a:1/1/c3/1 &lt;-&gt; custB-colo:eth1</code> links on the canvas to open live Wireshark packet captures directly.
+                Use the <strong>VS Code Containerlab Topology View</strong> to open live Wireshark tabs, or switch to the <strong>Command Line</strong> tab for Containerlab's built-in <code>containerlab capture</code> command.
               </p>
               <p class="substep-prose">
-                Send VLAN 10 and VLAN 20 pings from <code>ce-b1</code> and <code>ce-b2</code>:
+                While capturing, send VLAN 10 and VLAN 20 pings from <code>ce-b1</code> and <code>ce-b2</code>:
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> Both captures display two sequential <code>802.1Q (0x8100)</code> tags on every frame (<code>vlan 201</code> + <code>vlan 10/20</code>, and <code>vlan 202</code> + <code>vlan 10/20</code>), confirming end-to-end QinQ preservation into <code>custB-colo</code>.
+                <span class="callout-expected-label">Expected:</span> Both captures display two sequential <code>802.1Q (0x8100)</code> headers on every frame (outer S-Tag <code>vlan 201</code> + inner C-Tag <code>vlan 10/20</code>, and <code>vlan 202</code> + <code>vlan 10/20</code>), confirming end-to-end QinQ preservation into <code>custB-colo</code>.
               </div>
             </div>
             <div class="substep-right">
-              <div class="terminal" data-node="agg1">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--fixed" title="Pre-configured node"></span>
-                    <span class="terminal-node">agg1</span>
-                    <span class="terminal-context">e1-1 capture</span>
+              <div class="clab-method-box" data-clab-box="capture">
+                <div class="clab-method-header">
+                  <span class="clab-method-title">
+                    <span class="semantic-dot semantic-dot--fixed" aria-hidden="true"></span>
+                    <span>Capture both trunks</span>
+                  </span>
+                  <div class="clab-tabs" role="tablist" aria-label="Containerlab method">
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-2-capture-plugin" aria-controls="panel-clab-2-capture-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-2-capture-cli" aria-controls="panel-clab-2-capture-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
                   </div>
-                  <button type="button" class="copy-btn">Copy</button>
                 </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="srlinux">bash sudo ip netns exec srbase tcpdump -nn -e -i e1-1</code></pre>
+                <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-2-capture-plugin" aria-labelledby="tab-clab-2-capture-plugin" data-clab-panel="plugin">
+                  <p class="clab-plugin-steps">
+                    In the <strong>VS Code Containerlab Topology View</strong>, right-click the <code>agg1:e1-1 &lt;-&gt; sr1a:1/1/c1/1</code> link &rarr; <strong>Capture</strong> &rarr; pick an endpoint (<code>agg1:e1-1</code> or <code>sr1a:1/1/c1/1</code>) to open a live Wireshark tab.
+                  </p>
+                  <p class="clab-plugin-steps">
+                    Repeat on the <code>sr1a:1/1/c3/1 &lt;-&gt; custB-colo:eth1</code> link (<code>custB-colo:eth1</code> or <code>sr1a:1/1/c3/1</code>).
+                  </p>
+                  <p class="clab-plugin-alt">
+                    Apply display filter <code>icmp || vlan</code> and expand the <strong>two stacked <code>802.1Q Virtual LAN</code> headers</strong> (outer S-Tag <code>201</code>/<code>202</code> first, inner C-Tag <code>10</code>/<code>20</code> second; see <a href="../../getting-started.html#step-6">Getting Started &mdash; Step 6</a>).
+                  </p>
                 </div>
-              </div>
-
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
-                    <span class="terminal-node">Host</span>
-                    <span class="terminal-context">custB-colo:eth1 capture</span>
+                <div class="clab-cli-panel" role="tabpanel" id="panel-clab-2-capture-cli" aria-labelledby="tab-clab-2-capture-cli" data-clab-panel="cli">
+                  <div class="terminal">
+                    <div class="terminal-header">
+                      <div class="terminal-target">
+                        <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
+                        <span class="terminal-node">Host</span>
+                        <span class="terminal-context">Live dual-interface capture (labs/lab02-vpws-qinq)</span>
+                      </div>
+                      <button type="button" class="copy-btn">Copy</button>
+                    </div>
+                    <div class="terminal-body">
+                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab capture -t lab02-vpws-qinq.clab.yml --target agg1:e1-1 --target custB-colo:eth1 -w - | tcpdump -l -e -nn -r -</code></pre>
+                    </div>
                   </div>
-                  <button type="button" class="copy-btn">Copy</button>
-                </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">sudo nsenter -t "$(docker inspect -f '{{.State.Pid}}' clab-lab02-vpws-qinq-custB-colo)" -n tcpdump -nn -e -i eth1</code></pre>
+                  <div class="terminal">
+                    <div class="terminal-header">
+                      <div class="terminal-target">
+                        <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
+                        <span class="terminal-node">Host</span>
+                        <span class="terminal-context">Optional: save pcapng (open in Wireshark or decode via stdin)</span>
+                      </div>
+                      <button type="button" class="copy-btn">Copy</button>
+                    </div>
+                    <div class="terminal-body">
+                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab capture -t lab02-vpws-qinq.clab.yml --target agg1:e1-1 --target custB-colo:eth1 --duration 30s -w qinq-proof.pcapng
+tcpdump -e -nn -r - &lt; qinq-proof.pcapng</code></pre>
+                    </div>
+                  </div>
+                  <p class="clab-plugin-alt">
+                    No <code>sudo</code>, <code>nsenter</code>, or in-container <code>tcpdump</code> is required when your user is in <code>clab_admins</code>. Run <code>containerlab capture -t lab02-vpws-qinq.clab.yml --list</code> to see all capturable interfaces.
+                  </p>
                 </div>
               </div>
 

@@ -386,21 +386,26 @@ ping -c 2 -W 1 -I 10.20.11.1 10.10.11.1
 
 ### 4. Watch VLAN translation on the wire
 
-To see the VLAN swap happen live, capture traffic on both sides of [sr1a](node:sr1a).
+To see the VLAN swap happen live, capture traffic on both sides of [sr1a](node:sr1a) using the **VS Code Containerlab Topology View**:
 
-> **Tip (VS Code Wireshark):** In the VS Code Containerlab topology view, you can also right-click the links (`agg1:e1-1 <-> sr1a:1/1/c1/1` and `sr1a:1/1/c3/1 <-> custB-colo:eth1`) to open live Wireshark packet captures directly on the canvas.
+1. Right-click the `agg1:e1-1 <-> sr1a:1/1/c1/1` link → **Capture** → pick an endpoint (`agg1:e1-1` or `sr1a:1/1/c1/1`) to open a live Wireshark tab.
+2. Repeat on the `sr1a:1/1/c3/1 <-> custB-colo:eth1` link (`custB-colo:eth1` or `sr1a:1/1/c3/1`).
+3. Apply the Wireshark display filter `icmp || vlan` in both tabs to compare `802.1Q` IDs `201`/`202` vs. `11`/`12` side by side (see `getting-started.html` Step 6 for the filter cheat sheet).
 
-From your SSH session on [agg1](node:agg1) (`admin` / `NokiaSrl1!`), watch SP outer VLANs `201` and `202` on `e1-1`:
-
-```text
-bash sudo ip netns exec srbase tcpdump -i e1-1 -e -nn
-```
-
-In a host terminal, watch [sr1a](node:sr1a) deliver the same packets on swapped VLANs `11` and `12` toward [custB-colo](node:custB-colo) (using `nsenter` from the host since the FRR container does not bundle `tcpdump`):
+**CLI alternative (`containerlab capture`):** From a host terminal in `labs/lab01-vpws-basic`, stream both interfaces simultaneously through `tcpdump`:
 
 ```sh
-sudo nsenter -t "$(docker inspect -f '{{.State.Pid}}' clab-lab01-vpws-basic-custB-colo)" -n tcpdump -i eth1 -e -nn
+containerlab capture -t lab01-vpws-basic.clab.yml --target agg1:e1-1 --target custB-colo:eth1 -w - | tcpdump -l -e -nn -r -
 ```
+
+Or save a combined `.pcapng` capture to open in Wireshark (or decode via stdin to avoid AppArmor restrictions on `tcpdump -r`):
+
+```sh
+containerlab capture -t lab01-vpws-basic.clab.yml --target agg1:e1-1 --target custB-colo:eth1 --duration 30s -w vlan-swap.pcapng
+tcpdump -e -nn -r - < vlan-swap.pcapng
+```
+
+*(Run `containerlab capture -t lab01-vpws-basic.clab.yml --list` to inspect all capturable node/interface names; no `sudo`, `nsenter`, or in-container `tcpdump` is required when your user is in `clab_admins`.)*
 
 Generate a hub-and-spoke ping from [ce-b1](node:ce-b1) to [ce-b2](node:ce-b2):
 
@@ -408,7 +413,7 @@ Generate a hub-and-spoke ping from [ce-b1](node:ce-b1) to [ce-b2](node:ce-b2):
 ping -c 3 -W 2 -I 10.20.11.1 10.20.12.1
 ```
 
-> **Expected:** On `agg1:e1-1` you see `vlan 201` and `vlan 202`, while on `custB-colo:eth1` the exact same ICMP exchange appears on `vlan 11` and `vlan 12`.
+> **Expected:** On `agg1:e1-1` (or `sr1a:1/1/c1/1`) you see `802.1Q` IDs `201` and `202`, while on `custB-colo:eth1` (or `sr1a:1/1/c3/1`) the exact same ICMP exchange appears on swapped `vlan 11` and `vlan 12`.
 
 ---
 
