@@ -48,20 +48,20 @@ Connect remote customer branches to colocated hub routers using isolated Layer 2
    - **Command line**:
 
      ```bash
-     containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
+     containerlab deploy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --reconfigure
      ```
 
-2. Open [`guide.html`](guide.html) in your browser and follow Steps 1–8. Run the automated verification suite from this directory whenever ready:
+2. Open [`guide.html`](guide.html) in your browser and follow Steps 1–8. Run the automated verification suite from the repository root whenever ready:
 
    ```bash
-   ./scripts/verify.sh --baseline   # Confirm starting state before building Cust-B
-   ./scripts/verify.sh              # Full grade after configuring ixr-b1, ixr-b2, sr1a
+   ./labs/lab01-vpws-basic/scripts/verify.sh --baseline   # Confirm starting state before building Cust-B
+   ./labs/lab01-vpws-basic/scripts/verify.sh              # Full grade after configuring ixr-b1, ixr-b2, sr1a
    ```
 
 3. Tear down cleanly when finished (VS Code **Destroy (Cleanup)** or CLI):
 
    ```bash
-   containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup
+   containerlab destroy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --cleanup
    ```
 
 ---

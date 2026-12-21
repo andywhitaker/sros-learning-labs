@@ -48,17 +48,17 @@ Upgrade Lab 4's point-to-point EVPN-VPWS wires into a multipoint **Layer 2 EVPN-
    - **Command line**:
 
      ```bash
-     containerlab deploy -t lab05-evpn-elan.clab.yml --reconfigure
+     containerlab deploy -t labs/lab05-evpn-elan/lab05-evpn-elan.clab.yml --reconfigure
      ```
 
 2. **Follow Steps 1–8** in [`guide.html`](guide.html) to inspect the Customer A reference, build `VPLS-200` across `ixr-b1`, `ixr-b2`, `sr1a`, and `sr1b`, and test failover.
-3. **Verify & tear down** from this directory:
+3. **Verify & tear down** from the repository root:
 
    ```bash
-   ./scripts/verify.sh --baseline   # Before configuring Customer B
-   ./scripts/verify.sh              # After building VPLS-200
-   ./scripts/verify.sh --failover   # Full suite + live sr1a ESI failover & recovery
-   containerlab destroy -t lab05-evpn-elan.clab.yml --cleanup
+   ./labs/lab05-evpn-elan/scripts/verify.sh --baseline   # Before configuring Customer B
+   ./labs/lab05-evpn-elan/scripts/verify.sh              # After building VPLS-200
+   ./labs/lab05-evpn-elan/scripts/verify.sh --failover   # Full suite + live sr1a ESI failover & recovery
+   containerlab destroy -t labs/lab05-evpn-elan/lab05-evpn-elan.clab.yml --cleanup
    ```
 
 ---

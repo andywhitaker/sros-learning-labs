@@ -4,9 +4,9 @@
 #   2x 7750 SR-1 Headend Active/Active EVPN-MPLS Pair + SR Linux LACP agg1 + 4x Pure-L2 7250 IXR-e2n
 #
 # Usage:
-#   ./scripts/verify.sh             Full completion grade (Customer A + Customer B)
-#   ./scripts/verify.sh --baseline  Baseline check (Cust-A & ESI-AGG1 live, Cust-B unconfigured)
-#   ./scripts/verify.sh --failover  Full grade + asymmetric single-link failover & automatic recovery
+#   ./labs/lab03-headend-evpn-mh/scripts/verify.sh             Full completion grade (Customer A + Customer B)
+#   ./labs/lab03-headend-evpn-mh/scripts/verify.sh --baseline  Baseline check (Cust-A & ESI-AGG1 live, Cust-B unconfigured)
+#   ./labs/lab03-headend-evpn-mh/scripts/verify.sh --failover  Full grade + asymmetric single-link failover & automatic recovery
 set -euo pipefail
 
 MODE="full"

@@ -3,9 +3,9 @@
 #   Introduction to Nokia SR OS (MD-CLI)
 #
 # Usage:
-#   ./scripts/verify.sh             Full completion grade (Base IS-IS + VPRN-100 eBGP + isolation)
-#   ./scripts/verify.sh --baseline  Baseline check (sr2 reference ready, sr1 minimal starter)
-#   ./scripts/verify.sh --static    Midpoint check after Step 5 (Link 1 + LLDP + Base static route)
+#   ./labs/lab00-sros-intro/scripts/verify.sh             Full completion grade (Base IS-IS + VPRN-100 eBGP + isolation)
+#   ./labs/lab00-sros-intro/scripts/verify.sh --baseline  Baseline check (sr2 reference ready, sr1 minimal starter)
+#   ./labs/lab00-sros-intro/scripts/verify.sh --static    Midpoint check after Step 5 (Link 1 + LLDP + Base static route)
 set -euo pipefail
 
 MODE="full"

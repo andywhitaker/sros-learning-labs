@@ -51,17 +51,17 @@ Deliver secure, redundant Internet access to multi-tenant L3VPN customers withou
    - **Command line**:
 
      ```bash
-     containerlab deploy -t lab07-internet-gw-fw.clab.yml --reconfigure
+     containerlab deploy -t labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.yml --reconfigure
      ```
 
 2. **Open [`guide.html`](guide.html)** in your browser (or [`lab07-internet-gw-fw.clab.md`](lab07-internet-gw-fw.clab.md) in the VS Code Containerlab Topology View) and complete Steps 1–8.
-3. **Verify and tear down** from this directory:
+3. **Verify and tear down** from the repository root:
 
    ```bash
-   ./scripts/verify.sh --baseline   # Before configuring Customer B
-   ./scripts/verify.sh              # After configuring Customer B
-   ./scripts/verify.sh --failover   # Live sr1a -> sr1b cpe-check failover & recovery
-   containerlab destroy -t lab07-internet-gw-fw.clab.yml --cleanup
+   ./labs/lab07-internet-gw-fw/scripts/verify.sh --baseline   # Before configuring Customer B
+   ./labs/lab07-internet-gw-fw/scripts/verify.sh              # After configuring Customer B
+   ./labs/lab07-internet-gw-fw/scripts/verify.sh --failover   # Live sr1a -> sr1b cpe-check failover & recovery
+   containerlab destroy -t labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.yml --cleanup
    ```
 
 ---

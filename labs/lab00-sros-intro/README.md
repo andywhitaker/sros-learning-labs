@@ -46,21 +46,21 @@ Get hands-on with Nokia SR OS (`26.10.R1` MD-CLI) using two 7750 SR-1 routers (`
    - **Command line**:
 
      ```bash
-     containerlab deploy -t lab00-sros-intro.clab.yml --reconfigure
+     containerlab deploy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --reconfigure
      ```
 
-2. Open [`guide.html`](guide.html) in your browser and follow Steps 1–15. Run the automated verification suite from this directory at each milestone:
+2. Open [`guide.html`](guide.html) in your browser and follow Steps 1–15. Run the automated verification suite from the repository root at each milestone:
 
    ```bash
-   ./scripts/verify.sh --baseline   # 14/14: clean sr1 starter, healthy sr2 & both MDAs up
-   ./scripts/verify.sh --static     # 18/18: optional checkpoint after Step 11 (Base static routing)
-   ./scripts/verify.sh              # 31/31: full grade after Step 14 (IS-IS + VPRN eBGP + isolation)
+   ./labs/lab00-sros-intro/scripts/verify.sh --baseline   # 14/14: clean sr1 starter, healthy sr2 & both MDAs up
+   ./labs/lab00-sros-intro/scripts/verify.sh --static     # 18/18: optional checkpoint after Step 11 (Base static routing)
+   ./labs/lab00-sros-intro/scripts/verify.sh              # 31/31: full grade after Step 14 (IS-IS + VPRN eBGP + isolation)
    ```
 
 3. Tear down cleanly when finished (VS Code **Destroy (Cleanup)** or CLI):
 
    ```bash
-   containerlab destroy -t lab00-sros-intro.clab.yml --cleanup
+   containerlab destroy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --cleanup
    ```
 
 ---

@@ -5,7 +5,7 @@ duration: 45m
 
 This capstone lab shows how to deliver secure, redundant Internet access to multi-tenant L3VPN customers without exposing the service-provider MPLS core (`router "Base"`) to public Internet routes or allowing lateral tenant traffic. You will inspect a live dedicated **Managed Internet Gateway (`VPRN-999`)** and dual-homed stateful `nftables` SNAT firewall ([fw1](node:fw1)) peered with [isp1](node:isp1) (`AS 65501`), attach Customer B (`VPRN-200`) across [sr1a](node:sr1a) and [sr1b](node:sr1b) with `cpe-check` health monitoring, and test live failover.
 
-> **Deploying & connecting:** Launch this lab by clicking **▶ Play (Deploy)** in the VS Code Containerlab Topology View toolbar (or run `containerlab deploy -t lab07-internet-gw-fw.clab.yml --reconfigure`; `fw1` uses `ghcr.io/nicolaka/netshoot:v0.17` with zero custom Docker builds). When finished, click **■ Stop / Destroy (with cleanup)** (or run `containerlab destroy -t lab07-internet-gw-fw.clab.yml --cleanup`). Right-click any Nokia SR OS router ([sr1a](node:sr1a), [sr1b](node:sr1b), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`), or right-click SR Linux ([agg1](node:agg1)) and choose **SSH** (`admin` / `NokiaSrl1!`). Blocks targeting the Linux/FRR nodes ([isp1](node:isp1), [fw1](node:fw1), [custA-colo](node:custA-colo), [custB-colo](node:custB-colo), [ce-a1](node:ce-a1), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2)) can be run directly from this guide.
+> **Deploying & connecting:** Launch this lab by clicking **▶ Play (Deploy)** in the VS Code Containerlab Topology View toolbar (or run `containerlab deploy -t labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.yml --reconfigure`; `fw1` uses `ghcr.io/nicolaka/netshoot:v0.17` with zero custom Docker builds). When finished, click **■ Stop / Destroy (with cleanup)** (or run `containerlab destroy -t labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.yml --cleanup`). Right-click any Nokia SR OS router ([sr1a](node:sr1a), [sr1b](node:sr1b), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`), or right-click SR Linux ([agg1](node:agg1)) and choose **SSH** (`admin` / `NokiaSrl1!`). Blocks targeting the Linux/FRR nodes ([isp1](node:isp1), [fw1](node:fw1), [custA-colo](node:custA-colo), [custB-colo](node:custB-colo), [ce-a1](node:ce-a1), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2)) can be run directly from this guide.
 
 ---
 
@@ -181,10 +181,10 @@ show router 200 route-table 0.0.0.0/0
 
 ### 4. Optional: run baseline check from host
 
-From a host terminal in `labs/lab07-internet-gw-fw`, verify the clean baseline state before editing:
+From a host terminal at the repository root, verify the clean baseline state before editing:
 
 ```sh
-./scripts/verify.sh --baseline
+./labs/lab07-internet-gw-fw/scripts/verify.sh --baseline
 ```
 
 > **Expected:** All baseline checks pass, confirming Customer A and `VPRN-999` are live while Customer B is clean and ready to configure.
@@ -346,10 +346,10 @@ show router route-table 8.8.8.8/32
 
 ### 4. Run the automated verification suite from host
 
-From a host terminal in `labs/lab07-internet-gw-fw`, run the full completion grade:
+From a host terminal at the repository root, run the full completion grade:
 
 ```sh
-./scripts/verify.sh
+./labs/lab07-internet-gw-fw/scripts/verify.sh
 ```
 
 > **Expected:** All verification checks pass. Complete reference configs for [sr1a](node:sr1a) and [sr1b](node:sr1b) are saved in `solutions/`.
@@ -426,12 +426,12 @@ vtysh -c "show ip bgp 198.51.100.0/24"
 
 ### 4. Run the automated failover verification suite from host
 
-From a host terminal in `labs/lab07-internet-gw-fw`, run the full automated failover and recovery suite:
+From a host terminal at the repository root, run the full automated failover and recovery suite:
 
 ```sh
-./scripts/verify.sh --failover
+./labs/lab07-internet-gw-fw/scripts/verify.sh --failover
 ```
 
 > **Expected:** All checks pass, including live `fw1:eth4` `tcpdump` proof of Customer B SNATed failover traffic (`198.51.100.20 -> 8.8.8.8`) via `sr1b` and automatic dual-path restoration.
 >
-> **Cleaning up:** When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View, or run `containerlab destroy -t lab07-internet-gw-fw.clab.yml --cleanup`.
+> **Cleaning up:** When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View, or run `containerlab destroy -t labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.yml --cleanup`.

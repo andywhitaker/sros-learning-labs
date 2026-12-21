@@ -4,9 +4,9 @@
 #   13 nodes: 2x 7750 SR-1 + 1x SR Linux + 4x 7250 IXR-e2n + 6x FRR Customer
 #
 # Usage:
-#   ./scripts/verify.sh             Full completion verification (Cust-A + Cust-B L3 VPRNs)
-#   ./scripts/verify.sh --baseline  Baseline check (Cust-A VPRN-100 working, Cust-B L2-only)
-#   ./scripts/verify.sh --failover  Full verification + sr1a Anycast IRB PE failover & recovery
+#   ./labs/lab06-evpn-irb-vprn/scripts/verify.sh             Full completion verification (Cust-A + Cust-B L3 VPRNs)
+#   ./labs/lab06-evpn-irb-vprn/scripts/verify.sh --baseline  Baseline check (Cust-A VPRN-100 working, Cust-B L2-only)
+#   ./labs/lab06-evpn-irb-vprn/scripts/verify.sh --failover  Full verification + sr1a Anycast IRB PE failover & recovery
 set -euo pipefail
 
 MODE="full"

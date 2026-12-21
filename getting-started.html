@@ -2769,27 +2769,31 @@
       gap: 8px;
       min-height: 44px;
       padding: 11px 18px;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--accent);
       border-radius: 6px;
-      background-color: var(--bg-sheet);
-      color: var(--ink-primary);
+      background-color: var(--bg-rail-active);
+      color: var(--accent);
       font-size: var(--text-body);
-      font-weight: 500;
+      font-weight: 600;
       line-height: 1.35;
       text-align: center;
       text-decoration: none;
       flex: 0 0 auto;
-      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
     }
 
     .nav-btn-secondary:hover:not(:disabled) {
-      background-color: var(--bg-rail-hover);
-      border-color: var(--border-strong);
+      background-color: color-mix(in srgb, var(--accent) 18%, var(--bg-sheet));
+      border-color: var(--accent-hover);
+      color: var(--accent-hover);
       text-decoration: none;
     }
 
     .nav-btn-secondary:disabled {
-      opacity: 0.4;
+      border-color: var(--border);
+      background-color: var(--bg-sheet);
+      color: var(--ink-muted);
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
@@ -4964,7 +4968,7 @@
                   <h2 class="substep-title">3. Confirm the Lab Is Ready</h2>
                 </label>
                 <p class="substep-prose">
-                  You know the lab is ready when VS Code Containerlab Topology View node indicators turn healthy, SSH to <code>sr1a</code> prompts for a password instead of returning <code>Connection refused</code>, or <code>./scripts/verify.sh --baseline</code> passes.
+                  You know the lab is ready when VS Code Containerlab Topology View node indicators turn healthy, SSH to <code>sr1a</code> prompts for a password instead of returning <code>Connection refused</code>, or <code>./labs/&lt;lab&gt;/scripts/verify.sh --baseline</code> passes.
                 </p>
               </div>
               <div class="callout-note">
@@ -4983,10 +4987,9 @@
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">cd labs/lab01-vpws-basic
-containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab deploy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --reconfigure
 # Wait ~15-30s for SR OS routers to finish booting, then:
-./scripts/verify.sh --baseline</code></pre>
+./labs/lab01-vpws-basic/scripts/verify.sh --baseline</code></pre>
                 </div>
               </div>
 
@@ -5513,7 +5516,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
             </div>
           </div>
           <p class="step-intro">
-            As a convenience bundled with these learning labs, each lab includes an automated verification script (<code>./scripts/verify.sh</code>) and reference configs in <code>solutions/</code>—these are custom helpers specific to this repository, not built-in Containerlab features you should expect in other Containerlab repos. Containerlab itself provides the one-click <strong>Redeploy (cleanup)</strong> reset back to a clean baseline.
+            As a convenience bundled with these learning labs, each lab includes an automated verification script (<code>./labs/&lt;lab&gt;/scripts/verify.sh</code>) and reference configs in <code>solutions/</code>—these are custom helpers specific to this repository, not built-in Containerlab features you should expect in other Containerlab repos. Containerlab itself provides the one-click <strong>Redeploy (cleanup)</strong> reset back to a clean baseline.
           </p>
           <hr class="rule-full">
 
@@ -5526,7 +5529,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                     <h2 class="substep-title">1. Run Baseline Verification Before Configuring</h2>
                   </label>
                   <p class="substep-prose">
-                    From the lab folder (for example, <code>labs/lab01-vpws-basic</code>), run <code>./scripts/verify.sh --baseline</code> right after boot finishes to confirm Customer A works and Customer B is clean.
+                    From the repository root (<code>sros-learning-labs</code>), run <code>./labs/lab01-vpws-basic/scripts/verify.sh --baseline</code> right after boot finishes to confirm Customer A works and Customer B is clean.
                   </p>
                 </li>
                 <li class="task-item" data-substep="7-2">
@@ -5535,7 +5538,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                     <h2 class="substep-title">2. Run Completion Verification When You Finish</h2>
                   </label>
                   <p class="substep-prose">
-                    Run <code>./scripts/verify.sh</code> after provisioning Customer B. It checks SR OS port and service states, end-to-end pings, customer isolation, and wire-level VLAN tags automatically. On <strong>Labs 3–7</strong>, you can also run <code>./scripts/verify.sh --failover</code> to test live PE, link, or firewall failover and recovery.
+                    Run <code>./labs/&lt;lab&gt;/scripts/verify.sh</code> after provisioning Customer B. It checks SR OS port and service states, end-to-end pings, customer isolation, and wire-level VLAN tags automatically. On <strong>Labs 3–7</strong>, you can also run <code>./labs/&lt;lab&gt;/scripts/verify.sh --failover</code> to test live PE, link, or firewall failover and recovery.
                   </p>
                 </li>
               </ul>
@@ -5547,16 +5550,15 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
                     <span class="terminal-node">Host</span>
-                    <span class="terminal-context">labs/lab01-vpws-basic · Automated verification</span>
+                    <span class="terminal-context">Repository root · Automated verification</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">cd labs/lab01-vpws-basic
-# Before configuring Customer B:
-./scripts/verify.sh --baseline
+                  <pre class="term-pre"><code class="term-code" data-lang="sh"># Before configuring Customer B:
+./labs/lab01-vpws-basic/scripts/verify.sh --baseline
 # After configuring Customer B:
-./scripts/verify.sh</code></pre>
+./labs/lab01-vpws-basic/scripts/verify.sh</code></pre>
                 </div>
               </div>
             </div>
@@ -5590,8 +5592,8 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup
-containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab destroy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --cleanup
+containerlab deploy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                 </div>
               </div>
             </div>
@@ -5643,11 +5645,11 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                     <path d="M282 64 H594 Q602 64 602 72 V94 H274 V72 Q274 64 282 64 Z" class="u-term-bar"/>
                     <circle cx="290" cy="79" r="3.5" class="u-emerald-dot"/>
                     <text x="302" y="83" class="t-mono u-term-ink" font-size="11" font-weight="600">Host</text>
-                    <text x="342" y="83" class="t-sans u-term-muted" font-size="10.5">labs/lab01-vpws-basic</text>
+                    <text x="342" y="83" class="t-sans u-term-muted" font-size="10.5">sros-learning-labs</text>
                     <circle cx="602" cy="72" r="10" class="u-pin-blue"/>
                     <text x="602" y="72.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
 
-                    <text x="288" y="118" class="t-mono u-term-kw" font-size="11">$ ./scripts/verify.sh</text>
+                    <text x="288" y="118" class="t-mono u-term-kw" font-size="10">$ ./labs/lab01-vpws-basic/scripts/verify.sh</text>
                     <text x="288" y="144" class="t-mono u-term-pass" font-size="10.5">[PASS]</text>
                     <text x="336" y="144" class="t-mono u-term-ink" font-size="10.5">Customer A reference Epipes</text>
 
@@ -5678,7 +5680,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
 
                     <circle cx="348" cy="404" r="8.5" class="u-pin-blue"/>
                     <text x="348" y="404.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">2</text>
-                    <text x="363" y="408" class="t-sans u-text" font-size="11">Run ./scripts/verify.sh for instant PASS checks</text>
+                    <text x="363" y="408" class="t-sans u-text" font-size="11">Run verify.sh for instant PASS checks</text>
                   </svg>
                 </div>
                 <div class="topology-caption-bar">
@@ -5737,7 +5739,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                     <h2 class="substep-title">1. Click &#9632; Stop (Cleanup) / Destroy (Cleanup) for a Guaranteed Clean Slate</h2>
                   </label>
                   <p class="substep-prose">
-                    Click the <strong><code>&#9632; Stop (Cleanup)</code></strong> button on the VS Code Containerlab Topology View toolbar—or right-click the running lab in the Containerlab sidebar and select <strong><code>Destroy (cleanup)</code></strong>—so Containerlab removes both the containers and the <code>clab-&lt;lab&gt;/</code> runtime folder. From the terminal, run <code>containerlab destroy -t &lt;lab&gt;.clab.yml --cleanup</code>.
+                    Click the <strong><code>&#9632; Stop (Cleanup)</code></strong> button on the VS Code Containerlab Topology View toolbar—or right-click the running lab in the Containerlab sidebar and select <strong><code>Destroy (cleanup)</code></strong>—so Containerlab removes both the containers and the <code>clab-&lt;lab&gt;/</code> runtime folder. From the terminal, run <code>containerlab destroy -t labs/&lt;lab&gt;/&lt;lab&gt;.clab.yml --cleanup</code>.
                   </p>
                 </li>
                 <li class="task-item" data-substep="8-2">
@@ -5752,7 +5754,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
               </ul>
 
               <div class="callout-warn">
-                <span class="callout-warn-label">Host RAM tip:</span> Lab 0 runs just <strong>2 <code>srsim</code> VMs</strong> (~4 GiB RAM, 2 nodes), Labs 1–2 run <strong>5 <code>srsim</code> VMs</strong> (~10 GiB RAM, 12 nodes), and Labs 3–7 run <strong>6 <code>srsim</code> VMs</strong> (~12–15 GiB RAM, 13–15 nodes). We recommend <strong>16 GiB RAM minimum</strong> for the full series (24–32 GiB comfortable). Larger hosts can run multiple labs side by side, but to keep plenty of free RAM during this training we recommend clicking <strong><code>&#9632; Stop (Cleanup)</code></strong> / <strong><code>Destroy (cleanup)</code></strong> (or running <code>containerlab destroy -t &lt;lab&gt;.clab.yml --cleanup</code>) before starting the next lab.
+                <span class="callout-warn-label">Host RAM tip:</span> Lab 0 runs just <strong>2 <code>srsim</code> VMs</strong> (~4 GiB RAM, 2 nodes), Labs 1–2 run <strong>5 <code>srsim</code> VMs</strong> (~10 GiB RAM, 12 nodes), and Labs 3–7 run <strong>6 <code>srsim</code> VMs</strong> (~12–15 GiB RAM, 13–15 nodes). We recommend <strong>16 GiB RAM minimum</strong> for the full series (24–32 GiB comfortable). Larger hosts can run multiple labs side by side, but to keep plenty of free RAM during this training we recommend clicking <strong><code>&#9632; Stop (Cleanup)</code></strong> / <strong><code>Destroy (cleanup)</code></strong> (or running <code>containerlab destroy -t labs/&lt;lab&gt;/&lt;lab&gt;.clab.yml --cleanup</code>) before starting the next lab.
               </div>
 
               <div class="terminal">
@@ -5765,7 +5767,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab destroy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --cleanup</code></pre>
                 </div>
               </div>
             </div>
@@ -6042,7 +6044,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                     <circle cx="116" cy="218" r="10" class="u-pin-emerald"/>
                     <text x="116" y="218.5" class="u-pin-num" text-anchor="middle" dominant-baseline="central">4</text>
                     <text x="134" y="222" class="t-sans u-emerald-text" font-size="12" font-weight="700">Verify completion</text>
-                    <text x="108" y="246" class="t-mono u-text" font-size="10.5">./scripts/verify.sh</text>
+                    <text x="108" y="246" class="t-mono u-text" font-size="9.5">./labs/&lt;lab&gt;/scripts/verify.sh</text>
                     <text x="108" y="264" class="t-sans u-muted" font-size="9.5">Reset anytime: Redeploy (cleanup)</text>
 
                     <!-- Arrow 4 -> 5 -->
@@ -6426,15 +6428,15 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                     <td>Open the VS Code Containerlab Topology View canvas &amp; built-in <code>Guide</code> tab</td>
                   </tr>
                   <tr>
-                    <td><code>&#9654; Play (Deploy)</code><br><code>containerlab deploy -t &lt;lab&gt;.clab.yml --reconfigure</code></td>
+                    <td><code>&#9654; Play (Deploy)</code><br><code>containerlab deploy -t labs/&lt;lab&gt;/&lt;lab&gt;.clab.yml --reconfigure</code></td>
                     <td>Start any of the 8 labs (zero builds; wait ~15–30s for SR OS)</td>
                   </tr>
                   <tr>
-                    <td><code>./scripts/verify.sh --baseline</code></td>
+                    <td><code>./labs/&lt;lab&gt;/scripts/verify.sh --baseline</code></td>
                     <td>Confirm reference node(s) work &amp; hands-on side is clean</td>
                   </tr>
                   <tr>
-                    <td><code>./scripts/verify.sh</code><br><code>./scripts/verify.sh --failover</code></td>
+                    <td><code>./labs/&lt;lab&gt;/scripts/verify.sh</code><br><code>./labs/&lt;lab&gt;/scripts/verify.sh --failover</code></td>
                     <td>Run full automated verification (<code>--static</code> on Lab 0; <code>--failover</code> on Labs 3–7)</td>
                   </tr>
                   <tr>
@@ -6442,7 +6444,7 @@ containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code></pre>
                     <td>Wipe &amp; restart the lab back to a clean slate</td>
                   </tr>
                   <tr>
-                    <td><code>&#9632; Stop (Cleanup)</code><br><code>containerlab destroy -t &lt;lab&gt;.clab.yml --cleanup</code></td>
+                    <td><code>&#9632; Stop (Cleanup)</code><br><code>containerlab destroy -t labs/&lt;lab&gt;/&lt;lab&gt;.clab.yml --cleanup</code></td>
                     <td>Stop lab &amp; delete <code>clab-&lt;lab&gt;/</code> before switching labs</td>
                   </tr>
                 </tbody>

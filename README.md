@@ -50,26 +50,25 @@ All 8 labs launch with zero custom Docker builds. Always run **one lab at a time
 
 1. **Deploy a lab** (wait ~15–30 seconds after start for SR OS routers to finish booting):
    - **VS Code Containerlab extension**: Open any lab's `.clab.yml` in the VS Code Containerlab Topology View and click **▶ Deploy**.
-   - **Command line**:
+   - **Command line** (from the repository root, `sros-learning-labs`):
 
      ```bash
-     cd labs/lab00-sros-intro
-     containerlab deploy -t lab00-sros-intro.clab.yml --reconfigure
+     containerlab deploy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --reconfigure
      ```
 
-2. **Follow the guide and verify**: Open `guide.html` in your browser (or open the `.clab.md` **Guide** tab inside the VS Code Containerlab Topology View), complete the hands-on tasks, and run the automated test suite:
+2. **Follow the guide and verify**: Open `guide.html` in your browser (or open the `.clab.md` **Guide** tab inside the VS Code Containerlab Topology View), complete the hands-on tasks, and run the automated test suite from the repository root:
 
    ```bash
-   ./scripts/verify.sh --baseline   # Confirm the reference is up & your router(s) are clean
-   ./scripts/verify.sh --static     # Lab 0: intermediate checkpoint after Static routing
-   ./scripts/verify.sh              # Automated control-plane, data-plane, and isolation checks
-   ./scripts/verify.sh --failover   # Labs 3–7: live PE, link, or firewall failover & recovery
+   ./labs/lab00-sros-intro/scripts/verify.sh --baseline   # Confirm the reference is up & your router(s) are clean
+   ./labs/lab00-sros-intro/scripts/verify.sh --static     # Lab 0: intermediate checkpoint after Static routing
+   ./labs/lab00-sros-intro/scripts/verify.sh              # Automated control-plane, data-plane, and isolation checks
+   ./labs/<lab>/scripts/verify.sh --failover              # Labs 3–7: live PE, link, or firewall failover & recovery
    ```
 
 3. **Tear down before switching labs**: Click **■ Stop (Cleanup)** in the VS Code Containerlab Topology View (or right-click the lab → **Destroy (cleanup)**), or run:
 
    ```bash
-   containerlab destroy -t lab00-sros-intro.clab.yml --cleanup
+   containerlab destroy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --cleanup
    ```
 
 ---

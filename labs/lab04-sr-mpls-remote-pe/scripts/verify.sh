@@ -4,9 +4,9 @@
 #   2x 7750 SR-1 Headend ESI Pair & RRs + 4x 7250 IXR-e2n Remote PEs + Dual-Homed Colo LACP
 #
 # Usage:
-#   ./scripts/verify.sh             Full completion grade (SR-MPLS + iBGP EVPN + Cust-A & Cust-B ECMP aliasing)
-#   ./scripts/verify.sh --baseline  Baseline check (Headend ESIs & Cust-A live; ixr-b1/b2 & Cust-B Epipes unconfigured)
-#   ./scripts/verify.sh --failover  Full grade + headend colo ESI failover & guaranteed port restore
+#   ./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh             Full completion grade (SR-MPLS + iBGP EVPN + Cust-A & Cust-B ECMP aliasing)
+#   ./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh --baseline  Baseline check (Headend ESIs & Cust-A live; ixr-b1/b2 & Cust-B Epipes unconfigured)
+#   ./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh --failover  Full grade + headend colo ESI failover & guaranteed port restore
 set -euo pipefail
 
 MODE="full"

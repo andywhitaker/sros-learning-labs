@@ -4,9 +4,9 @@
 #   15 nodes: 2x 7750 SR-1 + 1x SR Linux + 4x 7250 IXR-e2n + 6x FRR Customer + fw1 + isp1
 #
 # Usage:
-#   ./scripts/verify.sh             Full completion grade (Cust-A + Cust-B Internet, SNAT, isolation)
-#   ./scripts/verify.sh --baseline  Baseline check (Cust-A Internet live, Cust-B FW/default not yet configured)
-#   ./scripts/verify.sh --failover  Full verification + live sr1a FW cpe-check failover & recovery
+#   ./labs/lab07-internet-gw-fw/scripts/verify.sh             Full completion grade (Cust-A + Cust-B Internet, SNAT, isolation)
+#   ./labs/lab07-internet-gw-fw/scripts/verify.sh --baseline  Baseline check (Cust-A Internet live, Cust-B FW/default not yet configured)
+#   ./labs/lab07-internet-gw-fw/scripts/verify.sh --failover  Full verification + live sr1a FW cpe-check failover & recovery
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

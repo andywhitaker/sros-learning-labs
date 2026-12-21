@@ -3,8 +3,8 @@
 #   Basic L2 VPWS (Epipe) with Outer VLAN Tagging to Colocated Customer Router Trunks
 #
 # Usage:
-#   ./scripts/verify.sh             Full completion grade (Customer A + Customer B)
-#   ./scripts/verify.sh --baseline  Baseline check (Customer A working, Customer B unconfigured)
+#   ./labs/lab01-vpws-basic/scripts/verify.sh             Full completion grade (Customer A + Customer B)
+#   ./labs/lab01-vpws-basic/scripts/verify.sh --baseline  Baseline check (Customer A working, Customer B unconfigured)
 set -euo pipefail
 
 MODE="full"

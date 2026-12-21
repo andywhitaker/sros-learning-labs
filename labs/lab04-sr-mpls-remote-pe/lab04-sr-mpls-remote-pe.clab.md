@@ -5,7 +5,7 @@ duration: 45m
 
 Upgrade the remote Nokia 7250 IXR-e2n access PEs ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) from pure Layer 2 switching into full **SR-MPLS** and **RFC 8214 EVPN-VPWS** routers that load-balance directly across the dual-homed Nokia 7750 SR-1 headends ([sr1a](node:sr1a) and [sr1b](node:sr1b)). With both headend Ethernet Segments already up from Lab 3, you will configure SR-ISIS, iBGP EVPN Route Reflection, and `ecmp 2` EVPN-VPWS aliasing, then prove zero-loss failover.
 
-> **Launching & stopping this lab:** Click **▶ Play (Deploy)** on the VS Code Containerlab Topology View toolbar (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t lab04-sr-mpls-remote-pe.clab.yml --reconfigure` from `labs/lab04-sr-mpls-remote-pe` (inspect with `containerlab inspect -t lab04-sr-mpls-remote-pe.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t lab04-sr-mpls-remote-pe.clab.yml --cleanup`.
+> **Launching & stopping this lab:** Click **▶ Play (Deploy)** on the VS Code Containerlab Topology View toolbar (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.clab.yml --reconfigure` from the repository root (inspect with `containerlab inspect -t labs/lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.clab.yml --cleanup`.
 >
 > **Connecting to nodes:** Right-click any Nokia SR OS router ([sr1a](node:sr1a), [sr1b](node:sr1b), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`), or right-click SR Linux ([agg1](node:agg1)) and choose **SSH** (`admin` / `NokiaSrl1!`). Blocks targeting the FRR customer routers ([custA-colo](node:custA-colo), [custB-colo](node:custB-colo), [ce-a1](node:ce-a1), [ce-a2](node:ce-a2), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2)) can be run directly from this guide.
 
@@ -173,10 +173,10 @@ show service service-using
 
 ### 4. Optional: run baseline verification from host
 
-From a host terminal in `labs/lab04-sr-mpls-remote-pe`, verify the clean starting baseline:
+From a host terminal at the repository root, verify the clean starting baseline:
 
 ```sh
-./scripts/verify.sh --baseline
+./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh --baseline
 ```
 
 > **Expected:** All baseline checks pass, confirming headend ESIs and Customer A are healthy while `ixr-b1`/`ixr-b2` and Customer B Epipes are cleanly unconfigured.
@@ -579,13 +579,13 @@ show service id 201 evpn-mpls esi 01:00:00:00:00:02:00:00:02:00
 
 ### 5. Run the automated verification & failover grading suites
 
-From a host terminal in `labs/lab04-sr-mpls-remote-pe`, run full completion verification and automated failover testing (protected by an `EXIT` trap so ports are always restored):
+From a host terminal at the repository root, run full completion verification and automated failover testing (protected by an `EXIT` trap so ports are always restored):
 
 ```sh
-./scripts/verify.sh
-./scripts/verify.sh --failover
+./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh
+./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh --failover
 ```
 
 > **Expected:** All verification and failover checks pass with `0 FAILED`. Complete reference configs for [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2), [sr1a](node:sr1a), and [sr1b](node:sr1b) are saved in `solutions/`.
 
-> **Cleaning up:** When finished, click **■ Stop / Destroy (with cleanup)** on the VS Code Containerlab Topology View toolbar, or run `containerlab destroy -t lab04-sr-mpls-remote-pe.clab.yml --cleanup` from `labs/lab04-sr-mpls-remote-pe`.
+> **Cleaning up:** When finished, click **■ Stop / Destroy (with cleanup)** on the VS Code Containerlab Topology View toolbar, or run `containerlab destroy -t labs/lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.clab.yml --cleanup` from the repository root.

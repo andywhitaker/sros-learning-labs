@@ -2,7 +2,7 @@
 
 This 8-lab sequence (Labs 0–7) progresses from hands-on Nokia SR OS MD-CLI fundamentals and your first local VPRN (Lab 0) through plain Layer 2 circuits with zero MPLS or BGP, dual-headend EVPN-MPLS, multipoint E-LAN, distributed Anycast IRB L3VPNs, and a dedicated Managed Internet Gateway with a stateful firewall. See the [root README](../README.md) for prerequisites and Docker images, or open [`getting-started.html`](../getting-started.html) for VS Code and Containerlab setup.
 
-**How every lab works:** Each topology boots a live working reference (`sr2` in Lab 0; **Customer A**, `agg1`, and all customer FRR endpoints in Labs 1–7). Your job is to configure the hands-on router(s) (`sr1` in Lab 0; **Customer B** on the Nokia PE routers in Labs 1–7) and verify your build automatically with `./scripts/verify.sh` (complete reference configs live in each lab's `solutions/` folder). Diagrams use a consistent 3-color legend: **Blue** (configure), **Green** (working reference), and **Gray dashed** (pre-configured infrastructure and endpoints).
+**How every lab works:** Each topology boots a live working reference (`sr2` in Lab 0; **Customer A**, `agg1`, and all customer FRR endpoints in Labs 1–7). Your job is to configure the hands-on router(s) (`sr1` in Lab 0; **Customer B** on the Nokia PE routers in Labs 1–7) and verify your build automatically with `./labs/<lab>/scripts/verify.sh` (complete reference configs live in each lab's `solutions/` folder). Diagrams use a consistent 3-color legend: **Blue** (configure), **Green** (working reference), and **Gray dashed** (pre-configured infrastructure and endpoints).
 
 ---
 
@@ -90,25 +90,24 @@ Upstream eBGP transit to `isp1` terminates inside a dedicated `VPRN-999` (`0` In
 
 ## Lifecycle & Verification Reference
 
-Run **one lab at a time** and clean up before switching to keep host RAM free (~4 GiB for Lab 0; ~10 GiB for Labs 1–2; ~12–15 GiB for Labs 3–7; management subnets `172.20.40.0/24`–`172.20.47.0/24`). Commands below assume sudo-less `containerlab` (prefix `sudo` if your host requires it).
+Run **one lab at a time** and clean up before switching to keep host RAM free (~4 GiB for Lab 0; ~10 GiB for Labs 1–2; ~12–15 GiB for Labs 3–7; management subnets `172.20.40.0/24`–`172.20.47.0/24`). Commands below run directly from the repository root (`sros-learning-labs`) and assume sudo-less `containerlab` (prefix `sudo` if your host requires it).
 
 ```bash
-cd labs/<lab-folder>
-containerlab deploy -t <lab>.clab.yml --reconfigure     # Deploy topology (~15–30s SR OS boot)
-./scripts/verify.sh --baseline                          # Confirm reference works & hands-on side is clean
-./scripts/verify.sh --static                            # Lab 0: intermediate checkpoint after Static routing
-./scripts/verify.sh                                     # Verify config, data plane, and isolation
-./scripts/verify.sh --failover                          # Labs 3–7: live PE, link, or firewall failover test
-containerlab destroy -t <lab>.clab.yml --cleanup        # Tear down containers & delete clab-<lab>/ state
+containerlab deploy -t labs/<lab>/<lab>.clab.yml --reconfigure  # Deploy topology (~15–30s SR OS boot)
+./labs/<lab>/scripts/verify.sh --baseline                       # Confirm reference works & hands-on side is clean
+./labs/<lab>/scripts/verify.sh --static                         # Lab 0: intermediate checkpoint after Static routing
+./labs/<lab>/scripts/verify.sh                                  # Verify config, data plane, and isolation
+./labs/<lab>/scripts/verify.sh --failover                       # Labs 3–7: live PE, link, or firewall failover test
+containerlab destroy -t labs/<lab>/<lab>.clab.yml --cleanup     # Tear down containers & delete clab-<lab>/ state
 ```
 
 | Lab | Directory | Topology File | Mgmt Subnet | Approx. RAM | Extra Verify |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Lab 0** | `labs/lab00-sros-intro` | `lab00-sros-intro.clab.yml` | `172.20.40.0/24` | ~4 GiB | `./scripts/verify.sh --static` |
+| **Lab 0** | `labs/lab00-sros-intro` | `lab00-sros-intro.clab.yml` | `172.20.40.0/24` | ~4 GiB | `./labs/lab00-sros-intro/scripts/verify.sh --static` |
 | **Lab 1** | `labs/lab01-vpws-basic` | `lab01-vpws-basic.clab.yml` | `172.20.41.0/24` | ~10 GiB | — |
 | **Lab 2** | `labs/lab02-vpws-qinq` | `lab02-vpws-qinq.clab.yml` | `172.20.42.0/24` | ~10 GiB | — |
-| **Lab 3** | `labs/lab03-headend-evpn-mh` | `lab03-headend-evpn-mh.clab.yml` | `172.20.43.0/24` | ~12–15 GiB | `./scripts/verify.sh --failover` |
-| **Lab 4** | `labs/lab04-sr-mpls-remote-pe` | `lab04-sr-mpls-remote-pe.clab.yml` | `172.20.44.0/24` | ~12–15 GiB | `./scripts/verify.sh --failover` |
-| **Lab 5** | `labs/lab05-evpn-elan` | `lab05-evpn-elan.clab.yml` | `172.20.45.0/24` | ~12–15 GiB | `./scripts/verify.sh --failover` |
-| **Lab 6** | `labs/lab06-evpn-irb-vprn` | `lab06-evpn-irb-vprn.clab.yml` | `172.20.46.0/24` | ~12–15 GiB | `./scripts/verify.sh --failover` |
-| **Lab 7** | `labs/lab07-internet-gw-fw` | `lab07-internet-gw-fw.clab.yml` | `172.20.47.0/24` | ~12–15 GiB | `./scripts/verify.sh --failover` |
+| **Lab 3** | `labs/lab03-headend-evpn-mh` | `lab03-headend-evpn-mh.clab.yml` | `172.20.43.0/24` | ~12–15 GiB | `./labs/lab03-headend-evpn-mh/scripts/verify.sh --failover` |
+| **Lab 4** | `labs/lab04-sr-mpls-remote-pe` | `lab04-sr-mpls-remote-pe.clab.yml` | `172.20.44.0/24` | ~12–15 GiB | `./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh --failover` |
+| **Lab 5** | `labs/lab05-evpn-elan` | `lab05-evpn-elan.clab.yml` | `172.20.45.0/24` | ~12–15 GiB | `./labs/lab05-evpn-elan/scripts/verify.sh --failover` |
+| **Lab 6** | `labs/lab06-evpn-irb-vprn` | `lab06-evpn-irb-vprn.clab.yml` | `172.20.46.0/24` | ~12–15 GiB | `./labs/lab06-evpn-irb-vprn/scripts/verify.sh --failover` |
+| **Lab 7** | `labs/lab07-internet-gw-fw` | `lab07-internet-gw-fw.clab.yml` | `172.20.47.0/24` | ~12–15 GiB | `./labs/lab07-internet-gw-fw/scripts/verify.sh --failover` |

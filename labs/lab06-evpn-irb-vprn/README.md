@@ -48,17 +48,17 @@ Evolve Lab 5's pure Layer 2 EVPN-MPLS E-LAN fabric into **Layer 3 Integrated Rou
    - **Command line**:
 
      ```bash
-     containerlab deploy -t lab06-evpn-irb-vprn.clab.yml --reconfigure
+     containerlab deploy -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml --reconfigure
      ```
 
 2. **Follow Steps 1–8** in [`guide.html`](guide.html) to inspect Customer A's `VPRN-100`, build `routed-vpls` + `VPRN-200` on `sr1a` and `sr1b`, and test Anycast IRB failover.
-3. **Verify & tear down** from this directory:
+3. **Verify & tear down** from the repository root:
 
    ```bash
-   ./scripts/verify.sh --baseline   # Before configuring VPRN-200 (Cust-B L2-only)
-   ./scripts/verify.sh              # After building VPRN-200 on sr1a & sr1b
-   ./scripts/verify.sh --failover   # Full suite + live sr1a IRB failover & recovery
-   containerlab destroy -t lab06-evpn-irb-vprn.clab.yml --cleanup
+   ./labs/lab06-evpn-irb-vprn/scripts/verify.sh --baseline   # Before configuring VPRN-200 (Cust-B L2-only)
+   ./labs/lab06-evpn-irb-vprn/scripts/verify.sh              # After building VPRN-200 on sr1a & sr1b
+   ./labs/lab06-evpn-irb-vprn/scripts/verify.sh --failover   # Full suite + live sr1a IRB failover & recovery
+   containerlab destroy -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml --cleanup
    ```
 
 ---

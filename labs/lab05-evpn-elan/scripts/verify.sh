@@ -5,9 +5,9 @@
 #   Dual-homed colocated FRR routers (802.3ad LACP bond0 -> ESI-CUSTA/B-COLO)
 #
 # Usage:
-#   ./scripts/verify.sh             Full completion grade (Cust-A VPLS-100 + Cust-B VPLS-200)
-#   ./scripts/verify.sh --baseline  Baseline check (Cust-A VPLS-100 live, Cust-B VPLS-200 unconfigured)
-#   ./scripts/verify.sh --failover  Full grade + live sr1a colo ESI failover & automatic recovery
+#   ./labs/lab05-evpn-elan/scripts/verify.sh             Full completion grade (Cust-A VPLS-100 + Cust-B VPLS-200)
+#   ./labs/lab05-evpn-elan/scripts/verify.sh --baseline  Baseline check (Cust-A VPLS-100 live, Cust-B VPLS-200 unconfigured)
+#   ./labs/lab05-evpn-elan/scripts/verify.sh --failover  Full grade + live sr1a colo ESI failover & automatic recovery
 set -euo pipefail
 
 MODE="full"

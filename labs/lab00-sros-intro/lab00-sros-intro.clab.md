@@ -5,7 +5,7 @@ duration: 45m
 
 Get hands-on with Nokia SR OS `26.10.R1` MD-CLI using two Nokia 7750 SR-1 routers — [sr1](node:sr1) (minimal starter router you configure) and [sr2](node:sr2) (pre-configured reference router). You'll navigate MD-CLI, practice candidate commits and `commit confirmed` rollbacks, move `router "Base"` from static routing to IS-IS L2, and configure an isolated L3 `vprn "CUST-100"` service with an untagged SAP and eBGP routing policy.
 
-> **Launching & stopping this lab:** Click **▶ Play (Deploy)** on the VS Code Containerlab Topology View toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t lab00-sros-intro.clab.yml --reconfigure` from `labs/lab00-sros-intro` (inspect management IPs with `containerlab inspect -t lab00-sros-intro.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t lab00-sros-intro.clab.yml --cleanup`.
+> **Launching & stopping this lab:** Click **▶ Play (Deploy)** on the VS Code Containerlab Topology View toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --reconfigure` from the repository root (inspect management IPs with `containerlab inspect -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --cleanup`.
 >
 > **Connecting to nodes:** Right-click [sr1](node:sr1) or [sr2](node:sr2) on the canvas and choose **SSH** (`admin` / `admin`), or connect from a host terminal with `ssh admin@clab-lab00-sros-intro-sr1` / `ssh admin@clab-lab00-sros-intro-sr2`.
 
@@ -28,10 +28,10 @@ Nokia 7750 SR-1 ports follow a 4-part hardware address: **`card / mda / connecto
 
 ### 1. Deploy and verify the baseline state
 
-Wait 15–30 seconds after deploy for SR-SIM to finish booting, then run `./scripts/verify.sh --baseline` from a host terminal in `labs/lab00-sros-intro`. This script is not a built-in Containerlab or SR OS feature — we included it with each lab in this repository to help you confirm the topology booted cleanly into the expected starting state (and check your work as you go):
+Wait 15–30 seconds after deploy for SR-SIM to finish booting, then run `./labs/lab00-sros-intro/scripts/verify.sh --baseline` from a host terminal at the repository root. This script is not a built-in Containerlab or SR OS feature — we included it with each lab in this repository to help you confirm the topology booted cleanly into the expected starting state (and check your work as you go):
 
 ```sh
-./scripts/verify.sh --baseline
+./labs/lab00-sros-intro/scripts/verify.sh --baseline
 ```
 
 > **Expected:** `Passed: 14, Failed: 0` — both containers and MDAs `1/1` & `1/2` are up, [sr2](node:sr2) is fully configured as the reference blueprint, and [sr1](node:sr1) is in its clean starter state.
@@ -69,7 +69,7 @@ Compare `/state` YANG data against `/configure read-only`, test `info` views, si
 ```text
 state system
 info | match 'name|version|up-time'
-/
+exit all
 configure read-only
 router
 info
@@ -82,7 +82,7 @@ tree flat
 tree flat | match 'metric'
 pwc
 pwc gnmi-path
-/
+exit all
 ```
 
 > **Expected:** `[ro:/configure router "Base"]` prompt, formatted vs. flat/full-context views of [sr2](node:sr2)'s `router "Base"`, `tree flat | match 'metric'` returning the 4 `level ...metric` paths, and `pwc gnmi-path` printing `/configure/router[router-name=Base]/isis[isis-instance=0]/interface[interface-name=to-sr1]`.
@@ -176,7 +176,7 @@ compare from rollback-id 1 to running
 rollback 1
 compare /
 commit comment "Rolled back Rack B via rollback 1"
-/
+exit all
 admin save
 ```
 
@@ -300,7 +300,7 @@ ping 10.255.0.2 source-address 10.255.0.1 count 3
 traceroute 10.255.0.2 source-address 10.255.0.1
 ```
 
-> **Expected:** `10.255.0.2/32` appears in RTM as `Static` (`Pref 5`) and in FIB `1` as `STATIC` via `10.0.12.2 (to-sr2)`; `ping` returns `0.00% packet loss`. Optional host checkpoint: `./scripts/verify.sh --static`.
+> **Expected:** `10.255.0.2/32` appears in RTM as `Static` (`Pref 5`) and in FIB `1` as `STATIC` via `10.0.12.2 (to-sr2)`; `ping` returns `0.00% packet loss`. Optional host checkpoint: `./labs/lab00-sros-intro/scripts/verify.sh --static`.
 
 ---
 
@@ -528,12 +528,12 @@ show system memory-pools
 
 ### 2. Run the full automated verification suite
 
-From a host terminal in `labs/lab00-sros-intro`:
+From a host terminal at the repository root:
 
 ```sh
-./scripts/verify.sh
+./labs/lab00-sros-intro/scripts/verify.sh
 ```
 
 > **Expected:** `Passed: 31, Failed: 0` — both heterogeneous MDAs, LLDP, IS-IS L2 (`sr1` and `sr2` auto-flip), VPRN-100 25G SAP + eBGP, loopback pings, and strict Base ↔ VPRN isolation all pass. A completed reference config is saved in `solutions/sr1.partial.sros.cfg`.
 
-> **Cleaning up:** Click **■ Stop / Destroy (with cleanup)** on the VS Code Containerlab Topology View toolbar, or run `containerlab destroy -t lab00-sros-intro.clab.yml --cleanup` from `labs/lab00-sros-intro`. Next up: **Lab 1 — Basic L2 VPWS (Epipe)**.
+> **Cleaning up:** Click **■ Stop / Destroy (with cleanup)** on the VS Code Containerlab Topology View toolbar, or run `containerlab destroy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --cleanup` from the repository root. Next up: **Lab 1 — Basic L2 VPWS (Epipe)**.

@@ -2769,27 +2769,31 @@
       gap: 8px;
       min-height: 44px;
       padding: 11px 18px;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--accent);
       border-radius: 6px;
-      background-color: var(--bg-sheet);
-      color: var(--ink-primary);
+      background-color: var(--bg-rail-active);
+      color: var(--accent);
       font-size: var(--text-body);
-      font-weight: 500;
+      font-weight: 600;
       line-height: 1.35;
       text-align: center;
       text-decoration: none;
       flex: 0 0 auto;
-      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
     }
 
     .nav-btn-secondary:hover:not(:disabled) {
-      background-color: var(--bg-rail-hover);
-      border-color: var(--border-strong);
+      background-color: color-mix(in srgb, var(--accent) 18%, var(--bg-sheet));
+      border-color: var(--accent-hover);
+      color: var(--accent-hover);
       text-decoration: none;
     }
 
     .nav-btn-secondary:disabled {
-      opacity: 0.4;
+      border-color: var(--border);
+      background-color: var(--bg-sheet);
+      color: var(--ink-muted);
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
@@ -4131,13 +4135,13 @@
                       <div class="terminal-target">
                         <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
                         <span class="terminal-node">Host</span>
-                        <span class="terminal-context">labs/lab04-sr-mpls-remote-pe</span>
+                        <span class="terminal-context">Repository root (sros-learning-labs)</span>
                       </div>
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab deploy -t lab04-sr-mpls-remote-pe.clab.yml --reconfigure
-containerlab inspect -t lab04-sr-mpls-remote-pe.clab.yml</code></pre>
+                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab deploy -t labs/lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.clab.yml --reconfigure
+containerlab inspect -t labs/lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.clab.yml</code></pre>
                     </div>
                   </div>
                 </div>
@@ -4967,7 +4971,7 @@ show service service-using</code></pre>
                 <h3 class="substep-title">4. Optional: Run Baseline Verification from Host</h3>
               </label>
               <p class="substep-prose">
-                From a host terminal in <code>labs/lab04-sr-mpls-remote-pe</code>, run the automated baseline verification script before making changes.
+                From a host terminal at the repository root, run the automated baseline verification script before making changes.
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All baseline checks pass, confirming headend ESIs and Customer A are healthy while <code>ixr-b1</code>/<code>ixr-b2</code> and Customer B Epipes are cleanly unconfigured.
@@ -4979,12 +4983,12 @@ show service service-using</code></pre>
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
                     <span class="terminal-node">Host</span>
-                    <span class="terminal-context">labs/lab04-sr-mpls-remote-pe</span>
+                    <span class="terminal-context">Repository root (sros-learning-labs)</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">./scripts/verify.sh --baseline</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh --baseline</code></pre>
                 </div>
               </div>
             </div>
@@ -6026,7 +6030,7 @@ commit
                 <h3 class="substep-title">5. Run Automated Suites &amp; Tear Down</h3>
               </label>
               <p class="substep-prose">
-                From a host terminal in <code>labs/lab04-sr-mpls-remote-pe</code>, run the completion verification and automated failover grading suites. Complete reference configs live in <code>solutions/</code>.
+                From a host terminal at the repository root, run the completion verification and automated failover grading suites. Complete reference configs live in <code>solutions/</code>.
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All 8 verification sections pass with <code>Failed: 0</code> (the script's <code>EXIT</code> trap guarantees any shut ports are always restored).
@@ -6038,13 +6042,13 @@ commit
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
                     <span class="terminal-node">Host</span>
-                    <span class="terminal-context">labs/lab04-sr-mpls-remote-pe</span>
+                    <span class="terminal-context">Repository root (sros-learning-labs)</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">./scripts/verify.sh
-./scripts/verify.sh --failover</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh
+./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh --failover</code></pre>
                 </div>
               </div>
 
@@ -6052,7 +6056,7 @@ commit
                 <summary class="sample-output-summary">
                   <span class="sample-output-label">
                     <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <span>Sample output: <code>./scripts/verify.sh --failover</code></span>
+                    <span>Sample output: <code>./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh --failover</code></span>
                   </span>
                   <span class="sample-output-badge">Host</span>
                 </summary>
@@ -6139,7 +6143,7 @@ commit
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab destroy -t lab04-sr-mpls-remote-pe.clab.yml --cleanup</code></pre>
+                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab destroy -t labs/lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.clab.yml --cleanup</code></pre>
                     </div>
                   </div>
                 </div>

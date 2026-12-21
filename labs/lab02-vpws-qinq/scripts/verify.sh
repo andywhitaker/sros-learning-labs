@@ -3,8 +3,8 @@
 #   Full QinQ L2 VPWS (Epipe) Preserving Customer Inner VLANs (10/20) to Colo Router Trunks
 #
 # Usage:
-#   ./scripts/verify.sh             Full completion grade (Customer A + Customer B)
-#   ./scripts/verify.sh --baseline  Baseline check (Customer A working, Customer B unconfigured)
+#   ./labs/lab02-vpws-qinq/scripts/verify.sh             Full completion grade (Customer A + Customer B)
+#   ./labs/lab02-vpws-qinq/scripts/verify.sh --baseline  Baseline check (Customer A working, Customer B unconfigured)
 set -euo pipefail
 
 MODE="full"

@@ -44,20 +44,20 @@ Eliminate the single headend router failure point from Labs 1–2 by pairing two
 
 1. Deploy the lab using either method:
    - **VS Code Containerlab extension**: Open [`lab03-headend-evpn-mh.clab.yml`](lab03-headend-evpn-mh.clab.yml) and click **▶ Deploy** (or right-click under *Undeployed Local Labs* → **Deploy (Cleanup)**).
-   - **Command line** (from `labs/lab03-headend-evpn-mh`):
+   - **Command line** (from the repository root):
 
      ```bash
-     containerlab deploy -t lab03-headend-evpn-mh.clab.yml --reconfigure
+     containerlab deploy -t labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.yml --reconfigure
      ```
 
 2. Open [`guide.html`](guide.html) in your browser and follow Steps 1–8 to configure Customer B on `sr1a` and `sr1b`.
 3. Verify the baseline, completed build, and asymmetric single-link failover, then tear down:
 
    ```bash
-   ./scripts/verify.sh --baseline   # Before configuring Customer B
-   ./scripts/verify.sh              # After configuring Customer B
-   ./scripts/verify.sh --failover   # Full check + asymmetric failover & recovery
-   containerlab destroy -t lab03-headend-evpn-mh.clab.yml --cleanup
+   ./labs/lab03-headend-evpn-mh/scripts/verify.sh --baseline   # Before configuring Customer B
+   ./labs/lab03-headend-evpn-mh/scripts/verify.sh              # After configuring Customer B
+   ./labs/lab03-headend-evpn-mh/scripts/verify.sh --failover   # Full check + asymmetric failover & recovery
+   containerlab destroy -t labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.yml --cleanup
    ```
 
 ---

@@ -2769,27 +2769,31 @@
       gap: 8px;
       min-height: 44px;
       padding: 11px 18px;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--accent);
       border-radius: 6px;
-      background-color: var(--bg-sheet);
-      color: var(--ink-primary);
+      background-color: var(--bg-rail-active);
+      color: var(--accent);
       font-size: var(--text-body);
-      font-weight: 500;
+      font-weight: 600;
       line-height: 1.35;
       text-align: center;
       text-decoration: none;
       flex: 0 0 auto;
-      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
     }
 
     .nav-btn-secondary:hover:not(:disabled) {
-      background-color: var(--bg-rail-hover);
-      border-color: var(--border-strong);
+      background-color: color-mix(in srgb, var(--accent) 18%, var(--bg-sheet));
+      border-color: var(--accent-hover);
+      color: var(--accent-hover);
       text-decoration: none;
     }
 
     .nav-btn-secondary:disabled {
-      opacity: 0.4;
+      border-color: var(--border);
+      background-color: var(--bg-sheet);
+      color: var(--ink-muted);
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
@@ -4131,13 +4135,13 @@
                       <div class="terminal-target">
                         <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
                         <span class="terminal-node">Host</span>
-                        <span class="terminal-context">labs/lab03-headend-evpn-mh</span>
+                        <span class="terminal-context">Repository root (sros-learning-labs)</span>
                       </div>
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab deploy -t lab03-headend-evpn-mh.clab.yml --reconfigure
-containerlab inspect -t lab03-headend-evpn-mh.clab.yml</code></pre>
+                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab deploy -t labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.yml --reconfigure
+containerlab inspect -t labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.yml</code></pre>
                     </div>
                   </div>
                 </div>
@@ -4967,7 +4971,7 @@ show service service-using</code></pre>
                 <span class="substep-title">4. Optional: run baseline script from host</span>
               </label>
               <p class="substep-prose">
-                From a host terminal in <code>labs/lab03-headend-evpn-mh</code>, run the automated baseline verification check.
+                From a host terminal at the repository root, run the automated baseline verification check.
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All baseline checks pass, confirming Customer A and <code>ESI-AGG1</code> are healthy while Customer B is cleanly unconfigured.
@@ -4979,12 +4983,12 @@ show service service-using</code></pre>
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--fixed"></span>
                     <span class="terminal-node">Host</span>
-                    <span class="terminal-context">labs/lab03-headend-evpn-mh</span>
+                    <span class="terminal-context">Repository root (sros-learning-labs)</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">./scripts/verify.sh --baseline</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab03-headend-evpn-mh/scripts/verify.sh --baseline</code></pre>
                 </div>
               </div>
             </div>
@@ -5830,7 +5834,7 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
                 <span class="substep-title">4. Run automated checks &amp; tear down</span>
               </label>
               <p class="substep-prose">
-                From a host terminal in <code>labs/lab03-headend-evpn-mh</code>, run the completion suite and the automated asymmetric failover test. Reference solution configs for <code>sr1a</code> and <code>sr1b</code> are saved in <code>solutions/</code>.
+                From a host terminal at the repository root, run the completion suite and the automated asymmetric failover test. Reference solution configs for <code>sr1a</code> and <code>sr1b</code> are saved in <code>solutions/</code>.
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All 8 verification sections pass with <code>Failed: 0</code>, and <code>sr1a</code> port <code>1/1/c4/1</code> is restored cleanly at the end.
@@ -5842,13 +5846,13 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--fixed"></span>
                     <span class="terminal-node">Host</span>
-                    <span class="terminal-context">labs/lab03-headend-evpn-mh</span>
+                    <span class="terminal-context">Repository root (sros-learning-labs)</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">./scripts/verify.sh
-./scripts/verify.sh --failover</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab03-headend-evpn-mh/scripts/verify.sh
+./labs/lab03-headend-evpn-mh/scripts/verify.sh --failover</code></pre>
                 </div>
               </div>
 
@@ -5856,7 +5860,7 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
                 <summary class="sample-output-summary">
                   <span class="sample-output-label">
                     <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <span>Sample output: <code>./scripts/verify.sh --failover</code></span>
+                    <span>Sample output: <code>./labs/lab03-headend-evpn-mh/scripts/verify.sh --failover</code></span>
                   </span>
                   <span class="sample-output-badge">Host</span>
                 </summary>
@@ -5944,7 +5948,7 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab destroy -t lab03-headend-evpn-mh.clab.yml --cleanup</code></pre>
+                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab destroy -t labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.yml --cleanup</code></pre>
                     </div>
                   </div>
                 </div>

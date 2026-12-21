@@ -2769,27 +2769,31 @@
       gap: 8px;
       min-height: 44px;
       padding: 11px 18px;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--accent);
       border-radius: 6px;
-      background-color: var(--bg-sheet);
-      color: var(--ink-primary);
+      background-color: var(--bg-rail-active);
+      color: var(--accent);
       font-size: var(--text-body);
-      font-weight: 500;
+      font-weight: 600;
       line-height: 1.35;
       text-align: center;
       text-decoration: none;
       flex: 0 0 auto;
-      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
     }
 
     .nav-btn-secondary:hover:not(:disabled) {
-      background-color: var(--bg-rail-hover);
-      border-color: var(--border-strong);
+      background-color: color-mix(in srgb, var(--accent) 18%, var(--bg-sheet));
+      border-color: var(--accent-hover);
+      color: var(--accent-hover);
       text-decoration: none;
     }
 
     .nav-btn-secondary:disabled {
-      opacity: 0.4;
+      border-color: var(--border);
+      background-color: var(--bg-sheet);
+      color: var(--ink-muted);
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
@@ -5621,6 +5625,12 @@
       overflow: visible;
     }
 
+    .substep + .l0-band {
+      margin-top: 56px;
+      padding-top: 48px;
+      border-top: 1px solid var(--border);
+    }
+
     .l0-band-head {
       margin-bottom: 20px;
       padding-bottom: 14px;
@@ -5724,6 +5734,11 @@
       .l0-band + .substep {
         margin-top: 34px;
         padding-top: 30px;
+      }
+
+      .substep + .l0-band {
+        margin-top: 38px;
+        padding-top: 32px;
       }
 
       .l0-band + .full-band {
@@ -6539,7 +6554,7 @@ Id            State      State   MTU  MTU  Bndl Mode Encp Type   MDIMDX
                 <h3 class="substep-title">1. Deploy &amp; Inspect the 2-Node Lab</h3>
               </label>
               <p class="substep-prose">
-                Start <code>lab00-sros-intro.clab.yml</code> from <code>labs/lab00-sros-intro</code>. Both nodes run Nokia SR-SIM <code>26.10.R1</code> with a <code>100G</code> QSFP28 bay (<code>mda 1</code>) and a <code>25G</code> SFP28 bay (<code>mda 2</code>).
+                Start <code>labs/lab00-sros-intro/lab00-sros-intro.clab.yml</code>. Both nodes run Nokia SR-SIM <code>26.10.R1</code> with a <code>100G</code> QSFP28 bay (<code>mda 1</code>) and a <code>25G</code> SFP28 bay (<code>mda 2</code>).
               </p>
               <div class="callout-note">
                 <strong>Connecting to nodes:</strong>
@@ -6611,13 +6626,13 @@ Id            State      State   MTU  MTU  Bndl Mode Encp Type   MDIMDX
                       <div class="terminal-target">
                         <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
                         <span class="terminal-node">Host</span>
-                        <span class="terminal-context">labs/lab00-sros-intro</span>
+                        <span class="terminal-context">Repository root (sros-learning-labs)</span>
                       </div>
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab deploy -t lab00-sros-intro.clab.yml --reconfigure
-containerlab inspect -t lab00-sros-intro.clab.yml</code></pre>
+                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab deploy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --reconfigure
+containerlab inspect -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml</code></pre>
                     </div>
                   </div>
                 </div>
@@ -6632,7 +6647,7 @@ containerlab inspect -t lab00-sros-intro.clab.yml</code></pre>
                 <h3 class="substep-title">2. Verify Clean Baseline After Deploy</h3>
               </label>
               <p class="substep-prose">
-                Wait 15&ndash;30 seconds after deploying the lab for both SR-SIM containers to finish booting (and MDAs <code>1/1</code> &amp; <code>1/2</code> to leave <code>booting</code> state), then run <code>./scripts/verify.sh --baseline</code> from <code>labs/lab00-sros-intro</code>. This script is not a built-in Containerlab or SR OS feature &mdash; we included it with each lab in this repository to help you confirm the topology booted cleanly into the expected starting state (and check your work as you go).
+                Wait 15&ndash;30 seconds after deploying the lab for both SR-SIM containers to finish booting (and MDAs <code>1/1</code> &amp; <code>1/2</code> to leave <code>booting</code> state), then run <code>./labs/lab00-sros-intro/scripts/verify.sh --baseline</code> from the repository root. This script is not a built-in Containerlab or SR OS feature &mdash; we included it with each lab in this repository to help you confirm the topology booted cleanly into the expected starting state (and check your work as you go).
               </p>
               <div class="callout-note">
                 <strong>Harmless deploy warning:</strong> <code>containerlab</code> 0.83.0 prints a <code>WARN</code> stating <code>MDA type "me16-25gb-sfp28+2-100gb-qsfp28" in slot 2 is not listed for chassis type "sr-1"</code>. You can safely ignore it &mdash; SR-SIM <code>26.10.R1</code> automatically brings up <code>card 1</code> as <code>iom-1:he</code> with both MDAs <code>up/up</code>.
@@ -6647,19 +6662,19 @@ containerlab inspect -t lab00-sros-intro.clab.yml</code></pre>
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
                     <span class="terminal-node">Host</span>
-                    <span class="terminal-context">labs/lab00-sros-intro</span>
+                    <span class="terminal-context">Repository root (sros-learning-labs)</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">./scripts/verify.sh --baseline</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab00-sros-intro/scripts/verify.sh --baseline</code></pre>
                 </div>
               </div>
               <details class="sample-output">
                 <summary class="sample-output-summary">
                   <span class="sample-output-label">
                     <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <span>Sample output: <code>./scripts/verify.sh --baseline</code></span>
+                    <span>Sample output: <code>./labs/lab00-sros-intro/scripts/verify.sh --baseline</code></span>
                   </span>
                   <span class="sample-output-badge">Host</span>
                 </summary>
@@ -7153,7 +7168,7 @@ exit all</code></pre>
               </p>
               <ul class="prose-list">
                 <li><strong><code>/show</code></strong> (<code>show router interface "to-sr1"</code>): Human-readable summary table (<code>Up / Up/Down</code>, IP, port).</li>
-                <li><strong><code>/configure</code></strong> (<code>configure read-only</code> &rarr; <code>router interface "to-sr1"</code> &rarr; <code>info</code>): Configured intent (<code>admin-state enable</code>, <code>port 1/1/c1/1</code>, <code>10.0.12.2/30</code>). Typing <code>/</code> exits read-only mode back to <code>[/]</code>.</li>
+                <li><strong><code>/configure</code></strong> (<code>configure read-only</code> &rarr; <code>router interface "to-sr1"</code> &rarr; <code>info</code>): Configured intent (<code>admin-state enable</code>, <code>port 1/1/c1/1</code>, <code>10.0.12.2/30</code>). Typing <code>exit all</code> exits read-only mode back to <code>[/]</code>.</li>
                 <li><strong><code>/state</code></strong> (<code>state router interface "to-sr1"</code> &rarr; <code>info</code>): Live YANG operational telemetry &mdash; a superset of config adding <code>oper-state up</code>, <code>if-index</code>, <code>oper-ip-mtu</code>, and counters.</li>
               </ul>
               <div class="callout-expected">
@@ -7188,7 +7203,7 @@ exit all</code></pre>
                   <pre class="term-pre"><code class="term-code" data-lang="sros">configure read-only
 router interface "to-sr1"
 info
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
 
@@ -7204,7 +7219,7 @@ info
                 <div class="terminal-body">
                   <pre class="term-pre"><code class="term-code" data-lang="sros">state router interface "to-sr1"
 info
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
 
@@ -7267,7 +7282,7 @@ A:admin@sr2# info</span>
                 <div class="terminal-body">
                   <pre class="term-pre"><code class="term-code" data-lang="sros">state bof
 info
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
 
@@ -7610,7 +7625,7 @@ level <span class="out-ok">metric</span></pre>
                 You typically <strong>do not need plain <code>pwc</code></strong> during interactive sessions because line 1 of your MD-CLI prompt already shows your current context (<code>[ro:/configure router "Base" isis 0 interface "to-sr1"]</code>). Its real value is <strong>automation</strong>: <code>pwc gnmi-path</code> prints the exact gNMI path ready to copy into telemetry subscriptions or scripts.
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>pwc</code> prints your current context, <code>pwc gnmi-path</code> prints <code>/configure/router[router-name=Base]/isis[isis-instance=0]/interface[interface-name=to-sr1]</code>, and <code>/</code> exits read-only mode back to <code>[/]</code>.
+                <span class="callout-expected-label">Expected:</span> <code>pwc</code> prints your current context, <code>pwc gnmi-path</code> prints <code>/configure/router[router-name=Base]/isis[isis-instance=0]/interface[interface-name=to-sr1]</code>, and <code>exit all</code> exits read-only mode back to <code>[/]</code>.
               </div>
             </div>
             <div class="substep-right">
@@ -7626,7 +7641,7 @@ level <span class="out-ok">metric</span></pre>
                 <div class="terminal-body">
                   <pre class="term-pre"><code class="term-code" data-lang="sros">pwc
 pwc gnmi-path
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
 
@@ -8017,23 +8032,14 @@ validate</code></pre>
             </div>
           </div>
 
-          <!-- VISUAL BAND 3: Interactive Confirmed Commit & Rollback State Machine -->
-          <div class="l0-band" id="l0SmBand">
+          <!-- VISUAL BAND 3: Confirmed Commit & Rollback Diagram -->
+          <div class="l0-band">
             <div class="l0-band-head">
               <div class="l0-band-titles">
                 <span class="l0-band-eyebrow">Transactional Safety Nets</span>
                 <h2 class="l0-band-title">Confirmed Commit &amp; Rollback State Machine</h2>
-                <p class="l0-band-sub">Now add SR OS's safety nets: step through each phase to see how confirmed-commit timers, rollback checkpoints, and flash persistence interact.</p>
+                <p class="l0-band-sub">Now add SR OS's safety nets: how confirmed-commit timers, automatic rollback checkpoints, and flash persistence protect you during risky changes.</p>
               </div>
-            </div>
-
-            <div class="l0-pill-row" role="group" aria-label="Configuration lifecycle phases">
-              <button type="button" class="l0-pill is-active" data-sm-phase="edit" aria-pressed="true">1. Edit Candidate</button>
-              <button type="button" class="l0-pill" data-sm-phase="compare" aria-pressed="false">2. compare / validate</button>
-              <button type="button" class="l0-pill" data-sm-phase="confirmed" aria-pressed="false">3. commit confirmed 1</button>
-              <button type="button" class="l0-pill" data-sm-phase="accept" aria-pressed="false">4a. accept</button>
-              <button type="button" class="l0-pill is-danger" data-sm-phase="cancel" aria-pressed="false">4b. cancel / timeout</button>
-              <button type="button" class="l0-pill" data-sm-phase="save" aria-pressed="false">5. admin save &amp; rollback &lt;n&gt;</button>
             </div>
 
             <svg class="l0-svg-canvas" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 272" role="img" aria-label="SR OS configuration state machine: Candidate RAM to Active Running Config to Commit History checkpoints and cf3:/config.cfg flash">
@@ -8044,7 +8050,7 @@ validate</code></pre>
               </defs>
 
               <!-- Node 1: Candidate RAM -->
-              <g class="l0-sm-node is-active" data-sm-node="cand">
+              <g class="l0-sm-node is-active">
                 <rect x="24" y="34" width="194" height="122" rx="9"/>
                 <text x="121" y="59" class="t-sans" fill="var(--topo-text)" font-size="13" font-weight="700" text-anchor="middle">Candidate Datastore</text>
                 <text x="121" y="77" class="t-mono" fill="var(--topo-muted)" font-size="10.5" text-anchor="middle">RAM &middot; Private Session</text>
@@ -8055,7 +8061,7 @@ validate</code></pre>
               </g>
 
               <!-- Node 2: Active Running Config -->
-              <g class="l0-sm-node" data-sm-node="run">
+              <g class="l0-sm-node is-warn">
                 <rect x="276" y="34" width="204" height="122" rx="9"/>
                 <text x="378" y="59" class="t-sans" fill="var(--topo-text)" font-size="13" font-weight="700" text-anchor="middle">Active Running Config</text>
                 <text x="378" y="77" class="t-mono" fill="var(--topo-muted)" font-size="10.5" text-anchor="middle">RAM &middot; Live Forwarding</text>
@@ -8066,7 +8072,7 @@ validate</code></pre>
               </g>
 
               <!-- Node 3: Commit History / Rollback -->
-              <g class="l0-sm-node" data-sm-node="hist">
+              <g class="l0-sm-node is-active">
                 <rect x="538" y="34" width="184" height="122" rx="9"/>
                 <text x="630" y="59" class="t-sans" fill="var(--topo-text)" font-size="13" font-weight="700" text-anchor="middle">Rollback Checkpoints</text>
                 <text x="630" y="77" class="t-mono" fill="var(--topo-muted)" font-size="10" text-anchor="middle">cf3:\.commit-history\</text>
@@ -8077,7 +8083,7 @@ validate</code></pre>
               </g>
 
               <!-- Node 4: Persistent Flash -->
-              <g class="l0-sm-node" data-sm-node="flash">
+              <g class="l0-sm-node is-ok">
                 <rect x="774" y="34" width="162" height="122" rx="9"/>
                 <text x="855" y="59" class="t-sans" fill="var(--topo-text)" font-size="13" font-weight="700" text-anchor="middle">Persistent Flash</text>
                 <text x="855" y="77" class="t-mono" fill="var(--topo-muted)" font-size="10.5" text-anchor="middle">cf3:\config.cfg</text>
@@ -8088,40 +8094,27 @@ validate</code></pre>
               </g>
 
               <!-- Arrow: Candidate -> Running (commit / commit confirmed) -->
-              <path class="l0-sm-arrow" data-sm-arrow="commit" d="M 218 82 L 270 82" fill="none" style="color: var(--accent);" marker-end="url(#l0-arr)"/>
+              <path class="l0-sm-arrow is-active" d="M 218 82 L 270 82" fill="none" style="color: var(--accent);" marker-end="url(#l0-arr)"/>
               <text x="247" y="72" class="t-mono" fill="var(--topo-muted)" font-size="9.5" font-weight="600" text-anchor="middle">commit</text>
 
               <!-- Arrow: Running -> History -->
-              <path class="l0-sm-arrow" data-sm-arrow="hist" d="M 480 82 L 532 82" fill="none" style="color: var(--emerald);" marker-end="url(#l0-arr)"/>
+              <path class="l0-sm-arrow is-ok" d="M 480 82 L 532 82" fill="none" style="color: var(--emerald);" marker-end="url(#l0-arr)"/>
               <text x="509" y="72" class="t-mono" fill="var(--topo-muted)" font-size="9" font-weight="600" text-anchor="middle">record</text>
 
               <!-- Arrow: History -> Flash (admin save) -->
-              <path class="l0-sm-arrow" data-sm-arrow="save" d="M 722 95 L 768 95" fill="none" style="color: var(--emerald);" marker-end="url(#l0-arr)"/>
+              <path class="l0-sm-arrow is-ok" d="M 722 95 L 768 95" fill="none" style="color: var(--emerald);" marker-end="url(#l0-arr)"/>
               <text x="748" y="85" class="t-mono" fill="var(--topo-muted)" font-size="9" font-weight="600" text-anchor="middle">save</text>
 
               <!-- Arrow: Auto-rollback Running -> Candidate -->
-              <path class="l0-sm-arrow" data-sm-arrow="revert" d="M 420 156 L 420 192 Q 420 200 412 200 L 160 200 Q 152 200 152 192 L 152 162" fill="none" stroke-dasharray="5 3" style="color: var(--clab-danger);" marker-end="url(#l0-arr)"/>
+              <path class="l0-sm-arrow is-danger" d="M 420 156 L 420 192 Q 420 200 412 200 L 160 200 Q 152 200 152 192 L 152 162" fill="none" stroke-dasharray="5 3" style="color: var(--clab-danger);" marker-end="url(#l0-arr)"/>
               <rect x="166" y="189" width="240" height="22" rx="11" fill="var(--topo-surface)" stroke="var(--clab-danger-border)" stroke-width="1"/>
               <text x="286" y="203.5" class="t-mono" fill="var(--clab-danger)" font-size="9.5" font-weight="600" text-anchor="middle">cancel / 1-min timeout &rarr; auto-rollback</text>
 
               <!-- Arrow: Rollback History -> Candidate -->
-              <path class="l0-sm-arrow" data-sm-arrow="rollback" d="M 630 156 L 630 238 Q 630 246 622 246 L 94 246 Q 86 246 86 238 L 86 162" fill="none" style="color: var(--accent);" marker-end="url(#l0-arr)"/>
+              <path class="l0-sm-arrow is-active" d="M 630 156 L 630 238 Q 630 246 622 246 L 94 246 Q 86 246 86 238 L 86 162" fill="none" style="color: var(--accent);" marker-end="url(#l0-arr)"/>
               <rect x="158" y="235" width="400" height="22" rx="11" fill="var(--topo-surface)" stroke="var(--topo-mgmt-pill-border)" stroke-width="1"/>
               <text x="358" y="249.5" class="t-mono" fill="var(--topo-mgmt-pill-text)" font-size="9.5" font-weight="600" text-anchor="middle">rollback 1 (loads checkpoint into candidate &rarr; compare &rarr; commit)</text>
             </svg>
-
-            <div class="l0-detail-card" id="l0SmDetail" aria-live="polite">
-              <div>
-                <h3 class="l0-detail-heading">
-                  <span id="l0SmTitle">Phase 1: Edit Candidate (Private Session)</span>
-                  <span class="l0-detail-badge" id="l0SmBadge">RAM Only</span>
-                </h3>
-                <p class="l0-detail-copy" id="l0SmCopy">Enter <code>configure private</code> (<code>[pr:/configure]</code>) to stage edits in your own isolated candidate RAM. Exiting with <code>/</code> before committing safely discards any uncommitted changes.</p>
-              </div>
-              <pre class="l0-detail-cli" id="l0SmCli">configure private
-system login-control
-motd text "Lab 0 Hands-On Router (sr1) - MD-CLI Ready"</pre>
-            </div>
           </div>
 
           <div class="substep" data-substep="9-6">
@@ -8203,7 +8196,7 @@ compare from rollback-id 1 to running
 rollback 1
 compare /
 commit comment "Rolled back Rack B via rollback 1"
-/
+exit all
 admin save</code></pre>
                 </div>
               </div>
@@ -8370,7 +8363,7 @@ router "Base" {
     }
 }
 commit comment "Step 10: Link 1 + LLDP + Base system and transit"
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
             </div>
@@ -8614,7 +8607,7 @@ router "Base" {
     }
 }
 commit comment "Step 11: Add Base static route to sr2 system IP"
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
             </div>
@@ -8630,7 +8623,7 @@ commit comment "Step 11: Add Base static route to sr2 system IP"
                 Inspect both the control-plane <strong>RTM</strong> (<code>show router route-table</code>) and the Slot 1 forwarding-plane <strong>FIB</strong> (<code>show router fib 1</code>), then test loopback-to-loopback reachability with <code>ping</code> and <code>traceroute</code>.
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>10.255.0.2/32</code> shows as <code>Static</code> (<code>Pref 5</code>) in RTM and <code>STATIC</code> via <code>10.0.12.2 (to-sr2)</code> in FIB 1; <code>ping</code> returns <code>0.00% packet loss</code>. Optional host checkpoint <code>./scripts/verify.sh --static</code> reports <code>Passed: 18, Failed: 0</code>.
+                <span class="callout-expected-label">Expected:</span> <code>10.255.0.2/32</code> shows as <code>Static</code> (<code>Pref 5</code>) in RTM and <code>STATIC</code> via <code>10.0.12.2 (to-sr2)</code> in FIB 1; <code>ping</code> returns <code>0.00% packet loss</code>. Optional host checkpoint <code>./labs/lab00-sros-intro/scripts/verify.sh --static</code> reports <code>Passed: 18, Failed: 0</code>.
               </div>
             </div>
             <div class="substep-right">
@@ -8660,7 +8653,7 @@ traceroute 10.255.0.2 source-address 10.255.0.1</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">./scripts/verify.sh --static</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab00-sros-intro/scripts/verify.sh --static</code></pre>
                 </div>
               </div>
               <details class="sample-output">
@@ -8838,7 +8831,7 @@ router "Base" {
     }
 }
 commit comment "Step 12: Replace Base static route with IS-IS L2"
-/</code></pre>
+exit all</code></pre>
                   </div>
                 </div>
                 <div class="code-compare-panel" role="tabpanel" id="panel-cmp-12-static" aria-labelledby="tab-cmp-12-static" data-compare-panel="static" hidden>
@@ -9168,7 +9161,7 @@ service {
     }
 }
 commit comment "Step 13: VPRN CUST-100 untagged SAP + static route"
-/</code></pre>
+exit all</code></pre>
                   </div>
                 </div>
                 <div class="code-compare-panel" role="tabpanel" id="panel-cmp-13-base" aria-labelledby="tab-cmp-13-base" data-compare-panel="base" hidden>
@@ -9395,7 +9388,7 @@ service {
     }
 }
 commit comment "Step 14: Replace VPRN static with eBGP + policy-options"
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
             </div>
@@ -9621,7 +9614,7 @@ No Matching Entries</pre>
                 <h3 class="substep-title">2. Run the Full 31-Check Automated Verification Suite</h3>
               </label>
               <p class="substep-prose">
-                Run <code>./scripts/verify.sh</code> from <code>labs/lab00-sros-intro</code> on your host to validate every single check end-to-end: both heterogeneous MDAs, LLDP, IS-IS L2 (plus <code>sr2</code>'s automatic preemption), VPRN-100 25G untagged SAP, eBGP <code>1/1/1</code>, bidirectional pings, and strict Base &harr; VPRN isolation. A completed reference config is saved in <code>solutions/sr1.partial.sros.cfg</code>.
+                Run <code>./labs/lab00-sros-intro/scripts/verify.sh</code> from the repository root to validate every single check end-to-end: both heterogeneous MDAs, LLDP, IS-IS L2 (plus <code>sr2</code>'s automatic preemption), VPRN-100 25G untagged SAP, eBGP <code>1/1/1</code>, bidirectional pings, and strict Base &harr; VPRN isolation. A completed reference config is saved in <code>solutions/sr1.partial.sros.cfg</code>.
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>Passed: 31, Failed: 0</code> &mdash; <code>All Lab 0 (full) verification checks PASSED!</code>
@@ -9633,19 +9626,19 @@ No Matching Entries</pre>
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
                     <span class="terminal-node">Host</span>
-                    <span class="terminal-context">labs/lab00-sros-intro</span>
+                    <span class="terminal-context">Repository root (sros-learning-labs)</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">./scripts/verify.sh</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab00-sros-intro/scripts/verify.sh</code></pre>
                 </div>
               </div>
               <details class="sample-output">
                 <summary class="sample-output-summary">
                   <span class="sample-output-label">
                     <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <span>Sample output: <code>./scripts/verify.sh</code> (full 31/31 pass)</span>
+                    <span>Sample output: <code>./labs/lab00-sros-intro/scripts/verify.sh</code> (full 31/31 pass)</span>
                   </span>
                   <span class="sample-output-badge">Host</span>
                 </summary>
@@ -9744,7 +9737,7 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab destroy -t lab00-sros-intro.clab.yml --cleanup</code></pre>
+                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab destroy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --cleanup</code></pre>
                     </div>
                   </div>
                 </div>
@@ -9816,7 +9809,7 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
         <p class="cheatsheet-summary" style="margin-top: 16px;">
           <strong>Access &amp; lifecycle:</strong>
           <span class="clab-only-plugin">VS Code Containerlab Plugin &mdash; <strong>&#9654; Deploy</strong> / <strong>Destroy (Cleanup)</strong> on <code>lab00-sros-intro.clab.yml</code>; right-click <code>sr1</code> or <code>sr2</code> in the VS Code Containerlab Topology View for <strong>SSH</strong> (<code>admin</code> / <code>admin</code>).</span>
-          <span class="clab-only-cli">CLI &mdash; <code>containerlab deploy -t lab00-sros-intro.clab.yml --reconfigure</code> &middot; <code>ssh admin@clab-lab00-sros-intro-sr1</code> &middot; <code>ssh admin@clab-lab00-sros-intro-sr2</code> &middot; <code>containerlab destroy -t lab00-sros-intro.clab.yml --cleanup</code>.</span>
+          <span class="clab-only-cli">CLI &mdash; <code>containerlab deploy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --reconfigure</code> &middot; <code>ssh admin@clab-lab00-sros-intro-sr1</code> &middot; <code>ssh admin@clab-lab00-sros-intro-sr2</code> &middot; <code>containerlab destroy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --cleanup</code>.</span>
         </p>
       </div>
     </div>
@@ -12125,108 +12118,6 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
         });
         pChips.forEach(function (c) {
           c.addEventListener('click', function () { selectPrompt(c.dataset.promptChip); });
-        });
-      }
-
-      // =========================================================================
-      // Visual 3: Candidate -> Running -> Rollback State Machine
-      // =========================================================================
-      var SM_PHASES = {
-        edit: {
-          title: 'Phase 1: Edit Candidate (Private Session)',
-          badge: 'RAM Only',
-          badgeClass: 'l0-detail-badge',
-          copy: 'Enter configure private ([pr:/configure]) to stage edits in your own isolated candidate RAM. Exiting with / before committing safely discards any uncommitted changes.',
-          cli: 'configure private\nsystem login-control\nmotd text "Lab 0 Hands-On Router (sr1) - MD-CLI Ready"',
-          nodes: { cand: 'is-active' },
-          arrows: {}
-        },
-        compare: {
-          title: 'Phase 2: Review Diffs & Validate Before Commit',
-          badge: 'Pre-flight Check',
-          badgeClass: 'l0-detail-badge',
-          copy: 'Bare compare checks your current level and anything nested beneath it (handy for focused edits). Pass compare / (or compare summary /) to audit every staged change across the entire configuration before committing, then run validate to catch syntax or cross-reference errors.',
-          cli: 'compare /\ncompare summary /\nvalidate',
-          nodes: { cand: 'is-active', run: 'is-active' },
-          arrows: {}
-        },
-        confirmed: {
-          title: 'Phase 3: commit confirmed 1 (1-Minute Auto-Rollback)',
-          badge: 'Timer Running',
-          badgeClass: 'l0-detail-badge l0-detail-badge--amber',
-          copy: 'Activates your candidate into running RAM while starting a 1-minute countdown (timeout unit is minutes in SR OS 26.10.R1, default 10). If a bad filter or route locks you out, SR OS automatically reverts when the timer hits zero.',
-          cli: 'commit confirmed 1 comment "Add sr1 MOTD banner"\n# INFO: CLI #2090: automatic rollback in 1 minute',
-          nodes: { cand: 'is-warn', run: 'is-warn' },
-          arrows: { commit: 'is-warn' }
-        },
-        accept: {
-          title: 'Phase 4a: Accept Confirmed Commit',
-          badge: 'Locked In',
-          badgeClass: 'l0-detail-badge l0-detail-badge--emerald',
-          copy: 'Once reachability is verified, run commit confirmed accept to cancel the rollback timer and finalize the checkpoint in cf3:\\.commit-history\\.',
-          cli: 'commit confirmed accept\n# INFO: CLI #2092: accepted - automatic rollback canceled',
-          nodes: { run: 'is-ok', hist: 'is-ok' },
-          arrows: { hist: 'is-ok' }
-        },
-        cancel: {
-          title: 'Phase 4b: Immediate Cancel or Timer Expiry',
-          badge: 'Auto-Rollback',
-          badgeClass: 'l0-detail-badge l0-detail-badge--danger',
-          copy: 'Running commit confirmed cancel — or letting the 1-minute timer expire without accept — immediately restores the prior running configuration automatically.',
-          cli: 'commit confirmed cancel\n# Immediately reverts running config to pre-commit state',
-          nodes: { cand: 'is-danger', run: 'is-danger' },
-          arrows: { revert: 'is-danger' }
-        },
-        save: {
-          title: 'Phase 5: Inspect Commit History, rollback 1 & admin save',
-          badge: 'Checkpoints & Flash',
-          badgeClass: 'l0-detail-badge l0-detail-badge--emerald',
-          copy: 'View past commits with show system management-interface commit-history. From /configure, rollback 1 loads cf3:\\config.cfg.1 into candidate (review with compare, activate with commit). Finish with admin save to persist to cf3:\\config.cfg across reboots.',
-          cli: 'show system management-interface commit-history\ncompare from rollback-id 1 to running\nrollback 1\ncompare\ncommit\nadmin save',
-          nodes: { cand: 'is-active', hist: 'is-active', flash: 'is-ok' },
-          arrows: { rollback: 'is-active', save: 'is-ok' }
-        }
-      };
-
-      var smBand = document.getElementById('l0SmBand');
-      if (smBand) {
-        var smBtns = smBand.querySelectorAll('[data-sm-phase]');
-        var smNodes = smBand.querySelectorAll('[data-sm-node]');
-        var smArrows = smBand.querySelectorAll('[data-sm-arrow]');
-        var smTitle = document.getElementById('l0SmTitle');
-        var smBadge = document.getElementById('l0SmBadge');
-        var smCopy = document.getElementById('l0SmCopy');
-        var smCli = document.getElementById('l0SmCli');
-
-        function selectSm(phase) {
-          var data = SM_PHASES[phase];
-          if (!data) return;
-          smBtns.forEach(function (b) {
-            var active = b.dataset.smPhase === phase;
-            b.classList.toggle('is-active', active);
-            b.setAttribute('aria-pressed', active ? 'true' : 'false');
-          });
-          smNodes.forEach(function (n) {
-            n.classList.remove('is-active', 'is-warn', 'is-ok', 'is-danger');
-            var cls = data.nodes[n.dataset.smNode];
-            if (cls) n.classList.add(cls);
-          });
-          smArrows.forEach(function (a) {
-            a.classList.remove('is-active', 'is-warn', 'is-ok', 'is-danger');
-            var cls = data.arrows[a.dataset.smArrow];
-            if (cls) a.classList.add(cls);
-          });
-          if (smTitle) smTitle.textContent = data.title;
-          if (smBadge) {
-            smBadge.textContent = data.badge;
-            smBadge.className = data.badgeClass;
-          }
-          if (smCopy) smCopy.textContent = data.copy;
-          if (smCli) smCli.textContent = data.cli;
-        }
-
-        smBtns.forEach(function (b) {
-          b.addEventListener('click', function () { selectSm(b.dataset.smPhase); });
         });
       }
 

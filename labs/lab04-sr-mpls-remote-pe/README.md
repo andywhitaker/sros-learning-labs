@@ -45,20 +45,20 @@ Upgrade the remote **Nokia 7250 IXR-e2n** access PEs from pure Layer 2 switching
 
 1. Deploy the lab using either method:
    - **VS Code Containerlab extension**: Open [`lab04-sr-mpls-remote-pe.clab.yml`](lab04-sr-mpls-remote-pe.clab.yml) and click **▶ Deploy** (or right-click under *Undeployed Local Labs* → **Deploy (Cleanup)**).
-   - **Command line** (from `labs/lab04-sr-mpls-remote-pe`):
+   - **Command line** (from the repository root):
 
      ```bash
-     containerlab deploy -t lab04-sr-mpls-remote-pe.clab.yml --reconfigure
+     containerlab deploy -t labs/lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.clab.yml --reconfigure
      ```
 
 2. Open [`guide.html`](guide.html) in your browser and follow Steps 1–8 to extend SR-MPLS and EVPN-VPWS to `ixr-b1`, `ixr-b2`, `sr1a`, and `sr1b`.
 3. Verify the baseline, completed build, and live headend failover, then tear down:
 
    ```bash
-   ./scripts/verify.sh --baseline   # Before configuring ixr-b1/ixr-b2 & Cust-B Epipes
-   ./scripts/verify.sh              # After configuring Customer B
-   ./scripts/verify.sh --failover   # Full check + headend ESI failover & recovery
-   containerlab destroy -t lab04-sr-mpls-remote-pe.clab.yml --cleanup
+   ./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh --baseline   # Before configuring ixr-b1/ixr-b2 & Cust-B Epipes
+   ./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh              # After configuring Customer B
+   ./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh --failover   # Full check + headend ESI failover & recovery
+   containerlab destroy -t labs/lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.clab.yml --cleanup
    ```
 
 ---
