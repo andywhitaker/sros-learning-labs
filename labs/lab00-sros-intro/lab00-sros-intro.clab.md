@@ -93,37 +93,79 @@ pwc gnmi-path
 
 MD-CLI edits a **candidate datastore** in RAM — nothing affects forwarding until `commit`. Use **`configure private`** (`[pr:/configure]`) to stage edits in your own isolated session; exiting with `/` before committing automatically discards any uncommitted changes.
 
-### 1. Test `validate` and `commit confirmed 1` on sr1
+### 1. Enter config mode & navigate to `system`
 
-SSH into [sr1](node:sr1) (`admin` / `admin`). Add an ASCII MOTD banner, validate it, commit with a 1-minute auto-rollback timer (`commit confirmed 1` — timeout is in **minutes**), and accept it:
+SSH into [sr1](node:sr1) (`admin` / `admin`), enter `configure private` (`[pr:/configure]`), step into `system`, and inspect existing config with `info`:
 
 ```text
 configure private
-system login-control
-motd text "Lab 0 Hands-On Router (sr1) - MD-CLI Ready"
-validate
-commit confirmed 1 comment "Add sr1 MOTD banner"
-commit confirmed accept
+system
+info
 ```
 
-> **Expected:** `INFO: CLI #2090: Commit confirmed - automatic rollback in 1 minute` followed by `INFO: CLI #2092: Commit confirmed - accepted - automatic rollback canceled`. (To test immediate rollback instead, run `commit confirmed cancel`.)
+> **Expected:** Prompt shows `[pr:/configure system]` and `info` displays [sr1](node:sr1)'s current `system` settings (such as `name "sr1"`).
 
-### 2. Catch the context-relative `compare` pitfall
+### 2. Set the router location
 
-While still inside `[pr:/configure system login-control]`, change a sibling path (`/configure system location`) and observe bare `compare` vs. `compare /configure`:
+Set `location "Lab 0 Rack A"` in candidate RAM and inspect with `info`:
+
+```text
+location "Lab 0 Rack A"
+info
+```
+
+> **Expected:** Prompt switches to `*[pr:/configure system]` (dirty flag `*`) and `info` includes `location "Lab 0 Rack A"`.
+
+### 3. Navigate to `login-control` & set the MOTD banner
+
+Step into `login-control`, inspect with `info`, add an ASCII MOTD banner, and confirm with `info`:
+
+```text
+login-control
+info
+motd text "Lab 0 Hands-On Router (sr1) - MD-CLI Ready"
+info
+```
+
+> **Expected:** Prompt shows `*[pr:/configure system login-control]` and `info` displays `motd text "Lab 0 Hands-On Router (sr1) - MD-CLI Ready"`.
+
+### 4. Review & validate changes before committing
+
+Compare your current level (`compare`) vs. the entire configuration (`compare /`), then run `validate`:
+
+```text
+compare
+compare /
+compare flat /
+validate
+```
+
+> **Expected:** Bare `compare` shows only `+ motd text ...` because it only checks beneath `login-control`; `compare /` and `compare flat /` show both `+ location "Lab 0 Rack A"` and `+ motd text ...`. `validate` completes with no errors.
+
+### 5. Commit the changes
+
+Activate both staged changes into running config with a commit comment (use `discard` instead to wipe uncommitted RAM edits):
+
+```text
+commit comment "Set sr1 MOTD and location"
+```
+
+> **Expected:** `commit` succeeds and the leading `*` dirty flag disappears from your prompt (`[pr:/configure system login-control]`).
+
+### 6. Test a risky change with `commit confirmed 1`
+
+Now repeat with a 1-minute auto-rollback safety timer (`commit confirmed 1` — timeout is in **minutes**, default `10`), then accept it:
 
 ```text
 /configure system location "Lab 0 Rack B"
-compare
-compare /configure
-compare summary /configure
-compare flat /configure
-commit comment "Add Rack B location"
+compare /
+commit confirmed 1 comment "Test Rack B location"
+commit confirmed accept
 ```
 
-> **Expected:** Bare `compare` prints nothing because it only diffs beneath `login-control`; `compare /configure`, `compare summary /configure`, and `compare flat /configure` show the full diff across `/configure`.
+> **Expected:** `compare /` shows `location` changing from `"Lab 0 Rack A"` to `"Lab 0 Rack B"`; `commit confirmed 1` prints `INFO: CLI #2090: Commit confirmed - automatic rollback in 1 minute`, followed by `INFO: CLI #2092: Commit confirmed - accepted - automatic rollback canceled`. (To test immediate rollback instead, run `commit confirmed cancel`.)
 
-### 3. Inspect commit history, execute `rollback 1`, and save to flash
+### 7. Inspect commit history, execute `rollback 1`, and save to flash
 
 Navigate to `/configure` (`rollback` must run from `/configure`, not root `/`), inspect commit history, compare against `rollback-id 1`, roll back the temporary location change, and persist to `cf3:/config.cfg`:
 
@@ -132,13 +174,13 @@ top
 show system management-interface commit-history
 compare from rollback-id 1 to running
 rollback 1
-compare
+compare /
 commit comment "Rolled back Rack B via rollback 1"
 /
 admin save
 ```
 
-> **Expected:** `Loaded ... from file "cf3:\config.cfg.1"`, `compare` shows the reversal of `location "Lab 0 Rack B"`, and `admin save` writes `cf3:\config.cfg`.
+> **Expected:** `Loaded ... from file "cf3:\config.cfg.1"`, `compare /` shows `location` reverting from `"Lab 0 Rack B"` back to `"Lab 0 Rack A"` (keeping the MOTD banner), and `admin save` writes `cf3:\config.cfg`.
 
 ---
 

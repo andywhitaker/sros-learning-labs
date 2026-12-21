@@ -7422,7 +7422,7 @@ A:admin@sr2# info</span>
                   <span id="l0PromptTitle"><code>*</code> &mdash; Uncommitted Candidate Indicator</span>
                   <span class="l0-detail-badge l0-detail-badge--amber" id="l0PromptBadge">Safety Indicator</span>
                 </h3>
-                <p class="l0-detail-copy" id="l0PromptCopy">A leading asterisk <code>*</code> means your candidate datastore differs from the active running configuration. Nothing has changed in the forwarding plane yet &mdash; run <code>compare /configure</code> to review, <code>commit</code> to activate, or <code>discard</code> to wipe your staged edits.</p>
+                <p class="l0-detail-copy" id="l0PromptCopy">A leading asterisk <code>*</code> means your candidate datastore differs from the active running configuration. Nothing has changed in the forwarding plane yet &mdash; run <code>compare /</code> to review, <code>commit</code> to activate, or <code>discard</code> to wipe your staged edits.</p>
               </div>
             </div>
           </div>
@@ -7678,8 +7678,8 @@ Present Working Context:
                   </tr>
                   <tr>
                     <td>Diff whole config</td>
-                    <td class="is-nowrap"><code>compare /configure</code> &middot; <code>compare summary /configure</code></td>
-                    <td>Bare <code>compare</code> is context-relative to current <code>pwc</code></td>
+                    <td class="is-nowrap"><code>compare /</code> &middot; <code>compare summary /</code></td>
+                    <td>Bare <code>compare</code> checks current level &amp; below; <code>/</code> checks full config</td>
                   </tr>
                   <tr>
                     <td>Safe timed commit</td>
@@ -7718,7 +7718,7 @@ Present Working Context:
           </div>
           <div class="step-progress" data-step-progress="9">
             <div class="step-progress-meta">
-              <span class="step-progress-text">0 of 3 tasks completed</span>
+              <span class="step-progress-text">0 of 7 tasks completed</span>
               <span class="step-progress-pct">0%</span>
             </div>
             <div class="step-progress-track" aria-hidden="true">
@@ -7726,17 +7726,304 @@ Present Working Context:
             </div>
           </div>
           <p class="step-intro">
-            Unlike line-by-line CLIs that apply changes immediately, SR OS MD-CLI stages every edit in a RAM candidate datastore. Practice <code>configure private</code>, <code>validate</code>, <code>discard</code>, <code>commit confirmed 1</code>, full-tree <code>compare /configure</code>, and <code>rollback 1</code> on <code>sr1</code> so you never lock yourself out of a production router.
+            Unlike line-by-line CLIs that apply changes immediately, SR OS MD-CLI stages every edit in a RAM candidate datastore. Start with a standard <code>configure private</code> change (comparing your current level with <code>compare</code>, checking the full config with <code>compare /</code>, and running <code>commit</code>), then practice SR OS's rollback safety nets (<code>commit confirmed 1</code> and <code>rollback 1</code>) on <code>sr1</code>.
           </p>
           <hr class="rule-full">
 
-          <!-- VISUAL BAND 3: Interactive Candidate -> Running -> Rollback State Machine -->
+          <!-- Standard Change & Commit Diagram -->
+          <div class="l0-band">
+            <div class="l0-band-head">
+              <div class="l0-band-titles">
+                <span class="l0-band-eyebrow">Everyday Workflow</span>
+                <h2 class="l0-band-title">Standard Change &amp; Commit Flow</h2>
+                <p class="l0-band-sub">Stage changes in your private candidate, review diffs with <code>compare /</code>, activate with <code>commit</code>, and persist across reboots with <code>admin save</code>.</p>
+              </div>
+            </div>
+
+            <svg class="l0-svg-canvas" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 166" role="img" aria-label="Standard SR OS commit workflow: Candidate Datastore to Active Running Config via commit, then to Persistent Flash via admin save">
+              <defs>
+                <marker id="l0-arr-std" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="currentColor"/>
+                </marker>
+              </defs>
+
+              <g class="l0-sm-node is-active">
+                <rect x="36" y="26" width="244" height="114" rx="9"/>
+                <text x="158" y="51" class="t-sans" fill="var(--topo-text)" font-size="13" font-weight="700" text-anchor="middle">Candidate Datastore</text>
+                <text x="158" y="69" class="t-mono" fill="var(--topo-muted)" font-size="10.5" text-anchor="middle">RAM · Private Session</text>
+                <line x1="54" y1="80" x2="262" y2="80" stroke="var(--topo-border)" stroke-width="1"/>
+                <text x="158" y="99" class="t-mono" fill="var(--topo-configure-text)" font-size="10.5" font-weight="600" text-anchor="middle">*[pr:/configure]</text>
+                <text x="158" y="116" class="t-sans" fill="var(--topo-muted)" font-size="10.5" text-anchor="middle">Zero forwarding impact</text>
+                <text x="158" y="131" class="t-mono" fill="var(--topo-muted)" font-size="10" text-anchor="middle">compare / · validate · discard</text>
+              </g>
+
+              <g class="l0-sm-node is-ok">
+                <rect x="358" y="26" width="244" height="114" rx="9"/>
+                <text x="480" y="51" class="t-sans" fill="var(--topo-text)" font-size="13" font-weight="700" text-anchor="middle">Active Running Config</text>
+                <text x="480" y="69" class="t-mono" fill="var(--topo-muted)" font-size="10.5" text-anchor="middle">RAM · Live Forwarding</text>
+                <line x1="376" y1="80" x2="584" y2="80" stroke="var(--topo-border)" stroke-width="1"/>
+                <text x="480" y="99" class="t-mono" fill="var(--topo-ref-text)" font-size="10.5" font-weight="600" text-anchor="middle">RTM / FIB / Services</text>
+                <text x="480" y="116" class="t-sans" fill="var(--topo-muted)" font-size="10.5" text-anchor="middle">Active immediately</text>
+                <text x="480" y="131" class="t-mono" fill="var(--topo-muted)" font-size="10" text-anchor="middle">Checkpoint saved to history</text>
+              </g>
+
+              <g class="l0-sm-node is-ok">
+                <rect x="680" y="26" width="244" height="114" rx="9"/>
+                <text x="802" y="51" class="t-sans" fill="var(--topo-text)" font-size="13" font-weight="700" text-anchor="middle">Persistent Flash</text>
+                <text x="802" y="69" class="t-mono" fill="var(--topo-muted)" font-size="10.5" text-anchor="middle">cf3:\config.cfg</text>
+                <line x1="698" y1="80" x2="906" y2="80" stroke="var(--topo-border)" stroke-width="1"/>
+                <text x="802" y="99" class="t-mono" fill="var(--topo-ref-text)" font-size="10.5" font-weight="600" text-anchor="middle">Loaded on next boot</text>
+                <text x="802" y="116" class="t-sans" fill="var(--topo-muted)" font-size="10.5" text-anchor="middle">Survives router reload</text>
+                <text x="802" y="131" class="t-mono" fill="var(--topo-muted)" font-size="10" text-anchor="middle">BOF primary-location</text>
+              </g>
+
+              <path class="l0-sm-arrow is-active" d="M 280 83 L 352 83" fill="none" marker-end="url(#l0-arr-std)"/>
+              <text x="316" y="73" class="t-mono" fill="var(--topo-muted)" font-size="10" font-weight="600" text-anchor="middle">commit</text>
+
+              <path class="l0-sm-arrow is-ok" d="M 602 83 L 674 83" fill="none" marker-end="url(#l0-arr-std)"/>
+              <text x="638" y="73" class="t-mono" fill="var(--topo-muted)" font-size="10" font-weight="600" text-anchor="middle">admin save</text>
+            </svg>
+          </div>
+
+          <div class="substep" data-substep="9-1">
+            <div class="substep-left">
+              <label class="substep-heading-row">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="9-1" data-parent-step="9">
+                <h3 class="substep-title">1. Enter Config Mode &amp; Navigate to <code>system</code></h3>
+              </label>
+              <p class="substep-prose">
+                Connect to <code>sr1</code>, enter <code>configure private</code> (<code>[pr:/configure]</code> &mdash; an isolated candidate session in RAM; exiting with <code>/</code> before committing discards uncommitted edits), step into <code>system</code>, and inspect what is already there with <code>info</code>.
+              </p>
+              <div class="callout-expected">
+                <span class="callout-expected-label">Expected:</span> Prompt shows <code>[pr:/configure system]</code> and <code>info</code> displays <code>sr1</code>&rsquo;s current <code>system</code> settings (such as <code>name "sr1"</code>).
+              </div>
+            </div>
+            <div class="substep-right">
+              <div class="clab-method-box" data-clab-box="ssh-sr1">
+                <div class="clab-method-header">
+                  <span class="clab-method-title">
+                    <span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>
+                    <span>Connect to sr1 (Hands-on)</span>
+                  </span>
+                  <div class="clab-tabs" role="tablist" aria-label="Containerlab method">
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-6-ssh-sr1-plugin" aria-controls="panel-clab-6-ssh-sr1-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-6-ssh-sr1-cli" aria-controls="panel-clab-6-ssh-sr1-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
+                  </div>
+                </div>
+                <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-6-ssh-sr1-plugin" aria-labelledby="tab-clab-6-ssh-sr1-plugin" data-clab-panel="plugin">
+                  <p class="clab-plugin-steps">
+                    In the <strong>VS Code Containerlab Topology View</strong>, right-click <code>sr1</code> and select <strong>SSH</strong> (or in <strong>Containerlab Explorer</strong>, right-click <code>sr1</code> &rarr; <strong>Access &rarr; SSH</strong>).
+                  </p>
+                  <p class="clab-plugin-alt">
+                    Sign in with <code>admin</code> / <code>admin</code> to open SR OS MD-CLI.
+                  </p>
+                  <div class="clab-svg-frame">
+                    <svg class="clab-mini-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 156" role="img" aria-label="VS Code Containerlab Topology View: right-click sr1 and select SSH">
+                      <rect x="0" y="0" width="420" height="156" class="csvg-bg"/>
+                      <rect x="12" y="12" width="222" height="132" rx="7" class="csvg-card"/>
+                      <path d="M19 12 H227 Q234 12 234 19 V40 H12 V19 Q12 12 19 12 Z" class="csvg-bar"/>
+                      <line x1="12" y1="40" x2="234" y2="40" class="csvg-divider"/>
+                      <text x="20" y="24" class="csvg-sans csvg-muted" font-size="8" font-weight="600">VS Code Containerlab Topology View</text>
+                      <text x="20" y="34.5" class="csvg-mono csvg-muted" font-size="7.5" opacity="0.85">lab00-sros-intro</text>
+                      <line x1="104" y1="84" x2="152" y2="84" class="csvg-link"/>
+                      <line x1="104" y1="98" x2="152" y2="98" class="csvg-link"/>
+                      <rect x="22" y="70" width="82" height="42" rx="7" class="csvg-node-ring"/>
+                      <rect x="24" y="72" width="78" height="38" rx="6" class="csvg-node-active"/>
+                      <circle cx="37" cy="91" r="3.2" fill="var(--amber)"/>
+                      <text x="47" y="94.5" class="csvg-mono csvg-text" font-size="10.5" font-weight="700">sr1</text>
+                      <rect x="150" y="72" width="72" height="38" rx="6" class="csvg-node-muted"/>
+                      <text x="186" y="94.5" class="csvg-mono csvg-muted" font-size="10" text-anchor="middle">sr2</text>
+                      <line x1="104" y1="91" x2="238" y2="91" stroke="var(--accent)" stroke-width="1.3" stroke-dasharray="3 2.5"/>
+                      <polygon points="94,90 94,103 98,99.5 102.5,104.5 104.5,103 100,98 105,97" class="csvg-cursor"/>
+                      <rect x="242" y="20" width="168" height="90" rx="7" class="csvg-menu-shadow" opacity="0.55"/>
+                      <rect x="240" y="18" width="168" height="90" rx="7" class="csvg-menu-bg"/>
+                      <text x="252" y="33" class="csvg-mono csvg-muted" font-size="8.5" font-weight="600">sr1 (Configure)</text>
+                      <line x1="246" y1="39" x2="402" y2="39" class="csvg-divider"/>
+                      <rect x="246" y="45" width="156" height="24" rx="4.5" class="csvg-menu-active"/>
+                      <path d="M255 53.5 L259 57 L255 60.5 M261 60.5 H265" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                      <text x="271" y="60.5" class="csvg-sans csvg-accent" font-size="10.5" font-weight="700">SSH</text>
+                      <text x="394" y="60" class="csvg-mono csvg-accent" font-size="8.5" text-anchor="end">MD-CLI</text>
+                      <text x="271" y="83" class="csvg-sans csvg-muted" font-size="9.5">Shell</text>
+                      <text x="271" y="99" class="csvg-sans csvg-muted" font-size="9.5">Capture</text>
+                      <rect x="240" y="118" width="168" height="24" rx="6" class="csvg-pill"/>
+                      <text x="324" y="133.5" class="csvg-mono csvg-text" font-size="9.5" font-weight="600" text-anchor="middle">admin / admin</text>
+                    </svg>
+                  </div>
+                </div>
+                <div class="clab-cli-panel" role="tabpanel" id="panel-clab-6-ssh-sr1-cli" aria-labelledby="tab-clab-6-ssh-sr1-cli" data-clab-panel="cli">
+                  <div class="terminal">
+                    <div class="terminal-header">
+                      <div class="terminal-target">
+                        <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
+                        <span class="terminal-node">Host</span>
+                        <span class="terminal-context">SSH to sr1 (admin / admin)</span>
+                      </div>
+                      <button type="button" class="copy-btn">Copy</button>
+                    </div>
+                    <div class="terminal-body">
+                      <pre class="term-pre"><code class="term-code" data-lang="sh">ssh admin@clab-lab00-sros-intro-sr1</code></pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="terminal">
+                <div class="terminal-header">
+                  <div class="terminal-target">
+                    <span class="semantic-dot semantic-dot--configure" title="Configure router"></span>
+                    <span class="terminal-node">sr1</span>
+                    <span class="terminal-context">Enter private config &amp; inspect system</span>
+                  </div>
+                  <button type="button" class="copy-btn">Copy</button>
+                </div>
+                <div class="terminal-body">
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
+system
+info</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="substep" data-substep="9-2">
+            <div class="substep-left">
+              <label class="substep-heading-row">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="9-2" data-parent-step="9">
+                <h3 class="substep-title">2. Set the Router Location</h3>
+              </label>
+              <p class="substep-prose">
+                Set <code>location "Lab 0 Rack A"</code> in candidate RAM and run <code>info</code> to see it staged under <code>system</code>. Notice the leading <code>*</code> dirty flag appear in your prompt (<code>*[pr:/configure system]</code>).
+              </p>
+              <div class="callout-expected">
+                <span class="callout-expected-label">Expected:</span> Prompt switches to <code>*[pr:/configure system]</code> and <code>info</code> includes <code>location "Lab 0 Rack A"</code>.
+              </div>
+            </div>
+            <div class="substep-right">
+              <div class="terminal">
+                <div class="terminal-header">
+                  <div class="terminal-target">
+                    <span class="semantic-dot semantic-dot--configure" title="Configure router"></span>
+                    <span class="terminal-node">sr1</span>
+                    <span class="terminal-context">Stage location under system</span>
+                  </div>
+                  <button type="button" class="copy-btn">Copy</button>
+                </div>
+                <div class="terminal-body">
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">location "Lab 0 Rack A"
+info</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="substep" data-substep="9-3">
+            <div class="substep-left">
+              <label class="substep-heading-row">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="9-3" data-parent-step="9">
+                <h3 class="substep-title">3. Navigate to <code>login-control</code> &amp; Set the MOTD Banner</h3>
+              </label>
+              <p class="substep-prose">
+                Step deeper into <code>login-control</code>, check what is currently configured with <code>info</code>, add an ASCII MOTD banner (use standard ASCII <code>-</code>, not em-dash), and confirm with <code>info</code>.
+              </p>
+              <div class="callout-expected">
+                <span class="callout-expected-label">Expected:</span> Prompt shows <code>*[pr:/configure system login-control]</code> and <code>info</code> displays <code>motd text "Lab 0 Hands-On Router (sr1) - MD-CLI Ready"</code>.
+              </div>
+            </div>
+            <div class="substep-right">
+              <div class="terminal">
+                <div class="terminal-header">
+                  <div class="terminal-target">
+                    <span class="semantic-dot semantic-dot--configure" title="Configure router"></span>
+                    <span class="terminal-node">sr1</span>
+                    <span class="terminal-context">Stage MOTD under login-control</span>
+                  </div>
+                  <button type="button" class="copy-btn">Copy</button>
+                </div>
+                <div class="terminal-body">
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">login-control
+info
+motd text "Lab 0 Hands-On Router (sr1) - MD-CLI Ready"
+info</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="substep" data-substep="9-4">
+            <div class="substep-left">
+              <label class="substep-heading-row">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="9-4" data-parent-step="9">
+                <h3 class="substep-title">4. Review &amp; Validate Changes Before Committing</h3>
+              </label>
+              <p class="substep-prose">
+                Compare your staged candidate changes before activating them:
+              </p>
+              <ul class="prose-list">
+                <li><strong><code>compare</code></strong>: Checks only your current level (<code>login-control</code>) and anything nested beneath it&mdash;handy when that branch is all you want to inspect.</li>
+                <li><strong><code>compare /</code> &amp; <code>compare flat /</code></strong>: Compares the <strong>entire configuration</strong> from root&mdash;good practice right before every <code>commit</code>.</li>
+                <li><strong><code>validate</code></strong>: Checks syntax and cross-references without touching the running configuration.</li>
+              </ul>
+              <div class="callout-expected">
+                <span class="callout-expected-label">Expected:</span> Bare <code>compare</code> shows only <code>+ motd text ...</code>, while <code>compare /</code> and <code>compare flat /</code> show both <code>+ location "Lab 0 Rack A"</code> and <code>+ motd text ...</code>; <code>validate</code> completes with no errors.
+              </div>
+            </div>
+            <div class="substep-right">
+              <div class="terminal">
+                <div class="terminal-header">
+                  <div class="terminal-target">
+                    <span class="semantic-dot semantic-dot--configure" title="Configure router"></span>
+                    <span class="terminal-node">sr1</span>
+                    <span class="terminal-context">compare, compare / &amp; validate</span>
+                  </div>
+                  <button type="button" class="copy-btn">Copy</button>
+                </div>
+                <div class="terminal-body">
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">compare
+compare /
+compare flat /
+validate</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="substep" data-substep="9-5">
+            <div class="substep-left">
+              <label class="substep-heading-row">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="9-5" data-parent-step="9">
+                <h3 class="substep-title">5. Commit the Changes</h3>
+              </label>
+              <p class="substep-prose">
+                Activate both staged changes into the running configuration with <code>commit</code>, adding a short comment recorded in commit history. (If you ever decide not to apply staged edits, run <code>discard</code> instead to wipe them from RAM.)
+              </p>
+              <div class="callout-expected">
+                <span class="callout-expected-label">Expected:</span> <code>commit</code> succeeds and the leading <code>*</code> dirty flag disappears from your prompt (<code>[pr:/configure system login-control]</code>).
+              </div>
+            </div>
+            <div class="substep-right">
+              <div class="terminal">
+                <div class="terminal-header">
+                  <div class="terminal-target">
+                    <span class="semantic-dot semantic-dot--configure" title="Configure router"></span>
+                    <span class="terminal-node">sr1</span>
+                    <span class="terminal-context">Commit staged edits</span>
+                  </div>
+                  <button type="button" class="copy-btn">Copy</button>
+                </div>
+                <div class="terminal-body">
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">commit comment "Set sr1 MOTD and location"</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VISUAL BAND 3: Interactive Confirmed Commit & Rollback State Machine -->
           <div class="l0-band" id="l0SmBand">
             <div class="l0-band-head">
               <div class="l0-band-titles">
                 <span class="l0-band-eyebrow">Transactional Safety Nets</span>
-                <h2 class="l0-band-title">Candidate &rarr; Running &rarr; Rollback State Machine</h2>
-                <p class="l0-band-sub">Step through each lifecycle phase to see how RAM candidate edits, confirmed-commit timers, rollback checkpoints, and flash persistence interact.</p>
+                <h2 class="l0-band-title">Confirmed Commit &amp; Rollback State Machine</h2>
+                <p class="l0-band-sub">Now add SR OS's safety nets: step through each phase to see how confirmed-commit timers, rollback checkpoints, and flash persistence interact.</p>
               </div>
             </div>
 
@@ -7837,155 +8124,48 @@ motd text "Lab 0 Hands-On Router (sr1) - MD-CLI Ready"</pre>
             </div>
           </div>
 
-          <div class="substep" data-substep="9-1">
+          <div class="substep" data-substep="9-6">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="9-1" data-parent-step="9">
-                <h3 class="substep-title">1. Test <code>validate</code>, <code>discard</code> &amp; <code>commit confirmed 1</code> on <code>sr1</code></h3>
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="9-6" data-parent-step="9">
+                <h3 class="substep-title">6. Test a Risky Change with <code>commit confirmed 1</code> (Auto-Rollback)</h3>
               </label>
               <p class="substep-prose">
-                <strong><code>commit confirmed</code> uses minutes:</strong> In SR OS 26.10.R1, <code>commit confirmed &lt;1..65535&gt;</code> sets the auto-rollback timer in <strong>minutes</strong> (default <code>10</code>). If you lose SSH access after a risky ACL or routing change, SR OS reverts automatically when the timer expires.
+                Now repeat the commit workflow with SR OS's automatic rollback timer. In SR OS 26.10.R1, <code>commit confirmed &lt;1..65535&gt;</code> sets the auto-rollback timer in <strong>minutes</strong> (default <code>10</code>), so a risky ACL or routing change cannot lock you out of SSH.
               </p>
               <ul class="prose-list">
-                <li><strong><code>configure private</code></strong>: Opens an isolated candidate session (<code>[pr:/configure]</code>). Exiting with <code>/</code> before committing automatically discards uncommitted edits.</li>
-                <li><strong><code>validate</code> &amp; <code>discard</code></strong>: <code>validate</code> checks syntax and cross-references before touching running config; <code>discard</code> wipes any staged edits in RAM without committing.</li>
-                <li><strong>Pure ASCII MOTD</strong>: Use standard ASCII punctuation (<code>-</code>, not em-dash) inside <code>motd text</code>.</li>
-                <li><strong><code>commit confirmed 1</code> &rarr; <code>commit confirmed accept</code></strong>: Activates with a 1-minute safety timer, then locks it in (use <code>commit confirmed cancel</code> to trigger immediate rollback instead).</li>
+                <li><strong><code>commit confirmed 1</code></strong>: Activates the change immediately while starting a 1-minute countdown timer.</li>
+                <li><strong><code>commit confirmed accept</code></strong>: Cancels the timer and locks in the commit once you verify connectivity (run <code>commit confirmed cancel</code> instead to trigger immediate rollback).</li>
               </ul>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>INFO: CLI #2090: Commit confirmed - automatic rollback in 1 minute</code> followed by <code>INFO: CLI #2092: Commit confirmed - accepted - automatic rollback canceled</code>.
+                <span class="callout-expected-label">Expected:</span> <code>compare /</code> shows <code>location</code> changing from <code>"Lab 0 Rack A"</code> to <code>"Lab 0 Rack B"</code>, <code>commit confirmed 1</code> prints <code>INFO: CLI #2090: Commit confirmed - automatic rollback in 1 minute</code>, and <code>commit confirmed accept</code> prints <code>INFO: CLI #2092: Commit confirmed - accepted - automatic rollback canceled</code>.
               </div>
             </div>
             <div class="substep-right">
-              <div class="clab-method-box" data-clab-box="ssh-sr1">
-                <div class="clab-method-header">
-                  <span class="clab-method-title">
-                    <span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>
-                    <span>Connect to sr1 (Hands-on)</span>
-                  </span>
-                  <div class="clab-tabs" role="tablist" aria-label="Containerlab method">
-                    <button type="button" class="clab-tab" role="tab" id="tab-clab-6-ssh-sr1-plugin" aria-controls="panel-clab-6-ssh-sr1-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
-                    <button type="button" class="clab-tab" role="tab" id="tab-clab-6-ssh-sr1-cli" aria-controls="panel-clab-6-ssh-sr1-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
-                  </div>
-                </div>
-                <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-6-ssh-sr1-plugin" aria-labelledby="tab-clab-6-ssh-sr1-plugin" data-clab-panel="plugin">
-                  <p class="clab-plugin-steps">
-                    In the <strong>VS Code Containerlab Topology View</strong>, right-click <code>sr1</code> and select <strong>SSH</strong> (or in <strong>Containerlab Explorer</strong>, right-click <code>sr1</code> &rarr; <strong>Access &rarr; SSH</strong>).
-                  </p>
-                  <p class="clab-plugin-alt">
-                    Sign in with <code>admin</code> / <code>admin</code> to open SR OS MD-CLI.
-                  </p>
-                  <div class="clab-svg-frame">
-                    <svg class="clab-mini-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 156" role="img" aria-label="VS Code Containerlab Topology View: right-click sr1 and select SSH">
-                      <rect x="0" y="0" width="420" height="156" class="csvg-bg"/>
-                      <rect x="12" y="12" width="222" height="132" rx="7" class="csvg-card"/>
-                      <path d="M19 12 H227 Q234 12 234 19 V40 H12 V19 Q12 12 19 12 Z" class="csvg-bar"/>
-                      <line x1="12" y1="40" x2="234" y2="40" class="csvg-divider"/>
-                      <text x="20" y="24" class="csvg-sans csvg-muted" font-size="8" font-weight="600">VS Code Containerlab Topology View</text>
-                      <text x="20" y="34.5" class="csvg-mono csvg-muted" font-size="7.5" opacity="0.85">lab00-sros-intro</text>
-                      <line x1="104" y1="84" x2="152" y2="84" class="csvg-link"/>
-                      <line x1="104" y1="98" x2="152" y2="98" class="csvg-link"/>
-                      <rect x="22" y="70" width="82" height="42" rx="7" class="csvg-node-ring"/>
-                      <rect x="24" y="72" width="78" height="38" rx="6" class="csvg-node-active"/>
-                      <circle cx="37" cy="91" r="3.2" fill="var(--amber)"/>
-                      <text x="47" y="94.5" class="csvg-mono csvg-text" font-size="10.5" font-weight="700">sr1</text>
-                      <rect x="150" y="72" width="72" height="38" rx="6" class="csvg-node-muted"/>
-                      <text x="186" y="94.5" class="csvg-mono csvg-muted" font-size="10" text-anchor="middle">sr2</text>
-                      <line x1="104" y1="91" x2="238" y2="91" stroke="var(--accent)" stroke-width="1.3" stroke-dasharray="3 2.5"/>
-                      <polygon points="94,90 94,103 98,99.5 102.5,104.5 104.5,103 100,98 105,97" class="csvg-cursor"/>
-                      <rect x="242" y="20" width="168" height="90" rx="7" class="csvg-menu-shadow" opacity="0.55"/>
-                      <rect x="240" y="18" width="168" height="90" rx="7" class="csvg-menu-bg"/>
-                      <text x="252" y="33" class="csvg-mono csvg-muted" font-size="8.5" font-weight="600">sr1 (Configure)</text>
-                      <line x1="246" y1="39" x2="402" y2="39" class="csvg-divider"/>
-                      <rect x="246" y="45" width="156" height="24" rx="4.5" class="csvg-menu-active"/>
-                      <path d="M255 53.5 L259 57 L255 60.5 M261 60.5 H265" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-                      <text x="271" y="60.5" class="csvg-sans csvg-accent" font-size="10.5" font-weight="700">SSH</text>
-                      <text x="394" y="60" class="csvg-mono csvg-accent" font-size="8.5" text-anchor="end">MD-CLI</text>
-                      <text x="271" y="83" class="csvg-sans csvg-muted" font-size="9.5">Shell</text>
-                      <text x="271" y="99" class="csvg-sans csvg-muted" font-size="9.5">Capture</text>
-                      <rect x="240" y="118" width="168" height="24" rx="6" class="csvg-pill"/>
-                      <text x="324" y="133.5" class="csvg-mono csvg-text" font-size="9.5" font-weight="600" text-anchor="middle">admin / admin</text>
-                    </svg>
-                  </div>
-                </div>
-                <div class="clab-cli-panel" role="tabpanel" id="panel-clab-6-ssh-sr1-cli" aria-labelledby="tab-clab-6-ssh-sr1-cli" data-clab-panel="cli">
-                  <div class="terminal">
-                    <div class="terminal-header">
-                      <div class="terminal-target">
-                        <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
-                        <span class="terminal-node">Host</span>
-                        <span class="terminal-context">SSH to sr1 (admin / admin)</span>
-                      </div>
-                      <button type="button" class="copy-btn">Copy</button>
-                    </div>
-                    <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh">ssh admin@clab-lab00-sros-intro-sr1</code></pre>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
               <div class="terminal">
                 <div class="terminal-header">
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--configure" title="Configure router"></span>
                     <span class="terminal-node">sr1</span>
-                    <span class="terminal-context">validate &amp; commit confirmed 1</span>
+                    <span class="terminal-context">commit confirmed 1 &amp; accept</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
-system login-control
-motd text "Lab 0 Hands-On Router (sr1) - MD-CLI Ready"
-validate
-commit confirmed 1 comment "Add sr1 MOTD banner"
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">/configure system location "Lab 0 Rack B"
+compare /
+commit confirmed 1 comment "Test Rack B location"
 commit confirmed accept</code></pre>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="substep" data-substep="9-2">
+          <div class="substep" data-substep="9-7">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="9-2" data-parent-step="9">
-                <h3 class="substep-title">2. Catch the Context-Relative <code>compare</code> Pitfall</h3>
-              </label>
-              <p class="substep-prose">
-                <strong>Classic MD-CLI trap:</strong> Bare <code>compare</code> only diffs beneath your current <code>pwc</code>! While parked inside <code>login-control</code>, edit the sibling path <code>/configure system location</code> and watch bare <code>compare</code> return nothing while <code>compare /configure</code> reveals the full diff.
-              </p>
-              <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> Bare <code>compare</code> prints blank output; <code>compare /configure</code>, <code>compare summary /configure</code>, and <code>compare flat /configure</code> display <code>+ location "Lab 0 Rack B"</code>.
-              </div>
-            </div>
-            <div class="substep-right">
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--configure" title="Configure router"></span>
-                    <span class="terminal-node">sr1</span>
-                    <span class="terminal-context">compare vs. compare /configure</span>
-                  </div>
-                  <button type="button" class="copy-btn">Copy</button>
-                </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">/configure system location "Lab 0 Rack B"
-compare
-compare /configure
-compare summary /configure
-compare flat /configure
-commit comment "Add Rack B location"</code></pre>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="substep" data-substep="9-3">
-            <div class="substep-left">
-              <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="9-3" data-parent-step="9">
-                <h3 class="substep-title">3. Inspect Commit History, Execute <code>rollback 1</code> &amp; <code>admin save</code></h3>
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="9-7" data-parent-step="9">
+                <h3 class="substep-title">7. Inspect Commit History, Execute <code>rollback 1</code> &amp; <code>admin save</code></h3>
               </label>
               <p class="substep-prose">
                 Every commit automatically records an increment under <code>cf3:\.commit-history\</code>. Note that <code>rollback 1</code> must be executed from inside <code>/configure</code> (not root <code>[/]</code>) and loads the checkpoint into your <em>candidate</em> &mdash; you still inspect with <code>compare</code> and activate with <code>commit</code>.
@@ -7999,11 +8179,11 @@ commit comment "Add Rack B location"</code></pre>
                   <span class="info-drawer-badge">Solutions tip</span>
                 </summary>
                 <div class="info-drawer-body">
-                  <p>Want to apply a saved configuration file (like <code>solutions/sr1.partial.sros.cfg</code>) in one transaction? Copy it onto <code>cf3:/</code> (or reference it via SCP/HTTP) and run <code>load merge cf3:/sr1.partial.sros.cfg</code> inside <code>/configure</code>, review with <code>compare /configure</code>, and <code>commit</code>. Use <code>load full-replace</code> only when you intend to wipe existing config.</p>
+                  <p>Want to apply a saved configuration file (like <code>solutions/sr1.partial.sros.cfg</code>) in one transaction? Copy it onto <code>cf3:/</code> (or reference it via SCP/HTTP) and run <code>load merge cf3:/sr1.partial.sros.cfg</code> inside <code>/configure</code>, review with <code>compare /</code>, and <code>commit</code>. Use <code>load full-replace</code> only when you intend to wipe existing config.</p>
                 </div>
               </details>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>commit-history</code> lists your commits with timestamps and comments, <code>rollback 1</code> loads <code>cf3:\config.cfg.1</code>, <code>compare</code> shows the removal of <code>location "Lab 0 Rack B"</code>, and <code>admin save</code> writes <code>cf3:\config.cfg</code>.
+                <span class="callout-expected-label">Expected:</span> <code>commit-history</code> lists your commits with timestamps and comments, <code>rollback 1</code> loads <code>cf3:\config.cfg.1</code>, <code>compare /</code> shows <code>location</code> reverting from <code>"Lab 0 Rack B"</code> back to <code>"Lab 0 Rack A"</code> (keeping your MOTD banner), and <code>admin save</code> writes <code>cf3:\config.cfg</code>.
               </div>
             </div>
             <div class="substep-right">
@@ -8021,7 +8201,7 @@ commit comment "Add Rack B location"</code></pre>
 show system management-interface commit-history
 compare from rollback-id 1 to running
 rollback 1
-compare
+compare /
 commit comment "Rolled back Rack B via rollback 1"
 /
 admin save</code></pre>
@@ -8037,7 +8217,7 @@ admin save</code></pre>
                 </summary>
                 <div class="sample-output-body">
                   <pre class="sample-pre"><span class="out-dim">[pr:/configure system login-control]
-A:admin@sr1# commit confirmed 1 comment "Add sr1 MOTD banner"</span>
+A:admin@sr1# commit confirmed 1 comment "Test Rack B location"</span>
 <span class="out-chg">INFO: CLI #2090: Commit confirmed - automatic rollback in 1 minute</span>
 <span class="out-dim">[pr:/configure system login-control]
 A:admin@sr1# commit confirmed accept</span>
@@ -8050,19 +8230,22 @@ Commit History
 ===============================================================================</span>
 Total Commits : 3
 <span class="out-key">3</span>  Committed by admin (MD-CLI) from 172.20.40.1
-   Comment   "Add Rack B location"
-<span class="out-key">2</span>  Committed by admin (MD-CLI) from 172.20.40.1
-   Comment   "Add sr1 MOTD banner"
+   Comment   "Test Rack B location"
    Log       "Confirmed commit, rollback in 1 minute."
+<span class="out-key">2</span>  Committed by admin (MD-CLI) from 172.20.40.1
+   Comment   "Set sr1 MOTD and location"
 <span class="out-key">1</span>  Committed by system (MD-CLI) from Console &middot; Location "cf3:\config.cfg"
 
 <span class="out-dim">[pr:/configure]
 A:admin@sr1# rollback 1</span>
 <span class="out-ok">Loaded 421 lines in 0.2 seconds from file "cf3:\config.cfg.1"</span>
 <span class="out-dim">*[pr:/configure]
-A:admin@sr1# compare</span>
-    system {
-<span class="out-del">-       location "Lab 0 Rack B"</span>
+A:admin@sr1# compare /</span>
+    configure {
+        system {
+<span class="out-del">-           location "Lab 0 Rack B"</span>
+<span class="out-ok">+           location "Lab 0 Rack A"</span>
+        }
     }</pre>
                 </div>
               </details>
@@ -11884,7 +12067,7 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
           title: '* — Uncommitted Candidate Indicator',
           badge: 'Safety Indicator',
           badgeClass: 'l0-detail-badge l0-detail-badge--amber',
-          copy: 'A leading asterisk (*) means your candidate datastore differs from the active running configuration. Nothing has changed in the forwarding plane yet — run compare /configure to review, commit to activate, or discard to wipe staged edits.'
+          copy: 'A leading asterisk (*) means your candidate datastore differs from the active running configuration. Nothing has changed in the forwarding plane yet — run compare / to review, commit to activate, or discard to wipe staged edits.'
         },
         mode: {
           title: '[pr:] — Configuration Datastore Mode',
@@ -11896,7 +12079,7 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
           title: '/configure router "Base" interface "to-sr2" — Present Working Context',
           badge: 'Context Path (pwc)',
           badgeClass: 'l0-detail-badge l0-detail-badge--emerald',
-          copy: 'Shows your exact position in the YANG hierarchy. Commands like info and bare compare operate relative to this path — always use compare /configure to inspect diffs across the entire configuration tree. Run pwc gnmi-path to copy the exact gNMI path.'
+          copy: 'Shows your exact position in the YANG hierarchy. Commands like info and bare compare operate relative to this path — use compare / to inspect diffs across the entire configuration before committing. Run pwc gnmi-path to copy the exact gNMI path.'
         },
         cpm: {
           title: 'A: — Active Control Plane Module (CPM)',
@@ -11962,8 +12145,8 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
           title: 'Phase 2: Review Diffs & Validate Before Commit',
           badge: 'Pre-flight Check',
           badgeClass: 'l0-detail-badge',
-          copy: 'Bare compare is relative to your current pwc — pass compare /configure (or compare summary /configure) to audit every staged change across the entire router, then run validate to catch syntax or cross-reference errors.',
-          cli: 'compare /configure\ncompare summary /configure\nvalidate',
+          copy: 'Bare compare checks your current level and anything nested beneath it (handy for focused edits). Pass compare / (or compare summary /) to audit every staged change across the entire configuration before committing, then run validate to catch syntax or cross-reference errors.',
+          cli: 'compare /\ncompare summary /\nvalidate',
           nodes: { cand: 'is-active', run: 'is-active' },
           arrows: {}
         },

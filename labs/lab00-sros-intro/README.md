@@ -25,7 +25,7 @@ Get hands-on with Nokia SR OS (`26.10.R1` MD-CLI) using two 7750 SR-1 routers (`
 
 - **Decode SR OS hardware & filesystems**: Map `card 1` (`iom-1:he`) → heterogeneous `mda 1` (100G QSFP28) & `mda 2` (25G SFP28 + 2× 100G) → `1/1/c1/1` & `1/2/c1/1`, inspect `file list cf3:/`, and read BOF state with `state bof`.
 - **Navigate native MD-CLI fluently**: Read the 2-line prompt, contrast `/configure`, `/state`, and `/show`, and filter output with `tree flat detail | match '...'` and `info` modifiers.
-- **Operate candidate transactions safely**: Catch context-relative `compare /configure` diffs, run `commit confirmed 1` with `accept`/`cancel`, inspect `commit-history`, and execute `rollback 1`.
+- **Operate candidate transactions safely**: Catch context-relative `compare /` diffs, run `commit confirmed 1` with `accept`/`cancel`, inspect `commit-history`, and execute `rollback 1`.
 - **Progress `router "Base"` from Static to IS-IS L2**: Bring up a 100G breakout port (`c1-100g`) with LLDP, verify CPM RTM vs. IOM FIB (`show router fib 1`), and watch IS-IS L2 (pref `18`) preempt static routing.
 - **Build your first isolated SR OS `service`**: Provision `vprn "CUST-100"` (`service-id 100`) on 25G SFP28 untagged `sap 1/2/c1/1` (`c1-25g`), migrate from static routing to eBGP with an explicit `policy-statement` (RFC 8212), and prove Base ↔ VPRN isolation.
 - **Run everyday operator diagnostics**: Inspect `monitor port`, optical connector vs. Ethernet counters, event logs (`log-id 99` & `100`), alarms, CPU, and memory pools.
