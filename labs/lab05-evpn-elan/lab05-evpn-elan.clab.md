@@ -191,7 +191,7 @@ First, build `vpls "VPLS-200"` (`service-id 10200`, `evi 200`, RT `target:65000:
 SSH into [ixr-b1](node:ixr-b1) (`admin` / `admin`) and commit `VPLS-200`:
 
 ```text
-configure global
+configure private
 service vpls "VPLS-200" customer "1"
 service vpls "VPLS-200" service-id 10200
 service vpls "VPLS-200" description "Customer B Pure L2 EVPN-MPLS E-LAN (Site 1 ce-b1)"
@@ -218,7 +218,7 @@ exit all
 SSH into [ixr-b2](node:ixr-b2) (`admin` / `admin`) and commit `VPLS-200` with RD `65000:2042`:
 
 ```text
-configure global
+configure private
 service vpls "VPLS-200" customer "1"
 service vpls "VPLS-200" service-id 10200
 service vpls "VPLS-200" description "Customer B Pure L2 EVPN-MPLS E-LAN (Site 2 ce-b2)"
@@ -268,7 +268,7 @@ Now bring [custB-colo](node:custB-colo) into `VPLS-200` starting on [sr1a](node:
 SSH into [sr1a](node:sr1a) (`admin` / `admin`) and commit `VPLS-200` (RD `65000:2011`, `sap lag-2`):
 
 ```text
-configure global
+configure private
 service vpls "VPLS-200" customer "1"
 service vpls "VPLS-200" service-id 10200
 service vpls "VPLS-200" description "Customer B Pure L2 EVPN-MPLS E-LAN (ce-b1, ce-b2, custB-colo)"
@@ -314,7 +314,7 @@ Complete dual-homed All-Active EVPN multihoming for Customer B by adding `VPLS-2
 SSH into [sr1b](node:sr1b) (`admin` / `admin`) and commit `VPLS-200`:
 
 ```text
-configure global
+configure private
 service vpls "VPLS-200" customer "1"
 service vpls "VPLS-200" service-id 10200
 service vpls "VPLS-200" description "Customer B Pure L2 EVPN-MPLS E-LAN (ce-b1, ce-b2, custB-colo)"
@@ -408,7 +408,7 @@ ping -c 2 -W 1 10.10.0.10 || echo "Isolated as expected"
 SSH into [sr1a](node:sr1a) and shut both colo ports (`1/1/c3/1` for [custA-colo](node:custA-colo) and `1/1/c4/1` for [custB-colo](node:custB-colo)) to trigger EVPN Type-1 AD-per-ES mass-withdrawal and fast LACP failover to [sr1b](node:sr1b):
 
 ```text
-configure global
+configure private
 port 1/1/c3/1 admin-state disable
 port 1/1/c4/1 admin-state disable
 commit
@@ -432,7 +432,7 @@ ping -c 3 -I 10.10.11.1 10.10.10.1
 Finally, re-enable `1/1/c3/1` and `1/1/c4/1` on [sr1a](node:sr1a) to restore full All-Active dual-homing:
 
 ```text
-configure global
+configure private
 port 1/1/c3/1 admin-state enable
 port 1/1/c4/1 admin-state enable
 commit

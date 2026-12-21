@@ -205,7 +205,7 @@ Open an SSH session to [sr1a](node:sr1a) (`admin` / `admin`). You will mark `VPL
 Paste the following MD-CLI block into [sr1a](node:sr1a):
 
 ```text
-configure global
+configure private
 service vpls "VPLS-200" description "Customer B Routed EVPN-MPLS VPLS (VPRN-200 IRB)"
 service vpls "VPLS-200" routed-vpls
 top
@@ -265,7 +265,7 @@ Notice what stays identical (`10.20.0.1/24` and `mac 00:00:5e:00:02:01` so hosts
 Paste the following MD-CLI block into [sr1b](node:sr1b):
 
 ```text
-configure global
+configure private
 service vpls "VPLS-200" description "Customer B Routed EVPN-MPLS VPLS (VPRN-200 IRB)"
 service vpls "VPLS-200" routed-vpls
 top
@@ -393,7 +393,7 @@ Because [sr1a](node:sr1a) and [sr1b](node:sr1b) share the **exact same Anycast I
 SSH into [sr1a](node:sr1a) (`admin` / `admin`) and simulate a Customer B Headend PE outage by disabling `VPRN-200`, `VPLS-200`, and colo port `1/1/c4/1`:
 
 ```text
-configure exclusive
+configure private
 service vprn "VPRN-200" admin-state disable
 service vpls "VPLS-200" bgp-evpn mpls 1 admin-state disable
 service vpls "VPLS-200" admin-state disable
@@ -433,7 +433,7 @@ ping -c 3 -W 2 -I 10.20.10.1 10.20.11.1
 Re-enable `port 1/1/c4/1`, `VPLS-200`, and `VPRN-200` on [sr1a](node:sr1a):
 
 ```text
-configure exclusive
+configure private
 port 1/1/c4/1 admin-state enable
 service vpls "VPLS-200" bgp-evpn mpls 1 admin-state enable
 service vpls "VPLS-200" admin-state enable

@@ -179,7 +179,7 @@ Compared to Lab 1, keep two details in mind on the access PE:
 Open an SSH session to [ixr-b1](node:ixr-b1) (`admin` / `admin`) and paste the following configuration block:
 
 ```text
-configure global
+configure private
 port 1/1/c1 description "1G SFP connector northbound to agg1:e1-4"
 port 1/1/c1 connector breakout c1-1g
 port 1/1/c1 admin-state enable
@@ -231,7 +231,7 @@ show service sap-using
 Open an SSH session to [ixr-b2](node:ixr-b2) (`admin` / `admin`) and apply the matching transparent access configuration for Customer B Site 2 (`1/1/c1/1` to `agg1:e1-5`, `1/1/c2/1` to `ce-b2:eth1`, `mtu 9212`):
 
 ```text
-configure global
+configure private
 port 1/1/c1 description "1G SFP connector northbound to agg1:e1-5"
 port 1/1/c1 connector breakout c1-1g
 port 1/1/c1 admin-state enable
@@ -296,7 +296,7 @@ Because each `(Site, C-VLAN)` pair gets its own independent virtual wire, you wi
 Open an SSH session to [sr1a](node:sr1a) (`admin` / `admin`) and paste the following configuration block:
 
 ```text
-configure global
+configure private
 service epipe "CUST-B-R1-V10" customer "1"
 service epipe "CUST-B-R1-V10" service-id 2010
 service epipe "CUST-B-R1-V10" description "Customer B Site 1 VLAN 10 QinQ VPWS (201.10 <-> custB-colo 201.10)"

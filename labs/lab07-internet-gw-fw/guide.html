@@ -5293,7 +5293,7 @@ show router 200 route-table 0.0.0.0/0</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 service vprn "VPRN-200" interface "to-fw-custB" admin-state enable
 service vprn "VPRN-200" interface "to-fw-custB" ipv4 primary address 10.20.250.1 prefix-length 30
 service vprn "VPRN-200" interface "to-fw-custB" sap 1/1/c5/1:2000 admin-state enable
@@ -5459,7 +5459,7 @@ Dest Prefix[Flags]      Type    Proto     Age        Pref   Next Hop</span>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 service vprn "VPRN-200" interface "to-fw-custB" admin-state enable
 service vprn "VPRN-200" interface "to-fw-custB" ipv4 primary address 10.20.250.5 prefix-length 30
 service vprn "VPRN-200" interface "to-fw-custB" sap 1/1/c5/1:2000 admin-state enable
@@ -5835,7 +5835,7 @@ show router route-table 8.8.8.8/32</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 port 1/1/c5/1 admin-state disable
 port 1/1/c6/1 admin-state disable
 commit
@@ -5923,7 +5923,7 @@ commit
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 port 1/1/c5/1 admin-state enable
 port 1/1/c6/1 admin-state enable
 commit

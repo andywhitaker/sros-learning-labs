@@ -192,7 +192,7 @@ Configure the shared SRGB (`16000–23999`), IS-IS Level-2 (`area 49.0001`, `wid
 SSH into [ixr-b1](node:ixr-b1) (`admin` / `admin`) and enable SR-MPLS over IS-IS:
 
 ```text
-configure global
+configure private
 router "Base" mpls-labels static-label-range 15968
 router "Base" mpls-labels sr-labels start 16000 end 23999
 router "Base" isis 0 admin-state enable
@@ -220,7 +220,7 @@ exit all
 SSH into [ixr-b2](node:ixr-b2) (`admin` / `admin`) and repeat for Site 2 (`to-sr1b`, Node-SID `122` -> `16122`):
 
 ```text
-configure global
+configure private
 router "Base" mpls-labels static-label-range 15968
 router "Base" mpls-labels sr-labels start 16000 end 23999
 router "Base" isis 0 admin-state enable
@@ -266,7 +266,7 @@ With `/32` `system` IPs reachable over IS-IS, bring up the **iBGP EVPN** control
 SSH into [ixr-b1](node:ixr-b1) (`admin` / `admin`) and create `group "ibgp-rr"` (`local-address 10.0.0.21`) peering with both RRs:
 
 ```text
-configure global
+configure private
 router "Base" bgp admin-state enable
 router "Base" bgp connect-retry 5
 router "Base" bgp rapid-withdrawal true
@@ -295,7 +295,7 @@ exit all
 SSH into [ixr-b2](node:ixr-b2) (`admin` / `admin`) and apply the matching `ibgp-rr` group (`local-address 10.0.0.22`):
 
 ```text
-configure global
+configure private
 router "Base" bgp admin-state enable
 router "Base" bgp connect-retry 5
 router "Base" bgp rapid-withdrawal true
@@ -340,7 +340,7 @@ Now build Customer B's two RFC 8214 EVPN-VPWS services (`CUST-B-SITE1` `201` and
 SSH into [sr1a](node:sr1a) (`admin` / `admin`) and create `CUST-B-SITE1` (`201`) and `CUST-B-SITE2` (`202`):
 
 ```text
-configure global
+configure private
 service epipe "CUST-B-SITE1" customer "1"
 service epipe "CUST-B-SITE1" service-id 201
 service epipe "CUST-B-SITE1" description "Cust-B Site 1 RFC 8214 EVPN-VPWS (ESI-CUSTB-COLO <-> ixr-b1)"
@@ -386,7 +386,7 @@ exit all
 SSH into [sr1b](node:sr1b) (`admin` / `admin`) and apply the matching services with `sr1b`'s unique per-PE Route Distinguishers (`65000:20102` and `65000:20202`):
 
 ```text
-configure global
+configure private
 service epipe "CUST-B-SITE1" customer "1"
 service epipe "CUST-B-SITE1" service-id 201
 service epipe "CUST-B-SITE1" description "Cust-B Site 1 RFC 8214 EVPN-VPWS (ESI-CUSTB-COLO <-> ixr-b1)"
@@ -432,7 +432,7 @@ exit all
 SSH into [ixr-b1](node:ixr-b1) (`admin` / `admin`) and create `CUST-B-SITE1` (`service-id 201`, local `eth-tag 201`, remote `eth-tag 11`, `ecmp 2`):
 
 ```text
-configure global
+configure private
 service epipe "CUST-B-SITE1" customer "1"
 service epipe "CUST-B-SITE1" service-id 201
 service epipe "CUST-B-SITE1" description "Cust-B Site 1 RFC 8214 EVPN-VPWS (ixr-b1 <-> ESI-CUSTB-COLO)"
@@ -462,7 +462,7 @@ exit all
 SSH into [ixr-b2](node:ixr-b2) (`admin` / `admin`) and create `CUST-B-SITE2` (`service-id 202`, local `eth-tag 202`, remote `eth-tag 12`, `ecmp 2`):
 
 ```text
-configure global
+configure private
 service epipe "CUST-B-SITE2" customer "1"
 service epipe "CUST-B-SITE2" service-id 202
 service epipe "CUST-B-SITE2" description "Cust-B Site 2 RFC 8214 EVPN-VPWS (ixr-b2 <-> ESI-CUSTB-COLO)"
@@ -530,7 +530,7 @@ ping -c 2 -W 1 -I 10.20.11.1 10.10.11.1
 SSH into [sr1a](node:sr1a) (`admin` / `admin`) and shut Customer B's colo port `1/1/c4/1`:
 
 ```text
-configure global
+configure private
 port 1/1/c4/1 admin-state disable
 commit
 exit all
@@ -561,7 +561,7 @@ show service id 201 evpn-mpls esi 01:00:00:00:00:02:00:00:02:00
 Re-enable `1/1/c4/1` on [sr1a](node:sr1a):
 
 ```text
-configure global
+configure private
 port 1/1/c4/1 admin-state enable
 commit
 exit all

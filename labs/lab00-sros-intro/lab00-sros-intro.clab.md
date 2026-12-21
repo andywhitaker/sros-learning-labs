@@ -28,7 +28,7 @@ Nokia 7750 SR-1 ports follow a 4-part hardware address: **`card / mda / connecto
 
 ### 1. Deploy and verify the baseline state
 
-Wait 15–30 seconds after deploy for SR-SIM to finish booting, then run the baseline check from a host terminal in `labs/lab00-sros-intro`:
+Wait 15–30 seconds after deploy for SR-SIM to finish booting, then run `./scripts/verify.sh --baseline` from a host terminal in `labs/lab00-sros-intro`. This script is not a built-in Containerlab or SR OS feature — we included it with each lab in this repository to help you confirm the topology booted cleanly into the expected starting state (and check your work as you go):
 
 ```sh
 ./scripts/verify.sh --baseline
@@ -60,41 +60,46 @@ exit all
 
 > **Expected:** SR OS `26.10.R1` on `Nokia 7750 SR-1`, `card 1` (`iom-1:he`) + `cpm-1` (`up/active`), `mda 1/1` (`me12-100gb-qsfp28`), `mda 1/2` (`me16-25gb-sfp28+2-100gb-qsfp28`), ports `1/1/c1/1` (`netw`, `100GBASE-LR4*`) and `1/2/c1/1` (`accs`, `25GBASE-SR`), `cf3:\config.cfg` plus `.commit-history/`, and `bof` management IP `172.20.40.12/24`.
 
+> **Tip:** Instead of typing `exit all`, you can use the shorter `/` from any depth to return straight to the root prompt `[/]`.
+
 ### 2. Query `/state` and explore `/configure` read-only on sr2
 
-Compare `/state` YANG data against `/configure read-only`, test `pwc`, `info` modifiers, and single-quoted pipe filters:
+Compare `/state` YANG data against `/configure read-only`, test `info` views, single-quoted pipe filters, progressive `tree` discovery (`tree` → `tree flat` → `tree flat | match`), and `pwc gnmi-path` (plain `pwc` is rarely needed interactively because your prompt already shows your context, while `pwc gnmi-path` prints automation-ready gNMI paths):
 
 ```text
 state system
 info | match 'name|version|up-time'
-exit all
+/
 configure read-only
-router "Base"
-pwc
-pwc json-instance-path
+router
 info
 info flat
 info full-context
-info detail | match 'router-id|admin-state' | count
-tree flat detail | match 'interface-type'
-exit all
+info detail | match 'admin-state' | count
+isis 0 interface "to-sr1"
+tree
+tree flat
+tree flat | match 'metric'
+pwc
+pwc gnmi-path
+/
 ```
 
-> **Expected:** `[ro:/configure router "Base"]` prompt, YANG path `/nokia-conf:configure/router[router-name="Base"]`, formatted vs. flat/full-context views of [sr2](node:sr2)'s `router "Base"`, and `tree flat detail | match '...'` locating exact schema paths.
+> **Expected:** `[ro:/configure router "Base"]` prompt, formatted vs. flat/full-context views of [sr2](node:sr2)'s `router "Base"`, `tree flat | match 'metric'` returning the 4 `level ...metric` paths, and `pwc gnmi-path` printing `/configure/router[router-name=Base]/isis[isis-instance=0]/interface[interface-name=to-sr1]`.
 
 ---
 
 ## 3. Candidate config, commit confirmed & rollback
 
-MD-CLI edits a **candidate datastore** in RAM — nothing affects forwarding until `commit`. Use **`edit-config private`** (`(pr)[/]`) when you want `exit all` to preserve uncommitted work until `quit-config`, or **`configure private`** (`[pr:/configure]`) for quick edits where `exit all` discards uncommitted changes.
+MD-CLI edits a **candidate datastore** in RAM — nothing affects forwarding until `commit`. Use **`configure private`** (`[pr:/configure]`) to stage edits in your own isolated session; exiting with `/` before committing automatically discards any uncommitted changes.
 
 ### 1. Test `validate` and `commit confirmed 1` on sr1
 
 SSH into [sr1](node:sr1) (`admin` / `admin`). Add an ASCII MOTD banner, validate it, commit with a 1-minute auto-rollback timer (`commit confirmed 1` — timeout is in **minutes**), and accept it:
 
 ```text
-edit-config private
-configure system login-control
+configure private
+system login-control
 motd text "Lab 0 Hands-On Router (sr1) - MD-CLI Ready"
 validate
 commit confirmed 1 comment "Add sr1 MOTD banner"
@@ -105,7 +110,7 @@ commit confirmed accept
 
 ### 2. Catch the context-relative `compare` pitfall
 
-While still inside `(pr)[/configure system login-control]`, change a sibling path (`/configure system location`) and observe bare `compare` vs. `compare /configure`:
+While still inside `[pr:/configure system login-control]`, change a sibling path (`/configure system location`) and observe bare `compare` vs. `compare /configure`:
 
 ```text
 /configure system location "Lab 0 Rack B"
@@ -123,15 +128,13 @@ commit comment "Add Rack B location"
 Navigate to `/configure` (`rollback` must run from `/configure`, not root `/`), inspect commit history, compare against `rollback-id 1`, roll back the temporary location change, and persist to `cf3:/config.cfg`:
 
 ```text
-exit all
-configure
+top
 show system management-interface commit-history
 compare from rollback-id 1 to running
 rollback 1
 compare
 commit comment "Rolled back Rack B via rollback 1"
-exit all
-quit-config
+/
 admin save
 ```
 

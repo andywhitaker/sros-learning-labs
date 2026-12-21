@@ -197,7 +197,7 @@ Why these exact settings matter:
 SSH into [sr1a](node:sr1a) (`admin` / `admin`) and apply `lag-2` (`priority 100` on `1/1/c4/1`) and `ESI-CUSTB-COLO`:
 
 ```text
-configure global
+configure private
 lag "lag-2" description "EVPN All-Active ESI-CUSTB-COLO LACP LAG to custB-colo:bond0"
 lag "lag-2" mode access
 lag "lag-2" encap-type dot1q
@@ -229,7 +229,7 @@ exit all
 SSH into [sr1b](node:sr1b) (`admin` / `admin`) and apply the matching `lag-2` (`priority 200` on `1/1/c4/1`) and identical 10-byte ESI:
 
 ```text
-configure global
+configure private
 lag "lag-2" description "EVPN All-Active ESI-CUSTB-COLO LACP LAG to custB-colo:bond0"
 lag "lag-2" mode access
 lag "lag-2" encap-type dot1q
@@ -289,7 +289,7 @@ Setting **`ingress-replication-bum-label true`** activates ESI Split-Horizon MPL
 SSH into [sr1a](node:sr1a) (`admin` / `admin`) and commit `CUST-B-SITE1` (`201`, RD `65000:20101`) and `CUST-B-SITE2` (`202`, RD `65000:20201`):
 
 ```text
-configure global
+configure private
 service vpls "CUST-B-SITE1" customer "1"
 service vpls "CUST-B-SITE1" service-id 201
 service vpls "CUST-B-SITE1" description "Cust-B Site 1 Active/Active EVPN-MPLS (ESI-AGG1:201 <-> ESI-CUSTB-COLO:11)"
@@ -359,7 +359,7 @@ As soon as `sr1b` commits, `sr1a` and `sr1b` synchronize via iBGP EVPN:
 SSH into [sr1b](node:sr1b) (`admin` / `admin`) and commit `CUST-B-SITE1` (`201`) and `CUST-B-SITE2` (`202`):
 
 ```text
-configure global
+configure private
 service vpls "CUST-B-SITE1" customer "1"
 service vpls "CUST-B-SITE1" service-id 201
 service vpls "CUST-B-SITE1" description "Cust-B Site 1 Active/Active EVPN-MPLS (ESI-AGG1:201 <-> ESI-CUSTB-COLO:11)"
@@ -446,7 +446,7 @@ ping -c 2 -W 1 -I 10.20.11.1 10.10.11.1
 SSH into [sr1a](node:sr1a) (`admin` / `admin`) and shut **only** port `1/1/c4/1` (Customer B's colo link) while leaving `1/1/c2/1` (`agg1` LACP link) and `1/1/c1/1` (inter-headend EVPN-MPLS link) UP:
 
 ```text
-configure global
+configure private
 port 1/1/c4/1 admin-state disable
 commit
 exit all
@@ -473,7 +473,7 @@ ping -c 3 -W 2 -I 10.20.11.1 10.20.12.1
 Now restore port `1/1/c4/1` on [sr1a](node:sr1a):
 
 ```text
-configure global
+configure private
 port 1/1/c4/1 admin-state enable
 commit
 exit all

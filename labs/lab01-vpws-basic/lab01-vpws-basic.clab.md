@@ -184,7 +184,7 @@ Open an SSH session to [ixr-b1](node:ixr-b1) (`admin` / `admin`). You will confi
 Paste the following configuration block into [ixr-b1](node:ixr-b1):
 
 ```text
-configure global
+configure private
 port 1/1/c1 description "1G SFP connector northbound to agg1:e1-4"
 port 1/1/c1 connector breakout c1-1g
 port 1/1/c1 admin-state enable
@@ -239,7 +239,7 @@ Repeat the same access demarcation setup on [ixr-b2](node:ixr-b2) (`admin` / `ad
 Paste the following configuration block into [ixr-b2](node:ixr-b2):
 
 ```text
-configure global
+configure private
 port 1/1/c1 description "1G SFP connector northbound to agg1:e1-5"
 port 1/1/c1 connector breakout c1-1g
 port 1/1/c1 admin-state enable
@@ -302,7 +302,7 @@ Because Customer B's colo router sits on its own physical port (`1/1/c3/1`), reu
 Paste the following configuration block into [sr1a](node:sr1a):
 
 ```text
-configure global
+configure private
 service epipe "CUST-B-SITE1" customer "1"
 service epipe "CUST-B-SITE1" service-id 201
 service epipe "CUST-B-SITE1" description "Customer B Site 1 VPWS (SP VLAN 201 <-> Cust-B Colo VLAN 11)"

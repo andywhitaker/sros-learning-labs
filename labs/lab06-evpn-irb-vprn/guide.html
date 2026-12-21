@@ -5112,7 +5112,7 @@ info service vpls "VPLS-200"
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 service vpls "VPLS-200" description "Customer B Routed EVPN-MPLS VPLS (VPRN-200 IRB)"
 service vpls "VPLS-200" routed-vpls
 top
@@ -5276,7 +5276,7 @@ show router 200 route-table</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 service vpls "VPLS-200" description "Customer B Routed EVPN-MPLS VPLS (VPRN-200 IRB)"
 service vpls "VPLS-200" routed-vpls
 top
@@ -5671,7 +5671,7 @@ ping -c 2 -W 1 -I 10.20.11.1 10.10.254.1</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure exclusive
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 service vprn "VPRN-200" admin-state disable
 service vpls "VPLS-200" bgp-evpn mpls 1 admin-state disable
 service vpls "VPLS-200" admin-state disable
@@ -5770,7 +5770,7 @@ ping -c 3 -W 2 -I 10.20.11.1 10.20.254.2</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure exclusive
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 port 1/1/c4/1 admin-state enable
 service vpls "VPLS-200" bgp-evpn mpls 1 admin-state enable
 service vpls "VPLS-200" admin-state enable

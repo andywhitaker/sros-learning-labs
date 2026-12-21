@@ -5133,7 +5133,7 @@ show service service-using</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 lag "lag-2" description "EVPN All-Active ESI-CUSTB-COLO LACP LAG to custB-colo:bond0"
 lag "lag-2" mode access
 lag "lag-2" encap-type dot1q
@@ -5183,7 +5183,7 @@ commit
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 lag "lag-2" description "EVPN All-Active ESI-CUSTB-COLO LACP LAG to custB-colo:bond0"
 lag "lag-2" mode access
 lag "lag-2" encap-type dot1q
@@ -5375,7 +5375,7 @@ Lag Id                         : 2</pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 service vpls "CUST-B-SITE1" customer "1"
 service vpls "CUST-B-SITE1" service-id 201
 service vpls "CUST-B-SITE1" description "Cust-B Site 1 Active/Active EVPN-MPLS (ESI-AGG1:201 &lt;-&gt; ESI-CUSTB-COLO:11)"
@@ -5530,7 +5530,7 @@ Matching Services : 4</span></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 service vpls "CUST-B-SITE1" customer "1"
 service vpls "CUST-B-SITE1" service-id 201
 service vpls "CUST-B-SITE1" description "Cust-B Site 1 Active/Active EVPN-MPLS (ESI-AGG1:201 &lt;-&gt; ESI-CUSTB-COLO:11)"
@@ -5752,7 +5752,7 @@ ping -c 2 -W 1 -I 10.20.11.1 10.10.11.1</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 port 1/1/c4/1 admin-state disable
 commit
 /
@@ -5813,7 +5813,7 @@ show service system bgp-evpn ethernet-segment name "ESI-AGG1"</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 port 1/1/c4/1 admin-state enable
 commit
 /

@@ -206,7 +206,7 @@ You will configure two pieces inside `VPRN-200`:
 Paste the following configuration block into [sr1a](node:sr1a):
 
 ```text
-configure global
+configure private
 service vprn "VPRN-200" interface "to-fw-custB" admin-state enable
 service vprn "VPRN-200" interface "to-fw-custB" ipv4 primary address 10.20.250.1 prefix-length 30
 service vprn "VPRN-200" interface "to-fw-custB" sap 1/1/c5/1:2000 admin-state enable
@@ -248,7 +248,7 @@ Now mirror the Customer B firewall attachment on redundant headend [sr1b](node:s
 Paste the following configuration block into [sr1b](node:sr1b):
 
 ```text
-configure global
+configure private
 service vprn "VPRN-200" interface "to-fw-custB" admin-state enable
 service vprn "VPRN-200" interface "to-fw-custB" ipv4 primary address 10.20.250.5 prefix-length 30
 service vprn "VPRN-200" interface "to-fw-custB" sap 1/1/c5/1:2000 admin-state enable
@@ -365,7 +365,7 @@ Simulate a headend firewall link failure on [sr1a](node:sr1a) to watch SR OS `cp
 SSH into [sr1a](node:sr1a) (`admin` / `admin`) and administratively disable both its firewall inside trunk (`1/1/c5/1`) and outside link (`1/1/c6/1`):
 
 ```text
-configure global
+configure private
 port 1/1/c5/1 admin-state disable
 port 1/1/c6/1 admin-state disable
 commit
@@ -407,7 +407,7 @@ ping -c 3 -W 2 -I 10.20.10.1 8.8.8.8
 Re-enable `1/1/c5/1` and `1/1/c6/1` on [sr1a](node:sr1a):
 
 ```text
-configure global
+configure private
 port 1/1/c5/1 admin-state enable
 port 1/1/c6/1 admin-state enable
 commit
