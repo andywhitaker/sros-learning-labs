@@ -4036,12 +4036,19 @@
             </div>
           </div>
           <p class="step-intro">
-            Extend Lab 1 to full IEEE 802.1Q-in-802.1Q (<strong>QinQ</strong>) so every remote branch can send multiple overlapping VLANs (<strong>VLAN 10</strong> and <strong>VLAN 20</strong>) across a shared provider network without collisions. You'll configure transparent jumbo-MTU access PEs and four explicit <code>S-Tag.C-Tag</code> QinQ Epipes for Customer B alongside a live Customer A reference.
+            In this lab, we will be extending Lab 1 to full IEEE 802.1Q-in-802.1Q (<strong>QinQ</strong>) double-tagged VPWS circuits on Nokia SR OS so every remote branch can send multiple overlapping customer VLANs (<strong>VLAN 10</strong> and <strong>VLAN 20</strong>) across a shared provider network without collisions. <strong>Customer A</strong> is pre-configured as a live reference, and you will configure transparent jumbo-MTU access PEs and four explicit <code>S-Tag.C-Tag</code> QinQ Epipes for <strong>Customer B</strong>.
           </p>
+          <ul class="step-intro-list">
+            <li><strong>Inspect the Customer A QinQ reference:</strong> Trace how <code>ixr-a1</code>, <code>agg1</code>, and <code>sr1a</code> carry double-tagged <code>S-Tag.C-Tag</code> traffic cleanly into <code>custA-colo</code>.</li>
+            <li><strong>Configure jumbo-MTU access PEs (<code>ixr-b1</code>, <code>ixr-b2</code>):</strong> Enable <code>mtu 9212</code> on <code>encap-type null</code> ports and local <code>epipe 200</code> wires so Customer B's C-Tags (<code>10</code> and <code>20</code>) pass untouched.</li>
+            <li><strong>Build four QinQ headend Epipes (<code>sr1a</code>):</strong> Provision <code>epipe 2010</code>, <code>2020</code>, <code>2030</code>, and <code>2040</code> matching <code>201.10</code>, <code>201.20</code>, <code>202.10</code>, and <code>202.20</code> on <code>encap-type qinq</code> ports (<code>0x8100</code>).</li>
+            <li><strong>Verify end-to-end QinQ forwarding &amp; packet tags:</strong> Confirm VLAN <code>10</code> and VLAN <code>20</code> reachability across Customer B, prove isolation from Customer A, and capture double-tagged <code>[S-Tag][C-Tag]</code> frames on the wire.</li>
+          </ul>
           <hr class="rule-full">
 
           <div class="overview-split">
             <div class="overview-prose">
+              <h2>How QinQ Double-Tagging (S-Tag + C-Tag) Works</h2>
               <p>
                 <strong>Why QinQ double-tagging (S-Tag + C-Tag)?</strong> In Lab 1, each branch sent untagged Ethernet frames, so one outer VLAN per site was enough. Here, every branch sends the same overlapping customer VLANs — <strong>C-Tag 10</strong> (corporate data) and <strong>C-Tag 20</strong> (voice/management) — so the provider stacks a unique outer <strong>S-Tag</strong> (<code>101</code>, <code>102</code>, <code>201</code>, <code>202</code>) on top of each C-Tag to keep every circuit uniquely identified end to end.
               </p>
@@ -4069,6 +4076,18 @@
                   <p>Four targeted changes turn Lab 1's single-tag VPWS into end-to-end QinQ: (1) Remote CEs now send 802.1Q C-VLANs <code>10</code> and <code>20</code>; (2) Access PEs add <code>mtu 9212</code> while staying <code>encap-type null</code>; (3) <code>agg1</code> switches southbound ports to <code>single-tagged-range 1..4094</code> so C-Tags survive; and (4) <code>sr1a</code> switches from <code>dot1q</code> VLAN-swap SAPs to <code>qinq</code> <code>S.C</code> SAPs (<code>1010</code>–<code>2040</code>).</p>
                 </div>
               </details>
+
+              <hr class="rule-section">
+
+              <h2>What Is Pre-Configured vs. What You Will Build</h2>
+              <ul class="prose-list">
+                <li>
+                  <strong>Pre-configured (live reference):</strong> All of Customer A (<code>ce-a1</code>, <code>ce-a2</code>, <code>ixr-a1</code>, <code>ixr-a2</code>, <code>sr1a</code> QinQ Epipes <code>1010</code>–<code>1040</code>, <code>custA-colo</code>), <code>agg1</code>, Customer B's FRR routers (<code>ce-b1</code>, <code>ce-b2</code>, <code>custB-colo</code>), and <code>sr1a</code> QinQ trunk port <code>1/1/c3/1</code>.
+                </li>
+                <li>
+                  <strong>You build:</strong> Customer B's transparent jumbo-MTU (<code>9212</code>) access PEs (<code>ixr-b1</code> and <code>ixr-b2</code>), plus all four double-tagged QinQ Epipes (<code>2010</code>, <code>2020</code>, <code>2030</code>, <code>2040</code>) on <code>sr1a</code>.
+                </li>
+              </ul>
 
               <div class="clab-method-box" data-clab-box="deploy">
                 <div class="clab-method-header">
@@ -4155,18 +4174,6 @@ containerlab inspect -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml</code></pr
                 <span class="clab-only-plugin">Right-click any node in the <strong>VS Code Containerlab Topology View</strong> (or <strong>Containerlab Explorer</strong>) and pick <strong>SSH</strong> for SR OS (<code>admin</code> / <code>admin</code>) and SR Linux <code>agg1</code> (<code>admin</code> / <code>NokiaSrl1!</code>), or <strong>Shell</strong> for FRR CEs.</span>
                 <span class="clab-only-cli">Use the <strong>SSH</strong> / <strong>Shell</strong> buttons on any terminal block to copy the connect command — SR OS uses <code>admin</code> / <code>admin</code>, SR Linux <code>agg1</code> uses <code>admin</code> / <code>NokiaSrl1!</code>, and FRR CEs open a root shell directly.</span>
               </div>
-
-              <hr class="rule-section">
-
-              <h2>What Is Pre-Configured vs. What You Will Build</h2>
-              <ul class="prose-list">
-                <li>
-                  <strong>Pre-configured (live reference):</strong> All of Customer A (<code>ce-a1</code>, <code>ce-a2</code>, <code>ixr-a1</code>, <code>ixr-a2</code>, <code>sr1a</code> QinQ Epipes <code>1010</code>–<code>1040</code>, <code>custA-colo</code>), <code>agg1</code>, Customer B's FRR routers (<code>ce-b1</code>, <code>ce-b2</code>, <code>custB-colo</code>), and <code>sr1a</code> QinQ trunk port <code>1/1/c3/1</code>.
-                </li>
-                <li>
-                  <strong>You build:</strong> Customer B's transparent jumbo-MTU (<code>9212</code>) access PEs (<code>ixr-b1</code> and <code>ixr-b2</code>), plus all four double-tagged QinQ Epipes (<code>2010</code>, <code>2020</code>, <code>2030</code>, <code>2040</code>) on <code>sr1a</code>.
-                </li>
-              </ul>
             </div>
 
             <div class="topology-stage">
@@ -5156,7 +5163,7 @@ service epipe "CUST-B-ACCESS" sap 1/1/c1/1 description "Northbound null uplink t
 service epipe "CUST-B-ACCESS" sap 1/1/c1/1 admin-state enable
 service epipe "CUST-B-ACCESS" admin-state enable
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
 
@@ -5309,7 +5316,7 @@ service epipe "CUST-B-ACCESS" sap 1/1/c1/1 description "Northbound null uplink t
 service epipe "CUST-B-ACCESS" sap 1/1/c1/1 admin-state enable
 service epipe "CUST-B-ACCESS" admin-state enable
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
             </div>
@@ -5452,7 +5459,7 @@ service epipe "CUST-B-R2-V20" sap 1/1/c3/1:202.20 description "custB-colo:eth1.2
 service epipe "CUST-B-R2-V20" sap 1/1/c3/1:202.20 admin-state enable
 service epipe "CUST-B-R2-V20" admin-state enable
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
 

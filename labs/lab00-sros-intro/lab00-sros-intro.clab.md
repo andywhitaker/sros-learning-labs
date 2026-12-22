@@ -3,7 +3,7 @@ title: "Lab 0 — Introduction to Nokia SR OS (MD-CLI)"
 duration: 45m
 ---
 
-Get hands-on with Nokia SR OS `26.10.R1` MD-CLI using two Nokia 7750 SR-1 PE routers — [sr1](node:sr1) (minimal starter PE you configure) and [sr2](node:sr2) (pre-configured reference PE) — plus a pre-configured dual-homed FRR customer CE ([ce1](node:ce1), AS `65100`). You'll navigate MD-CLI, practice candidate commits and `commit confirmed` rollbacks, move `router "Base"` from static routing to IS-IS L2, and configure an isolated L3 `vprn "CUST-A"` service with an untagged SAP and eBGP routing policy to [ce1](node:ce1).
+In this lab, we will be getting hands-on with **Nokia SR OS (`26.10.R1` MD-CLI)** using two Nokia 7750 SR-1 PE routers — [sr1](node:sr1) (minimal starter PE you configure) and [sr2](node:sr2) (pre-configured reference PE) — plus a pre-configured dual-homed FRR customer CE ([ce1](node:ce1), AS `65100`), building core SR OS operational habits before starting the VPWS and EVPN labs.
 
 > **Launching & stopping this lab:** Click **▶ Play (Deploy)** on the VS Code Containerlab Topology View toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --reconfigure` from the repository root (inspect management IPs with `containerlab inspect -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --cleanup`.
 >
@@ -12,6 +12,13 @@ Get hands-on with Nokia SR OS `26.10.R1` MD-CLI using two Nokia 7750 SR-1 PE rou
 ---
 
 ## 1. Lab overview, hardware model & deploy
+
+**What you will do in this lab:**
+
+- **Explore SR OS hardware & MD-CLI**: Decode `card / mda / connector / port` addressing on the 7750 SR-1, read the 2-line prompt, and navigate `/configure`, `/state`, and `/show`.
+- **Practice safe candidate transactions**: Stage edits in `configure private`, inspect `compare /` diffs, test `commit confirmed` with `accept`/`cancel`, and roll back with `rollback 1`.
+- **Build `router "Base"` connectivity**: Bring up 100G breakout port `1/1/c1/1` with LLDP and migrate `sr1` ↔ `sr2` from static routing to IS-IS Level-2.
+- **Create your first isolated L3 service (`vprn`)**: Provision `vprn "CUST-A"` on 25G untagged `sap 1/2/c1/1`, migrate from static routing to eBGP with a `policy-statement` to [ce1](node:ce1), and run everyday diagnostics.
 
 Nokia 7750 SR-1 ports follow a 4-part hardware address: **`card / mda / connector / channel`** (`1/1/c1/1`, `1/2/c1/1`). Integrated `card 1` (`iom-1:he`) is the forwarding engine hosting **two heterogeneous MDAs**:
 - **`mda 1` (`me12-100gb-qsfp28`)**: 12× 100G QSFP28 cages — Link 1 uses `1/1/c1` (`breakout c1-100g`) → `1/1/c1/1` (`router "Base"`).

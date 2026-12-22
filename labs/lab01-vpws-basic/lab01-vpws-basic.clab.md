@@ -3,7 +3,7 @@ title: "Lab 1 — Basic L2 VPWS (Epipe) to Colocated Customer Trunks"
 duration: 30m
 ---
 
-Connect remote customer branches to colocated hub routers using isolated Layer 2 virtual wires (`epipe` services) on a single Nokia 7750 SR-1 PE ([sr1a](node:sr1a)) — with no IGP, MPLS, or BGP control plane required. An `epipe` behaves like a point-to-point Ethernet cable between two **Service Access Points (SAPs)**, forwarding frames directly from one port/VLAN to the other.
+In this lab, we will be building **basic Layer 2 VPWS (`epipe`) services with VLAN translation** on Nokia SR OS — connecting remote customer branches to their colocated hub routers across a shared service-provider network with zero IGP, MPLS, or BGP control plane required. Two enterprise tenants share this network: **Customer A** is pre-configured as a live working reference, and you will provision **Customer B** end to end on [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2), and [sr1a](node:sr1a) so both customers can independently reuse VLANs `11` and `12` without colliding.
 
 > **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab Topology View toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --reconfigure` from the repository root (inspect management IPs with `containerlab inspect -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --cleanup`.
 >
@@ -13,7 +13,14 @@ Connect remote customer branches to colocated hub routers using isolated Layer 2
 
 ## 1. Lab scope & overview
 
-Each remote CE sends untagged Ethernet frames into an SP-owned Nokia 7250 IXR-e2n access PE ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)). The aggregation switch ([agg1](node:agg1)) stamps a unique SP outer VLAN (`101`, `102`, `201`, `202`) on each circuit northbound.
+**What you will do in this lab:**
+
+- **Inspect a live reference**: Trace Customer A's working circuits across [ixr-a1](node:ixr-a1), [agg1](node:agg1), and [sr1a](node:sr1a) to see how the service is built.
+- **Provision Customer B's access PEs ([ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2))**: Break out 1G ports and bridge each branch CE to the aggregation network using local untagged `epipe` wires.
+- **Build VLAN-translating headend Epipes ([sr1a](node:sr1a))**: Map provider outer VLANs `201` and `202` to Customer B's hub VLANs `11` and `12` on port `1/1/c3/1`.
+- **Verify forwarding, isolation, and VLAN swap**: Confirm [ce-b1](node:ce-b1) ↔ [custB-colo](node:custB-colo) ↔ [ce-b2](node:ce-b2) reachability, prove Customer A and Customer B stay isolated, and capture packets on both sides of [sr1a](node:sr1a) to watch VLAN translation on the wire.
+
+An `epipe` behaves like a point-to-point Ethernet cable between two **Service Access Points (SAPs)**, forwarding frames directly from one port/VLAN to the other with no MAC learning or IP routing. Each remote CE sends untagged Ethernet frames into an SP-owned Nokia 7250 IXR-e2n access PE ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)). The aggregation switch ([agg1](node:agg1)) stamps a unique SP outer VLAN (`101`, `102`, `201`, `202`) on each circuit northbound.
 
 On [sr1a](node:sr1a), each `epipe` translates the SP outer VLAN into the customer's own chosen trunk VLAN (`11` for Site 1, `12` for Site 2) on that customer's colocated handoff port — so both customers independently reuse VLANs `11` and `12` without colliding.
 
@@ -29,9 +36,9 @@ On [sr1a](node:sr1a), each `epipe` translates the SP outer VLAN into the custome
 
 Follow how a loopback-to-loopback ping moves from [ce-a1](node:ce-a1) (`10.10.11.1`) to [ce-a2](node:ce-a2) (`10.10.12.1`) via [custA-colo](node:custA-colo):
 
-1. [ce-a1](node:ce-a1) sends an **untagged** Ethernet frame out `eth1` (`10.10.1.2/30`) toward its default gateway `10.10.1.1`.
+1. [ce-a1](node:ce-a1) (customer router) sends an **untagged** Ethernet frame out `eth1` (`10.10.1.2/30`) toward its default gateway `10.10.1.1` on the [custA-colo](node:custA-colo) router.
 
-2. [ixr-a1](node:ixr-a1) bridges the frame transparently at Layer 2 through local `epipe "CUST-A-ACCESS"` (ID `100`: `sap 1/1/c2/1` <-> `sap 1/1/c1/1`) to [agg1](node:agg1).
+2. [ixr-a1](node:ixr-a1) (provider router on customer's premises) bridges the frame transparently at Layer 2 through local `epipe "CUST-A-ACCESS"` (ID `100`: `sap 1/1/c2/1` <-> `sap 1/1/c1/1`) across the provider access circuit to [agg1](node:agg1).
 
 3. [agg1](node:agg1) receives the untagged frame on `ethernet-1/2.0`, forwards it across `mac-vrf-custA-site1` to `ethernet-1/1.101`, and **pushes SP outer VLAN 101**.
 
@@ -84,7 +91,7 @@ SSH into [agg1](node:agg1) (`admin` / `NokiaSrl1!`) to confirm all four point-to
 
 ```text
 show network-instance summary
-show interface ethernet-1/1 brief
+show interface ethernet-1/1
 ```
 
 > **Expected:** All four `mac-vrf` instances are `up`, and `ethernet-1/1` shows subinterfaces `.101`, `.102`, `.201`, and `.202` operational.
@@ -97,10 +104,12 @@ SSH into [ixr-a1](node:ixr-a1) (`admin` / `admin`) to see how a finished access 
 
 ```text
 admin show configuration
+show service id "CUST-A-ACCESS" sap
+show service id "CUST-A-ACCESS" base
 show service sap-using
 ```
 
-> **Expected:** Local `epipe "CUST-A-ACCESS"` (ID `100`) is active with both `1/1/c1/1` and `1/1/c2/1` SAPs `Up/Up`.
+> **Expected:** Local `epipe "CUST-A-ACCESS"` (ID `100`) is active with both `1/1/c1/1` and `1/1/c2/1` SAPs `Up/Up` — `base` displays the service name alongside ID `100`, while `sap-using` lists all SAPs by numeric `SvcId`.
 
 ---
 
@@ -118,13 +127,13 @@ show service service-using
 
 ## 4. Confirm Customer B is currently unconfigured
 
-Customer B's FRR routers ([ce-b1](node:ce-b1), [ce-b2](node:ce-b2), [custB-colo](node:custB-colo)) already have their IPs and VLAN subinterfaces configured, so traffic will flow immediately once you provision the SP PE nodes.
+In this lab, the customer routers are represented by FRR Linux containers (accessed via **Shell** rather than SSH). Customer B's customer routers ([ce-b1](node:ce-b1), [ce-b2](node:ce-b2), [custB-colo](node:custB-colo)) already have their IPs and VLAN subinterfaces configured, so traffic will flow immediately once you provision the SP PE nodes.
 
 ---
 
 ### 1. Check custB-colo interfaces
 
-Verify [custB-colo](node:custB-colo) already has `eth1.11` (`10.20.1.1/30`), `eth1.12` (`10.20.2.1/30`), and loopback `10.20.10.1/32`:
+Verify Linux host [custB-colo](node:custB-colo) already has `eth1.11` (`10.20.1.1/30`), `eth1.12` (`10.20.2.1/30`), and loopback `10.20.10.1/32`:
 
 ```sh exec=custB-colo
 ip -br addr show
@@ -161,7 +170,7 @@ show service service-using
 
 ### 4. Optional: run baseline check from host
 
-From a host terminal at the repository root, you can verify the clean baseline starting state before making changes:
+From a host terminal at the repository root, you can verify the clean baseline starting state before making changes with a custom script we've included in this lab:
 
 ```sh
 ./labs/lab01-vpws-basic/scripts/verify.sh --baseline
