@@ -4036,8 +4036,14 @@
             </div>
           </div>
           <p class="step-intro">
-            Pure Layer 2 access rings require manual VLAN stitching across the aggregation layer for every new customer site. In this lab, you upgrade the remote 7250 IXR-e2n access PEs to full SR-MPLS and RFC 8214 EVPN-VPWS so each remote PE discovers headend services dynamically via BGP and load-balances directly across both <code>sr1a</code> and <code>sr1b</code> using ECMP aliasing.
+            In this lab, we will be upgrading the remote Nokia 7250 IXR-e2n access PEs from pure Layer 2 switching to full <strong>SR-MPLS</strong> and <strong>RFC 8214 EVPN-VPWS</strong> so each remote PE discovers headend services dynamically via BGP and load-balances across both <code>sr1a</code> and <code>sr1b</code> using ECMP aliasing. Both headend Ethernet Segments from Lab 3 and all of <strong>Customer A</strong> start running as a live reference while you bring <strong>Customer B</strong> onto SR-MPLS end to end.
           </p>
+          <ul class="step-intro-list">
+            <li><strong>Inspect the SR-MPLS fabric &amp; Customer A reference:</strong> Verify the headend SR-ISIS/iBGP Route Reflectors, pre-built <code>lag-2</code>/<code>ESI-CUSTB-COLO</code>, and Customer A's live <code>ecmp 2</code> EVPN-VPWS circuits.</li>
+            <li><strong>Build the SR-MPLS &amp; iBGP EVPN underlay (<code>ixr-b1</code>, <code>ixr-b2</code>):</strong> Configure IS-IS Level-2 with SRGB Node-SIDs (<code>121</code>, <code>122</code>) and peer iBGP <code>evpn</code> with Route Reflectors <code>sr1a</code> and <code>sr1b</code>.</li>
+            <li><strong>Signal RFC 8214 EVPN-VPWS circuits (<code>epipe 201</code>, <code>202</code>):</strong> Provision reciprocal <code>eth-tag</code> attachment circuits with <code>ecmp 2</code> aliasing across <code>ixr-b1</code>, <code>ixr-b2</code>, <code>sr1a</code>, and <code>sr1b</code>.</li>
+            <li><strong>Verify ECMP aliasing &amp; live headend failover:</strong> Confirm dual SR-ISIS next-hops (<code>16101</code> &amp; <code>16102</code>) in the forwarding plane and prove seamless convergence when a headend fails.</li>
+          </ul>
           <hr class="rule-full">
 
           <div class="overview-split">
@@ -4057,7 +4063,7 @@
 
               <hr class="rule-section">
 
-              <h2>Pre-configured vs. What You Build</h2>
+              <h2>What Is Pre-Configured vs. What You Will Build</h2>
               <ul class="prose-list">
                 <li>
                   <strong>Pre-configured (live reference):</strong> Underlay SR-ISIS and iBGP EVPN RRs on <code>sr1a</code> &amp; <code>sr1b</code>, <strong>both <code>lag-1</code>/<code>ESI-CUSTA-COLO</code> and <code>lag-2</code>/<code>ESI-CUSTB-COLO</code></strong>, <code>agg1</code> (<code>mtu 9212</code>), all six FRR routers, and all of Customer A (<code>ixr-a1</code>, <code>ixr-a2</code>, Epipes <code>101</code> &amp; <code>102</code>).
@@ -5146,7 +5152,7 @@ router "Base" isis 0 interface "system" ipv4-node-sid index 121
 router "Base" isis 0 interface "to-sr1a" interface-type point-to-point
 router "Base" isis 0 interface "to-sr1a" level 2 metric 100
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
 
@@ -5225,7 +5231,7 @@ router "Base" isis 0 interface "system" ipv4-node-sid index 122
 router "Base" isis 0 interface "to-sr1b" interface-type point-to-point
 router "Base" isis 0 interface "to-sr1b" level 2 metric 100
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
             </div>
@@ -5375,7 +5381,7 @@ router "Base" bgp neighbor "10.0.0.1" group "ibgp-rr"
 router "Base" bgp neighbor "10.0.0.2" description "sr1b (Headend RR &amp; ESI PE-B)"
 router "Base" bgp neighbor "10.0.0.2" group "ibgp-rr"
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
             </div>
@@ -5422,7 +5428,7 @@ router "Base" bgp neighbor "10.0.0.1" group "ibgp-rr"
 router "Base" bgp neighbor "10.0.0.2" description "sr1b (Headend RR &amp; ESI PE-B)"
 router "Base" bgp neighbor "10.0.0.2" group "ibgp-rr"
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
             </div>
@@ -5588,7 +5594,7 @@ service epipe "CUST-B-SITE2" sap lag-2:12 description "Cust-B Colo VLAN 12 (ESI-
 service epipe "CUST-B-SITE2" sap lag-2:12 admin-state enable
 service epipe "CUST-B-SITE2" admin-state enable
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
             </div>
@@ -5652,7 +5658,7 @@ service epipe "CUST-B-SITE2" sap lag-2:12 description "Cust-B Colo VLAN 12 (ESI-
 service epipe "CUST-B-SITE2" sap lag-2:12 admin-state enable
 service epipe "CUST-B-SITE2" admin-state enable
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
             </div>
@@ -5712,7 +5718,7 @@ service epipe "CUST-B-SITE1" sap 1/1/c2/1 description "Cust-B Site 1 CE untagged
 service epipe "CUST-B-SITE1" sap 1/1/c2/1 admin-state enable
 service epipe "CUST-B-SITE1" admin-state enable
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
 
@@ -5794,7 +5800,7 @@ service epipe "CUST-B-SITE2" sap 1/1/c2/1 description "Cust-B Site 2 CE untagged
 service epipe "CUST-B-SITE2" sap 1/1/c2/1 admin-state enable
 service epipe "CUST-B-SITE2" admin-state enable
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
             </div>
@@ -5945,7 +5951,7 @@ ping -c 2 -W 1 -I 10.20.11.1 10.10.11.1</code></pre>
                   <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 port 1/1/c4/1 admin-state disable
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
               <div class="terminal">
@@ -6004,7 +6010,7 @@ commit
                   <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 port 1/1/c4/1 admin-state enable
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
               <div class="terminal">

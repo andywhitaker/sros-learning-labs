@@ -4036,8 +4036,14 @@
             </div>
           </div>
           <p class="step-intro">
-            In Labs 1 and 2, a single headend router (<code>sr1a</code>) was a single point of failure for every customer site. In this lab, you add a second 7750 SR-1 (<code>sr1b</code>) for Active/Active EVPN-MPLS multihoming while keeping all remote access routers 100% pure Layer 2, then prove 0% packet loss when a single colo link fails.
+            In this lab, we will be eliminating the single headend router failure point from Labs 1 and 2 by pairing two Nokia 7750 SR-1 routers (<code>sr1a</code> and <code>sr1b</code>) in an <strong>Active/Active EVPN-MPLS multihoming</strong> cluster while keeping all four remote access PEs 100% pure Layer 2. <strong>Customer A</strong> runs out of the box as a live reference while you build <strong>Customer B</strong>'s dual-homed LACP LAG, Ethernet Segment, and 2-SAP EVPN-MPLS services, then prove 0% packet loss during a single-link failure.
           </p>
+          <ul class="step-intro-list">
+            <li><strong>Inspect the dual-headend fabric &amp; Customer A reference:</strong> Verify the 2-node <code>sr1a &harr; sr1b</code> SR-ISIS/iBGP EVPN core, <code>CORE-EVPN</code> oper-group, and Customer A's working <code>lag-1</code> + <code>vpls 101</code>/<code>102</code>.</li>
+            <li><strong>Build Customer B's dual-homed LACP LAG &amp; ESI (<code>sr1a</code>, <code>sr1b</code>):</strong> Configure <code>lag-2</code> with matching LACP parameters and bind <code>ethernet-segment "ESI-CUSTB-COLO"</code> across both headends.</li>
+            <li><strong>Provision 2-SAP EVPN-MPLS services (<code>vpls 201</code>, <code>202</code>):</strong> Terminate both <code>lag-10</code> (toward <code>agg1</code>) and <code>lag-2</code> (toward <code>custB-colo</code>) locally on each headend while keeping remote IXRs pure Layer 2.</li>
+            <li><strong>Prove zero-loss asymmetric failover:</strong> Confirm normal local switching, verify tenant isolation, and shut a single colo link to watch EVPN-MPLS hairpinning deliver 0% packet loss.</li>
+          </ul>
           <hr class="rule-full">
 
           <div class="overview-split">
@@ -4057,7 +4063,7 @@
 
               <hr class="rule-section">
 
-              <h2>Pre-configured vs. What You Build</h2>
+              <h2>What Is Pre-Configured vs. What You Will Build</h2>
               <ul class="prose-list">
                 <li>
                   <strong>Pre-configured (live reference):</strong> All four pure-L2 IXR access PEs, <code>agg1</code> (LACP <code>lag1</code> + 4 MAC-VRFs), the 2-node <code>sr1a &harr; sr1b</code> SR-ISIS/iBGP EVPN fabric, <code>ESI-AGG1</code> (<code>lag-10</code>), and all of Customer A (<code>lag-1</code>, <code>ESI-CUSTA-COLO</code>, VPLS <code>101</code> &amp; <code>102</code>).
@@ -5157,7 +5163,7 @@ service system bgp evpn ethernet-segment "ESI-CUSTB-COLO" association lag "lag-2
 top
 service system bgp evpn ethernet-segment "ESI-CUSTB-COLO" admin-state enable
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
             </div>
@@ -5207,7 +5213,7 @@ service system bgp evpn ethernet-segment "ESI-CUSTB-COLO" association lag "lag-2
 top
 service system bgp evpn ethernet-segment "ESI-CUSTB-COLO" admin-state enable
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
 
@@ -5417,7 +5423,7 @@ service vpls "CUST-B-SITE2" sap lag-2:12 admin-state enable
 service vpls "CUST-B-SITE2" stp admin-state disable
 service vpls "CUST-B-SITE2" admin-state enable
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
             </div>
@@ -5572,7 +5578,7 @@ service vpls "CUST-B-SITE2" sap lag-2:12 admin-state enable
 service vpls "CUST-B-SITE2" stp admin-state disable
 service vpls "CUST-B-SITE2" admin-state enable
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
 
@@ -5759,7 +5765,7 @@ ping -c 2 -W 1 -I 10.20.11.1 10.10.11.1</code></pre>
                   <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 port 1/1/c4/1 admin-state disable
 commit
-/
+exit all
 show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"
 show service system bgp-evpn ethernet-segment name "ESI-AGG1"</code></pre>
                 </div>
@@ -5820,7 +5826,7 @@ show service system bgp-evpn ethernet-segment name "ESI-AGG1"</code></pre>
                   <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 port 1/1/c4/1 admin-state enable
 commit
-/
+exit all
 show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
                 </div>
               </div>

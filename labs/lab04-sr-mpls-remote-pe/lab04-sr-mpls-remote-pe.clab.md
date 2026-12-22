@@ -3,7 +3,7 @@ title: "Lab 4 — Extending SR-MPLS & EVPN-VPWS to Remote PEs (with ECMP Aliasin
 duration: 45m
 ---
 
-Upgrade the remote Nokia 7250 IXR-e2n access PEs ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) from pure Layer 2 switching into full **SR-MPLS** and **RFC 8214 EVPN-VPWS** routers that load-balance directly across the dual-homed Nokia 7750 SR-1 headends ([sr1a](node:sr1a) and [sr1b](node:sr1b)). With both headend Ethernet Segments already up from Lab 3, you will configure SR-ISIS, iBGP EVPN Route Reflection, and `ecmp 2` EVPN-VPWS aliasing, then prove zero-loss failover.
+In this lab, we will be upgrading the remote Nokia 7250 IXR-e2n access PEs ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) from pure Layer 2 switching into full **SR-MPLS** and **RFC 8214 EVPN-VPWS** routers that load-balance directly across the dual-homed Nokia 7750 SR-1 headends ([sr1a](node:sr1a) and [sr1b](node:sr1b)). With both headend Ethernet Segments from Lab 3 and all of **Customer A** running as a live reference, you will configure SR-ISIS, iBGP EVPN Route Reflection, and `ecmp 2` EVPN-VPWS aliasing for **Customer B**, then prove zero-loss failover.
 
 > **Launching & stopping this lab:** Click **▶ Play (Deploy)** on the VS Code Containerlab Topology View toolbar (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.clab.yml --reconfigure` from the repository root (inspect with `containerlab inspect -t labs/lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.clab.yml --cleanup`.
 >
@@ -12,6 +12,13 @@ Upgrade the remote Nokia 7250 IXR-e2n access PEs ([ixr-a1](node:ixr-a1), [ixr-a2
 ---
 
 ## 1. Lab scope & overview
+
+**What you will do in this lab:**
+
+- **Inspect the SR-MPLS fabric & Customer A reference**: Verify the headend SR-ISIS/iBGP Route Reflectors, pre-built `lag-2`/`ESI-CUSTB-COLO`, and Customer A's live `ecmp 2` EVPN-VPWS circuits.
+- **Build the SR-MPLS & iBGP EVPN underlay ([ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2))**: Configure IS-IS Level-2 with SRGB Node-SIDs (`121`, `122`) and peer iBGP `evpn` with Route Reflectors [sr1a](node:sr1a) and [sr1b](node:sr1b).
+- **Signal RFC 8214 EVPN-VPWS circuits (`epipe 201`, `202`)**: Provision reciprocal `eth-tag` attachment circuits with `ecmp 2` aliasing across [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2), [sr1a](node:sr1a), and [sr1b](node:sr1b).
+- **Verify ECMP aliasing & live headend failover**: Confirm dual SR-ISIS next-hops (`16101` & `16102`) in the forwarding plane and prove seamless convergence when a headend fails.
 
 In Lab 3 you mastered dual-homed Active/Active LACP multihoming (`lag-2` and `ESI-CUSTB-COLO`) on [sr1a](node:sr1a) and [sr1b](node:sr1b), while the remote IXR access PEs remained pure Layer 2 devices connected through an aggregation LAG.
 

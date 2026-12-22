@@ -3,13 +3,20 @@ title: "Lab 7 — Managed Internet Gateway & Stateful Firewall (VPRN-999)"
 duration: 45m
 ---
 
-This capstone lab shows how to deliver secure, redundant Internet access to multi-tenant L3VPN customers without exposing the service-provider MPLS core (`router "Base"`) to public Internet routes or allowing lateral tenant traffic. You will inspect a live dedicated **Managed Internet Gateway (`VPRN-999`)** and dual-homed stateful `nftables` SNAT firewall ([fw1](node:fw1)) peered with [isp1](node:isp1) (`AS 65501`), attach Customer B (`VPRN-200`) across [sr1a](node:sr1a) and [sr1b](node:sr1b) with `cpe-check` health monitoring, and test live failover.
+In this capstone lab, we will be delivering secure, redundant Internet access to multi-tenant L3VPN customers without exposing the service-provider MPLS core (`router "Base"`) to public Internet routes or allowing lateral tenant traffic. You will inspect a live dedicated **Managed Internet Gateway (`VPRN-999`)** and dual-homed stateful `nftables` SNAT firewall ([fw1](node:fw1)) peered with [isp1](node:isp1) (`AS 65501`), attach **Customer B (`VPRN-200`)** across [sr1a](node:sr1a) and [sr1b](node:sr1b) with `cpe-check` health monitoring, and test live failover.
 
 > **Deploying & connecting:** Launch this lab by clicking **▶ Play (Deploy)** in the VS Code Containerlab Topology View toolbar (or run `containerlab deploy -t labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.yml --reconfigure`; `fw1` uses `ghcr.io/nicolaka/netshoot:v0.17` with zero custom Docker builds). When finished, click **■ Stop / Destroy (with cleanup)** (or run `containerlab destroy -t labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.yml --cleanup`). Right-click any Nokia SR OS router ([sr1a](node:sr1a), [sr1b](node:sr1b), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`), or right-click SR Linux ([agg1](node:agg1)) and choose **SSH** (`admin` / `NokiaSrl1!`). Blocks targeting the Linux/FRR nodes ([isp1](node:isp1), [fw1](node:fw1), [custA-colo](node:custA-colo), [custB-colo](node:custB-colo), [ce-a1](node:ce-a1), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2)) can be run directly from this guide.
 
 ---
 
 ## 1. Lab scope & overview
+
+**What you will do in this lab:**
+
+- **Inspect `VPRN-999`, [fw1](node:fw1), and Customer A's live Internet path**: Confirm `router "Base"` holds zero Internet routes, inspect upstream eBGP to [isp1](node:isp1), and verify Customer A's working SNAT breakout.
+- **Attach Customer B (`VPRN-200`) to [fw1](node:fw1) on [sr1a](node:sr1a) and [sr1b](node:sr1b)**: Configure inside firewall sub-interface `to-fw-custB` on `sap 1/1/c5/1:2000` and a conditional `0.0.0.0/0` default route tracked by ICMP `cpe-check`.
+- **Verify stateful SNAT & strict tenant isolation**: Confirm Customer B branches reach `8.8.8.8` translated to `198.51.100.20` in `conntrack` while lateral traffic to Customer A (`VPRN-100`) is dropped.
+- **Prove `cpe-check` & active-PE failover**: Trigger a failure on [sr1a](node:sr1a) and verify automatic `0.0.0.0/0` withdrawal and seamless failover to [sr1b](node:sr1b).
 
 Every customer router ([custA-colo](node:custA-colo), [ce-a1](node:ce-a1), [ce-a2](node:ce-a2), [custB-colo](node:custB-colo), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2)) carries a single static default route pointing to its distributed **Anycast IRB** gateway (`10.10.0.1` in `VPRN-100`, `10.20.0.1` in `VPRN-200`). Inter-site loopback traffic stays inside each tenant VPRN over **MP-BGP `vpn-ipv4` and SR-ISIS**.
 

@@ -3,7 +3,7 @@ title: "Lab 6 — EVPN-IRB & Multi-Tenant Customer VPRNs"
 duration: 40m
 ---
 
-Evolve Lab 5's Layer 2 EVPN-MPLS E-LAN fabric into **Layer 3 Integrated Routing and Bridging (EVPN-IRB)** with isolated **multi-tenant Customer VPRNs (`VPRN-100` & `VPRN-200`)** on redundant headend PEs ([sr1a](node:sr1a) and [sr1b](node:sr1b)). All four remote access PEs ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) remain simple Layer 2 bridges while you enable `routed-vpls`, a distributed Anycast IRB gateway (`10.20.0.1/24`), `EvL[I]` ARP sync, and MP-BGP `vpn-ipv4` routing for Customer B.
+In this lab, we will be evolving Lab 5's Layer 2 EVPN-MPLS E-LAN fabric into **Layer 3 Integrated Routing and Bridging (EVPN-IRB)** with isolated **multi-tenant Customer VPRNs (`VPRN-100` & `VPRN-200`)** on redundant headend PEs ([sr1a](node:sr1a) and [sr1b](node:sr1b)). All four remote access PEs ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) remain simple Layer 2 bridges while Customer A runs as a live reference and you enable `routed-vpls`, a distributed Anycast IRB gateway (`10.20.0.1/24`), `EvL[I]` ARP sync, and MP-BGP `vpn-ipv4` routing for **Customer B**.
 
 > **Launching & stopping this lab:** Click **▶ Deploy** on the VS Code Containerlab Topology View toolbar (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml --reconfigure` from the repository root (inspect with `containerlab inspect -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml`). When finished, click **■ Destroy (cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml --cleanup`.
 >
@@ -12,6 +12,13 @@ Evolve Lab 5's Layer 2 EVPN-MPLS E-LAN fabric into **Layer 3 Integrated Routing 
 ---
 
 ## 1. Lab scope & overview
+
+**What you will do in this lab:**
+
+- **Inspect the underlay & Customer A `VPRN-100` reference**: Verify iBGP `evpn` + `vpn-ipv4` sessions, Customer A's working Anycast IRB (`10.10.0.1/24`), and Customer B's pre-staged Layer 2 `VPLS-200`.
+- **Enable `routed-vpls` & build `VPRN-200` on [sr1a](node:sr1a) and [sr1b](node:sr1b)**: Configure RD/RT (`target:65000:200`), distributed Anycast IRB (`10.20.0.1/24`, MAC `00:00:5e:00:02:01`) with `evpn-local-es` ARP sync, VPRN loopbacks, and site routes.
+- **Verify `EvL[I]` ARP sync & MP-BGP `vpn-ipv4` isolation**: Confirm synchronized dual-homed ARP entries, end-to-end Layer 3 routing across Customer B, and zero route leakage with Customer A.
+- **Test live Anycast IRB failover**: Fail [sr1a](node:sr1a) and confirm Customer B keeps routing seamlessly through [sr1b](node:sr1b) with zero host re-ARP.
 
 Every customer router now carries only a single default route (`0.0.0.0/0`) pointing to its tenant's Anycast IRB gateway (`10.10.0.1` for Customer A, `10.20.0.1` for Customer B). Remote access PEs never need L3 VRFs — they simply switch frames destined to the Anycast IRB MAC across EVPN-MPLS to the closest Headend PE.
 

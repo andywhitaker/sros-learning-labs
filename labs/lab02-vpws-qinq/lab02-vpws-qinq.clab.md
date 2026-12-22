@@ -3,7 +3,7 @@ title: "Lab 2 — Full QinQ L2 VPWS (Epipe) Preserving Inner VLANs to Colo Trunk
 duration: 35m
 ---
 
-Extend Lab 1 to end-to-end IEEE 802.1Q-in-802.1Q (**QinQ**) so every remote branch can send overlapping customer inner VLANs (**C-Tags `10` and `20`**) across a shared provider access network without colliding. By stacking a per-site outer provider **S-Tag** (`101`, `102`, `201`, `202`) on top of each customer C-Tag, [sr1a](node:sr1a) delivers double-tagged trunks (`S-Tag.C-Tag`) cleanly into [custA-colo](node:custA-colo) and [custB-colo](node:custB-colo) via eight dedicated QinQ `epipe` services (`1010`–`2040`).
+In this lab, we will be extending Lab 1 to end-to-end IEEE 802.1Q-in-802.1Q (**QinQ**) so every remote branch can send overlapping customer inner VLANs (**C-Tags `10` and `20`**) across a shared provider access network without colliding. **Customer A** is pre-configured as a live reference, and you will configure transparent jumbo-MTU access PEs and four explicit `S-Tag.C-Tag` QinQ `epipe` services (`2010`–`2040`) for **Customer B**.
 
 > **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab Topology View toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --reconfigure` from the repository root (inspect management IPs with `containerlab inspect -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --cleanup`.
 >
@@ -12,6 +12,13 @@ Extend Lab 1 to end-to-end IEEE 802.1Q-in-802.1Q (**QinQ**) so every remote bran
 ---
 
 ## 1. Lab scope & overview
+
+**What you will do in this lab:**
+
+- **Inspect the Customer A QinQ reference**: Trace how [ixr-a1](node:ixr-a1), [agg1](node:agg1), and [sr1a](node:sr1a) carry double-tagged `S-Tag.C-Tag` traffic cleanly into [custA-colo](node:custA-colo).
+- **Configure jumbo-MTU access PEs ([ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2))**: Enable `mtu 9212` on `encap-type null` ports and local `epipe 200` wires so Customer B's C-Tags (`10` and `20`) pass untouched.
+- **Build four QinQ headend Epipes ([sr1a](node:sr1a))**: Provision `epipe 2010`, `2020`, `2030`, and `2040` matching `201.10`, `201.20`, `202.10`, and `202.20` on `encap-type qinq` ports (`0x8100`).
+- **Verify end-to-end QinQ forwarding & packet tags**: Confirm VLAN `10` and VLAN `20` reachability across Customer B, prove isolation from Customer A, and capture double-tagged `[S-Tag][C-Tag]` frames on the wire.
 
 Every remote customer CE ([ce-a1](node:ce-a1), [ce-a2](node:ce-a2), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2)) sends the same overlapping inner VLANs — **VLAN 10** (corporate data) and **VLAN 20** (voice/management). Each layer of the SP network handles a distinct part of the QinQ pipeline:
 

@@ -4036,15 +4036,24 @@
             </div>
           </div>
           <p class="step-intro">
-            Give multi-tenant L3VPN customers redundant, stateful Internet access without letting public Internet routes into the service-provider MPLS core or allowing tenants to talk laterally. In this capstone lab, you inspect a live Managed Internet Gateway (<code>VPRN-999</code>) and stateful firewall (<code>fw1</code>), attach Customer B (<code>VPRN-200</code>) across <code>sr1a</code> and <code>sr1b</code>, and prove live failover.
+            In this capstone lab, we will be delivering redundant, stateful Internet breakout to multi-tenant L3VPN customers using a dedicated <strong>Managed Internet Gateway (<code>VPRN-999</code>)</strong> and stateful firewall (<code>fw1</code>) — keeping public Internet routes completely out of <code>router "Base"</code> and blocking lateral tenant traffic. <strong>Customer A</strong>'s Internet path runs out of the box as a live reference while you attach <strong>Customer B</strong> (<code>VPRN-200</code>) across <code>sr1a</code> and <code>sr1b</code> with <code>cpe-check</code> failover.
           </p>
+          <ul class="step-intro-list">
+            <li><strong>Inspect <code>VPRN-999</code>, <code>fw1</code>, and Customer A's live Internet path:</strong> Confirm <code>router "Base"</code> holds zero Internet routes, inspect upstream eBGP to <code>isp1</code>, and verify Customer A's working SNAT breakout.</li>
+            <li><strong>Attach Customer B (<code>VPRN-200</code>) to <code>fw1</code> on <code>sr1a</code> and <code>sr1b</code>:</strong> Configure inside firewall sub-interface <code>to-fw-custB</code> on <code>sap 1/1/c5/1:2000</code> and a conditional <code>0.0.0.0/0</code> default route tracked by ICMP <code>cpe-check</code>.</li>
+            <li><strong>Verify stateful SNAT &amp; strict tenant isolation:</strong> Confirm Customer B branches reach <code>8.8.8.8</code> translated to <code>198.51.100.20</code> in <code>conntrack</code> while lateral traffic to Customer A (<code>VPRN-100</code>) is dropped.</li>
+            <li><strong>Prove <code>cpe-check</code> &amp; active-PE failover:</strong> Trigger a failure on <code>sr1a</code> and verify automatic <code>0.0.0.0/0</code> withdrawal and seamless failover to <code>sr1b</code>.</li>
+          </ul>
           <hr class="rule-full">
 
           <div class="overview-split">
             <div class="overview-prose">
+              <h2>How the Three Routing Domains &amp; Firewall Hairpin Stay Isolated</h2>
               <p>
                 <strong>How the three routing domains stay isolated:</strong> Private customer networks live inside <code>VPRN-100</code> (Customer A) and <code>VPRN-200</code> (Customer B), upstream eBGP to <code>isp1</code> (<code>AS 65501</code>) terminates exclusively inside dedicated <strong><code>VPRN-999</code></strong>, and <code>router "Base"</code> carries only the internal SR-ISIS underlay. The only path between private customer VPRNs and public <code>VPRN-999</code> goes through stateful firewall <code>fw1</code>, which drops cross-tenant traffic and SNATs each customer into a shared public pool (<code>198.51.100.0/24</code>).
               </p>
+
+              <hr class="rule-section">
 
               <h2>What Is Pre-Configured vs. What You Will Build</h2>
               <ul class="prose-list">
@@ -5305,7 +5314,7 @@ service vprn "VPRN-200" static-routes route 0.0.0.0/0 route-type unicast next-ho
 service vprn "VPRN-200" static-routes route 0.0.0.0/0 route-type unicast next-hop "10.20.250.2" cpe-check 10.20.250.2 interval 1
 service vprn "VPRN-200" static-routes route 0.0.0.0/0 route-type unicast next-hop "10.20.250.2" cpe-check 10.20.250.2 drop-count 2
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
 
@@ -5471,7 +5480,7 @@ service vprn "VPRN-200" static-routes route 0.0.0.0/0 route-type unicast next-ho
 service vprn "VPRN-200" static-routes route 0.0.0.0/0 route-type unicast next-hop "10.20.250.6" cpe-check 10.20.250.6 interval 1
 service vprn "VPRN-200" static-routes route 0.0.0.0/0 route-type unicast next-hop "10.20.250.6" cpe-check 10.20.250.6 drop-count 2
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
 
@@ -5843,7 +5852,7 @@ show router route-table 8.8.8.8/32</code></pre>
 port 1/1/c5/1 admin-state disable
 port 1/1/c6/1 admin-state disable
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
             </div>
@@ -5931,7 +5940,7 @@ commit
 port 1/1/c5/1 admin-state enable
 port 1/1/c6/1 admin-state enable
 commit
-/</code></pre>
+exit all</code></pre>
                 </div>
               </div>
 

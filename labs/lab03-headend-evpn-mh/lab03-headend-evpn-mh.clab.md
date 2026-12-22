@@ -3,7 +3,7 @@ title: "Lab 3 — Dual-Headend Active/Active Multihoming (L2-Only Remote PEs)"
 duration: 45m
 ---
 
-Eliminate the single headend router failure point from Labs 1–2 by pairing two Nokia 7750 SR-1 routers ([sr1a](node:sr1a) and [sr1b](node:sr1b)) in an Active/Active EVPN-MPLS cluster while keeping all four remote Nokia 7250 IXR-e2n access PEs ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) **100% pure Layer 2** with zero MPLS or BGP. You will build Customer B's dual-homed LACP LAG, Ethernet Segment, and 2-SAP EVPN-MPLS VPLS services, then prove 0% packet loss during an asymmetric single-link failover.
+In this lab, we will be eliminating the single headend router failure point from Labs 1–2 by pairing two Nokia 7750 SR-1 routers ([sr1a](node:sr1a) and [sr1b](node:sr1b)) in an Active/Active EVPN-MPLS cluster while keeping all four remote Nokia 7250 IXR-e2n access PEs ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) **100% pure Layer 2** with zero MPLS or BGP. **Customer A** runs out of the box as a live reference while you build **Customer B**'s dual-homed LACP LAG, Ethernet Segment, and 2-SAP EVPN-MPLS VPLS services, then prove 0% packet loss during an asymmetric single-link failover.
 
 > **Launching & stopping this lab:** Click **▶ Play (Deploy)** on the VS Code Containerlab Topology View toolbar (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.yml --reconfigure` from the repository root (inspect with `containerlab inspect -t labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.yml --cleanup`.
 >
@@ -12,6 +12,13 @@ Eliminate the single headend router failure point from Labs 1–2 by pairing two
 ---
 
 ## 1. Lab scope & overview
+
+**What you will do in this lab:**
+
+- **Inspect the dual-headend fabric & Customer A reference**: Verify the 2-node [sr1a](node:sr1a) ↔ [sr1b](node:sr1b) SR-ISIS/iBGP EVPN core, `CORE-EVPN` oper-group, and Customer A's working `lag-1` + `vpls 101`/`102`.
+- **Build Customer B's dual-homed LACP LAG & ESI ([sr1a](node:sr1a), [sr1b](node:sr1b))**: Configure `lag-2` with matching LACP parameters and bind `ethernet-segment "ESI-CUSTB-COLO"` across both headends.
+- **Provision 2-SAP EVPN-MPLS services (`vpls 201`, `202`)**: Terminate both `lag-10` (toward [agg1](node:agg1)) and `lag-2` (toward [custB-colo](node:custB-colo)) locally on each headend while keeping remote IXRs pure Layer 2.
+- **Prove zero-loss asymmetric failover**: Confirm normal local switching, verify tenant isolation, and shut a single colo link to watch EVPN-MPLS hairpinning deliver 0% packet loss.
 
 In Labs 1 and 2, a single headend PE (`sr1a`) was a single point of failure. In real Service Provider networks, you often want **two Active/Active headend routers** protecting the aggregation switch and colocated customer hubs — **without** having to upgrade every remote access ring to MPLS and BGP.
 

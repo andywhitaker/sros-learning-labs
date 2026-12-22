@@ -3,7 +3,7 @@ title: "Lab 5 — Pure L2 EVPN-MPLS E-LAN (Cust-A Reference / Cust-B Build)"
 duration: 45m
 ---
 
-Upgrade Lab 4's point-to-point EVPN-VPWS wires into a multipoint **Layer 2 EVPN-MPLS E-LAN (`vpls`)** broadcast domain so remote branch sites ([ce-a1](node:ce-a1)/[ce-a2](node:ce-a2) and [ce-b1](node:ce-b1)/[ce-b2](node:ce-b2)) switch directly PE-to-PE over SR-ISIS alongside their dual-homed colo hubs ([custA-colo](node:custA-colo) and [custB-colo](node:custB-colo)). Customer A's `VPLS-100` (`10.10.0.0/24`) runs out of the box as a live reference while you build Customer B's `VPLS-200` (`10.20.0.0/24`) across four PEs and verify All-Active ESI failover.
+In this lab, we will be upgrading Lab 4's point-to-point EVPN-VPWS wires into a multipoint **Layer 2 EVPN-MPLS E-LAN (`vpls`)** broadcast domain so remote branch sites ([ce-a1](node:ce-a1)/[ce-a2](node:ce-a2) and [ce-b1](node:ce-b1)/[ce-b2](node:ce-b2)) switch directly PE-to-PE over SR-ISIS alongside their dual-homed colo hubs ([custA-colo](node:custA-colo) and [custB-colo](node:custB-colo)). Customer A's `VPLS-100` (`10.10.0.0/24`) runs out of the box as a live reference while you build Customer B's `VPLS-200` (`10.20.0.0/24`) across four PEs and verify All-Active ESI failover.
 
 > **Launching & stopping this lab:** Click **▶ Deploy** on the VS Code Containerlab Topology View toolbar (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab05-evpn-elan/lab05-evpn-elan.clab.yml --reconfigure` from the repository root (inspect with `containerlab inspect -t labs/lab05-evpn-elan/lab05-evpn-elan.clab.yml`). When finished, click **■ Destroy (cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab05-evpn-elan/lab05-evpn-elan.clab.yml --cleanup`.
 >
@@ -12,6 +12,13 @@ Upgrade Lab 4's point-to-point EVPN-VPWS wires into a multipoint **Layer 2 EVPN-
 ---
 
 ## 1. Lab scope & overview
+
+**What you will do in this lab:**
+
+- **Inspect the underlay & Customer A `VPLS-100` reference**: Verify SR-ISIS tunnels, iBGP EVPN sessions, and Customer A's working multipoint `10.10.0.0/24` broadcast domain.
+- **Configure `VPLS-200` on remote access PEs ([ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2))**: Create `vpls "VPLS-200"` (`service-id 10200`, `evi 200`) with untagged customer SAPs and `bgp-evpn mpls` signaling.
+- **Configure `VPLS-200` on dual-homed headends ([sr1a](node:sr1a), [sr1b](node:sr1b))**: Bind `sap lag-2` (`ESI-CUSTB-COLO`) into `VPLS-200` with `ingress-replication-bum-label` for All-Active split-horizon.
+- **Verify EVPN signaling, direct switching & failover**: Inspect Type-2 MAC routes, Type-3 IMET flood lists, and DF election, confirm direct [ce-b1](node:ce-b1) ↔ [ce-b2](node:ce-b2) switching and tenant isolation, and test live headend failover.
 
 In **Lab 3**, you built dual-headend Active/Active multihoming at the colo site (`sr1a`/`sr1b`), and in **Lab 4** you extended SR-MPLS and point-to-point **EVPN-VPWS (`epipe`)** with ECMP aliasing to the remote access PEs. Because an E-Line (`epipe`) works like a private two-ended wire, branch-to-branch traffic (`ce-b1` <-> `ce-b2`) still had to hairpin through the colo hub.
 
