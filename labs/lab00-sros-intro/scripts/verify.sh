@@ -3,9 +3,9 @@
 #   Introduction to Nokia SR OS (MD-CLI)
 #
 # Usage:
-#   ./labs/lab00-sros-intro/scripts/verify.sh             Full completion grade (Base IS-IS + VPRN-100 eBGP + isolation)
-#   ./labs/lab00-sros-intro/scripts/verify.sh --baseline  Baseline check (sr2 reference ready, sr1 minimal starter)
-#   ./labs/lab00-sros-intro/scripts/verify.sh --static    Midpoint check after Step 5 (Link 1 + LLDP + Base static route)
+#   ./labs/lab00-sros-intro/scripts/verify.sh             Full completion grade (Base IS-IS + CUST-A eBGP to ce1 + isolation)
+#   ./labs/lab00-sros-intro/scripts/verify.sh --baseline  Baseline check (sr2 + ce1 reference ready, sr1 minimal starter)
+#   ./labs/lab00-sros-intro/scripts/verify.sh --static    Midpoint check after Step 11 (Link 1 + LLDP + Base static route)
 set -euo pipefail
 
 MODE="full"
@@ -19,7 +19,7 @@ for arg in "$@"; do
       ;;
     -h|--help)
       echo "Usage: $0 [--baseline | --static]"
-      echo "  (default)    Full completion check: Base IS-IS L2 + VPRN-100 eBGP + Base/VPRN isolation"
+      echo "  (default)    Full completion check: Base IS-IS L2 + CUST-A eBGP + Base/VPRN isolation"
       echo "  --baseline   Baseline check: sr2 reference ready, sr1 clean minimal starter"
       echo "  --static     Midpoint check (Step 5): sr1 Link 1, LLDP, Base system IP & static route"
       exit 0
@@ -48,7 +48,7 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m'
 
-ALL_NODES=(sr1 sr2)
+ALL_NODES=(sr1 sr2 ce1)
 
 log_section() {
   echo -e "\n${BLUE}========================================================================${NC}"
@@ -136,12 +136,28 @@ sros_ping_must_fail() {
   return 0
 }
 
+frr_cmd() {
+  docker exec "$(cname ce1)" vtysh -c "$1" 2>/dev/null || true
+}
+
+ce_ping_zero_loss() {
+  local dst="$1"
+  local src="${2:-}"
+  local out
+  if [[ -n "${src}" ]]; then
+    out="$(docker exec "$(cname ce1)" ping -c 3 -I "${src}" -W 1 "${dst}" 2>&1 || true)"
+  else
+    out="$(docker exec "$(cname ce1)" ping -c 3 -W 1 "${dst}" 2>&1 || true)"
+  fi
+  echo "${out}" | grep -qE "3 packets transmitted, 3 (packets )?received, 0(\.0+)?% packet loss"
+}
+
 info "Running Lab 0 verification in mode: ${MODE}"
 
 # ----------------------------------------------------------------------------
 # 1. Container Health & MDA Readiness
 # ----------------------------------------------------------------------------
-log_section "1. Container Health & Hardware Readiness (sr1, sr2)"
+log_section "1. Container Health & Hardware Readiness (sr1, sr2, ce1)"
 
 for n in "${ALL_NODES[@]}"; do
   status="$(docker inspect -f '{{.State.Status}}' "$(cname "${n}")" 2>/dev/null || echo "missing")"
@@ -152,7 +168,7 @@ for n in "${ALL_NODES[@]}"; do
   fi
 done
 
-for n in "${ALL_NODES[@]}"; do
+for n in sr1 sr2; do
   mda_out="$(sros_cmd "${n}" "show mda" || true)"
   if echo "${mda_out}" | grep -E -q "me12-100gb-qsfp28[[:space:]]+up[[:space:]]+up"; then
     pass "${n}: MDA 1/1 (me12-100gb-qsfp28) is provisioned and up"
@@ -167,9 +183,9 @@ for n in "${ALL_NODES[@]}"; do
 done
 
 # ----------------------------------------------------------------------------
-# 2. Reference Router (sr2) Health (All Modes)
+# 2. Reference Router (sr2) & Customer CE (ce1) Baseline (All Modes)
 # ----------------------------------------------------------------------------
-log_section "2. Reference Router (sr2) Pre-Configured Blueprint"
+log_section "2. Reference Router (sr2) & Customer CE (ce1) Baseline"
 
 sr2_p1="$(sros_cmd "sr2" "show port 1/1/c1/1" || true)"
 if echo "${sr2_p1}" | grep -E -q "Oper State[[:space:]]*:[[:space:]]*up" && \
@@ -184,7 +200,7 @@ if echo "${sr2_p2}" | grep -E -q "Oper State[[:space:]]*:[[:space:]]*up" && \
    echo "${sr2_p2}" | grep -E -q "Configured Mode[[:space:]]*:[[:space:]]*access" && \
    echo "${sr2_p2}" | grep -E -q "Encap Type[[:space:]]*:[[:space:]]*null" && \
    echo "${sr2_p2}" | grep -E -q "Oper Speed[[:space:]]*:[[:space:]]*25 Gbps"; then
-  pass "sr2: Port 1/2/c1/1 (Link 2: VPRN-100, 25G SFP28) is up (access / null / 25 Gbps)"
+  pass "sr2: Port 1/2/c1/1 (Link 2b -> ce1:eth2, 25G SFP28) is up (access / null / 25 Gbps)"
 else
   fail "sr2: Port 1/2/c1/1 state/mode/encap/speed check failed"
 fi
@@ -208,10 +224,24 @@ sr2_sap="$(sros_cmd "sr2" "show service sap-using" || true)"
 sr2_bgp="$(sros_cmd "sr2" "show router 100 bgp summary" || true)"
 if echo "${sr2_vprn}" | grep -q "Oper State[[:space:]]*:[[:space:]]*Up" && \
    echo "${sr2_sap}" | grep -E -q "^1/2/c1/1[[:space:]]+100.*Up[[:space:]]+Up" && \
-   echo "${sr2_bgp}" | grep -E -q "BGP Oper State[[:space:]]*:[[:space:]]*Up"; then
-  pass "sr2: vprn \"CUST-100\" (ID 100), untagged sap 1/2/c1/1, and eBGP (AS 65102) are Up"
+   echo "${sr2_bgp}" | grep -q "192.168.100.6" && \
+   echo "${sr2_bgp}" | grep -E -q "65100.*1/1/1 \(IPv4\)"; then
+  pass "sr2: vprn \"CUST-A\" (ID 100), SAP 1/2/c1/1 & eBGP to ce1 (AS 65100) are Up (1/1/1 IPv4)"
 else
-  fail "sr2: vprn \"CUST-100\" / SAP / eBGP check failed"
+  fail "sr2: vprn \"CUST-A\" / SAP / eBGP to ce1 check failed"
+fi
+
+sr2_vrt="$(sros_cmd "sr2" "show router 100 route-table 172.16.100.10/32" || true)"
+if echo "${sr2_vrt}" | grep -E -q "172\.16\.100\.10/32[[:space:]]+Remote[[:space:]]+BGP"; then
+  pass "sr2: CUST-A learned ce1 loopback 172.16.100.10/32 via BGP"
+else
+  fail "sr2: CUST-A route 172.16.100.10/32 NOT learned via BGP"
+fi
+
+if sros_ping_zero_loss "sr2" "172.16.100.10" "172.16.100.2" "CUST-A"; then
+  pass "Ping (Reference CUST-A): sr2 (172.16.100.2) -> ce1 (172.16.100.10) (3/3, 0% loss)"
+else
+  fail "Ping (Reference CUST-A): sr2 (172.16.100.2) -> ce1 (172.16.100.10) FAILED"
 fi
 
 # ----------------------------------------------------------------------------
@@ -237,7 +267,7 @@ if [[ "${MODE}" == "baseline" ]]; then
 
   sr1_svcs="$(sros_cmd "sr1" "show service service-using" || true)"
   if ! echo "${sr1_svcs}" | grep -E -q "^100[[:space:]]+VPRN"; then
-    pass "sr1: vprn \"CUST-100\" (service-id 100) is unconfigured (clean starter)"
+    pass "sr1: vprn \"CUST-A\" (service-id 100) is unconfigured (clean starter)"
   else
     fail "sr1: Expected vprn 100 unconfigured in baseline"
   fi
@@ -316,7 +346,7 @@ if [[ "${MODE}" == "full" ]]; then
      echo "${sr1_p2}" | grep -E -q "Configured Mode[[:space:]]*:[[:space:]]*access" && \
      echo "${sr1_p2}" | grep -E -q "Encap Type[[:space:]]*:[[:space:]]*null" && \
      echo "${sr1_p2}" | grep -E -q "Oper Speed[[:space:]]*:[[:space:]]*25 Gbps"; then
-    pass "sr1: Port 1/2/c1/1 (Link 2: VPRN-100, 25G SFP28) is up (access / null / 25 Gbps)"
+    pass "sr1: Port 1/2/c1/1 (Link 2a -> ce1:eth1, 25G SFP28) is up (access / null / 25 Gbps)"
   else
     fail "sr1: Port 1/2/c1/1 state/mode/encap/speed check failed"
   fi
@@ -377,15 +407,15 @@ if [[ "${MODE}" == "full" ]]; then
     fail "Ping (Base IS-IS reverse): sr2 (10.255.0.2) -> sr1 (10.255.0.1) FAILED"
   fi
 
-  log_section "5. service vprn \"CUST-100\" (ID 100) — Untagged SAP & eBGP"
+  log_section "5. service vprn \"CUST-A\" (ID 100) — Untagged SAP & eBGP"
 
   sr1_vprn="$(sros_cmd "sr1" "show service id 100 base" || true)"
   if echo "${sr1_vprn}" | grep -q "Service Id[[:space:]]*:[[:space:]]*100" && \
      echo "${sr1_vprn}" | grep -q "Admin State[[:space:]]*:[[:space:]]*Up" && \
      echo "${sr1_vprn}" | grep -q "Oper State[[:space:]]*:[[:space:]]*Up"; then
-    pass "sr1: vprn \"CUST-100\" (service-id 100) is Admin Up / Oper Up"
+    pass "sr1: vprn \"CUST-A\" (service-id 100) is Admin Up / Oper Up"
   else
-    fail "sr1: vprn \"CUST-100\" (service-id 100) is NOT Up"
+    fail "sr1: vprn \"CUST-A\" (service-id 100) is NOT Up"
   fi
 
   sr1_sap="$(sros_cmd "sr1" "show service sap-using" || true)"
@@ -397,56 +427,56 @@ if [[ "${MODE}" == "full" ]]; then
 
   sr1_vbgps="$(sros_cmd "sr1" "show router 100 bgp summary" || true)"
   if echo "${sr1_vbgps}" | grep -q "192.168.100.2" && \
-     echo "${sr1_vbgps}" | grep -E -q "65102.*1/1/1 \(IPv4\)"; then
-    pass "sr1: VPRN-100 eBGP session to 192.168.100.2 (AS 65102) Established (1/1/1 IPv4)"
+     echo "${sr1_vbgps}" | grep -E -q "65100.*1/1/1 \(IPv4\)"; then
+    pass "sr1: CUST-A eBGP session to ce1 192.168.100.2 (AS 65100) Established (1/1/1 IPv4)"
   else
-    fail "sr1: VPRN-100 eBGP session to 192.168.100.2 (AS 65102) NOT Established with 1/1/1 IPv4"
+    fail "sr1: CUST-A eBGP session to ce1 192.168.100.2 (AS 65100) NOT Established with 1/1/1 IPv4"
   fi
 
-  sr1_vrt="$(sros_cmd "sr1" "show router 100 route-table 172.16.100.2/32" || true)"
-  if echo "${sr1_vrt}" | grep -E -q "172\.16\.100\.2/32[[:space:]]+Remote[[:space:]]+BGP"; then
-    pass "sr1: VPRN-100 route 172.16.100.2/32 learned via BGP (VPRN static replaced)"
+  sr1_vrt="$(sros_cmd "sr1" "show router 100 route-table 172.16.100.10/32" || true)"
+  if echo "${sr1_vrt}" | grep -E -q "172\.16\.100\.10/32[[:space:]]+Remote[[:space:]]+BGP"; then
+    pass "sr1: CUST-A route 172.16.100.10/32 learned via BGP (VPRN static replaced)"
   else
-    fail "sr1: VPRN-100 route 172.16.100.2/32 is NOT learned via BGP"
+    fail "sr1: CUST-A route 172.16.100.10/32 is NOT learned via BGP"
   fi
 
-  sr2_vrt="$(sros_cmd "sr2" "show router 100 route-table 172.16.100.1/32" || true)"
-  if echo "${sr2_vrt}" | grep -E -q "172\.16\.100\.1/32[[:space:]]+Remote[[:space:]]+BGP"; then
-    pass "sr2: VPRN-100 route 172.16.100.1/32 automatically switched to BGP (pref 170 < floating static 200)"
+  ce1_rt="$(frr_cmd "show ip route 172.16.100.1/32")"
+  if echo "${ce1_rt}" | grep -q 'Known via "bgp"'; then
+    pass "ce1: route 172.16.100.1/32 automatically switched to BGP (AD 20 < floating static 200)"
   else
-    fail "sr2: VPRN-100 route 172.16.100.1/32 is NOT learned via BGP"
+    fail "ce1: route 172.16.100.1/32 is NOT learned via BGP"
   fi
 
-  if sros_ping_zero_loss "sr1" "192.168.100.2" "" "CUST-100"; then
-    pass "Ping (VPRN-100 transit): sr1 -> 192.168.100.2 (3/3, 0% loss)"
+  if sros_ping_zero_loss "sr1" "192.168.100.2" "" "CUST-A"; then
+    pass "Ping (CUST-A transit): sr1 -> ce1 192.168.100.2 (3/3, 0% loss)"
   else
-    fail "Ping (VPRN-100 transit): sr1 -> 192.168.100.2 FAILED"
+    fail "Ping (CUST-A transit): sr1 -> ce1 192.168.100.2 FAILED"
   fi
 
-  if sros_ping_zero_loss "sr1" "172.16.100.2" "172.16.100.1" "CUST-100"; then
-    pass "Ping (VPRN-100 loopback): sr1 (172.16.100.1) -> sr2 (172.16.100.2) (3/3, 0% loss)"
+  if sros_ping_zero_loss "sr1" "172.16.100.10" "172.16.100.1" "CUST-A"; then
+    pass "Ping (CUST-A loopback): sr1 (172.16.100.1) -> ce1 (172.16.100.10) (3/3, 0% loss)"
   else
-    fail "Ping (VPRN-100 loopback): sr1 (172.16.100.1) -> sr2 (172.16.100.2) FAILED"
+    fail "Ping (CUST-A loopback): sr1 (172.16.100.1) -> ce1 (172.16.100.10) FAILED"
   fi
 
-  if sros_ping_zero_loss "sr2" "172.16.100.1" "172.16.100.2" "CUST-100"; then
-    pass "Ping (VPRN-100 loopback reverse): sr2 (172.16.100.2) -> sr1 (172.16.100.1) (3/3, 0% loss)"
+  if ce_ping_zero_loss "172.16.100.1" "172.16.100.10"; then
+    pass "Ping (CUST-A loopback reverse): ce1 (172.16.100.10) -> sr1 (172.16.100.1) (3/3, 0% loss)"
   else
-    fail "Ping (VPRN-100 loopback reverse): sr2 (172.16.100.2) -> sr1 (172.16.100.1) FAILED"
+    fail "Ping (CUST-A loopback reverse): ce1 (172.16.100.10) -> sr1 (172.16.100.1) FAILED"
   fi
 
-  log_section "6. Routing Table Isolation Proof (router \"Base\" <-> vprn \"CUST-100\")"
+  log_section "6. Routing Table Isolation Proof (router \"Base\" <-> vprn \"CUST-A\")"
 
-  if sros_ping_must_fail "sr1" "172.16.100.2"; then
-    pass "Isolation: router \"Base\" on sr1 CANNOT reach VPRN-100 loopback 172.16.100.2"
+  if sros_ping_must_fail "sr1" "172.16.100.10"; then
+    pass "Isolation: router \"Base\" on sr1 CANNOT reach ce1 loopback 172.16.100.10"
   else
-    fail "Isolation: router \"Base\" unexpectedly reached VPRN-100 loopback 172.16.100.2!"
+    fail "Isolation: router \"Base\" unexpectedly reached ce1 loopback 172.16.100.10!"
   fi
 
-  if sros_ping_must_fail "sr1" "10.255.0.2" "" "CUST-100"; then
-    pass "Isolation: vprn \"CUST-100\" on sr1 CANNOT reach Base system IP 10.255.0.2"
+  if sros_ping_must_fail "sr1" "10.255.0.2" "" "CUST-A"; then
+    pass "Isolation: vprn \"CUST-A\" on sr1 CANNOT reach Base system IP 10.255.0.2"
   else
-    fail "Isolation: vprn \"CUST-100\" unexpectedly reached Base system IP 10.255.0.2!"
+    fail "Isolation: vprn \"CUST-A\" unexpectedly reached Base system IP 10.255.0.2!"
   fi
 fi
 

@@ -9,9 +9,9 @@ This 8-lab sequence (Labs 0–7) progresses from hands-on Nokia SR OS MD-CLI fun
 ## Lab-by-Lab Progression
 
 ### Lab 0 — Introduction to Nokia SR OS (MD-CLI)
-*Problem solved: Build core Nokia SR OS mental models—hardware/port addressing, MD-CLI trees, transactional commits & rollback, routing, and service isolation—on a fast 2-router lab before diving into multi-tenant service provider topologies.*
+*Problem solved: Build core Nokia SR OS mental models—hardware/port addressing, MD-CLI trees, transactional commits & rollback, routing, and service isolation—on a fast 3-node lab before diving into multi-tenant service provider topologies.*
 
-Using two `7750 SR-1` routers (`sr1` hands-on, `sr2` live reference, ~4 GiB RAM), you explore `chassis → card → mda → connector → port`, navigate `/configure`, `/state`, and `/show`, practice `commit confirmed` and `rollback`, and build `router "Base"` (`Static → IS-IS L2`) alongside your first isolated `vprn "CUST-100"` service (`mode access`, untagged `sap 1/2/c1/1`, `Static → eBGP` with a minimal `policy-statement`). Everyday operator diagnostics (`monitor port`, `log-id 99`/`100`, `show router fib 1`) bridge directly into Lab 1.
+Using two `7750 SR-1` PEs (`sr1` hands-on, `sr2` live reference) and one pre-configured dual-homed FRR customer router (`ce1`, ~4 GiB RAM), you explore `chassis → card → mda → connector → port`, navigate `/configure`, `/state`, and `/show`, practice `commit confirmed` and `rollback`, and build `router "Base"` (`Static → IS-IS L2`) alongside your first isolated `vprn "CUST-A"` service (`mode access`, untagged `sap 1/2/c1/1`, `Static → eBGP` to `ce1` with a minimal `policy-statement`). Everyday operator diagnostics (`monitor port`, `log-id 99`/`100`, `show router fib 1`) bridge directly into Lab 1.
 
 - **Links:** [HTML Guide](lab00-sros-intro/guide.html) · [README](lab00-sros-intro/README.md) · [VS Code Containerlab Topology View `.clab.md`](lab00-sros-intro/lab00-sros-intro.clab.md) · [`solutions/`](lab00-sros-intro/solutions/)
 

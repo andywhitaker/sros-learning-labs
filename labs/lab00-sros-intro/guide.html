@@ -5934,102 +5934,130 @@
             </div>
           </div>
           <p class="step-intro">
-            Get hands-on with Nokia SR OS (<code>26.10.R1</code> MD-CLI) using two 7750 SR-1 routers. You'll configure <code>sr1</code> from a minimal starter config alongside a pre-configured reference router on <code>sr2</code>, covering CLI navigation, candidate commits and rollbacks, static routing to IS-IS L2, and an isolated L3 VPRN running eBGP.
+            Get hands-on with Nokia SR OS (<code>26.10.R1</code> MD-CLI) using two 7750 SR-1 PE routers (<code>sr1</code>, <code>sr2</code>) and a dual-homed FRR customer router (<code>ce1</code>). You'll configure <code>sr1</code> from a minimal starter config alongside a pre-configured reference PE on <code>sr2</code>, covering CLI navigation, candidate commits and rollbacks, static routing to IS-IS L2, and an isolated L3 VPRN running eBGP to <code>ce1</code>.
           </p>
           <hr class="rule-full">
 
           <div class="l0-topo-showcase">
             <p class="l0-overview-summary">
-              <strong>How this two-node lab works:</strong> <code>sr2</code> boots pre-configured as a read-only working reference with Link 1 (<code>router "Base"</code> IS-IS L2) and Link 2 (<code>vprn "CUST-100"</code> eBGP) already operational. <code>sr1</code> boots with only its system name, LLDP global toggle, and provisioned Card/MDA hardware so you build every port, routing protocol, and service yourself.
+              <strong>How this 3-node lab works:</strong> <code>sr1</code> and <code>sr2</code> form the SP core on Link 1 (<code>router "Base"</code>, <code>mode network</code>, IS-IS L2). A pre-configured FRR customer router (<code>ce1</code>, AS <code>65100</code>) is dual-homed to both PEs on <code>1/2/c1/1</code> (<code>mode access</code>, untagged SAP) so <code>sr2</code> &harr; <code>ce1</code> runs live <code>vprn "CUST-A"</code> eBGP as your working blueprint while <code>sr1</code> starts clean for you to build yourself.
             </p>
 
           <div class="topology-stage">
             <div class="topology-frame" id="inlineTopologyMount">
-              <svg class="topo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340" role="img" aria-labelledby="topo-inline-title topo-inline-desc">
-                <title id="topo-inline-title">Lab 0 — Two-Node Nokia 7750 SR-1 Topology</title>
-                <desc id="topo-inline-desc">Interactive two-node topology showing hands-on sr1 (Blue) and reference sr2 (Green) connected via OOB management (172.20.40.0/24), Link 1 (router Base on 1/1/c1/1, 100G QSFP28), and Link 2 (VPRN-100 untagged SAP on 1/2/c1/1, 25G SFP28).</desc>
+              <svg class="topo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 424" width="920" height="424" role="img" aria-labelledby="topo-inline-title topo-inline-desc">
+                <title id="topo-inline-title">Lab 0 — Three-Node Nokia 7750 SR-1 + Dual-Homed CE Topology</title>
+                <desc id="topo-inline-desc">Interactive three-node topology showing hands-on sr1 (Blue) and reference sr2 (Green) connected over Link 1 (router Base on 1/1/c1/1, 100G QSFP28) plus OOB management (172.20.40.0/24), with dual-homed FRR customer router ce1 (AS 65100) attached to sr1:1/2/c1/1 (eth1, 192.168.100.0/30) and sr2:1/2/c1/1 (eth2, 192.168.100.4/30) for CUST-A.</desc>
                 <defs>
                   <g id="topo-inline-icon-pe">
                     <polygon points="12,1.5 21,6.7 21,17.3 12,22.5 3,17.3 3,6.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
                     <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.85"/>
                     <circle cx="12" cy="12" r="1.7" fill="currentColor"/>
                   </g>
+                  <g id="topo-inline-icon-ce">
+                    <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                    <path d="M8.5 8.5L15.5 15.5M15.5 8.5L8.5 15.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </g>
                 </defs>
 
-                <rect x="0" y="0" width="920" height="340" class="topo-canvas" stroke="none"/>
+                <rect x="0" y="0" width="920" height="424" class="topo-canvas" stroke="none"/>
 
-                <text x="28" y="36" class="t-sans topo-title" font-size="17" font-weight="700" letter-spacing="-0.2">Lab 0 &mdash; Nokia 7750 SR-1 Sandbox</text>
+                <text x="28" y="36" class="t-sans topo-title" font-size="17" font-weight="700" letter-spacing="-0.2">Lab 0 &mdash; Nokia 7750 SR-1 + Dual-Homed CE</text>
 
                 <g>
-                  <rect x="664" y="18" width="106" height="24" rx="6" class="topo-legend-box--configure"/>
-                  <circle cx="679" cy="30" r="4" class="topo-legend-dot--configure"/>
-                  <text x="690" y="34" class="t-sans topo-legend-text--configure" font-size="11.5" font-weight="500">Configure</text>
+                  <rect x="538" y="18" width="106" height="24" rx="6" class="topo-legend-box--configure"/>
+                  <circle cx="553" cy="30" r="4" class="topo-legend-dot--configure"/>
+                  <text x="564" y="34" class="t-sans topo-legend-text--configure" font-size="11.5" font-weight="500">Configure</text>
 
-                  <rect x="780" y="18" width="112" height="24" rx="6" class="topo-legend-box--ref"/>
-                  <circle cx="795" cy="30" r="4" class="topo-legend-dot--ref"/>
-                  <text x="806" y="34" class="t-sans topo-legend-text--ref" font-size="11.5" font-weight="500">Reference</text>
+                  <rect x="652" y="18" width="112" height="24" rx="6" class="topo-legend-box--ref"/>
+                  <circle cx="667" cy="30" r="4" class="topo-legend-dot--ref"/>
+                  <text x="678" y="34" class="t-sans topo-legend-text--ref" font-size="11.5" font-weight="500">Reference</text>
+
+                  <rect x="772" y="18" width="120" height="24" rx="6" class="topo-legend-box--fixed"/>
+                  <circle cx="787" cy="30" r="4" fill="var(--topo-muted)"/>
+                  <text x="798" y="34" class="t-sans topo-node-sub" font-size="11.5" font-weight="500">Customer CE</text>
                 </g>
 
                 <line x1="28" y1="54" x2="892" y2="54" class="topo-divider" stroke-width="1"/>
 
                 <!-- OOB Management Plane -->
-                <path d="M 162 132 L 162 88 Q 162 82 168 82 L 752 82 Q 758 82 758 88 L 758 132" fill="none" stroke="var(--topo-mgmt-line)" stroke-width="1.5" stroke-dasharray="5 4"/>
-                <rect x="330" y="70" width="260" height="24" rx="12" fill="var(--topo-mgmt-pill-bg)" stroke="var(--topo-mgmt-pill-border)" stroke-width="1"/>
-                <text x="460" y="85.5" class="t-mono" fill="var(--topo-mgmt-pill-text)" font-size="10.5" font-weight="600" text-anchor="middle">router "management" &middot; 172.20.40.0/24</text>
+                <path d="M 162 126 L 162 84 Q 162 78 168 78 L 752 78 Q 758 78 758 84 L 758 126" fill="none" stroke="var(--topo-mgmt-line)" stroke-width="1.5" stroke-dasharray="5 4"/>
+                <rect x="330" y="66" width="260" height="24" rx="12" fill="var(--topo-mgmt-pill-bg)" stroke="var(--topo-mgmt-pill-border)" stroke-width="1"/>
+                <text x="460" y="81.5" class="t-mono" fill="var(--topo-mgmt-pill-text)" font-size="10.5" font-weight="600" text-anchor="middle">router "management" &middot; 172.20.40.0/24</text>
 
                 <!-- Data Links -->
                 <g class="topo-link">
-                  <line x1="280" y1="176" x2="640" y2="176" stroke="var(--topo-ebgp-line)" stroke-width="2.4"/>
-                  <line x1="280" y1="242" x2="640" y2="242" stroke="var(--topo-fw-line)" stroke-width="2.4"/>
+                  <!-- Link 1: SP Core Base -->
+                  <line x1="280" y1="186" x2="640" y2="186" stroke="var(--topo-ebgp-line)" stroke-width="2.4"/>
+                  <!-- Link 2a: sr1 -> ce1 (Build) -->
+                  <path d="M 162 254 L 162 326 Q 162 334 170 334 L 328 334" fill="none" stroke="var(--topo-fw-line)" stroke-width="2.2" stroke-dasharray="6 4"/>
+                  <!-- Link 2b: sr2 -> ce1 (Ref) -->
+                  <path d="M 758 254 L 758 326 Q 758 334 750 334 L 592 334" fill="none" stroke="var(--emerald)" stroke-width="2.2"/>
                 </g>
 
-                <!-- Link Port Endpoints -->
-                <text x="288" y="156" class="t-mono topo-node-sub" font-size="10" font-weight="600">1/1/c1/1 (.1)</text>
-                <text x="632" y="156" class="t-mono topo-node-sub" font-size="10" font-weight="600" text-anchor="end">(.2) 1/1/c1/1</text>
+                <!-- Link 1 Labels -->
+                <text x="288" y="176" class="t-mono topo-node-sub" font-size="10" font-weight="600">1/1/c1/1 (.1)</text>
+                <text x="632" y="176" class="t-mono topo-node-sub" font-size="10" font-weight="600" text-anchor="end">(.2) 1/1/c1/1</text>
+                <rect x="330" y="174" width="260" height="24" rx="6" class="topo-vlan-pill"/>
+                <text x="460" y="189.5" class="t-mono topo-vlan-text" font-size="10.2" font-weight="600" text-anchor="middle">Base &middot; 100G &middot; 10.0.12.0/30 &middot; IS-IS</text>
 
-                <text x="288" y="222" class="t-mono topo-node-sub" font-size="10" font-weight="600">1/2/c1/1 (.1)</text>
-                <text x="632" y="222" class="t-mono topo-node-sub" font-size="10" font-weight="600" text-anchor="end">(.2) 1/2/c1/1</text>
+                <!-- Link 2a Labels -->
+                <text x="152" y="274" class="t-mono topo-node-sub" font-size="9.5" font-weight="600" text-anchor="end">1/2/c1/1 (.1)</text>
+                <text x="320" y="325" class="t-mono topo-node-sub" font-size="9.5" font-weight="600" text-anchor="end">eth1 (.2)</text>
+                <rect x="108" y="288" width="206" height="22" rx="6" class="topo-vlan-pill"/>
+                <text x="211" y="302.5" class="t-mono topo-vlan-text" font-size="9.5" font-weight="600" text-anchor="middle">CUST-A &middot; 192.168.100.0/30</text>
 
-                <!-- Link Center Pills -->
-                <rect x="330" y="164" width="260" height="24" rx="6" class="topo-vlan-pill"/>
-                <text x="460" y="179.5" class="t-mono topo-vlan-text" font-size="10.5" font-weight="600" text-anchor="middle">Base &middot; 100G &middot; 10.0.12.0/30 &middot; IS-IS</text>
+                <!-- Link 2b Labels -->
+                <text x="768" y="274" class="t-mono topo-node-sub" font-size="9.5" font-weight="600">1/2/c1/1 (.5)</text>
+                <text x="600" y="325" class="t-mono topo-node-sub" font-size="9.5" font-weight="600">eth2 (.6)</text>
+                <rect x="606" y="288" width="206" height="22" rx="6" class="topo-vlan-pill"/>
+                <text x="709" y="302.5" class="t-mono topo-vlan-text" font-size="9.5" font-weight="600" text-anchor="middle">CUST-A &middot; 192.168.100.4/30</text>
 
-                <rect x="330" y="230" width="260" height="24" rx="6" class="topo-vlan-pill"/>
-                <text x="460" y="245.5" class="t-mono topo-vlan-text" font-size="10.5" font-weight="600" text-anchor="middle">VPRN-100 &middot; 25G &middot; 192.168.100.0/30</text>
-
-                <!-- Node: sr1 (Configure / Amber) -->
-                <g class="topo-node topo-node--configure" data-node="sr1" tabindex="0" role="button" aria-label="sr1 7750 SR-1 Hands-on router — Click to inspect interfaces and services">
-                  <rect x="44" y="132" width="236" height="148" rx="10" class="topo-node-box"/>
-                  <rect x="58" y="146" width="34" height="34" rx="7" class="topo-node-icon-bg"/>
-                  <g transform="translate(63, 151)" class="topo-node-icon"><use href="#topo-inline-icon-pe" width="24" height="24"/></g>
-                  <text x="102" y="161" class="t-sans topo-node-name" font-size="16" font-weight="700">sr1</text>
-                  <rect x="218" y="146" width="48" height="18" rx="4" class="topo-node-tag-bg"/>
-                  <text x="242" y="158.5" class="t-mono topo-node-tag-text" font-size="10" font-weight="600" text-anchor="middle">Build</text>
-                  <text x="102" y="177" class="t-sans topo-node-accent" font-size="11" font-weight="600">7750 SR-1 &middot; 26.10.R1</text>
-                  <line x1="58" y1="192" x2="266" y2="192" class="topo-divider" stroke-width="1"/>
-                  <text x="58" y="210" class="t-mono topo-node-sub" font-size="10.5">Mgmt:   172.20.40.11</text>
-                  <text x="58" y="228" class="t-mono topo-node-sub" font-size="10.5">System: 10.255.0.1/32</text>
-                  <text x="58" y="246" class="t-mono topo-node-sub" font-size="10.5">VPRN lo:172.16.100.1/32</text>
-                  <text x="58" y="264" class="t-mono topo-node-accent" font-size="10.5" font-weight="600">AS 65101 &middot; Minimal starter</text>
+                <!-- Node: sr1 -->
+                <g class="topo-node topo-node--configure" data-node="sr1" tabindex="0" role="button" aria-label="sr1 7750 SR-1 Hands-on PE — Click to inspect interfaces and services">
+                  <rect x="44" y="126" width="236" height="128" rx="10" class="topo-node-box"/>
+                  <rect x="58" y="139" width="34" height="34" rx="7" class="topo-node-icon-bg"/>
+                  <g transform="translate(63, 144)" class="topo-node-icon"><use href="#topo-inline-icon-pe" width="24" height="24"/></g>
+                  <text x="102" y="154" class="t-sans topo-node-name" font-size="16" font-weight="700">sr1</text>
+                  <rect x="218" y="139" width="48" height="18" rx="4" class="topo-node-tag-bg"/>
+                  <text x="242" y="151.5" class="t-mono topo-node-tag-text" font-size="10" font-weight="600" text-anchor="middle">Build</text>
+                  <text x="102" y="170" class="t-sans topo-node-accent" font-size="11" font-weight="600">7750 SR-1 PE &middot; AS 65000</text>
+                  <line x1="58" y1="184" x2="266" y2="184" class="topo-divider" stroke-width="1"/>
+                  <text x="58" y="202" class="t-mono topo-node-sub" font-size="10">Mgmt:   172.20.40.11</text>
+                  <text x="58" y="219" class="t-mono topo-node-sub" font-size="10">System: 10.255.0.1/32</text>
+                  <text x="58" y="236" class="t-mono topo-node-accent" font-size="10" font-weight="600">VPRN lo: 172.16.100.1/32</text>
                 </g>
 
-                <!-- Node: sr2 (Reference / Emerald) -->
-                <g class="topo-node topo-node--ref" data-node="sr2" tabindex="0" role="button" aria-label="sr2 7750 SR-1 Reference router — Click to inspect interfaces and services">
-                  <rect x="640" y="132" width="236" height="148" rx="10" class="topo-node-box"/>
-                  <rect x="654" y="146" width="34" height="34" rx="7" class="topo-node-icon-bg"/>
-                  <g transform="translate(659, 151)" class="topo-node-icon"><use href="#topo-inline-icon-pe" width="24" height="24"/></g>
-                  <text x="698" y="161" class="t-sans topo-node-name" font-size="16" font-weight="700">sr2</text>
-                  <rect x="822" y="146" width="40" height="18" rx="4" class="topo-node-tag-bg"/>
-                  <text x="842" y="158.5" class="t-mono topo-node-tag-text" font-size="10" font-weight="600" text-anchor="middle">Ref</text>
-                  <text x="698" y="177" class="t-sans topo-node-accent" font-size="11" font-weight="600">7750 SR-1 &middot; 26.10.R1</text>
-                  <line x1="654" y1="192" x2="862" y2="192" class="topo-divider" stroke-width="1"/>
-                  <text x="654" y="210" class="t-mono topo-node-sub" font-size="10.5">Mgmt:   172.20.40.12</text>
-                  <text x="654" y="228" class="t-mono topo-node-sub" font-size="10.5">System: 10.255.0.2/32</text>
-                  <text x="654" y="246" class="t-mono topo-node-sub" font-size="10.5">VPRN lo:172.16.100.2/32</text>
-                  <text x="654" y="264" class="t-mono topo-node-accent" font-size="10.5" font-weight="600">AS 65102 &middot; Pre-configured</text>
+                <!-- Node: sr2 -->
+                <g class="topo-node topo-node--ref" data-node="sr2" tabindex="0" role="button" aria-label="sr2 7750 SR-1 Reference PE — Click to inspect interfaces and services">
+                  <rect x="640" y="126" width="236" height="128" rx="10" class="topo-node-box"/>
+                  <rect x="654" y="139" width="34" height="34" rx="7" class="topo-node-icon-bg"/>
+                  <g transform="translate(659, 144)" class="topo-node-icon"><use href="#topo-inline-icon-pe" width="24" height="24"/></g>
+                  <text x="698" y="154" class="t-sans topo-node-name" font-size="16" font-weight="700">sr2</text>
+                  <rect x="822" y="139" width="40" height="18" rx="4" class="topo-node-tag-bg"/>
+                  <text x="842" y="151.5" class="t-mono topo-node-tag-text" font-size="10" font-weight="600" text-anchor="middle">Ref</text>
+                  <text x="698" y="170" class="t-sans topo-node-accent" font-size="11" font-weight="600">7750 SR-1 PE &middot; AS 65000</text>
+                  <line x1="654" y1="184" x2="862" y2="184" class="topo-divider" stroke-width="1"/>
+                  <text x="654" y="202" class="t-mono topo-node-sub" font-size="10">Mgmt:   172.20.40.12</text>
+                  <text x="654" y="219" class="t-mono topo-node-sub" font-size="10">System: 10.255.0.2/32</text>
+                  <text x="654" y="236" class="t-mono topo-node-accent" font-size="10" font-weight="600">VPRN lo: 172.16.100.2/32</text>
                 </g>
 
-                <text x="460" y="314" class="t-sans topo-node-sub" font-size="11" text-anchor="middle">Click sr1 or sr2 to inspect interfaces, IP addressing, and services</text>
+                <!-- Node: ce1 (Dual-homed Customer CE) -->
+                <g class="topo-node topo-node--fixed" data-node="ce1" tabindex="0" role="button" aria-label="ce1 FRR dual-homed Customer CE — Click to inspect interfaces and BGP">
+                  <rect x="328" y="276" width="264" height="112" rx="10" class="topo-node-box"/>
+                  <rect x="342" y="289" width="32" height="32" rx="7" class="topo-node-icon-bg"/>
+                  <g transform="translate(346, 293)" class="topo-node-icon"><use href="#topo-inline-icon-ce" width="24" height="24"/></g>
+                  <text x="384" y="303" class="t-sans topo-node-name" font-size="15.5" font-weight="700">ce1</text>
+                  <rect x="514" y="290" width="64" height="18" rx="4" fill="var(--bg-rail-active)" stroke="var(--border)" stroke-width="1"/>
+                  <text x="546" y="302.5" class="t-mono topo-node-sub" font-size="9.5" font-weight="600" text-anchor="middle">CE</text>
+                  <text x="384" y="319" class="t-sans topo-node-sub" font-size="10.5" font-weight="600">FRR 10.7.1 &middot; AS 65100</text>
+                  <line x1="342" y1="332" x2="578" y2="332" class="topo-divider" stroke-width="1"/>
+                  <text x="342" y="350" class="t-mono topo-node-sub" font-size="10">Mgmt: 172.20.40.21</text>
+                  <text x="342" y="367" class="t-mono topo-node-sub" font-size="10">lo:   172.16.100.10/32 (advertised)</text>
+                </g>
+
+                <text x="460" y="408" class="t-sans topo-node-sub" font-size="11" text-anchor="middle">Click sr1, sr2, or ce1 to inspect interfaces, IP addressing, and services</text>
               </svg>
             </div>
             <div class="topo-inspector" id="inlineTopoInspector" aria-live="polite">
@@ -6038,7 +6066,7 @@
               <span class="topo-inspector-jump" data-inspector-jump></span>
             </div>
             <div class="topology-caption-bar">
-              <span class="topology-caption">Lab 0 two-node 7750 SR-1 topology</span>
+              <span class="topology-caption">Lab 0 three-node topology (2&times; 7750 SR-1 PE + dual-homed FRR CE)</span>
               <button type="button" class="text-action-btn" id="expandDiagramBtn">
                 <span>Expand diagram</span>
                 <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -6063,28 +6091,37 @@
                     <th>Mgmt IP (<code>172.20.40.0/24</code>)</th>
                     <th><code>router "Base"</code> <code>system</code></th>
                     <th>Link 1 (<code>1/1/c1/1</code>, <code>Base</code>)</th>
-                    <th>Link 2 (<code>1/2/c1/1</code>, 25G SFP28, <code>VPRN-100</code>)</th>
-                    <th><code>VPRN-100</code> Loopback &amp; AS</th>
+                    <th><code>CUST-A</code> Access Link (25G)</th>
+                    <th><code>CUST-A</code> Loopback &amp; AS</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td class="is-nowrap"><span class="semantic-dot semantic-dot--configure"></span> <strong><code>sr1</code></strong></td>
-                    <td><strong>Configure</strong> (Hands-on)</td>
+                    <td><strong>Configure</strong> (Hands-on PE)</td>
                     <td class="is-nowrap"><code>172.20.40.11</code></td>
                     <td class="is-nowrap"><code>10.255.0.1/32</code></td>
                     <td class="is-nowrap"><code>10.0.12.1/30</code></td>
-                    <td class="is-nowrap"><code>192.168.100.1/30</code></td>
-                    <td class="is-nowrap"><code>172.16.100.1/32</code> &middot; AS <code>65101</code></td>
+                    <td class="is-nowrap"><code>1/2/c1/1</code>: <code>192.168.100.1/30</code> &rarr; <code>ce1:eth1</code></td>
+                    <td class="is-nowrap"><code>172.16.100.1/32</code> &middot; AS <code>65000</code></td>
                   </tr>
                   <tr>
                     <td class="is-nowrap"><span class="semantic-dot semantic-dot--reference"></span> <strong><code>sr2</code></strong></td>
-                    <td>Reference (Blueprint)</td>
+                    <td>Reference (Blueprint PE)</td>
                     <td class="is-nowrap"><code>172.20.40.12</code></td>
                     <td class="is-nowrap"><code>10.255.0.2/32</code></td>
                     <td class="is-nowrap"><code>10.0.12.2/30</code></td>
-                    <td class="is-nowrap"><code>192.168.100.2/30</code></td>
-                    <td class="is-nowrap"><code>172.16.100.2/32</code> &middot; AS <code>65102</code></td>
+                    <td class="is-nowrap"><code>1/2/c1/1</code>: <code>192.168.100.5/30</code> &rarr; <code>ce1:eth2</code></td>
+                    <td class="is-nowrap"><code>172.16.100.2/32</code> &middot; AS <code>65000</code></td>
+                  </tr>
+                  <tr>
+                    <td class="is-nowrap"><span class="semantic-dot semantic-dot--fixed"></span> <strong><code>ce1</code></strong></td>
+                    <td>Pre-configured (Customer CE)</td>
+                    <td class="is-nowrap"><code>172.20.40.21</code></td>
+                    <td class="is-nowrap">&mdash;</td>
+                    <td class="is-nowrap">&mdash;</td>
+                    <td class="is-nowrap"><code>eth1</code>: <code>.2/30</code> &middot; <code>eth2</code>: <code>.6/30</code></td>
+                    <td class="is-nowrap"><code>172.16.100.10/32</code> &middot; AS <code>65100</code></td>
                   </tr>
                 </tbody>
               </table>
@@ -6233,7 +6270,7 @@
                     </g>
 
                     <!-- MDA 2: 1/2 me16-25gb-sfp28+2-100gb-qsfp28 (x 50.0%-93.9%, y 53.9%-93.7%) -->
-                    <g class="l0-hw-part l0-hw-part--mda2" data-hw-svg="mda2" tabindex="0" role="button" aria-label="MDA 2 slot 1/2 me16-25gb-sfp28+2-100gb-qsfp28 for Link 2 VPRN-100">
+                    <g class="l0-hw-part l0-hw-part--mda2" data-hw-svg="mda2" tabindex="0" role="button" aria-label="MDA 2 slot 1/2 me16-25gb-sfp28+2-100gb-qsfp28 for Link 2 CUST-A">
                       <rect class="l0-hw-box" x="920" y="205" width="807" height="151" rx="6"/>
                     </g>
 
@@ -6543,7 +6580,7 @@ Id            State      State   MTU  MTU  Bndl Mode Encp Type   MDIMDX
             </div>
           </div>
           <p class="step-intro">
-            Launch the two SR-SIM containers using either the VS Code Containerlab Plugin or the command line, wait 15&ndash;30 seconds for both MDAs to finish booting, and confirm a clean <code>14/14</code> baseline before logging in.
+            Launch the 3-node topology (2&times; SR-SIM PEs + 1&times; FRR CE) using either the VS Code Containerlab Plugin or the command line, wait 15&ndash;30 seconds for both MDAs to finish booting, and confirm a clean <code>17/17</code> baseline before logging in.
           </p>
           <hr class="rule-full">
 
@@ -6551,15 +6588,15 @@ Id            State      State   MTU  MTU  Bndl Mode Encp Type   MDIMDX
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-1" data-parent-step="3">
-                <h3 class="substep-title">1. Deploy &amp; Inspect the 2-Node Lab</h3>
+                <h3 class="substep-title">1. Deploy &amp; Inspect the 3-Node Lab</h3>
               </label>
               <p class="substep-prose">
-                Start <code>labs/lab00-sros-intro/lab00-sros-intro.clab.yml</code>. Both nodes run Nokia SR-SIM <code>26.10.R1</code> with a <code>100G</code> QSFP28 bay (<code>mda 1</code>) and a <code>25G</code> SFP28 bay (<code>mda 2</code>).
+                Start <code>labs/lab00-sros-intro/lab00-sros-intro.clab.yml</code>. Both SR-1 PEs run Nokia SR-SIM <code>26.10.R1</code> with a <code>100G</code> QSFP28 bay (<code>mda 1</code>) and a <code>25G</code> SFP28 bay (<code>mda 2</code>); <code>ce1</code> runs pre-configured FRR <code>10.7.1</code>.
               </p>
               <div class="callout-note">
                 <strong>Connecting to nodes:</strong>
-                <span class="clab-only-plugin">Right-click <code>sr1</code> or <code>sr2</code> in the <strong>VS Code Containerlab Topology View</strong> (or <strong>Containerlab Explorer</strong>) and choose <strong>SSH</strong> (<code>admin</code> / <code>admin</code>).</span>
-                <span class="clab-only-cli">Use the <strong>SSH</strong> quick-connect button on any SR OS terminal block or run <code>ssh admin@clab-lab00-sros-intro-sr1</code> / <code>sr2</code> (<code>admin</code> / <code>admin</code>).</span>
+                <span class="clab-only-plugin">Right-click <code>sr1</code> or <code>sr2</code> in the <strong>VS Code Containerlab Topology View</strong> (or <strong>Containerlab Explorer</strong>) and choose <strong>SSH</strong> (<code>admin</code> / <code>admin</code>). Right-click <code>ce1</code> and choose <strong>Shell</strong>.</span>
+                <span class="clab-only-cli">Use the <strong>SSH</strong> quick-connect button on any SR OS terminal block or run <code>ssh admin@clab-lab00-sros-intro-sr1</code> / <code>sr2</code> (<code>admin</code> / <code>admin</code>). Open <code>ce1</code> with <code>docker exec -it clab-lab00-sros-intro-ce1 vtysh</code>.</span>
               </div>
             </div>
             <div class="substep-right">
@@ -6579,7 +6616,7 @@ Id            State      State   MTU  MTU  Bndl Mode Encp Type   MDIMDX
                     Open <code>lab00-sros-intro.clab.yml</code> in VS Code and click <strong>&#9654; Deploy</strong> (or <strong>Deploy (cleanup)</strong> / <code>Ctrl+Alt+D</code>) in the editor title bar or <strong>VS Code Containerlab Topology View</strong> navbar.
                   </p>
                   <p class="clab-plugin-alt">
-                    Expand <strong>Running Labs &rarr; <code>lab00-sros-intro</code></strong> to confirm green running dots on <code>sr1</code> and <code>sr2</code> (wait 15&ndash;30s for SR-SIM to finish booting; first-time setup: <a href="../../getting-started.html">Getting Started</a>).
+                    Expand <strong>Running Labs &rarr; <code>lab00-sros-intro</code></strong> to confirm green running dots on <code>sr1</code>, <code>sr2</code>, and <code>ce1</code> (wait 15&ndash;30s for SR-SIM to finish booting; first-time setup: <a href="../../getting-started.html">Getting Started</a>).
                   </p>
                   <div class="clab-svg-frame">
                     <svg class="clab-mini-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 156" role="img" aria-label="VS Code Containerlab plugin: click Deploy on lab00-sros-intro.clab.yml and inspect Running Labs">
@@ -6613,10 +6650,13 @@ Id            State      State   MTU  MTU  Bndl Mode Encp Type   MDIMDX
                       <circle cx="266" cy="76" r="3.2" class="csvg-emerald"/>
                       <text x="275" y="79.5" class="csvg-mono csvg-text" font-size="9.5" font-weight="600">sr1</text>
                       <text x="398" y="79.5" class="csvg-mono csvg-muted" font-size="8.5" text-anchor="end">7750 SR-1</text>
-                      <circle cx="266" cy="98" r="3.2" class="csvg-emerald"/>
-                      <text x="275" y="101.5" class="csvg-mono csvg-text" font-size="9.5" font-weight="600">sr2</text>
-                      <text x="398" y="101.5" class="csvg-mono csvg-muted" font-size="8.5" text-anchor="end">7750 SR-1</text>
-                      <text x="256" y="128" class="csvg-sans csvg-muted" font-size="8">2 nodes &middot; ~4 GiB RAM &middot; 15-30s</text>
+                      <circle cx="266" cy="96" r="3.2" class="csvg-emerald"/>
+                      <text x="275" y="99.5" class="csvg-mono csvg-text" font-size="9.5" font-weight="600">sr2</text>
+                      <text x="398" y="99.5" class="csvg-mono csvg-muted" font-size="8.5" text-anchor="end">7750 SR-1</text>
+                      <circle cx="266" cy="116" r="3.2" class="csvg-emerald"/>
+                      <text x="275" y="119.5" class="csvg-mono csvg-text" font-size="9.5" font-weight="600">ce1</text>
+                      <text x="398" y="119.5" class="csvg-mono csvg-muted" font-size="8.5" text-anchor="end">FRR 10.7.1</text>
+                      <text x="256" y="136" class="csvg-sans csvg-muted" font-size="7.8">3 nodes &middot; ~4 GiB RAM &middot; 15-30s</text>
                     </svg>
                   </div>
                 </div>
@@ -6653,7 +6693,7 @@ containerlab inspect -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml</code></
                 <strong>Harmless deploy warning:</strong> <code>containerlab</code> 0.83.0 prints a <code>WARN</code> stating <code>MDA type "me16-25gb-sfp28+2-100gb-qsfp28" in slot 2 is not listed for chassis type "sr-1"</code>. You can safely ignore it &mdash; SR-SIM <code>26.10.R1</code> automatically brings up <code>card 1</code> as <code>iom-1:he</code> with both MDAs <code>up/up</code>.
               </div>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>Passed: 14, Failed: 0</code> &mdash; both containers and MDAs <code>1/1</code> &amp; <code>1/2</code> are up, <code>sr2</code> is fully operational as your reference blueprint, and <code>sr1</code> is clean and ready to configure.
+                <span class="callout-expected-label">Expected:</span> <code>Passed: 17, Failed: 0</code> &mdash; all three containers and MDAs <code>1/1</code> &amp; <code>1/2</code> are up, <code>sr2</code> &harr; <code>ce1</code> live eBGP is Established (<code>1/1/1</code>), and <code>sr1</code> is clean and ready to configure.
               </div>
             </div>
             <div class="substep-right">
@@ -6681,30 +6721,33 @@ containerlab inspect -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml</code></
                 <div class="sample-output-body">
                   <pre class="sample-pre"><span class="out-dim">  [INFO] Running Lab 0 verification in mode: baseline
 ========================================================================
-  1. Container Health &amp; Hardware Readiness (sr1, sr2)
+  1. Container Health &amp; Hardware Readiness (sr1, sr2, ce1)
 ========================================================================</span>
 <span class="out-ok">  [PASS] Container clab-lab00-sros-intro-sr1 is running
   [PASS] Container clab-lab00-sros-intro-sr2 is running
+  [PASS] Container clab-lab00-sros-intro-ce1 is running
   [PASS] sr1: MDA 1/1 (me12-100gb-qsfp28) is provisioned and up
   [PASS] sr1: MDA 1/2 (me16-25gb-sfp28+2-100gb-qsfp28) is provisioned and up
   [PASS] sr2: MDA 1/1 (me12-100gb-qsfp28) is provisioned and up
   [PASS] sr2: MDA 1/2 (me16-25gb-sfp28+2-100gb-qsfp28) is provisioned and up</span>
 <span class="out-dim">========================================================================
-  2. Reference Router (sr2) Pre-Configured Blueprint
+  2. Reference Router (sr2) &amp; Customer CE (ce1) Baseline
 ========================================================================</span>
 <span class="out-ok">  [PASS] sr2: Port 1/1/c1/1 (Link 1: Base) is up (network / null)
-  [PASS] sr2: Port 1/2/c1/1 (Link 2: VPRN-100, 25G SFP28) is up (access / null / 25 Gbps)
+  [PASS] sr2: Port 1/2/c1/1 (Link 2b -&gt; ce1:eth2, 25G SFP28) is up (access / null / 25 Gbps)
   [PASS] sr2: router "Base" system (10.255.0.2/32) &amp; to-sr1 (10.0.12.2/30) configured
   [PASS] sr2: router "Base" IS-IS instance 0 is Oper Up
-  [PASS] sr2: vprn "CUST-100" (ID 100), untagged sap 1/2/c1/1, and eBGP (AS 65102) are Up</span>
+  [PASS] sr2: vprn "CUST-A" (ID 100), SAP 1/2/c1/1 &amp; eBGP to ce1 (AS 65100) are Up (1/1/1 IPv4)
+  [PASS] sr2: CUST-A learned ce1 loopback 172.16.100.10/32 via BGP
+  [PASS] Ping (Reference CUST-A): sr2 (172.16.100.2) -&gt; ce1 (172.16.100.10) (3/3, 0% loss)</span>
 <span class="out-dim">========================================================================
   3. Hands-On Router (sr1) Clean Starter State (--baseline)
 ========================================================================</span>
 <span class="out-ok">  [PASS] sr1: Data ports 1/1/c1/1 &amp; 1/2/c1/1 are unconfigured (clean starter)
   [PASS] sr1: router "Base" has no system IP or transit interface yet
-  [PASS] sr1: vprn "CUST-100" (service-id 100) is unconfigured (clean starter)</span>
+  [PASS] sr1: vprn "CUST-A" (service-id 100) is unconfigured (clean starter)</span>
 <span class="out-dim">========================================================================</span>
-<span class="out-ok">  Passed: 14   Failed: 0
+<span class="out-ok">  Passed: 17   Failed: 0
 All Lab 0 (baseline) verification checks PASSED!</span></pre>
                 </div>
               </details>
@@ -6714,7 +6757,7 @@ All Lab 0 (baseline) verification checks PASSED!</span></pre>
           <div class="step-complete-banner" data-complete-banner="3" aria-live="polite">
             <span class="step-complete-banner-msg">
               <svg class="step-complete-banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span>Lab deployed and 14/14 baseline verified</span>
+              <span>Lab deployed and 17/17 baseline verified</span>
             </span>
             <button type="button" class="step-complete-banner-btn" data-jump-step="4">Continue to Step 4 &rarr;</button>
           </div>
@@ -8267,7 +8310,7 @@ A:admin@sr1# compare /</span>
           </div>
           <div class="step-progress" data-step-progress="10">
             <div class="step-progress-meta">
-              <span class="step-progress-text">0 of 2 tasks completed</span>
+              <span class="step-progress-text">0 of 4 tasks completed</span>
               <span class="step-progress-pct">0%</span>
             </div>
             <div class="step-progress-track" aria-hidden="true">
@@ -8275,7 +8318,7 @@ A:admin@sr1# compare /</span>
             </div>
           </div>
           <p class="step-intro">
-            Bring up Link 1 between <code>sr1</code> and <code>sr2</code> by breaking out QSFP28 connector <code>1/1/c1</code> into logical Ethernet port <code>1/1/c1/1</code>, enabling LLDP neighbor discovery, and binding your first two IPv4 interfaces inside <code>router "Base"</code>.
+            Bring up Link 1 between <code>sr1</code> and <code>sr2</code> in two clean stages: first break out QSFP28 connector <code>1/1/c1</code> into logical Ethernet port <code>1/1/c1/1</code>, bind your <code>router "Base"</code> IPv4 interfaces, and verify transit reachability; then enable and verify LLDP neighbor discovery on <code>1/1/c1/1</code>.
           </p>
           <hr class="rule-full">
 
@@ -8283,7 +8326,7 @@ A:admin@sr1# compare /</span>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="10-1" data-parent-step="10">
-                <h3 class="substep-title">1. Break Out <code>1/1/c1</code>, Enable LLDP &amp; Configure <code>router "Base"</code></h3>
+                <h3 class="substep-title">1. Break Out <code>1/1/c1</code> &amp; Configure <code>router "Base"</code></h3>
               </label>
               <p class="substep-prose">
                 <strong>Three SR OS port rules to know from day one:</strong>
@@ -8293,9 +8336,6 @@ A:admin@sr1# compare /</span>
                 <li><strong><code>mode network</code> vs. <code>mode access</code></strong>: Use <code>mode network</code> for core/transit links in <code>router "Base"</code> (default 8912-byte MTU for MPLS/L2 overhead) and <code>mode access</code> for customer-facing service SAPs (Step 13). Changing a port's mode later requires disabling the port and unbinding any interface or SAP first.</li>
                 <li><strong><code>router "management"</code> vs. <code>router "Base"</code></strong>: Management SSH lives on CPM's isolated <code>router "management"</code> (configured in BOF). Data-plane routing lives in <code>router "Base"</code>, anchored by the special loopback <code>interface "system"</code> (<code>10.255.0.1/32</code>).</li>
               </ul>
-              <div class="callout-note">
-                <strong>LLDP on SR OS 26.10.R1:</strong> Inside <code>lldp dest-mac nearest-bridge</code>, enable discovery with <code>receive true</code> and <code>transmit true</code> (there is no separate <code>admin-state</code> leaf under <code>nearest-bridge</code>).
-              </div>
             </div>
             <div class="substep-right">
               <div class="terminal">
@@ -8303,7 +8343,7 @@ A:admin@sr1# compare /</span>
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--configure" title="Configure router"></span>
                     <span class="terminal-node">sr1</span>
-                    <span class="terminal-context">Link 1 breakout, LLDP &amp; router "Base"</span>
+                    <span class="terminal-context">Link 1 breakout &amp; router "Base"</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
@@ -8322,21 +8362,6 @@ port 1/1/c1/1 {
     ethernet {
         mode network
         encap-type null
-        lldp {
-            dest-mac nearest-bridge {
-                receive true
-                transmit true
-                tx-tlvs {
-                    port-desc true
-                    sys-name true
-                    sys-desc true
-                    sys-cap true
-                }
-                tx-mgmt-address system {
-                    admin-state enable
-                }
-            }
-        }
     }
 }
 router "Base" {
@@ -8362,7 +8387,7 @@ router "Base" {
         }
     }
 }
-commit comment "Step 10: Link 1 + LLDP + Base system and transit"
+commit comment "Step 10: Link 1 breakout and Base interfaces"
 exit all</code></pre>
                 </div>
               </div>
@@ -8373,13 +8398,13 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="10-2" data-parent-step="10">
-                <h3 class="substep-title">2. Verify Physical Link, LLDP Neighbor, ARP &amp; Transit Ping</h3>
+                <h3 class="substep-title">2. Verify Physical Link, Interfaces, ARP &amp; Transit Ping</h3>
               </label>
               <p class="substep-prose">
-                Confirm Layer 1/2 cabling with <code>show port</code> and <code>show system lldp neighbor</code>, then verify Layer 3 directly connected reachability across <code>10.0.12.0/30</code>.
+                Confirm Layer 1/2 link state with <code>show port 1/1/c1/1</code>, verify <code>system</code> and <code>to-sr2</code> are up, confirm ARP resolves <code>10.0.12.2</code>, and test directly connected reachability across <code>10.0.12.0/30</code>.
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>1/1/c1/1</code> is <code>Up / Yes / Up</code> (<code>netw</code> / <code>null</code>), LLDP reports remote system <code>sr2</code> on <code>1/1/c1/1</code>, <code>system</code> and <code>to-sr2</code> are <code>Up/Up</code>, and <code>ping 10.0.12.2</code> passes with <code>0.00% packet loss</code>.
+                <span class="callout-expected-label">Expected:</span> <code>1/1/c1/1</code> is <code>Up / Yes / Up</code> (<code>netw</code> / <code>null</code>), <code>system</code> and <code>to-sr2</code> are <code>Up/Up</code>, ARP resolves <code>10.0.12.2</code>, and <code>ping 10.0.12.2</code> passes with <code>0.00% packet loss</code>.
               </div>
             </div>
             <div class="substep-right">
@@ -8388,13 +8413,12 @@ exit all</code></pre>
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--configure" title="Configure router"></span>
                     <span class="terminal-node">sr1</span>
-                    <span class="terminal-context">Verify Link 1 &amp; LLDP</span>
+                    <span class="terminal-context">Verify Link 1 &amp; Base interfaces</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
                   <pre class="term-pre"><code class="term-code" data-lang="sros">show port 1/1/c1/1
-show system lldp neighbor
 show router interface
 show router arp
 ping 10.0.12.2 count 3</code></pre>
@@ -8404,19 +8428,12 @@ ping 10.0.12.2 count 3</code></pre>
                 <summary class="sample-output-summary">
                   <span class="sample-output-label">
                     <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <span>Sample output: <code>show system lldp neighbor</code> &amp; <code>show router interface</code></span>
+                    <span>Sample output: <code>show router interface</code></span>
                   </span>
                   <span class="sample-output-badge">sr1</span>
                 </summary>
                 <div class="sample-output-body">
                   <pre class="sample-pre"><span class="out-dim">[/]
-A:admin@sr1# show system lldp neighbor
-Lcl Port      Scope Remote Chassis ID  Index  Remote Port     Remote Sys Name
--------------------------------------------------------------------------------</span>
-<span class="out-ok">1/1/c1/1      NB    1C:4C:01:00:00:00  1      1/1/c1/1, 100-* sr2</span>
-<span class="out-dim">Number of neighbors : 1
-
-[/]
 A:admin@sr1# show router interface
 Interface-Name                   Adm       Opr(v4/v6)  Mode    Port/SapId
    IP-Address
@@ -8430,12 +8447,107 @@ to-sr2                           Up        Up/Down     Network 1/1/c1/1
             </div>
           </div>
 
+          <div class="substep substep--stacked" data-substep="10-3">
+            <div class="substep-left">
+              <label class="substep-heading-row">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="10-3" data-parent-step="10">
+                <h3 class="substep-title">3. Enable LLDP on Port <code>1/1/c1/1</code></h3>
+              </label>
+              <p class="substep-prose">
+                Global LLDP (<code>system lldp admin-state enable</code>) is already enabled in <code>sr1</code>'s starter config. Now enable LLDP transmit/receive and optional TLVs on <code>port 1/1/c1/1</code> so <code>sr1</code> and <code>sr2</code> advertise port descriptions, system names, and management addresses across Link 1.
+              </p>
+            </div>
+            <div class="substep-right">
+              <div class="terminal">
+                <div class="terminal-header">
+                  <div class="terminal-target">
+                    <span class="semantic-dot semantic-dot--configure" title="Configure router"></span>
+                    <span class="terminal-node">sr1</span>
+                    <span class="terminal-context">Enable LLDP on 1/1/c1/1</span>
+                  </div>
+                  <button type="button" class="copy-btn">Copy</button>
+                </div>
+                <div class="terminal-body">
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
+port 1/1/c1/1 {
+    ethernet {
+        lldp {
+            dest-mac nearest-bridge {
+                receive true
+                transmit true
+                tx-tlvs {
+                    port-desc true
+                    sys-name true
+                    sys-desc true
+                    sys-cap true
+                }
+                tx-mgmt-address system {
+                    admin-state enable
+                }
+            }
+        }
+    }
+}
+commit comment "Step 10: Enable LLDP on port 1/1/c1/1"
+exit all</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="substep" data-substep="10-4">
+            <div class="substep-left">
+              <label class="substep-heading-row">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="10-4" data-parent-step="10">
+                <h3 class="substep-title">4. Verify LLDP Neighbor Discovery</h3>
+              </label>
+              <p class="substep-prose">
+                Confirm Layer 2 neighbor discovery on <code>1/1/c1/1</code> with <code>show system lldp neighbor</code>.
+              </p>
+              <div class="callout-expected">
+                <span class="callout-expected-label">Expected:</span> <code>show system lldp neighbor</code> reports remote system <code>sr2</code> on local port <code>1/1/c1/1</code> (<code>Number of neighbors : 1</code>).
+              </div>
+            </div>
+            <div class="substep-right">
+              <div class="terminal">
+                <div class="terminal-header">
+                  <div class="terminal-target">
+                    <span class="semantic-dot semantic-dot--configure" title="Configure router"></span>
+                    <span class="terminal-node">sr1</span>
+                    <span class="terminal-context">Verify LLDP neighbor</span>
+                  </div>
+                  <button type="button" class="copy-btn">Copy</button>
+                </div>
+                <div class="terminal-body">
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">show system lldp neighbor</code></pre>
+                </div>
+              </div>
+              <details class="sample-output">
+                <summary class="sample-output-summary">
+                  <span class="sample-output-label">
+                    <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Sample output: <code>show system lldp neighbor</code></span>
+                  </span>
+                  <span class="sample-output-badge">sr1</span>
+                </summary>
+                <div class="sample-output-body">
+                  <pre class="sample-pre"><span class="out-dim">[/]
+A:admin@sr1# show system lldp neighbor
+Lcl Port      Scope Remote Chassis ID  Index  Remote Port     Remote Sys Name
+-------------------------------------------------------------------------------</span>
+<span class="out-ok">1/1/c1/1      NB    1C:4C:01:00:00:00  1      1/1/c1/1, 100-* sr2</span>
+<span class="out-dim">Number of neighbors : 1</span></pre>
+                </div>
+              </details>
+            </div>
+          </div>
+
           <div class="step-complete-banner" data-complete-banner="10" aria-live="polite">
             <span class="step-complete-banner-msg">
               <svg class="step-complete-banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span>Link 1, LLDP &amp; router "Base" transit verified</span>
+              <span>Link 1, router "Base" transit &amp; LLDP verified</span>
             </span>
-            <button type="button" class="step-complete-banner-btn" data-jump-step="11">Continue to Step 14 &rarr;</button>
+            <button type="button" class="step-complete-banner-btn" data-jump-step="11">Continue to Step 11 &rarr;</button>
           </div>
         </section>
 
@@ -8623,7 +8735,7 @@ exit all</code></pre>
                 Inspect both the control-plane <strong>RTM</strong> (<code>show router route-table</code>) and the Slot 1 forwarding-plane <strong>FIB</strong> (<code>show router fib 1</code>), then test loopback-to-loopback reachability with <code>ping</code> and <code>traceroute</code>.
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>10.255.0.2/32</code> shows as <code>Static</code> (<code>Pref 5</code>) in RTM and <code>STATIC</code> via <code>10.0.12.2 (to-sr2)</code> in FIB 1; <code>ping</code> returns <code>0.00% packet loss</code>. Optional host checkpoint <code>./labs/lab00-sros-intro/scripts/verify.sh --static</code> reports <code>Passed: 18, Failed: 0</code>.
+                <span class="callout-expected-label">Expected:</span> <code>10.255.0.2/32</code> shows as <code>Static</code> (<code>Pref 5</code>) in RTM and <code>STATIC</code> via <code>10.0.12.2 (to-sr2)</code> in FIB 1; <code>ping</code> returns <code>0.00% packet loss</code>. Optional host checkpoint <code>./labs/lab00-sros-intro/scripts/verify.sh --static</code> reports <code>Passed: 21, Failed: 0</code>.
               </div>
             </div>
             <div class="substep-right">
@@ -8961,7 +9073,7 @@ A:admin@sr2# show router route-table 10.255.0.1/32</span>
             </div>
           </div>
           <p class="step-intro">
-            Nokia SR OS is a service-oriented router: customer traffic does not belong in <code>router "Base"</code> &mdash; it attaches to dedicated <code>service</code> instances via <strong>Service Access Points (SAPs)</strong> on <code>mode access</code> ports. Build your first isolated Layer 3 <code>vprn "CUST-100"</code> (<code>service-id 100</code>) on Link 2 and prove strict routing-table isolation before migrating it to eBGP in Step 14.
+            Nokia SR OS is a service-oriented router: customer traffic does not belong in <code>router "Base"</code> &mdash; it attaches to dedicated <code>service</code> instances via <strong>Service Access Points (SAPs)</strong> on <code>mode access</code> ports facing a customer router. Here, dual-homed FRR customer router <code>ce1</code> (AS <code>65100</code>) connects to both PEs &mdash; build <code>vprn "CUST-A"</code> (<code>service-id 100</code>) on <code>sr1</code> facing <code>ce1:eth1</code> and prove strict routing-table isolation before migrating to eBGP in Step 14.
           </p>
           <hr class="rule-full">
 
@@ -8971,69 +9083,71 @@ A:admin@sr2# show router route-table 10.255.0.1/32</span>
               <div class="l0-band-titles">
                 <span class="l0-band-eyebrow">SR OS Service Architecture</span>
                 <h2 class="l0-band-title">3 Isolated Routing Worlds + <code>SAP vs. SDP</code> Architecture Cutaway</h2>
-                <p class="l0-band-sub">Every SR OS router separates OOB management, the global <code>Base</code> underlay, and customer <code>service</code> instances into independent forwarding planes.</p>
+                <p class="l0-band-sub">Every SR OS PE separates OOB management, the global <code>Base</code> SP core, and customer <code>service</code> instances into independent forwarding planes.</p>
               </div>
             </div>
 
-            <svg class="l0-svg-canvas" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 326" role="img" aria-label="Three isolated routing worlds on sr1 and sr2: router management, router Base on Link 1, and service vprn CUST-100 on Link 2 with untagged SAP">
-              <!-- Outer Router Columns -->
-              <rect x="24" y="18" width="290" height="290" rx="10" fill="var(--topo-bg)" stroke="var(--topo-configure-stroke)" stroke-width="1.6"/>
-              <text x="40" y="39" class="t-sans" fill="var(--topo-configure-text)" font-size="13" font-weight="700">sr1 (Hands-On &middot; AS 65101)</text>
+            <svg class="l0-svg-canvas" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 382" role="img" aria-label="Three isolated routing worlds on sr1 and sr2 with dual-homed FRR customer router ce1 attached to both CUST-A SAPs">
+              <!-- Outer PE Router Columns -->
+              <rect x="24" y="18" width="290" height="254" rx="10" fill="var(--topo-bg)" stroke="var(--topo-configure-stroke)" stroke-width="1.6"/>
+              <text x="40" y="39" class="t-sans" fill="var(--topo-configure-text)" font-size="13" font-weight="700">sr1 (Hands-On PE &middot; AS 65000)</text>
 
-              <rect x="646" y="18" width="290" height="290" rx="10" fill="var(--topo-bg)" stroke="var(--topo-ref-stroke)" stroke-width="1.6"/>
-              <text x="662" y="39" class="t-sans" fill="var(--topo-ref-text)" font-size="13" font-weight="700">sr2 (Reference &middot; AS 65102)</text>
+              <rect x="646" y="18" width="290" height="254" rx="10" fill="var(--topo-bg)" stroke="var(--topo-ref-stroke)" stroke-width="1.6"/>
+              <text x="662" y="39" class="t-sans" fill="var(--topo-ref-text)" font-size="13" font-weight="700">sr2 (Reference PE &middot; AS 65000)</text>
 
               <!-- WORLD 1: router "management" -->
-              <rect x="40" y="52" width="258" height="58" rx="7" fill="var(--topo-mgmt-pill-bg)" stroke="var(--topo-mgmt-pill-border)" stroke-width="1.3"/>
-              <text x="52" y="72" class="t-mono" fill="var(--topo-mgmt-pill-text)" font-size="11.5" font-weight="700">1. router "management"</text>
-              <text x="52" y="92" class="t-mono" fill="var(--topo-muted)" font-size="10.5">cpm-1 OOB &middot; 172.20.40.11/24</text>
+              <rect x="40" y="52" width="258" height="54" rx="7" fill="var(--topo-mgmt-pill-bg)" stroke="var(--topo-mgmt-pill-border)" stroke-width="1.3"/>
+              <text x="52" y="71" class="t-mono" fill="var(--topo-mgmt-pill-text)" font-size="11.5" font-weight="700">1. router "management"</text>
+              <text x="52" y="90" class="t-mono" fill="var(--topo-muted)" font-size="10.2">cpm-1 OOB &middot; 172.20.40.11/24</text>
 
-              <rect x="662" y="52" width="258" height="58" rx="7" fill="var(--topo-mgmt-pill-bg)" stroke="var(--topo-mgmt-pill-border)" stroke-width="1.3"/>
-              <text x="674" y="72" class="t-mono" fill="var(--topo-mgmt-pill-text)" font-size="11.5" font-weight="700">1. router "management"</text>
-              <text x="674" y="92" class="t-mono" fill="var(--topo-muted)" font-size="10.5">cpm-1 OOB &middot; 172.20.40.12/24</text>
+              <rect x="662" y="52" width="258" height="54" rx="7" fill="var(--topo-mgmt-pill-bg)" stroke="var(--topo-mgmt-pill-border)" stroke-width="1.3"/>
+              <text x="674" y="71" class="t-mono" fill="var(--topo-mgmt-pill-text)" font-size="11.5" font-weight="700">1. router "management"</text>
+              <text x="674" y="90" class="t-mono" fill="var(--topo-muted)" font-size="10.2">cpm-1 OOB &middot; 172.20.40.12/24</text>
 
-              <line x1="298" y1="81" x2="662" y2="81" stroke="var(--topo-mgmt-line)" stroke-width="1.6" stroke-dasharray="5 4"/>
-              <rect x="382" y="69" width="196" height="24" rx="12" fill="var(--topo-surface)" stroke="var(--topo-mgmt-pill-border)" stroke-width="1"/>
-              <text x="480" y="84.5" class="t-mono" fill="var(--topo-mgmt-pill-text)" font-size="10" font-weight="600" text-anchor="middle">OOB SSH / gNMI &middot; BOF</text>
+              <line x1="298" y1="79" x2="662" y2="79" stroke="var(--topo-mgmt-line)" stroke-width="1.6" stroke-dasharray="5 4"/>
+              <rect x="382" y="67" width="196" height="24" rx="12" fill="var(--topo-surface)" stroke="var(--topo-mgmt-pill-border)" stroke-width="1"/>
+              <text x="480" y="82.5" class="t-mono" fill="var(--topo-mgmt-pill-text)" font-size="10" font-weight="600" text-anchor="middle">OOB SSH / gNMI &middot; BOF</text>
 
               <!-- WORLD 2: router "Base" -->
-              <rect x="40" y="124" width="258" height="68" rx="7" fill="var(--topo-ref-fill)" stroke="var(--topo-ref-stroke)" stroke-width="1.4"/>
-              <text x="52" y="145" class="t-mono" fill="var(--topo-ref-text)" font-size="11.5" font-weight="700">2. router "Base" (Underlay)</text>
-              <text x="52" y="163" class="t-mono" fill="var(--topo-text)" font-size="10.5">system: 10.255.0.1/32</text>
-              <text x="52" y="180" class="t-mono" fill="var(--topo-muted)" font-size="10">1/1/c1/1 &middot; mode network &middot; 10.0.12.1/30</text>
+              <rect x="40" y="118" width="258" height="64" rx="7" fill="var(--topo-ref-fill)" stroke="var(--topo-ref-stroke)" stroke-width="1.4"/>
+              <text x="52" y="138" class="t-mono" fill="var(--topo-ref-text)" font-size="11.5" font-weight="700">2. router "Base" (SP Core)</text>
+              <text x="52" y="155" class="t-mono" fill="var(--topo-text)" font-size="10.2">system: 10.255.0.1/32</text>
+              <text x="52" y="171" class="t-mono" fill="var(--topo-muted)" font-size="9.8">1/1/c1/1 &middot; mode network &middot; 10.0.12.1/30</text>
 
-              <rect x="662" y="124" width="258" height="68" rx="7" fill="var(--topo-ref-fill)" stroke="var(--topo-ref-stroke)" stroke-width="1.4"/>
-              <text x="674" y="145" class="t-mono" fill="var(--topo-ref-text)" font-size="11.5" font-weight="700">2. router "Base" (Underlay)</text>
-              <text x="674" y="163" class="t-mono" fill="var(--topo-text)" font-size="10.5">system: 10.255.0.2/32</text>
-              <text x="674" y="180" class="t-mono" fill="var(--topo-muted)" font-size="10">1/1/c1/1 &middot; mode network &middot; 10.0.12.2/30</text>
+              <rect x="662" y="118" width="258" height="64" rx="7" fill="var(--topo-ref-fill)" stroke="var(--topo-ref-stroke)" stroke-width="1.4"/>
+              <text x="674" y="138" class="t-mono" fill="var(--topo-ref-text)" font-size="11.5" font-weight="700">2. router "Base" (SP Core)</text>
+              <text x="674" y="155" class="t-mono" fill="var(--topo-text)" font-size="10.2">system: 10.255.0.2/32</text>
+              <text x="674" y="171" class="t-mono" fill="var(--topo-muted)" font-size="9.8">1/1/c1/1 &middot; mode network &middot; 10.0.12.2/30</text>
 
-              <line x1="298" y1="158" x2="662" y2="158" stroke="var(--emerald)" stroke-width="2.4"/>
-              <rect x="356" y="145" width="248" height="26" rx="6" fill="var(--topo-surface)" stroke="var(--topo-ref-stroke)" stroke-width="1.2"/>
-              <text x="480" y="161.5" class="t-mono" fill="var(--topo-ref-text)" font-size="10.5" font-weight="700" text-anchor="middle">Link 1: LLDP &middot; IS-IS L2 (10.0.12.0/30)</text>
+              <line x1="298" y1="150" x2="662" y2="150" stroke="var(--emerald)" stroke-width="2.4"/>
+              <rect x="356" y="137" width="248" height="26" rx="6" fill="var(--topo-surface)" stroke="var(--topo-ref-stroke)" stroke-width="1.2"/>
+              <text x="480" y="153.5" class="t-mono" fill="var(--topo-ref-text)" font-size="10.2" font-weight="700" text-anchor="middle">Link 1 (PE&harr;PE): IS-IS L2 (10.0.12.0/30)</text>
 
-              <!-- STRICT ISOLATION WALL -->
-              <line x1="322" y1="206" x2="350" y2="206" stroke="var(--clab-danger)" stroke-width="1.4" stroke-dasharray="4 3"/>
-              <line x1="610" y1="206" x2="638" y2="206" stroke="var(--clab-danger)" stroke-width="1.4" stroke-dasharray="4 3"/>
-              <rect x="352" y="196" width="256" height="20" rx="10" fill="var(--topo-surface)"/>
-              <rect x="352" y="196" width="256" height="20" rx="10" fill="var(--clab-danger-soft)" stroke="var(--clab-danger-border)" stroke-width="1"/>
-              <text x="480" y="209.5" class="t-mono" fill="var(--clab-danger)" font-size="9.5" font-weight="700" text-anchor="middle">STRICT ISOLATION &middot; NO BASE &harr; VPRN LEAK</text>
+              <!-- WORLD 3: service vprn "CUST-A" -->
+              <rect x="40" y="194" width="258" height="66" rx="7" fill="var(--topo-configure-fill)" stroke="var(--topo-configure-stroke)" stroke-width="1.6"/>
+              <text x="52" y="213" class="t-mono" fill="var(--topo-configure-text)" font-size="11.5" font-weight="700">3. vprn "CUST-A" (ID 100)</text>
+              <text x="52" y="230" class="t-mono" fill="var(--topo-text)" font-size="10">lo: 172.16.100.1/32 &middot; to-ce1: .1/30</text>
+              <text x="52" y="246" class="t-mono" fill="var(--topo-muted)" font-size="9.8">sap 1/2/c1/1 (25G access/null)</text>
 
-              <!-- WORLD 3: service vprn "CUST-100" -->
-              <rect x="40" y="220" width="258" height="76" rx="7" fill="var(--topo-configure-fill)" stroke="var(--topo-configure-stroke)" stroke-width="1.6"/>
-              <text x="52" y="240" class="t-mono" fill="var(--topo-configure-text)" font-size="11.5" font-weight="700">3. vprn "CUST-100" (ID 100)</text>
-              <text x="52" y="258" class="t-mono" fill="var(--topo-text)" font-size="10.5">lo-vprn100: 172.16.100.1/32</text>
-              <text x="52" y="275" class="t-mono" fill="var(--topo-muted)" font-size="10">sap 1/2/c1/1 (25G null) &middot; 192.168.100.1/30</text>
-              <text x="52" y="290" class="t-mono" fill="var(--topo-configure-text)" font-size="9.5" font-weight="600">Isolated RTM &amp; FIB (router 100)</text>
+              <rect x="662" y="194" width="258" height="66" rx="7" fill="var(--topo-configure-fill)" stroke="var(--topo-configure-stroke)" stroke-width="1.6"/>
+              <text x="674" y="213" class="t-mono" fill="var(--topo-configure-text)" font-size="11.5" font-weight="700">3. vprn "CUST-A" (ID 100)</text>
+              <text x="674" y="230" class="t-mono" fill="var(--topo-text)" font-size="10">lo: 172.16.100.2/32 &middot; to-ce1: .5/30</text>
+              <text x="674" y="246" class="t-mono" fill="var(--topo-muted)" font-size="9.8">sap 1/2/c1/1 (25G access/null)</text>
 
-              <rect x="662" y="220" width="258" height="76" rx="7" fill="var(--topo-configure-fill)" stroke="var(--topo-configure-stroke)" stroke-width="1.6"/>
-              <text x="674" y="240" class="t-mono" fill="var(--topo-configure-text)" font-size="11.5" font-weight="700">3. vprn "CUST-100" (ID 100)</text>
-              <text x="674" y="258" class="t-mono" fill="var(--topo-text)" font-size="10.5">lo-vprn100: 172.16.100.2/32</text>
-              <text x="674" y="275" class="t-mono" fill="var(--topo-muted)" font-size="10">sap 1/2/c1/1 (25G null) &middot; 192.168.100.2/30</text>
-              <text x="674" y="290" class="t-mono" fill="var(--topo-configure-text)" font-size="9.5" font-weight="600">Isolated RTM &amp; FIB (router 100)</text>
+              <!-- PE -> CE Access Links -->
+              <path d="M 169 260 L 169 326 Q 169 334 177 334 L 340 334" fill="none" stroke="var(--amber)" stroke-width="2.4" stroke-dasharray="6 4"/>
+              <rect x="180" y="302" width="144" height="22" rx="6" fill="var(--topo-surface)" stroke="var(--topo-configure-stroke)" stroke-width="1.1"/>
+              <text x="252" y="316.5" class="t-mono" fill="var(--topo-configure-text)" font-size="9.5" font-weight="700" text-anchor="middle">eth1 &middot; .0/30 (Build)</text>
 
-              <line x1="298" y1="258" x2="662" y2="258" stroke="var(--amber)" stroke-width="2.4"/>
-              <rect x="342" y="245" width="276" height="26" rx="6" fill="var(--topo-surface)" stroke="var(--topo-configure-stroke)" stroke-width="1.2"/>
-              <text x="480" y="261.5" class="t-mono" fill="var(--topo-configure-text)" font-size="10.5" font-weight="700" text-anchor="middle">Link 2: Untagged SAP &middot; Static &rarr; eBGP</text>
+              <path d="M 791 260 L 791 326 Q 791 334 783 334 L 620 334" fill="none" stroke="var(--emerald)" stroke-width="2.4"/>
+              <rect x="636" y="302" width="144" height="22" rx="6" fill="var(--topo-surface)" stroke="var(--topo-ref-stroke)" stroke-width="1.1"/>
+              <text x="708" y="316.5" class="t-mono" fill="var(--topo-ref-text)" font-size="9.5" font-weight="700" text-anchor="middle">eth2 &middot; .4/30 (Live)</text>
+
+              <!-- Dual-homed Customer CE -->
+              <rect x="340" y="292" width="280" height="74" rx="9" fill="var(--topo-surface)" stroke="var(--topo-pill-border)" stroke-width="1.6"/>
+              <text x="480" y="314" class="t-sans" fill="var(--topo-text)" font-size="12.5" font-weight="700" text-anchor="middle">ce1 &mdash; Customer Edge (FRR &middot; AS 65100)</text>
+              <text x="480" y="332" class="t-mono" fill="var(--topo-muted)" font-size="10.2" text-anchor="middle">lo: 172.16.100.10/32 (advertised only)</text>
+              <text x="480" y="350" class="t-sans" fill="var(--topo-muted)" font-size="9.8" text-anchor="middle">Dual-homed PE&harr;CE handoff &middot; no PE-to-PE transit</text>
             </svg>
 
             <div class="l0-cutaway-grid">
@@ -9049,7 +9163,7 @@ A:admin@sr2# show router route-table 10.255.0.1/32</span>
                   <span>SDP / EVPN Auto-Bind Tunnel</span>
                   <span class="l0-detail-badge">SP Core Transport &middot; Labs 3&ndash;6</span>
                 </h4>
-                <p>The core-facing transport tunnel (MPLS, SR-MPLS, or VXLAN) riding over <code>mode network</code> ports to carry service frames to remote PEs. Because Lab 0 connects <code>CUST-100</code> directly over a local SAP, <code>SDP Bind Count</code> stays <code>0</code>.</p>
+                <p>The core-facing transport tunnel (MPLS, SR-MPLS, or VXLAN) riding over <code>mode network</code> ports to carry service frames to remote PEs. Because Lab 0 connects <code>CUST-A</code> directly over a local SAP, <code>SDP Bind Count</code> stays <code>0</code>.</p>
               </div>
             </div>
 
@@ -9097,21 +9211,22 @@ A:admin@sr2# show router route-table 10.255.0.1/32</span>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="13-1" data-parent-step="13">
-                <h3 class="substep-title">1. Provision 25G Access Port <code>1/2/c1/1</code> &amp; <code>vprn "CUST-100"</code></h3>
+                <h3 class="substep-title">1. Provision 25G Access Port <code>1/2/c1/1</code> &amp; <code>vprn "CUST-A"</code></h3>
               </label>
               <p class="substep-prose">
-                Break out SFP28 connector <code>1/2/c1</code> on <code>mda 2</code> (<code>breakout c1-25g</code>) as <code>mode access</code> / <code>encap-type null</code>, create <code>service vprn "CUST-100"</code> (<code>service-id 100</code>, built-in <code>customer "1"</code>), attach untagged <code>sap 1/2/c1/1</code> plus loopback <code>lo-vprn100</code>, and start with a static route to <code>172.16.100.2/32</code>.
+                Break out SFP28 connector <code>1/2/c1</code> on <code>mda 2</code> (<code>breakout c1-25g</code>) as <code>mode access</code> / <code>encap-type null</code> facing <code>ce1:eth1</code>, create <code>service vprn "CUST-A"</code> (<code>service-id 100</code>, built-in <code>customer "1"</code>), attach untagged <code>sap 1/2/c1/1</code> plus loopback <code>lo0</code>, and start with a static route to <code>ce1</code>'s loopback (<code>172.16.100.10/32</code>).
               </p>
               <ul class="prose-list">
-                <li><strong><code>service-name</code> &amp; <code>service-id</code></strong>: MD-CLI addresses services by name (<code>vprn "CUST-100"</code>) while operational tables reference the numeric ID (<code>show router 100 ...</code> / <code>show service id 100 base</code>).</li>
+                <li><strong><code>service-name</code> &amp; <code>service-id</code></strong>: MD-CLI addresses services by name (<code>vprn "CUST-A"</code>) while operational tables reference the numeric ID (<code>show router 100 ...</code> / <code>show service id 100 base</code>).</li>
+                <li><strong><code>customer "1"</code></strong>: Every SR OS service must reference a customer object. <code>customer "1"</code> is SR OS's built-in default customer (used across Labs 0&ndash;7), while <code>service-id 100</code> uniquely identifies this VPRN service.</li>
                 <li><strong><code>mode access</code> + <code>sap</code></strong>: Unlike <code>router "Base"</code> interfaces that bind directly to a <code>mode network</code> port, service interfaces attach via a <code>sap</code> on a <code>mode access</code> port.</li>
               </ul>
             </div>
             <div class="substep-right">
               <div class="code-compare-box" data-compare-box>
                 <div class="code-compare-header">
-                  <div class="code-compare-tabs" role="tablist" aria-label="Compare router Base with service vprn CUST-100">
-                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-13-vprn" aria-controls="panel-cmp-13-vprn" aria-selected="true" tabindex="0" data-compare-tab="vprn"><span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>Step 13: vprn "CUST-100" (Apply)</button>
+                  <div class="code-compare-tabs" role="tablist" aria-label="Compare router Base with service vprn CUST-A">
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-13-vprn" aria-controls="panel-cmp-13-vprn" aria-selected="true" tabindex="0" data-compare-tab="vprn"><span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>Step 13: vprn "CUST-A" (Apply)</button>
                     <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-13-base" aria-controls="panel-cmp-13-base" aria-selected="false" tabindex="-1" data-compare-tab="base"><span class="semantic-dot semantic-dot--reference" aria-hidden="true"></span>Compare: router "Base"</button>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
@@ -9125,29 +9240,29 @@ A:admin@sr2# show router route-table 10.255.0.1/32</span>
                     <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 port 1/2/c1 {
     admin-state enable
-    description "25G SFP28 access connector on mda 2 to sr2 (Link 2: VPRN-100)"
+    description "25G SFP28 access connector on mda 2 to ce1:eth1 (Link 2a: CUST-A)"
     connector {
         breakout c1-25g
     }
 }
 port 1/2/c1/1 {
     admin-state enable
-    description "to-sr2:1/2/c1/1 (VPRN-100 untagged access SAP)"
+    description "to-ce1:eth1 (CUST-A untagged access SAP)"
     ethernet {
         mode access
         encap-type null
     }
 }
 service {
-    vprn "CUST-100" {
+    vprn "CUST-A" {
         admin-state enable
-        description "Customer 100 Isolated L3 VPRN"
+        description "Isolated L3 VPRN"
         customer "1"
         service-id 100
-        autonomous-system 65101
-        interface "to-sr2-vprn" {
+        autonomous-system 65000
+        interface "to-ce1" {
             admin-state enable
-            description "Untagged access SAP to sr2 CUST-100"
+            description "Untagged access SAP to ce1:eth1"
             ipv4 {
                 primary {
                     address 192.168.100.1
@@ -9157,9 +9272,9 @@ service {
             sap 1/2/c1/1 {
             }
         }
-        interface "lo-vprn100" {
+        interface "lo0" {
             admin-state enable
-            description "CUST-100 VPRN loopback on sr1"
+            description "VPRN loopback on sr1"
             loopback true
             ipv4 {
                 primary {
@@ -9169,7 +9284,7 @@ service {
             }
         }
         static-routes {
-            route 172.16.100.2/32 route-type unicast {
+            route 172.16.100.10/32 route-type unicast {
                 next-hop "192.168.100.2" {
                     admin-state enable
                 }
@@ -9177,7 +9292,7 @@ service {
         }
     }
 }
-commit comment "Step 13: VPRN CUST-100 untagged SAP + static route"
+commit comment "Step 13: CUST-A untagged SAP + static route"
 exit all</code></pre>
                   </div>
                 </div>
@@ -9187,7 +9302,7 @@ exit all</code></pre>
                     <span class="code-compare-meta-path">Global underlay routing table</span>
                   </div>
                   <div class="terminal-body">
-                    <pre class="term-pre"><code class="term-code" data-lang="sros"># Key differences vs. vprn "CUST-100":
+                    <pre class="term-pre"><code class="term-code" data-lang="sros"># Key differences vs. vprn "CUST-A":
 # 1. Port uses mode network (not mode access)
 # 2. Interface binds directly to port 1/1/c1/1 (not sap 1/2/c1/1)
 # 3. Special loopback is named "system" (no loopback true leaf needed)
@@ -9212,10 +9327,10 @@ router "Base" {
                 <h3 class="substep-title">2. Verify Service Base, SAP &amp; Prove Base &harr; VPRN Isolation</h3>
               </label>
               <p class="substep-prose">
-                Inspect the VPRN service status and SAP binding, then prove strict routing-table separation: pinging <code>172.16.100.2</code> inside <code>router-instance "CUST-100"</code> succeeds, while a default <code>router "Base"</code> ping fails with <code>No route to destination</code>.
+                Inspect the VPRN service status and SAP binding, then prove strict routing-table separation: pinging <code>ce1</code>'s loopback (<code>172.16.100.10</code>) inside <code>router-instance "CUST-A"</code> succeeds, while a default <code>router "Base"</code> ping fails with <code>No route to destination</code>.
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> Service <code>100</code> and <code>sap:1/2/c1/1</code> are <code>Up/Up</code> (<code>SDP Bind Count : 0</code>), VPRN ping passes (<code>0.00% packet loss</code>), and Base ping fails with <code>No route to destination. Address: 172.16.100.2, Router Instance: "Base"</code>.
+                <span class="callout-expected-label">Expected:</span> Service <code>100</code> and <code>sap:1/2/c1/1</code> are <code>Up/Up</code> (<code>SDP Bind Count : 0</code>). The <code>router-instance</code> (VPRN) <code>"CUST-A"</code> ping passes (<code>0.00% packet loss</code>); the ping without <code>router-instance</code> specified fails (defaults to <code>"Base"</code>: <code>No route to destination. Address: 172.16.100.10, Router Instance: "Base"</code>).
               </div>
             </div>
             <div class="substep-right">
@@ -9231,8 +9346,8 @@ router "Base" {
                 <div class="terminal-body">
                   <pre class="term-pre"><code class="term-code" data-lang="sros">show service id 100 base
 show service sap-using
-ping 172.16.100.2 router-instance "CUST-100" source-address 172.16.100.1 count 3
-ping 172.16.100.2 count 2 timeout 1</code></pre>
+ping 172.16.100.10 router-instance "CUST-A" source-address 172.16.100.1 count 3
+ping 172.16.100.10 count 2 timeout 1</code></pre>
                 </div>
               </div>
               <details class="sample-output">
@@ -9248,12 +9363,12 @@ ping 172.16.100.2 count 2 timeout 1</code></pre>
 A:admin@sr1# show service id 100 base</span>
 Service Id        : <span class="out-key">100</span>                 Vpn Id            : 0
 Service Type      : <span class="out-key">VPRN</span>                
-Name              : CUST-100
-Description       : Customer 100 Isolated L3 VPRN
+Name              : CUST-A
+Description       : Isolated L3 VPRN
 Customer Id       : 1                   Creation Origin   : manual
 Admin State       : <span class="out-ok">Up</span>                  Oper State        : <span class="out-ok">Up</span>
 Router Oper State : <span class="out-ok">Up</span>                  
-AS Number         : 65101               Router Id         : 10.255.0.1
+AS Number         : 65000               Router Id         : 10.255.0.1
 SAP Count         : <span class="out-ok">1</span>                   SDP Bind Count    : 0
 -------------------------------------------------------------------------------
 Identifier                               Type         AdmMTU  OprMTU  Adm  Opr
@@ -9275,7 +9390,7 @@ Number of SAPs : 1</pre>
           <div class="step-complete-banner" data-complete-banner="13" aria-live="polite">
             <span class="step-complete-banner-msg">
               <svg class="step-complete-banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span>VPRN-100 untagged SAP &amp; strict Base isolation verified</span>
+              <span>CUST-A untagged SAP &amp; strict Base isolation verified</span>
             </span>
             <button type="button" class="step-complete-banner-btn" data-jump-step="14">Continue to Step 14 &rarr;</button>
           </div>
@@ -9302,7 +9417,7 @@ Number of SAPs : 1</pre>
             </div>
           </div>
           <p class="step-intro">
-            Replace the manual VPRN static route with dynamic <strong>eBGP</strong> (AS <code>65101</code> &harr; <code>65102</code>). In SR OS MD-CLI, eBGP strictly enforces <strong>RFC 8212 default-reject</strong> &mdash; meaning a newly established eBGP neighbor will neither send nor accept a single prefix until you attach explicit <code>export</code> and <code>import</code> policies under <code>policy-options</code>.
+            Replace the manual VPRN static route with dynamic <strong>eBGP</strong> between SP PE <code>sr1</code> (AS <code>65000</code>) and customer router <code>ce1</code> (AS <code>65100</code>). In SR OS MD-CLI, eBGP strictly enforces <strong>RFC 8212 default-reject</strong> &mdash; meaning a newly established eBGP neighbor will neither send nor accept a single prefix until you attach explicit <code>export</code> and <code>import</code> policies under <code>policy-options</code>.
           </p>
           <hr class="rule-full">
 
@@ -9310,14 +9425,14 @@ Number of SAPs : 1</pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="14-1" data-parent-step="14">
-                <h3 class="substep-title">1. Delete VPRN Static &amp; Configure <code>policy-options</code> + eBGP (AS <code>65101</code> &harr; <code>65102</code>)</h3>
+                <h3 class="substep-title">1. Delete VPRN Static &amp; Configure <code>policy-options</code> + eBGP (AS <code>65000</code> &harr; <code>65100</code>)</h3>
               </label>
               <p class="substep-prose">
-                Delete the VPRN static route (remembering the composite <code>route-type unicast</code> key), define a minimal <code>prefix-list</code> and two <code>policy-statement</code> entries, and bring up eBGP inside <code>vprn "CUST-100"</code>.
+                Delete the VPRN static route (remembering the composite <code>route-type unicast</code> key), define a minimal <code>prefix-list</code> and two <code>policy-statement</code> entries, and bring up eBGP inside <code>vprn "CUST-A"</code> facing <code>ce1</code>.
               </p>
               <ul class="prose-list">
-                <li><strong><code>policy-statement "export-vprn100-lo"</code></strong>: Advertises only <code>sr1</code>'s directly connected VPRN loopback (<code>172.16.100.1/32</code>) matched by <code>prefix-list "vprn100-lo"</code>.</li>
-                <li><strong><code>policy-statement "accept-all"</code></strong>: Explicitly accepts routes received from <code>sr2</code> (AS <code>65102</code>).</li>
+                <li><strong><code>policy-statement "export-custa-lo"</code></strong>: Advertises only <code>sr1</code>'s directly connected VPRN loopback (<code>172.16.100.1/32</code>) matched by <code>prefix-list "custa-lo"</code>.</li>
+                <li><strong><code>policy-statement "accept-all"</code></strong>: Explicitly accepts routes received from <code>ce1</code> (AS <code>65100</code>).</li>
                 <li><strong><code>min-route-advertisement 1</code></strong>: Lowers the default 30-second eBGP MRAI timer to 1 second for near-instant convergence.</li>
               </ul>
               <details class="info-drawer">
@@ -9345,19 +9460,19 @@ Number of SAPs : 1</pre>
                 </div>
                 <div class="terminal-body">
                   <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
-delete service vprn "CUST-100" static-routes route 172.16.100.2/32 route-type unicast
+delete service vprn "CUST-A" static-routes route 172.16.100.10/32 route-type unicast
 policy-options {
-    prefix-list "vprn100-lo" {
+    prefix-list "custa-lo" {
         prefix 172.16.100.1/32 type exact {
         }
     }
-    policy-statement "export-vprn100-lo" {
+    policy-statement "export-custa-lo" {
         entry 10 {
             from {
                 protocol {
                     name [direct]
                 }
-                prefix-list ["vprn100-lo"]
+                prefix-list ["custa-lo"]
             }
             action {
                 action-type accept
@@ -9374,15 +9489,15 @@ policy-options {
     }
 }
 service {
-    vprn "CUST-100" {
+    vprn "CUST-A" {
         bgp {
             admin-state enable
             router-id 172.16.100.1
             connect-retry 5
             min-route-advertisement 1
-            group "ebgp-sr2" {
+            group "ebgp-ce1" {
                 type external
-                peer-as 65102
+                peer-as 65100
                 keepalive 5
                 hold-time {
                     seconds 15
@@ -9394,12 +9509,12 @@ service {
                     policy ["accept-all"]
                 }
                 export {
-                    policy ["export-vprn100-lo"]
+                    policy ["export-custa-lo"]
                 }
             }
             neighbor "192.168.100.2" {
-                description "sr2 CUST-100 eBGP peer (AS 65102)"
-                group "ebgp-sr2"
+                description "ce1 CUST-A eBGP peer (AS 65100)"
+                group "ebgp-ce1"
             }
         }
     }
@@ -9418,31 +9533,52 @@ exit all</code></pre>
                 <h3 class="substep-title">2. Verify eBGP <code>1/1/1</code>, <code>u*&gt;i</code> Flags, <code>hunt</code>, <code>policy-test</code> &amp; VPRN Ping</h3>
               </label>
               <p class="substep-prose">
-                Confirm BGP session state (<code>1/1/1 (IPv4)</code> = Received / Active / Sent), decode the four BGP route flags (<strong><code>u</code></strong> Used, <strong><code>*</code></strong> Valid, <strong><code>&gt;</code></strong> Best, <strong><code>i</code></strong> Internal/IGP origin), dry-run your policies live with <code>policy-test</code>, and verify <code>BGP</code> (<code>Pref 170</code>) in both VPRN RTM and FIB <code>1</code>.
+                Confirm BGP session state (<code>1/1/1 (IPv4)</code> = Received / Active / Sent), decode the four BGP route flags (<strong><code>u</code></strong> Used, <strong><code>*</code></strong> Valid, <strong><code>&gt;</code></strong> Best, <strong><code>i</code></strong> Internal/IGP origin), inspect full RIB-In/RIB-Out details with <code>hunt</code>, dry-run your policies live with <code>policy-test</code>, and verify <code>BGP</code> (<code>Pref 170</code>) in both VPRN RTM and FIB <code>1</code>. Use the tabs below to run these <code>show router</code> commands by either <strong>service ID</strong> (<code>show router 100 ...</code>) or <strong>service name</strong> (<code>show router service-name "CUST-A" ...</code>) &mdash; both return identical output (<code>ping</code> always uses <code>router-instance "CUST-A"</code>).
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> eBGP shows <code>1/1/1 (IPv4)</code>, <code>hunt</code> displays <code>Flags          : Used Valid Best In-RTM</code>, <code>172.16.100.2/32</code> is <code>BGP</code> (<code>Pref 170</code>) in both <code>show router 100 route-table</code> &amp; <code>fib 1</code>, and VPRN loopback ping passes with <code>0.00% packet loss</code>.
+                <span class="callout-expected-label">Expected:</span> eBGP shows <code>1/1/1 (IPv4)</code>, <code>hunt</code> displays <code>Flags          : Used Valid Best In-RTM</code>, <code>172.16.100.10/32</code> is <code>BGP</code> (<code>Pref 170</code>) in both <code>show router 100 route-table</code> &amp; <code>fib 1</code>, and VPRN loopback ping to <code>ce1</code> passes with <code>0.00% packet loss</code>. Optional: run <code>docker exec -it clab-lab00-sros-intro-ce1 vtysh -c "show ip bgp summary"</code> on the host to see both PE sessions (<code>sr1</code> and <code>sr2</code>) Established on <code>ce1</code>.
               </div>
             </div>
             <div class="substep-right">
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--configure" title="Configure router"></span>
-                    <span class="terminal-node">sr1</span>
-                    <span class="terminal-context">VPRN 100 eBGP, hunt, policy-test &amp; FIB</span>
+              <div class="code-compare-box" data-compare-box>
+                <div class="code-compare-header">
+                  <div class="code-compare-tabs" role="tablist" aria-label="Show router commands by service ID or service name">
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-14-svcid" aria-controls="panel-cmp-14-svcid" aria-selected="true" tabindex="0" data-compare-tab="svcid"><span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>By Service ID (100)</button>
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-14-svcname" aria-controls="panel-cmp-14-svcname" aria-selected="false" tabindex="-1" data-compare-tab="svcname"><span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>By Service Name ("CUST-A")</button>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show router 100 bgp summary
-show router 100 bgp routes 172.16.100.2/32
-show router 100 bgp routes 172.16.100.2/32 hunt
+                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-14-svcid" aria-labelledby="tab-cmp-14-svcid" data-compare-panel="svcid">
+                  <div class="code-compare-meta">
+                    <span class="code-compare-meta-label">sr1 &middot; VPRN 100 eBGP, hunt, policy-test &amp; FIB</span>
+                    <span class="code-compare-meta-path">show router 100 ...</span>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">show router 100 bgp summary
+show router 100 bgp routes 172.16.100.10/32
+show router 100 bgp routes 172.16.100.10/32 hunt
 show router 100 bgp policy-test plcy-or-long-expr "accept-all" family ipv4 prefix 0.0.0.0/0 longer
-show router 100 bgp policy-test plcy-or-long-expr "export-vprn100-lo" family ipv4 prefix 0.0.0.0/0 longer display-rejects
+show router 100 bgp policy-test plcy-or-long-expr "export-custa-lo" family ipv4 prefix 0.0.0.0/0 longer display-rejects
 show router 100 route-table
 show router 100 fib 1
-ping 172.16.100.2 router-instance "CUST-100" source-address 172.16.100.1 count 3</code></pre>
+ping 172.16.100.10 router-instance "CUST-A" source-address 172.16.100.1 count 3</code></pre>
+                  </div>
+                </div>
+                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-14-svcname" aria-labelledby="tab-cmp-14-svcname" data-compare-panel="svcname" hidden>
+                  <div class="code-compare-meta">
+                    <span class="code-compare-meta-label">sr1 &middot; VPRN "CUST-A" eBGP, hunt, policy-test &amp; FIB</span>
+                    <span class="code-compare-meta-path">show router service-name "CUST-A" ...</span>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">show router service-name "CUST-A" bgp summary
+show router service-name "CUST-A" bgp routes 172.16.100.10/32
+show router service-name "CUST-A" bgp routes 172.16.100.10/32 hunt
+show router service-name "CUST-A" bgp policy-test plcy-or-long-expr "accept-all" family ipv4 prefix 0.0.0.0/0 longer
+show router service-name "CUST-A" bgp policy-test plcy-or-long-expr "export-custa-lo" family ipv4 prefix 0.0.0.0/0 longer display-rejects
+show router service-name "CUST-A" route-table
+show router service-name "CUST-A" fib 1
+ping 172.16.100.10 router-instance "CUST-A" source-address 172.16.100.1 count 3</code></pre>
+                  </div>
                 </div>
               </div>
               <details class="sample-output">
@@ -9457,42 +9593,53 @@ ping 172.16.100.2 router-instance "CUST-100" source-address 172.16.100.1 count 3
                   <pre class="sample-pre"><span class="out-dim">[/]
 A:admin@sr1# show router 100 bgp summary</span>
 192.168.100.2
-sr2 CUST-100 eBGP peer (AS 65102)
-                65102      11    0 00h00m32s <span class="out-ok">1/1/1 (IPv4)</span>
-                           11    0           
+ce1 CUST-A eBGP peer (AS 65100)
+                65100       5    0 00h00m08s <span class="out-ok">1/1/1 (IPv4)</span>
+                            6    0           
 
 <span class="out-dim">[/]
-A:admin@sr1# show router 100 bgp routes 172.16.100.2/32 hunt</span>
-Network        : 172.16.100.2/32
+A:admin@sr1# show router 100 bgp routes 172.16.100.10/32 hunt</span>
+Network        : 172.16.100.10/32
 Nexthop        : 192.168.100.2
 Res. Nexthop   : 192.168.100.2
-Interface Name : to-sr2-vprn            Peer Router Id : 172.16.100.2
+Interface Name : to-ce1                 Peer Router Id : 172.16.100.10
 Origin         : IGP                    
 Flags          : <span class="out-ok">Used Valid Best In-RTM</span> 
 Route Source   : External
-AS-Path        : 65102 
-Neighbor-AS    : 65102
+AS-Path        : 65100 
+Neighbor-AS    : 65100
 
 <span class="out-dim">[/]
 A:admin@sr1# show router 100 route-table</span>
 Dest Prefix[Flags]                            Type    Proto     Age        Pref
       Next Hop[Interface Name]                                    Metric   
 -------------------------------------------------------------------------------
-172.16.100.1/32                               Local   Local     00h00m56s  0
-       lo-vprn100                                                   0
-172.16.100.2/32                               Remote  <span class="out-ok">BGP</span>       00h00m31s  <span class="out-ok">170</span>
+172.16.100.1/32                               Local   Local     00h00m12s  0
+       lo0                                                          0
+172.16.100.10/32                              Remote  <span class="out-ok">BGP</span>       00h00m07s  <span class="out-ok">170</span>
        192.168.100.2                                                0
-192.168.100.0/30                              Local   Local     00h00m56s  0
-       to-sr2-vprn                                                  0</pre>
+192.168.100.0/30                              Local   Local     00h00m12s  0
+       to-ce1                                                       0</pre>
                 </div>
               </details>
             </div>
           </div>
 
+          <div class="callout-note">
+            <strong>Tip &mdash; Navigate into the VPRN context to type less:</strong> Just like in Step 5, you don&rsquo;t have to repeat the full prefix on every command. Navigate into the VPRN with <code>/show router service-name "CUST-A"</code> (or <code>/show router 100</code>), then run the shorter versions directly from <code>[/show router]</code>:
+            <ul style="margin: 8px 0 6px 20px; padding: 0;">
+              <li><code>bgp summary</code></li>
+              <li><code>bgp routes 172.16.100.10/32</code></li>
+              <li><code>bgp routes 172.16.100.10/32 hunt</code></li>
+              <li><code>route-table</code> / <code>fib 1</code></li>
+            </ul>
+            Type <code>/</code> (or <code>exit all</code>) when finished to return to <code>[/]</code>.
+          </div>
+
           <div class="step-complete-banner" data-complete-banner="14" aria-live="polite">
             <span class="step-complete-banner-msg">
               <svg class="step-complete-banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span>VPRN-100 eBGP &amp; RFC 8212 route policy verified</span>
+              <span>CUST-A eBGP &amp; RFC 8212 route policy verified</span>
             </span>
             <button type="button" class="step-complete-banner-btn" data-jump-step="15">Continue to Step 15 &rarr;</button>
           </div>
@@ -9519,7 +9666,7 @@ Dest Prefix[Flags]                            Type    Proto     Age        Pref
             </div>
           </div>
           <p class="step-intro">
-            Round out your SR OS toolkit with the everyday diagnostic commands operators run during live incidents &mdash; live delta counters, optical vs. Ethernet statistics (comparing 100G QSFP28 on <code>mda 1</code> vs. 25G SFP28 on <code>mda 2</code>), built-in event logs, and system health &mdash; then run the full 31-check automated grading suite and clean up.
+            Round out your SR OS toolkit with the everyday diagnostic commands operators run during live incidents &mdash; live delta counters, optical vs. Ethernet statistics (comparing 100G QSFP28 on <code>mda 1</code> vs. 25G SFP28 on <code>mda 2</code>), built-in event logs, and system health &mdash; then run the full 34-check automated grading suite and clean up.
           </p>
           <hr class="rule-full">
 
@@ -9613,7 +9760,7 @@ A:admin@sr1# show log log-id 99 application "isis"</span>
 <span class="out-dim">[/]
 A:admin@sr1# show log log-id 99 application "bgp"</span>
 <span class="out-ok">MINOR: BGP #2038 vprn100 Peer 2: 192.168.100.2
-"(ASN 65102) VR 2: Group ebgp-sr2: Peer 192.168.100.2: moved into established state"</span>
+"(ASN 65100) VR 2: Group ebgp-ce1: Peer 192.168.100.2: moved into established state"</span>
 
 <span class="out-dim">[/]
 A:admin@sr1# show system alarms</span>
@@ -9628,13 +9775,13 @@ No Matching Entries</pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="15-2" data-parent-step="15">
-                <h3 class="substep-title">2. Run the Full 31-Check Automated Verification Suite</h3>
+                <h3 class="substep-title">2. Run the Full 34-Check Automated Verification Suite</h3>
               </label>
               <p class="substep-prose">
-                Run <code>./labs/lab00-sros-intro/scripts/verify.sh</code> from the repository root to validate every single check end-to-end: both heterogeneous MDAs, LLDP, IS-IS L2 (plus <code>sr2</code>'s automatic preemption), VPRN-100 25G untagged SAP, eBGP <code>1/1/1</code>, bidirectional pings, and strict Base &harr; VPRN isolation. A completed reference config is saved in <code>solutions/sr1.partial.sros.cfg</code>.
+                Run <code>./labs/lab00-sros-intro/scripts/verify.sh</code> from the repository root to validate every single check end-to-end: all three containers &amp; MDAs, <code>sr2</code> &harr; <code>ce1</code> reference baseline, LLDP, IS-IS L2 (plus <code>sr2</code>'s automatic preemption), CUST-A 25G untagged SAP, eBGP <code>1/1/1</code> with <code>ce1</code>, bidirectional pings, and strict Base &harr; VPRN isolation. A completed reference config is saved in <code>solutions/sr1.partial.sros.cfg</code>.
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>Passed: 31, Failed: 0</code> &mdash; <code>All Lab 0 (full) verification checks PASSED!</code>
+                <span class="callout-expected-label">Expected:</span> <code>Passed: 34, Failed: 0</code> &mdash; <code>All Lab 0 (full) verification checks PASSED!</code>
               </div>
             </div>
             <div class="substep-right">
@@ -9655,20 +9802,20 @@ No Matching Entries</pre>
                 <summary class="sample-output-summary">
                   <span class="sample-output-label">
                     <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <span>Sample output: <code>./labs/lab00-sros-intro/scripts/verify.sh</code> (full 31/31 pass)</span>
+                    <span>Sample output: <code>./labs/lab00-sros-intro/scripts/verify.sh</code> (full 34/34 pass)</span>
                   </span>
                   <span class="sample-output-badge">Host</span>
                 </summary>
                 <div class="sample-output-body">
                   <pre class="sample-pre"><span class="out-dim">  [INFO] Running Lab 0 verification in mode: full
-  1. Container Health &amp; Hardware Readiness (sr1, sr2) ............. 6/6 PASS
-  2. Reference Router (sr2) Pre-Configured Blueprint .............. 5/5 PASS
+  1. Container Health &amp; Hardware Readiness (sr1, sr2, ce1) ........ 7/7 PASS
+  2. Reference Router (sr2) &amp; Customer CE (ce1) Baseline .......... 7/7 PASS
   3. Hands-On Router (sr1) Ports &amp; LLDP ........................... 4/4 PASS
   4. router "Base" — IS-IS L2 Routing &amp; System Ping ............... 6/6 PASS
-  5. service vprn "CUST-100" (ID 100) — Untagged SAP &amp; eBGP ....... 8/8 PASS
-  6. Routing Table Isolation Proof (Base &lt;-&gt; VPRN-100) ............ 2/2 PASS
+  5. service vprn "CUST-A" (ID 100) — Untagged SAP &amp; eBGP ....... 8/8 PASS
+  6. Routing Table Isolation Proof (Base &lt;-&gt; CUST-A) ............ 2/2 PASS
 ========================================================================</span>
-<span class="out-ok">  Passed: 31
+<span class="out-ok">  Passed: 34
   Failed: 0
 
 All Lab 0 (full) verification checks PASSED!</span></pre>
@@ -9687,7 +9834,7 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
                 Free the ~4 GiB RAM before moving on to Lab 1 by destroying the lab with cleanup enabled so no temporary <code>clab-lab00-sros-intro/</code> runtime directories remain.
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> Both containers and the <code>lab00-sros-intro-mgmt</code> Docker network are removed cleanly.
+                <span class="callout-expected-label">Expected:</span> All three containers and the <code>lab00-sros-intro-mgmt</code> Docker network are removed cleanly.
               </div>
             </div>
             <div class="substep-right">
@@ -9721,8 +9868,10 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
                       <text x="39" y="57.5" class="csvg-mono csvg-accent" font-size="9" font-weight="700">lab00-sros-intro</text>
                       <circle cx="38" cy="82" r="2.8" class="csvg-emerald" opacity="0.75"/>
                       <text x="47" y="85.5" class="csvg-mono csvg-muted" font-size="9.5">sr1</text>
-                      <circle cx="38" cy="102" r="2.8" class="csvg-emerald" opacity="0.75"/>
-                      <text x="47" y="105.5" class="csvg-mono csvg-muted" font-size="9.5">sr2</text>
+                      <circle cx="38" cy="100" r="2.8" class="csvg-emerald" opacity="0.75"/>
+                      <text x="47" y="103.5" class="csvg-mono csvg-muted" font-size="9.5">sr2</text>
+                      <circle cx="38" cy="118" r="2.8" class="csvg-emerald" opacity="0.75"/>
+                      <text x="47" y="121.5" class="csvg-mono csvg-muted" font-size="9.5">ce1</text>
                       <polygon points="184,53 184,66 188,62.5 192.5,67.5 194.5,66 190,61 195,60" class="csvg-cursor"/>
                       <rect x="200" y="24" width="210" height="110" rx="7" class="csvg-menu-shadow" opacity="0.55"/>
                       <rect x="198" y="22" width="210" height="110" rx="7" class="csvg-menu-bg"/>
@@ -9819,14 +9968,14 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
       </div>
       <div class="modal-body modal-body--sheet">
         <p class="cheatsheet-summary">
-          <strong>Lab 0 Links:</strong> Link 1 (<code>1/1/c1/1</code>, <code>mda 1</code> 100G QSFP28, <code>mode network</code>) carries <code>router "Base"</code> (<code>10.0.12.0/30</code>, Static &rarr; IS-IS L2) &middot; Link 2 (<code>1/2/c1/1</code>, <code>mda 2</code> 25G SFP28, <code>mode access</code>, untagged <code>sap</code>) carries <code>vprn "CUST-100"</code> (<code>192.168.100.0/30</code>, Static &rarr; eBGP AS <code>65101</code> &harr; <code>65102</code>).
+          <strong>Lab 0 Links:</strong> Link 1 (<code>1/1/c1/1</code>, <code>mda 1</code> 100G QSFP28, <code>mode network</code>) carries SP core <code>router "Base"</code> (<code>10.0.12.0/30</code>, Static &rarr; IS-IS L2) &middot; Links 2a/2b (<code>1/2/c1/1</code>, <code>mda 2</code> 25G SFP28, <code>mode access</code>, untagged <code>sap</code>) hand off <code>vprn "CUST-A"</code> to dual-homed FRR <code>ce1</code> (<code>192.168.100.0/30</code> &amp; <code>.4/30</code>, eBGP AS <code>65000</code> &harr; <code>65100</code>).
         </p>
         <div id="cheatsheetTableMount"></div>
         <div id="cheatsheetCommandsMount" style="margin-top: 18px;"></div>
         <p class="cheatsheet-summary" style="margin-top: 16px;">
           <strong>Access &amp; lifecycle:</strong>
-          <span class="clab-only-plugin">VS Code Containerlab Plugin &mdash; <strong>&#9654; Deploy</strong> / <strong>Destroy (Cleanup)</strong> on <code>lab00-sros-intro.clab.yml</code>; right-click <code>sr1</code> or <code>sr2</code> in the VS Code Containerlab Topology View for <strong>SSH</strong> (<code>admin</code> / <code>admin</code>).</span>
-          <span class="clab-only-cli">CLI &mdash; <code>containerlab deploy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --reconfigure</code> &middot; <code>ssh admin@clab-lab00-sros-intro-sr1</code> &middot; <code>ssh admin@clab-lab00-sros-intro-sr2</code> &middot; <code>containerlab destroy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --cleanup</code>.</span>
+          <span class="clab-only-plugin">VS Code Containerlab Plugin &mdash; <strong>&#9654; Deploy</strong> / <strong>Destroy (Cleanup)</strong> on <code>lab00-sros-intro.clab.yml</code>; right-click <code>sr1</code>/<code>sr2</code> for <strong>SSH</strong> (<code>admin</code> / <code>admin</code>) or <code>ce1</code> for <strong>Shell</strong>.</span>
+          <span class="clab-only-cli">CLI &mdash; <code>containerlab deploy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --reconfigure</code> &middot; <code>ssh admin@clab-lab00-sros-intro-sr1</code> &middot; <code>ssh admin@clab-lab00-sros-intro-sr2</code> &middot; <code>docker exec -it clab-lab00-sros-intro-ce1 vtysh</code> &middot; <code>containerlab destroy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --cleanup</code>.</span>
         </p>
       </div>
     </div>
@@ -9894,10 +10043,10 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
         "tag": "Build",
         "platform": "Nokia 7750 SR-1",
         "platformOs": "Nokia 7750 SR-1 · SR OS 26.10.R1",
-        "shortSub": "7750 SR-1 · Hands-on",
-        "roleSummary": "Hands-on router (Build Base + IS-IS + VPRN-100)",
-        "loopback": "10.255.0.1/32 (Base) · 172.16.100.1/32 (VPRN-100)",
-        "detail": "Mgmt 172.20.40.11 · Base system 10.255.0.1/32 · VPRN-100 AS 65101",
+        "shortSub": "7750 SR-1 PE · Hands-on",
+        "roleSummary": "Hands-on PE router (Build Base + IS-IS + CUST-A)",
+        "loopback": "10.255.0.1/32 (Base) · 172.16.100.1/32 (CUST-A)",
+        "detail": "Mgmt 172.20.40.11 · Base system 10.255.0.1/32 · CUST-A AS 65000",
         "step": 6,
         "connectLabel": "SSH",
         "connectCmd": "ssh admin@clab-lab00-sros-intro-sr1",
@@ -9910,22 +10059,22 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
             "remotePort": "1/1/c1/1",
             "encap": "mode network · 100G null",
             "pill": "Base · 10.0.12.0/30",
-            "details": "Link 1 (mda 1 me12-100gb-qsfp28): router Base to-sr2 (10.0.12.1/30) · LLDP + Static → IS-IS L2"
+            "details": "Link 1 (mda 1 me12-100gb-qsfp28): SP core router Base to-sr2 (10.0.12.1/30) · LLDP + Static → IS-IS L2"
           },
           {
             "dir": "south",
             "localPort": "1/2/c1/1",
-            "neighbor": "sr2",
-            "remotePort": "1/2/c1/1",
+            "neighbor": "ce1",
+            "remotePort": "eth1",
             "encap": "mode access · 25G null",
-            "pill": "VPRN-100 · 25G SAP",
-            "details": "Link 2 (mda 2 me16-25gb-sfp28+2-100gb-qsfp28): vprn CUST-100 sap 1/2/c1/1 (192.168.100.1/30) · Static → eBGP AS 65101"
+            "pill": "CUST-A · .0/30",
+            "details": "Link 2a (mda 2 me16-25gb-sfp28+2-100gb-qsfp28): vprn CUST-A sap 1/2/c1/1 (192.168.100.1/30) → ce1:eth1 · Static → eBGP AS 65000 ↔ 65100"
           }
         ],
         "servicesTitle": "Routing & services",
         "services": [
-          { "name": "router \"Base\" (IS-IS 0)", "endpoints": "system 10.255.0.1/32 · to-sr2 10.0.12.1/30", "details": "Link 1 underlay (mda 1, 100G QSFP28): Static (Step 11) → IS-IS L2 (Step 12)", "status": "You build", "statusRole": "configure" },
-          { "name": "vprn \"CUST-100\" (100)", "endpoints": "sap 1/2/c1/1 · lo-vprn100 172.16.100.1/32", "details": "Isolated L3 VRF (mda 2, 25G SFP28): Static (Step 13) → eBGP AS 65101 (Step 14)", "status": "You build", "statusRole": "configure" }
+          { "name": "router \"Base\" (IS-IS 0)", "endpoints": "system 10.255.0.1/32 · to-sr2 10.0.12.1/30", "details": "Link 1 SP core (mda 1, 100G QSFP28): Static (Step 11) → IS-IS L2 (Step 12)", "status": "You build", "statusRole": "configure" },
+          { "name": "vprn \"CUST-A\" (100)", "endpoints": "sap 1/2/c1/1 → ce1 · lo0 172.16.100.1/32", "details": "Isolated L3 VRF (mda 2, 25G SFP28): Static (Step 13) → eBGP AS 65000 ↔ 65100 (Step 14)", "status": "You build", "statusRole": "configure" }
         ]
       },
       "sr2": {
@@ -9934,10 +10083,10 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
         "tag": "Ref",
         "platform": "Nokia 7750 SR-1",
         "platformOs": "Nokia 7750 SR-1 · SR OS 26.10.R1",
-        "shortSub": "7750 SR-1 · Reference",
-        "roleSummary": "Pre-configured reference blueprint (Read-only)",
-        "loopback": "10.255.0.2/32 (Base) · 172.16.100.2/32 (VPRN-100)",
-        "detail": "Mgmt 172.20.40.12 · Base IS-IS L2 + VPRN-100 AS 65102 + floating statics",
+        "shortSub": "7750 SR-1 PE · Reference",
+        "roleSummary": "Pre-configured reference PE blueprint (Read-only)",
+        "loopback": "10.255.0.2/32 (Base) · 172.16.100.2/32 (CUST-A)",
+        "detail": "Mgmt 172.20.40.12 · Base IS-IS L2 + CUST-A AS 65000 (live eBGP to ce1)",
         "step": 4,
         "connectLabel": "SSH",
         "connectCmd": "ssh admin@clab-lab00-sros-intro-sr2",
@@ -9950,22 +10099,61 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
             "remotePort": "1/1/c1/1",
             "encap": "mode network · 100G null",
             "pill": "Base · 10.0.12.0/30",
-            "details": "Link 1 (mda 1 me12-100gb-qsfp28): router Base to-sr1 (10.0.12.2/30) · IS-IS L2 + floating static pref 200"
+            "details": "Link 1 (mda 1 me12-100gb-qsfp28): SP core router Base to-sr1 (10.0.12.2/30) · IS-IS L2 + floating static pref 200"
           },
           {
             "dir": "south",
             "localPort": "1/2/c1/1",
-            "neighbor": "sr1",
-            "remotePort": "1/2/c1/1",
+            "neighbor": "ce1",
+            "remotePort": "eth2",
             "encap": "mode access · 25G null",
-            "pill": "VPRN-100 · 25G SAP",
-            "details": "Link 2 (mda 2 me16-25gb-sfp28+2-100gb-qsfp28): vprn CUST-100 sap 1/2/c1/1 (192.168.100.2/30) · eBGP AS 65102 + floating static pref 200"
+            "pill": "CUST-A · .4/30",
+            "details": "Link 2b (mda 2 me16-25gb-sfp28+2-100gb-qsfp28): vprn CUST-A sap 1/2/c1/1 (192.168.100.5/30) → ce1:eth2 · live eBGP AS 65000 ↔ 65100"
           }
         ],
         "servicesTitle": "Routing & services",
         "services": [
           { "name": "router \"Base\" (IS-IS 0)", "endpoints": "system 10.255.0.2/32 · to-sr1 10.0.12.2/30", "details": "IS-IS L2 (pref 18) + floating static to 10.255.0.1/32 (pref 200)", "status": "Pre-configured", "statusRole": "reference" },
-          { "name": "vprn \"CUST-100\" (100)", "endpoints": "sap 1/2/c1/1 · lo-vprn100 172.16.100.2/32", "details": "eBGP AS 65102 (pref 170) + floating static to 172.16.100.1/32 (pref 200)", "status": "Pre-configured", "statusRole": "reference" }
+          { "name": "vprn \"CUST-A\" (100)", "endpoints": "sap 1/2/c1/1 → ce1 · lo0 172.16.100.2/32", "details": "Live eBGP AS 65000 ↔ 65100 (1/1/1 IPv4 Established with ce1)", "status": "Pre-configured", "statusRole": "reference" }
+        ]
+      },
+      "ce1": {
+        "role": "fixed",
+        "icon": "router",
+        "tag": "CE",
+        "platform": "FRR Customer CE",
+        "platformOs": "FRRouting 10.7.1 (Linux)",
+        "shortSub": "FRR CE · AS 65100",
+        "roleSummary": "Pre-configured dual-homed customer router (CUST-A)",
+        "loopback": "172.16.100.10/32",
+        "detail": "Mgmt 172.20.40.21 · eth1 192.168.100.2/30 (sr1) · eth2 192.168.100.6/30 (sr2)",
+        "step": 13,
+        "connectLabel": "Shell",
+        "connectCmd": "docker exec -it clab-lab00-sros-intro-ce1 vtysh",
+        "pluginConnect": "Right-click ce1 → Shell",
+        "links": [
+          {
+            "dir": "north",
+            "localPort": "eth1",
+            "neighbor": "sr1",
+            "remotePort": "1/2/c1/1",
+            "encap": "untagged Ethernet",
+            "pill": "CUST-A · .0/30",
+            "details": "192.168.100.2/30 → sr1:1/2/c1/1 (CUST-A hands-on handoff) · floating static AD 200 → eBGP AD 20"
+          },
+          {
+            "dir": "north",
+            "localPort": "eth2",
+            "neighbor": "sr2",
+            "remotePort": "1/2/c1/1",
+            "encap": "untagged Ethernet",
+            "pill": "CUST-A · .4/30",
+            "details": "192.168.100.6/30 → sr2:1/2/c1/1 (CUST-A reference handoff) · live eBGP AS 65100 ↔ 65000"
+          }
+        ],
+        "servicesTitle": "Customer routing",
+        "services": [
+          { "name": "router bgp 65100", "endpoints": "lo 172.16.100.10/32 · peers .1 (sr1), .5 (sr2)", "details": "route-map EXPORT-CE-LO advertises only 172.16.100.10/32 (no PE-to-PE transit)", "status": "Pre-configured", "statusRole": "fixed" }
         ]
       }
     }
@@ -11717,7 +11905,7 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
           meta: 'mda 2 · me16-25gb-sfp28+2-100gb-qsfp28 — Bay 2 (Access)',
           dotClass: 'l0-hw-meta-dot l0-hw-meta-dot--amber',
           title: 'MDA 2 (1/2) — 16× 25G SFP28 + 2× 100G',
-          copy: 'Right removable bay populated with ME16-10/25GB-SFP28+2-100GB-Q (16× 25G SFP28 cages c1..c16 plus 2× 100G QSFP28 uplinks c17..c18). Lab 0 uses 1/2/c1/1 in mode access for VPRN-100.',
+          copy: 'Right removable bay populated with ME16-10/25GB-SFP28+2-100GB-Q (16× 25G SFP28 cages c1..c16 plus 2× 100G QSFP28 uplinks c17..c18). Lab 0 uses 1/2/c1/1 in mode access for CUST-A.',
           cli: 'configure {\n    card 1 {\n        mda 2 {\n            admin-state enable\n            mda-type me16-25gb-sfp28+2-100gb-qsfp28\n        }\n    }\n}',
           path: { card: ['1', ''], mda: ['2', 'is-lit-amber'], conn: ['c1', ''], chan: ['1', ''] }
         },

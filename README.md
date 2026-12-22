@@ -5,7 +5,7 @@ Learn Nokia SR OS service provider networking by building real customer services
 > **Start Here — Open [`getting-started.html`](getting-started.html) or [Lab 0 (`guide.html`)](labs/lab00-sros-intro/guide.html)**
 >
 > - **Setting up VS Code + Containerlab?** Follow the 9-step visual walkthrough in [`getting-started.html`](getting-started.html) for Remote-SSH, the VS Code Containerlab Topology View, SSH/Shell access, Wireshark captures, and lab cleanup.
-> - **New to Nokia SR OS (MD-CLI)?** Start with [Lab 0: Introduction to Nokia SR OS (`guide.html`)](labs/lab00-sros-intro/guide.html) — a fast 2-router (`~4 GiB`) hands-on walkthrough of MD-CLI, candidate/rollback, ports, IS-IS, and your first VPRN.
+> - **New to Nokia SR OS (MD-CLI)?** Start with [Lab 0: Introduction to Nokia SR OS (`guide.html`)](labs/lab00-sros-intro/guide.html) — a fast 3-node (`sr1`, `sr2` + FRR `ce1`, `~4 GiB`) hands-on walkthrough of MD-CLI, candidate/rollback, ports, IS-IS, and your first dual-homed VPRN.
 > - **Already fluent in SR OS?** Jump straight into [Lab 1: Basic L2 VPWS (`guide.html`)](labs/lab01-vpws-basic/guide.html) to deploy and build customer Layer 2 services.
 > - **Reading inside VS Code:** Right-click any `.html` guide → **Open in Integrated Browser** (over Remote-SSH, enable `"workbench.browser.enableRemoteProxy": true` in VS Code Settings).
 
@@ -15,7 +15,7 @@ Learn Nokia SR OS service provider networking by building real customer services
 
 | Lab | What You Build | Nodes & RAM | Links |
 | :--- | :--- | :--- | :--- |
-| **Lab 0: Introduction to Nokia SR OS (MD-CLI)** | MD-CLI navigation, candidate/rollback (`commit confirmed`), ports & `router "Base"`, Static → IS-IS L2, and your first `vprn` (Static → eBGP) | 2 · ~4 GiB | [HTML Guide](labs/lab00-sros-intro/guide.html) · [README](labs/lab00-sros-intro/README.md) · [.clab.md](labs/lab00-sros-intro/lab00-sros-intro.clab.md) |
+| **Lab 0: Introduction to Nokia SR OS (MD-CLI)** | MD-CLI navigation, candidate/rollback (`commit confirmed`), ports & `router "Base"`, Static → IS-IS L2, and your first `vprn` (Static → eBGP to dual-homed `ce1`) | 3 · ~4 GiB | [HTML Guide](labs/lab00-sros-intro/guide.html) · [README](labs/lab00-sros-intro/README.md) · [.clab.md](labs/lab00-sros-intro/lab00-sros-intro.clab.md) |
 | **Lab 1: Basic L2 VPWS (`epipe`) & VLAN Translation** | Point-to-point Layer 2 circuits (`epipe`) with SP-to-customer VLAN swap (`201`/`202` → `11`/`12`) — no MPLS or BGP | 12 · ~10 GiB | [HTML Guide](labs/lab01-vpws-basic/guide.html) · [README](labs/lab01-vpws-basic/README.md) · [.clab.md](labs/lab01-vpws-basic/lab01-vpws-basic.clab.md) |
 | **Lab 2: QinQ L2 VPWS (Double-Tagging)** | End-to-end 802.1Q-in-802.1Q (`0x8100`) double-tagged circuits carrying overlapping branch VLANs intact (`S.C` SAPs) | 12 · ~10 GiB | [HTML Guide](labs/lab02-vpws-qinq/guide.html) · [README](labs/lab02-vpws-qinq/README.md) · [.clab.md](labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.md) |
 | **Lab 3: Dual-Headend Active/Active Multihoming** | Dual `7750 SR-1` headends (`sr1a`/`sr1b`) with LACP + All-Active EVPN ESIs and hairpin failover while remote IXRs stay pure L2 | 13 · ~12–15 GiB | [HTML Guide](labs/lab03-headend-evpn-mh/guide.html) · [README](labs/lab03-headend-evpn-mh/README.md) · [.clab.md](labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.md) |
@@ -24,7 +24,7 @@ Learn Nokia SR OS service provider networking by building real customer services
 | **Lab 6: EVPN-IRB & Multi-Tenant Customer VPRNs** | Distributed Anycast IRB gateways (`routed-vpls`), `EvL[I]` ARP sync, and isolated MP-BGP `vpn-ipv4` L3VPNs (`VPRN-100`/`VPRN-200`) | 13 · ~12–15 GiB | [HTML Guide](labs/lab06-evpn-irb-vprn/guide.html) · [README](labs/lab06-evpn-irb-vprn/README.md) · [.clab.md](labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.md) |
 | **Lab 7: Managed Internet Gateway & Stateful Firewall** | Dedicated Internet `VPRN-999` (0 Internet routes in `Base`), upstream eBGP to `isp1`, stateful `nftables` SNAT firewall `fw1`, and `cpe-check` failover | 15 · ~12–15 GiB | [HTML Guide](labs/lab07-internet-gw-fw/guide.html) · [README](labs/lab07-internet-gw-fw/README.md) · [.clab.md](labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.md) |
 
-*Lab 0 runs a lightweight 2-node Nokia `7750 SR-1` pair (`sr1` ↔ `sr2`, `172.20.40.0/24`); Labs 1–7 run Nokia 7750 SR-1 headends, Nokia 7250 IXR-e2n access PEs, a Nokia SR Linux aggregation switch (`agg1`), and FRR customer routers on dedicated management subnets (`172.20.40.0/24`–`172.20.47.0/24`). See [`labs/README.md`](labs/README.md) for the curriculum map and plain-English glossary.*
+*Lab 0 runs a lightweight 3-node topology (2× Nokia `7750 SR-1` PEs `sr1`/`sr2` + 1× dual-homed FRR customer CE `ce1`, `172.20.40.0/24`); Labs 1–7 run Nokia 7750 SR-1 headends, Nokia 7250 IXR-e2n access PEs, a Nokia SR Linux aggregation switch (`agg1`), and FRR customer routers on dedicated management subnets (`172.20.40.0/24`–`172.20.47.0/24`). See [`labs/README.md`](labs/README.md) for the curriculum map and plain-English glossary.*
 
 ---
 

@@ -20,7 +20,7 @@
     },
     {
       "id": "subtitle-arch",
-      "text": "2-Node 7750 SR-1 Dual-MDA  |  Link 1: Base (100G QSFP28 · mda 1 · Static → IS-IS L2)  |  Link 2: VPRN-100 (25G SFP28 · mda 2 · Static → eBGP)",
+      "text": "3-Node Topology (2× 7750 SR-1 PE + Dual-Homed FRR CE)  |  Link 1: Base (100G · Static → IS-IS L2)  |  Links 2a/2b: CUST-A (25G SAP · eBGP to ce1)",
       "position": {
         "x": 60,
         "y": -44
@@ -34,7 +34,7 @@
       "textAlign": "left",
       "fontFamily": "Arial",
       "roundedBackground": false,
-      "width": 980
+      "width": 1060
     },
     {
       "id": "legend-scope-title",
@@ -74,7 +74,7 @@
     },
     {
       "id": "legend-scope-reference",
-      "text": "**Reference (Inspect)**\nWorking blueprint on sr2 — read only",
+      "text": "**Reference (Inspect)**\nWorking PE blueprint on sr2",
       "position": {
         "x": -176,
         "y": 118
@@ -91,11 +91,29 @@
       "width": 196
     },
     {
+      "id": "legend-scope-ce",
+      "text": "**Customer CE (Fixed)**\nDual-homed FRR ce1 (AS 65100)",
+      "position": {
+        "x": -176,
+        "y": 170
+      },
+      "fontSize": 10.5,
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 196
+    },
+    {
       "id": "note-sr1",
-      "text": "**[YOUR TASK · CONFIGURE] sr1 (7750 SR-1)**\nMgmt: 172.20.40.11  |  Base system: 10.255.0.1/32\nLink 1 (1/1/c1/1 · 100G QSFP28): network · 10.0.12.1/30\nLink 2 (1/2/c1/1 · 25G SFP28): access (null) · 192.168.100.1/30\nVPRN-100 lo: 172.16.100.1/32  |  eBGP AS 65101",
+      "text": "**[YOUR TASK · CONFIGURE] sr1 (7750 SR-1 PE · AS 65000)**\nMgmt: 172.20.40.11  |  Base system: 10.255.0.1/32\nLink 1 (1/1/c1/1 · 100G QSFP28): network · 10.0.12.1/30\nLink 2a (1/2/c1/1 · 25G SFP28): access (null) · 192.168.100.1/30 → ce1\nCUST-A lo: 172.16.100.1/32  |  eBGP AS 65000 ↔ 65100",
       "position": {
         "x": 84,
-        "y": 246
+        "y": 236
       },
       "fontSize": 10,
       "fontColor": "#dbeafe",
@@ -111,10 +129,10 @@
     },
     {
       "id": "note-sr2",
-      "text": "**[REFERENCE · PRE-CONFIGURED] sr2 (7750 SR-1)**\nMgmt: 172.20.40.12  |  Base system: 10.255.0.2/32\nLink 1 (1/1/c1/1 · 100G QSFP28): network · 10.0.12.2/30\nLink 2 (1/2/c1/1 · 25G SFP28): access (null) · 192.168.100.2/30\nVPRN-100 lo: 172.16.100.2/32  |  eBGP AS 65102",
+      "text": "**[REFERENCE · PRE-CONFIGURED] sr2 (7750 SR-1 PE · AS 65000)**\nMgmt: 172.20.40.12  |  Base system: 10.255.0.2/32\nLink 1 (1/1/c1/1 · 100G QSFP28): network · 10.0.12.2/30\nLink 2b (1/2/c1/1 · 25G SFP28): access (null) · 192.168.100.5/30 → ce1\nCUST-A lo: 172.16.100.2/32  |  Live eBGP AS 65000 ↔ 65100",
       "position": {
         "x": 780,
-        "y": 246
+        "y": 236
       },
       "fontSize": 10,
       "fontColor": "#cde8e1",
@@ -129,8 +147,27 @@
       "groupId": "group-sr2"
     },
     {
+      "id": "note-ce1",
+      "text": "**[PRE-CONFIGURED CUSTOMER CE] ce1 (FRR 10.7.1 · AS 65100)**\nMgmt: 172.20.40.21  |  Loopback: 172.16.100.10/32 (advertised only)\neth1: 192.168.100.2/30 → sr1  |  eth2: 192.168.100.6/30 → sr2\nFloating static 172.16.100.1/32 (AD 200) → preempted by eBGP (AD 20)",
+      "position": {
+        "x": 410,
+        "y": 636
+      },
+      "fontSize": 10,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.90)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 400,
+      "groupId": "group-ce1"
+    },
+    {
       "id": "note-link1",
-      "text": "**Link 1 (1/1/c1/1): Base · 10.0.12.0/30 · Static → IS-IS**\n100G QSFP28 · mda 1 · mode network · LLDP TX/RX",
+      "text": "**Link 1 (1/1/c1/1): SP Core Base · 10.0.12.0/30 · Static → IS-IS**\n100G QSFP28 · mda 1 · mode network · LLDP TX/RX",
       "position": {
         "x": 456,
         "y": 54
@@ -147,13 +184,13 @@
       "width": 308
     },
     {
-      "id": "note-link2",
-      "text": "**Link 2 (1/2/c1/1): VPRN-100 · Untagged SAP · 192.168.100.0/30 · Static → eBGP**\n25G SFP28 · mda 2 · mode access · encap-type null · AS 65101 ↔ AS 65102",
+      "id": "note-link2a",
+      "text": "**Link 2a: sr1:1/2/c1/1 ↔ ce1:eth1**\n192.168.100.0/30 · Static → eBGP",
       "position": {
-        "x": 424,
-        "y": 220
+        "x": 112,
+        "y": 396
       },
-      "fontSize": 10,
+      "fontSize": 9.8,
       "fontColor": "#c4b5fd",
       "backgroundColor": "rgba(15, 23, 42, 0.92)",
       "fontWeight": "normal",
@@ -162,43 +199,25 @@
       "textAlign": "center",
       "fontFamily": "Arial",
       "roundedBackground": true,
-      "width": 372
+      "width": 244
     },
     {
-      "id": "legend-flow",
-      "text": "**Hands-On Learning Progression on sr1**\n1. Inspect sr2 (MD-CLI trees, state, info, filters) & practice candidate / commit confirmed / rollback\n2. Bring up 1/1/c1/1 (100G · mda 1 · network) + LLDP + router \"Base\" → Static → IS-IS L2\n3. Bring up 1/2/c1/1 (25G · mda 2 · access/null) + vprn \"CUST-100\" (ID 100) → Static → eBGP",
+      "id": "note-link2b",
+      "text": "**Link 2b: sr2:1/2/c1/1 ↔ ce1:eth2**\n192.168.100.4/30 · Live eBGP (Ref)",
       "position": {
-        "x": 76,
-        "y": 422
+        "x": 864,
+        "y": 396
       },
-      "fontSize": 10.5,
-      "fontColor": "#e2e8f0",
-      "backgroundColor": "transparent",
+      "fontSize": 9.8,
+      "fontColor": "#7bc4b2",
+      "backgroundColor": "rgba(15, 23, 42, 0.92)",
       "fontWeight": "normal",
       "fontStyle": "normal",
       "textDecoration": "none",
-      "textAlign": "left",
+      "textAlign": "center",
       "fontFamily": "Arial",
-      "roundedBackground": false,
-      "width": 532
-    },
-    {
-      "id": "legend-isolation",
-      "text": "**3 Isolated Routing Worlds & Zero-Touch sr2 Transitions**\n• router \"management\" (172.20.40.0/24 OOB)  |  router \"Base\" (10.x)  |  vprn \"CUST-100\" (192.168.100.x & 172.16.100.x)\n• sr2 runs floating static routes (preference 200) alongside IS-IS (pref 18) and eBGP (pref 170), so sr1 seamlessly transitions Static → Dynamic in both Base and VPRN-100 without touching sr2.",
-      "position": {
-        "x": 656,
-        "y": 422
-      },
-      "fontSize": 10.5,
-      "fontColor": "#e2e8f0",
-      "backgroundColor": "transparent",
-      "fontWeight": "normal",
-      "fontStyle": "normal",
-      "textDecoration": "none",
-      "textAlign": "left",
-      "fontFamily": "Arial",
-      "roundedBackground": false,
-      "width": 488
+      "roundedBackground": true,
+      "width": 244
     }
   ],
   "freeShapeAnnotations": [
@@ -210,7 +229,7 @@
         "y": 20
       },
       "width": 250,
-      "height": 176,
+      "height": 218,
       "fillColor": "#0f172a",
       "fillOpacity": 0.92,
       "borderColor": "#334155",
@@ -254,38 +273,21 @@
       "zIndex": 0
     },
     {
-      "id": "card-flow-bg",
+      "id": "legend-swatch-ce",
       "shapeType": "rectangle",
       "position": {
-        "x": 60,
-        "y": 408
+        "x": -202,
+        "y": 176
       },
-      "width": 564,
-      "height": 170,
-      "fillColor": "#0f172a",
-      "fillOpacity": 0.88,
-      "borderColor": "#3b82f6",
+      "width": 16,
+      "height": 16,
+      "fillColor": "#334155",
+      "fillOpacity": 1,
+      "borderColor": "#94a3b8",
       "borderWidth": 1.5,
       "borderStyle": "solid",
-      "cornerRadius": 10,
-      "zIndex": -1
-    },
-    {
-      "id": "card-isolation-bg",
-      "shapeType": "rectangle",
-      "position": {
-        "x": 640,
-        "y": 408
-      },
-      "width": 520,
-      "height": 170,
-      "fillColor": "#0f172a",
-      "fillOpacity": 0.88,
-      "borderColor": "#38bdf8",
-      "borderWidth": 1.5,
-      "borderStyle": "solid",
-      "cornerRadius": 10,
-      "zIndex": -1
+      "cornerRadius": 4,
+      "zIndex": 0
     }
   ],
   "trafficRateAnnotations": [],
@@ -293,14 +295,14 @@
   "groupStyleAnnotations": [
     {
       "id": "group-sr1",
-      "name": "sr1 — 7750 SR-1  [YOUR TASK · CONFIGURE HERE]",
+      "name": "sr1 — 7750 SR-1 PE  [YOUR TASK · CONFIGURE HERE]",
       "level": "1",
       "position": {
         "x": 60,
         "y": 20
       },
       "width": 404,
-      "height": 346,
+      "height": 336,
       "backgroundColor": "#2563eb",
       "backgroundOpacity": 12,
       "borderColor": "#3b82f6",
@@ -313,14 +315,14 @@
     },
     {
       "id": "group-sr2",
-      "name": "sr2 — 7750 SR-1  [REFERENCE · INSPECT ONLY]",
+      "name": "sr2 — 7750 SR-1 PE  [REFERENCE · INSPECT ONLY]",
       "level": "1",
       "position": {
         "x": 756,
         "y": 20
       },
       "width": 404,
-      "height": 346,
+      "height": 336,
       "backgroundColor": "#4d8f7e",
       "backgroundOpacity": 7,
       "borderColor": "#4d8f7e",
@@ -328,6 +330,26 @@
       "borderStyle": "solid",
       "borderRadius": 12,
       "labelColor": "#7bc4b2",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "group-ce1",
+      "name": "ce1 — Customer Edge (FRR 10.7.1 · AS 65100)",
+      "level": "1",
+      "position": {
+        "x": 386,
+        "y": 460
+      },
+      "width": 448,
+      "height": 276,
+      "backgroundColor": "#475569",
+      "backgroundOpacity": 12,
+      "borderColor": "#64748b",
+      "borderWidth": 1.5,
+      "borderStyle": "dashed",
+      "borderRadius": 12,
+      "labelColor": "#cbd5e1",
       "labelPosition": "top-left",
       "zIndex": -1
     }
@@ -349,7 +371,7 @@
       "groupId": "group-sr1",
       "position": {
         "x": 262,
-        "y": 146
+        "y": 138
       }
     },
     {
@@ -367,7 +389,24 @@
       "groupId": "group-sr2",
       "position": {
         "x": 958,
-        "y": 146
+        "y": 138
+      }
+    },
+    {
+      "id": "ce1",
+      "icon": "router",
+      "iconColor": "#94a3b8",
+      "box": {
+        "color": "#1e293b",
+        "opacity": 92,
+        "borderColor": "#64748b",
+        "borderWidth": 1.5,
+        "textColor": "#e2e8f0"
+      },
+      "groupId": "group-ce1",
+      "position": {
+        "x": 610,
+        "y": 536
       }
     }
   ],

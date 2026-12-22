@@ -4831,7 +4831,7 @@
               </ul>
 
               <div class="callout-warn">
-                <span class="callout-warn-label">SR OS boot-time guide:</span> Docker starts all containers (2 in Lab 0; 12–15 in Labs 1–7) in about <strong>5 seconds</strong>, and SR Linux + FRR respond in about <strong>10–15 seconds</strong>—while Nokia SR OS (<code>srsim</code>) needs <strong>~15–30 seconds</strong> to boot TiMOS, bring cards/MDAs online, and open SSH. Seeing <code>Connection refused</code> right after deploy is completely normal; just wait a few seconds and try again.
+                <span class="callout-warn-label">SR OS boot-time guide:</span> Docker starts all containers (3 in Lab 0; 12–15 in Labs 1–7) in about <strong>5 seconds</strong>, and SR Linux + FRR respond in about <strong>10–15 seconds</strong>—while Nokia SR OS (<code>srsim</code>) needs <strong>~15–30 seconds</strong> to boot TiMOS, bring cards/MDAs online, and open SSH. Seeing <code>Connection refused</code> right after deploy is completely normal; just wait a few seconds and try again.
               </div>
             </div>
 
@@ -5754,7 +5754,7 @@ containerlab deploy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --reconfi
               </ul>
 
               <div class="callout-warn">
-                <span class="callout-warn-label">Host RAM tip:</span> Lab 0 runs just <strong>2 <code>srsim</code> VMs</strong> (~4 GiB RAM, 2 nodes), Labs 1–2 run <strong>5 <code>srsim</code> VMs</strong> (~10 GiB RAM, 12 nodes), and Labs 3–7 run <strong>6 <code>srsim</code> VMs</strong> (~12–15 GiB RAM, 13–15 nodes). We recommend <strong>16 GiB RAM minimum</strong> for the full series (24–32 GiB comfortable). Larger hosts can run multiple labs side by side, but to keep plenty of free RAM during this training we recommend clicking <strong><code>&#9632; Stop (Cleanup)</code></strong> / <strong><code>Destroy (cleanup)</code></strong> (or running <code>containerlab destroy -t labs/&lt;lab&gt;/&lt;lab&gt;.clab.yml --cleanup</code>) before starting the next lab.
+                <span class="callout-warn-label">Host RAM tip:</span> Lab 0 runs just <strong>2 <code>srsim</code> VMs</strong> + 1 FRR CE (~4 GiB RAM, 3 nodes), Labs 1–2 run <strong>5 <code>srsim</code> VMs</strong> (~10 GiB RAM, 12 nodes), and Labs 3–7 run <strong>6 <code>srsim</code> VMs</strong> (~12–15 GiB RAM, 13–15 nodes). We recommend <strong>16 GiB RAM minimum</strong> for the full series (24–32 GiB comfortable). Larger hosts can run multiple labs side by side, but to keep plenty of free RAM during this training we recommend clicking <strong><code>&#9632; Stop (Cleanup)</code></strong> / <strong><code>Destroy (cleanup)</code></strong> (or running <code>containerlab destroy -t labs/&lt;lab&gt;/&lt;lab&gt;.clab.yml --cleanup</code>) before starting the next lab.
               </div>
 
               <div class="terminal">
@@ -5977,7 +5977,7 @@ containerlab deploy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --reconfi
                     <h2 class="substep-title">2. Launch Lab 0 (SR OS Intro) — Or Jump to Lab 1</h2>
                   </label>
                   <p class="substep-prose">
-                    Start with <strong>Lab 0</strong> (2 routers, ~4 GiB RAM) to master Nokia SR OS MD-CLI navigation, candidate/rollback, ports, IS-IS, and your first <code>vprn</code>, then progress through all <strong>8 labs</strong>—basic L2 VPWS (<code>epipe</code>), QinQ double-tagging, dual-headend Active/Active multihoming (with L2-only remote PEs), SR-MPLS &amp; EVPN-VPWS with ECMP aliasing, multipoint EVPN-MPLS E-LAN, EVPN-IRB with multi-tenant VPRNs, and the Managed Internet Gateway &amp; Stateful Firewall (<code>VPRN-999</code>). Every lab provides a live working reference (<code>sr2</code> in Lab 0; <strong>Customer A</strong> in Labs 1–7) alongside your hands-on build.
+                    Start with <strong>Lab 0</strong> (3 nodes, ~4 GiB RAM: 2× <code>7750 SR-1</code> + FRR <code>ce1</code>) to master Nokia SR OS MD-CLI navigation, candidate/rollback, ports, IS-IS, and your first dual-homed <code>vprn</code>, then progress through all <strong>8 labs</strong>—basic L2 VPWS (<code>epipe</code>), QinQ double-tagging, dual-headend Active/Active multihoming (with L2-only remote PEs), SR-MPLS &amp; EVPN-VPWS with ECMP aliasing, multipoint EVPN-MPLS E-LAN, EVPN-IRB with multi-tenant VPRNs, and the Managed Internet Gateway &amp; Stateful Firewall (<code>VPRN-999</code>). Every lab provides a live working reference (<code>sr2</code> in Lab 0; <strong>Customer A</strong> in Labs 1–7) alongside your hands-on build.
                   </p>
                 </li>
               </ul>
@@ -6105,7 +6105,7 @@ containerlab deploy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --reconfi
                 <div class="lab-launch-info">
                   <h3 class="lab-launch-title">Lab 0 — Introduction to Nokia SR OS (MD-CLI)</h3>
                   <p class="lab-launch-desc">Hardware &amp; port anatomy, MD-CLI navigation, <code>commit confirmed</code> &amp; rollback, <code>router "Base"</code> (Static &rarr; IS-IS L2), and your first <code>vprn</code> (Static &rarr; eBGP).</p>
-                  <p class="lab-launch-meta"><code>labs/lab00-sros-intro</code> · 2 nodes · ~4 GiB RAM · <code>--static</code></p>
+                  <p class="lab-launch-meta"><code>labs/lab00-sros-intro</code> · 3 nodes · ~4 GiB RAM · <code>--static</code></p>
                 </div>
                 <div class="lab-launch-actions">
                   <span class="lab-launch-links">

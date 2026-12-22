@@ -3,11 +3,11 @@ title: "Lab 0 — Introduction to Nokia SR OS (MD-CLI)"
 duration: 45m
 ---
 
-Get hands-on with Nokia SR OS `26.10.R1` MD-CLI using two Nokia 7750 SR-1 routers — [sr1](node:sr1) (minimal starter router you configure) and [sr2](node:sr2) (pre-configured reference router). You'll navigate MD-CLI, practice candidate commits and `commit confirmed` rollbacks, move `router "Base"` from static routing to IS-IS L2, and configure an isolated L3 `vprn "CUST-100"` service with an untagged SAP and eBGP routing policy.
+Get hands-on with Nokia SR OS `26.10.R1` MD-CLI using two Nokia 7750 SR-1 PE routers — [sr1](node:sr1) (minimal starter PE you configure) and [sr2](node:sr2) (pre-configured reference PE) — plus a pre-configured dual-homed FRR customer CE ([ce1](node:ce1), AS `65100`). You'll navigate MD-CLI, practice candidate commits and `commit confirmed` rollbacks, move `router "Base"` from static routing to IS-IS L2, and configure an isolated L3 `vprn "CUST-A"` service with an untagged SAP and eBGP routing policy to [ce1](node:ce1).
 
 > **Launching & stopping this lab:** Click **▶ Play (Deploy)** on the VS Code Containerlab Topology View toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --reconfigure` from the repository root (inspect management IPs with `containerlab inspect -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --cleanup`.
 >
-> **Connecting to nodes:** Right-click [sr1](node:sr1) or [sr2](node:sr2) on the canvas and choose **SSH** (`admin` / `admin`), or connect from a host terminal with `ssh admin@clab-lab00-sros-intro-sr1` / `ssh admin@clab-lab00-sros-intro-sr2`.
+> **Connecting to nodes:** Right-click [sr1](node:sr1) or [sr2](node:sr2) on the canvas and choose **SSH** (`admin` / `admin`), or connect from a host terminal with `ssh admin@clab-lab00-sros-intro-sr1` / `ssh admin@clab-lab00-sros-intro-sr2`. Open FRR [ce1](node:ce1) with **Shell** or `docker exec -it clab-lab00-sros-intro-ce1 vtysh`.
 
 ---
 
@@ -15,16 +15,17 @@ Get hands-on with Nokia SR OS `26.10.R1` MD-CLI using two Nokia 7750 SR-1 router
 
 Nokia 7750 SR-1 ports follow a 4-part hardware address: **`card / mda / connector / channel`** (`1/1/c1/1`, `1/2/c1/1`). Integrated `card 1` (`iom-1:he`) is the forwarding engine hosting **two heterogeneous MDAs**:
 - **`mda 1` (`me12-100gb-qsfp28`)**: 12× 100G QSFP28 cages — Link 1 uses `1/1/c1` (`breakout c1-100g`) → `1/1/c1/1` (`router "Base"`).
-- **`mda 2` (`me16-25gb-sfp28+2-100gb-qsfp28`)**: 16× 25G SFP28 + 2× 100G QSFP28 cages — Link 2 uses `1/2/c1` (`breakout c1-25g`) → `1/2/c1/1` (`vprn "CUST-100"`).
+- **`mda 2` (`me16-25gb-sfp28+2-100gb-qsfp28`)**: 16× 25G SFP28 + 2× 100G QSFP28 cages — Link 2 uses `1/2/c1` (`breakout c1-25g`) → `1/2/c1/1` (`vprn "CUST-A"`).
 
 > **Note on deploy warning:** `containerlab` 0.83.0 prints a harmless `WARN` that `me16-25gb-sfp28+2-100gb-qsfp28` in slot 2 is not listed for `sr-1` — SR-SIM `26.10.R1` boots both MDAs `up/up` cleanly under `iom-1:he`.
 
 ### Addressing & service reference
 
-| Node | Role | Mgmt IP | `router "Base"` `system` | Link 1 (`1/1/c1/1`, 100G `Base`) | Link 2 (`1/2/c1/1`, 25G `VPRN-100`) | `VPRN-100` Loopback & AS |
+| Node | Role | Mgmt IP | `router "Base"` `system` | Link 1 (`1/1/c1/1`, 100G `Base`) | `CUST-A` Access Link (25G) | `CUST-A` Loopback & AS |
 |---|---|---|---|---|---|---|
-| [sr1](node:sr1) | **Configure (Hands-on)** | `172.20.40.11` | `10.255.0.1/32` | `10.0.12.1/30` | `192.168.100.1/30` | `172.16.100.1/32` · AS `65101` |
-| [sr2](node:sr2) | **Reference (Blueprint)** | `172.20.40.12` | `10.255.0.2/32` | `10.0.12.2/30` | `192.168.100.2/30` | `172.16.100.2/32` · AS `65102` |
+| [sr1](node:sr1) | **Configure (Hands-on PE)** | `172.20.40.11` | `10.255.0.1/32` | `10.0.12.1/30` | `1/2/c1/1`: `192.168.100.1/30` → `ce1:eth1` | `172.16.100.1/32` · AS `65000` |
+| [sr2](node:sr2) | **Reference (Blueprint PE)** | `172.20.40.12` | `10.255.0.2/32` | `10.0.12.2/30` | `1/2/c1/1`: `192.168.100.5/30` → `ce1:eth2` | `172.16.100.2/32` · AS `65000` |
+| [ce1](node:ce1) | **Pre-configured (Customer CE)** | `172.20.40.21` | — | — | `eth1`: `.2/30` · `eth2`: `.6/30` | `172.16.100.10/32` · AS `65100` |
 
 ### 1. Deploy and verify the baseline state
 
@@ -34,7 +35,7 @@ Wait 15–30 seconds after deploy for SR-SIM to finish booting, then run `./labs
 ./labs/lab00-sros-intro/scripts/verify.sh --baseline
 ```
 
-> **Expected:** `Passed: 14, Failed: 0` — both containers and MDAs `1/1` & `1/2` are up, [sr2](node:sr2) is fully configured as the reference blueprint, and [sr1](node:sr1) is in its clean starter state.
+> **Expected:** `Passed: 17, Failed: 0` — all three containers and MDAs `1/1` & `1/2` are up, [sr2](node:sr2) ↔ [ce1](node:ce1) live eBGP is Established (`1/1/1`), and [sr1](node:sr1) is in its clean starter state.
 
 ---
 
@@ -188,9 +189,9 @@ admin save
 
 SR OS creates every new port and interface with **`admin-state disable`** by default, and separates out-of-band management (`router "management"`) from the global data-plane routing table (`router "Base"`).
 
-### 1. Break out `1/1/c1`, enable LLDP & configure `router "Base"` on sr1
+### 1. Break out `1/1/c1` & configure `router "Base"` on sr1
 
-On [sr1](node:sr1), activate connector `1/1/c1` (`c1-100g`), configure `1/1/c1/1` in `mode network` with LLDP TX/RX, and bring up `interface "system"` (`10.255.0.1/32`) and transit `interface "to-sr2"` (`10.0.12.1/30`):
+On [sr1](node:sr1), activate connector `1/1/c1` (`c1-100g`), configure `1/1/c1/1` in `mode network`, and bring up `interface "system"` (`10.255.0.1/32`) and transit `interface "to-sr2"` (`10.0.12.1/30`):
 
 ```text
 configure private
@@ -207,21 +208,6 @@ port 1/1/c1/1 {
     ethernet {
         mode network
         encap-type null
-        lldp {
-            dest-mac nearest-bridge {
-                receive true
-                transmit true
-                tx-tlvs {
-                    port-desc true
-                    sys-name true
-                    sys-desc true
-                    sys-cap true
-                }
-                tx-mgmt-address system {
-                    admin-state enable
-                }
-            }
-        }
     }
 }
 router "Base" {
@@ -247,21 +233,57 @@ router "Base" {
         }
     }
 }
-commit comment "Step 4: Link 1 + LLDP + Base system and transit"
+commit comment "Step 10: Link 1 breakout and Base interfaces"
 exit all
 ```
 
-### 2. Verify port, LLDP neighbor, ARP & transit ping on sr1
+### 2. Verify port, interfaces, ARP & transit ping on sr1
 
 ```text
 show port 1/1/c1/1
-show system lldp neighbor
 show router interface
 show router arp
 ping 10.0.12.2 count 3
 ```
 
-> **Expected:** `1/1/c1/1` is `Up/Yes/Up` (`netw`/`null`), LLDP discovers remote system `sr2` on `1/1/c1/1`, both `system` and `to-sr2` are `Up/Up`, and `ping 10.0.12.2` succeeds with `0.00% packet loss`.
+> **Expected:** `1/1/c1/1` is `Up/Yes/Up` (`netw`/`null`), both `system` and `to-sr2` are `Up/Up`, ARP resolves `10.0.12.2`, and `ping 10.0.12.2` succeeds with `0.00% packet loss`.
+
+### 3. Enable LLDP on port `1/1/c1/1`
+
+Global LLDP (`system lldp admin-state enable`) is already active in `sr1`'s starter config. Enable LLDP transmit/receive and TLVs on `1/1/c1/1`:
+
+```text
+configure private
+port 1/1/c1/1 {
+    ethernet {
+        lldp {
+            dest-mac nearest-bridge {
+                receive true
+                transmit true
+                tx-tlvs {
+                    port-desc true
+                    sys-name true
+                    sys-desc true
+                    sys-cap true
+                }
+                tx-mgmt-address system {
+                    admin-state enable
+                }
+            }
+        }
+    }
+}
+commit comment "Step 10: Enable LLDP on port 1/1/c1/1"
+exit all
+```
+
+### 4. Verify LLDP neighbor discovery on sr1
+
+```text
+show system lldp neighbor
+```
+
+> **Expected:** `show system lldp neighbor` discovers remote system `sr2` on local port `1/1/c1/1` (`Number of neighbors : 1`).
 
 ---
 
@@ -348,37 +370,37 @@ ping 10.255.0.2 source-address 10.255.0.1 count 3
 
 ## 7. Build your first SR OS service (VPRN: static → eBGP)
 
-Every customer-facing service in SR OS (`ies`, `vprn`, `epipe`, `vpls`) attaches to the edge via a **Service Access Point (SAP)** on a `mode access` port. Here you'll build an isolated L3 `vprn "CUST-100"` (`service-id 100`, `customer "1"`) on untagged `sap 1/2/c1/1` (`encap-type null`, 25G SFP28 on `mda 2`), prove isolation with a static route, and then migrate to eBGP (`AS 65101` ↔ `AS 65102`) with an explicit `policy-statement` (required by RFC 8212 default-reject in MD-CLI).
+Every customer-facing service in SR OS (`ies`, `vprn`, `epipe`, `vpls`) attaches to the edge via a **Service Access Point (SAP)** on a `mode access` port. Here you'll build an isolated L3 `vprn "CUST-A"` (`service-id 100`, `customer "1"`) on untagged `sap 1/2/c1/1` (`encap-type null`, 25G SFP28 on `mda 2`) connected to dual-homed customer router [ce1](node:ce1) (`eth1`), prove isolation with a static route, and then migrate to eBGP (`AS 65000` ↔ `AS 65100`) with an explicit `policy-statement` (required by RFC 8212 default-reject in MD-CLI).
 
-### 1. Configure access port `1/2/c1/1`, `vprn "CUST-100"` & static route on sr1
+### 1. Configure access port `1/2/c1/1`, `vprn "CUST-A"` & static route on sr1
 
 ```text
 configure private
 port 1/2/c1 {
     admin-state enable
-    description "25G SFP28 access connector on mda 2 to sr2 (Link 2: VPRN-100)"
+    description "25G SFP28 access connector on mda 2 to ce1:eth1 (Link 2a: CUST-A)"
     connector {
         breakout c1-25g
     }
 }
 port 1/2/c1/1 {
     admin-state enable
-    description "to-sr2:1/2/c1/1 (VPRN-100 untagged access SAP)"
+    description "to-ce1:eth1 (CUST-A untagged access SAP)"
     ethernet {
         mode access
         encap-type null
     }
 }
 service {
-    vprn "CUST-100" {
+    vprn "CUST-A" {
         admin-state enable
-        description "Customer 100 Isolated L3 VPRN"
+        description "Isolated L3 VPRN"
         customer "1"
         service-id 100
-        autonomous-system 65101
-        interface "to-sr2-vprn" {
+        autonomous-system 65000
+        interface "to-ce1" {
             admin-state enable
-            description "Untagged access SAP to sr2 CUST-100"
+            description "Untagged access SAP to ce1:eth1"
             ipv4 {
                 primary {
                     address 192.168.100.1
@@ -388,9 +410,9 @@ service {
             sap 1/2/c1/1 {
             }
         }
-        interface "lo-vprn100" {
+        interface "lo0" {
             admin-state enable
-            description "CUST-100 VPRN loopback on sr1"
+            description "VPRN loopback on sr1"
             loopback true
             ipv4 {
                 primary {
@@ -400,7 +422,7 @@ service {
             }
         }
         static-routes {
-            route 172.16.100.2/32 route-type unicast {
+            route 172.16.100.10/32 route-type unicast {
                 next-hop "192.168.100.2" {
                     admin-state enable
                 }
@@ -408,18 +430,18 @@ service {
         }
     }
 }
-commit comment "Step 7a: VPRN CUST-100 untagged SAP + static route"
+commit comment "Step 13: CUST-A untagged SAP + static route"
 exit all
 ```
 
-Test VPRN reachability and confirm `router "Base"` cannot reach `172.16.100.2`:
+Test VPRN reachability to `ce1` (`172.16.100.10`) and confirm `router "Base"` cannot reach it:
 
 ```text
-ping 172.16.100.2 router-instance "CUST-100" source-address 172.16.100.1 count 3
-ping 172.16.100.2 count 2 timeout 1
+ping 172.16.100.10 router-instance "CUST-A" source-address 172.16.100.1 count 3
+ping 172.16.100.10 count 2 timeout 1
 ```
 
-> **Expected:** VPRN ping succeeds (`0.00% packet loss`), while the default `router "Base"` ping returns `No route to destination. Address: 172.16.100.2, Router Instance: "Base"`.
+> **Expected:** The `router-instance` (VPRN) `"CUST-A"` ping passes (`0.00% packet loss`); the ping without `router-instance` specified fails (defaults to `"Base"`: `No route to destination. Address: 172.16.100.10, Router Instance: "Base"`).
 
 ### 2. Replace VPRN static with eBGP + `policy-options` on sr1
 
@@ -427,19 +449,19 @@ Delete the VPRN static route, add minimal export/import policies, and enable eBG
 
 ```text
 configure private
-delete service vprn "CUST-100" static-routes route 172.16.100.2/32 route-type unicast
+delete service vprn "CUST-A" static-routes route 172.16.100.10/32 route-type unicast
 policy-options {
-    prefix-list "vprn100-lo" {
+    prefix-list "custa-lo" {
         prefix 172.16.100.1/32 type exact {
         }
     }
-    policy-statement "export-vprn100-lo" {
+    policy-statement "export-custa-lo" {
         entry 10 {
             from {
                 protocol {
                     name [direct]
                 }
-                prefix-list ["vprn100-lo"]
+                prefix-list ["custa-lo"]
             }
             action {
                 action-type accept
@@ -456,15 +478,15 @@ policy-options {
     }
 }
 service {
-    vprn "CUST-100" {
+    vprn "CUST-A" {
         bgp {
             admin-state enable
             router-id 172.16.100.1
             connect-retry 5
             min-route-advertisement 1
-            group "ebgp-sr2" {
+            group "ebgp-ce1" {
                 type external
-                peer-as 65102
+                peer-as 65100
                 keepalive 5
                 hold-time {
                     seconds 15
@@ -476,17 +498,17 @@ service {
                     policy ["accept-all"]
                 }
                 export {
-                    policy ["export-vprn100-lo"]
+                    policy ["export-custa-lo"]
                 }
             }
             neighbor "192.168.100.2" {
-                description "sr2 CUST-100 eBGP peer (AS 65102)"
-                group "ebgp-sr2"
+                description "ce1 CUST-A eBGP peer (AS 65100)"
+                group "ebgp-ce1"
             }
         }
     }
 }
-commit comment "Step 7b: Replace VPRN static with eBGP + policy-options"
+commit comment "Step 14: Replace VPRN static with eBGP + policy-options"
 exit all
 ```
 
@@ -496,14 +518,24 @@ exit all
 show service id 100 base
 show service sap-using
 show router 100 bgp summary
-show router 100 bgp routes 172.16.100.2/32 hunt
+show router 100 bgp routes 172.16.100.10/32 hunt
 show router 100 bgp policy-test plcy-or-long-expr "accept-all" family ipv4 prefix 0.0.0.0/0 longer
 show router 100 route-table
 show router 100 fib 1
-ping 172.16.100.2 router-instance "CUST-100" source-address 172.16.100.1 count 3
+ping 172.16.100.10 router-instance "CUST-A" source-address 172.16.100.1 count 3
 ```
 
-> **Expected:** `VPRN 100` and `sap:1/2/c1/1` are `Up/Up`, eBGP peer `192.168.100.2` shows `1/1/1 (IPv4)`, `hunt` shows `Flags: Used Valid Best In-RTM` (`u*>i`), `172.16.100.2/32` is learned via `BGP` (`Pref 170`) in both RTM and FIB `1`, and VPRN loopback ping passes.
+> **Tip (service-name vs. service-id):** Every `show router 100 ...` command above can also be run by service name using `show router service-name "CUST-A" ...` (and `show service id "CUST-A" base` works too). `ping` always uses `router-instance "CUST-A"`.
+
+> **Tip (shorter commands via tree navigation):** You can also navigate into `/show router service-name "CUST-A"` (or `/show router 100`) and run the shorter commands directly from `[/show router]` (`bgp summary`, `bgp routes 172.16.100.10/32`, `bgp routes 172.16.100.10/32 hunt`, `route-table`, `fib 1`), then type `/` to return to `[/]`.
+
+Optional — inspect both PE eBGP sessions from `ce1`:
+
+```sh
+docker exec -it clab-lab00-sros-intro-ce1 vtysh -c "show ip bgp summary"
+```
+
+> **Expected:** `VPRN 100` and `sap:1/2/c1/1` are `Up/Up`, eBGP peer `192.168.100.2` shows `1/1/1 (IPv4)`, `hunt` shows `Flags: Used Valid Best In-RTM` (`u*>i`), `172.16.100.10/32` is learned via `BGP` (`Pref 170`) in both RTM and FIB `1`, VPRN loopback ping passes, and `ce1` shows both `sr1` (`192.168.100.1`) and `sr2` (`192.168.100.5`) Established (`1` received / `1` sent each).
 
 ---
 
@@ -534,6 +566,6 @@ From a host terminal at the repository root:
 ./labs/lab00-sros-intro/scripts/verify.sh
 ```
 
-> **Expected:** `Passed: 31, Failed: 0` — both heterogeneous MDAs, LLDP, IS-IS L2 (`sr1` and `sr2` auto-flip), VPRN-100 25G SAP + eBGP, loopback pings, and strict Base ↔ VPRN isolation all pass. A completed reference config is saved in `solutions/sr1.partial.sros.cfg`.
+> **Expected:** `Passed: 34, Failed: 0` — both heterogeneous MDAs, LLDP, IS-IS L2 (`sr1` and `sr2` auto-flip), CUST-A 25G SAP + eBGP with `ce1`, loopback pings, and strict Base ↔ VPRN isolation all pass. A completed reference config is saved in `solutions/sr1.partial.sros.cfg`.
 
 > **Cleaning up:** Click **■ Stop / Destroy (with cleanup)** on the VS Code Containerlab Topology View toolbar, or run `containerlab destroy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --cleanup` from the repository root. Next up: **Lab 1 — Basic L2 VPWS (Epipe)**.
