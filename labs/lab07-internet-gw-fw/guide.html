@@ -4515,7 +4515,7 @@ containerlab inspect -t labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.yml<
 
               <ol class="packet-walk">
                 <li>
-                  <span><code>ce-b1</code> <strong>(customer branch router)</strong> sends an ICMP packet (<code>10.20.11.1</code> &rarr; <code>8.8.8.8</code>) out untagged <code>eth1</code> toward its local Anycast IRB gateway <code>10.20.0.1</code> (MAC <code>00:00:5e:00:02:01</code>).</span>
+                  <span><code>ce-b1</code> <strong>(customer branch router)</strong> sends an ICMP packet (<code>10.20.11.1</code> &rarr; <code>8.8.8.8</code>) out untagged <code>eth1</code> toward its local Anycast IRB default gateway <code>10.20.0.1</code> (MAC <code>00:00:5e:00:02:01</code>, hosted directly on the on-prem provider PE <code>ixr-b1</code>).</span>
                 </li>
                 <li>
                   <span><code>ixr-b1</code> <strong>(provider router on customer's premises)</strong> routes the frame from <code>VPLS-200</code> into <code>VPRN-200</code>, matches <code>0.0.0.0/0</code> learned via MP-BGP <code>vpn-ipv4</code>, and pushes an <strong>SR-ISIS Node-SID (<code>16011</code>/<code>16012</code>) + VPN label</strong> over the <strong>provider access circuit</strong> and <code>agg1</code> <strong>(SP aggregation switch in the POP)</strong> toward <code>sr1a</code> or <code>sr1b</code>.</span>

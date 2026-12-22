@@ -4492,7 +4492,7 @@ containerlab inspect -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml</c
             <div class="packet-walk-wrap">
               <ol class="packet-walk">
                 <li>
-                  <span><code>ce-b1</code> <strong>(customer branch router)</strong> matches <code>0.0.0.0/0 -&gt; 10.20.0.1</code> and sends an untagged Ethernet frame addressed to Anycast IRB MAC <code>00:00:5e:00:02:01</code> out <code>eth1</code> into <code>ixr-b1</code> <code>1/1/c2/1</code>.</span>
+                  <span><code>ce-b1</code> <strong>(customer branch router)</strong> matches default route <code>0.0.0.0/0 -&gt; 10.20.0.1</code> (the distributed Anycast IRB default gateway hosted on SP headend PEs <code>sr1a</code> and <code>sr1b</code>) and sends an untagged Ethernet frame addressed to Anycast IRB MAC <code>00:00:5e:00:02:01</code> out <code>eth1</code> into <code>ixr-b1</code> <code>1/1/c2/1</code>.</span>
                 </li>
                 <li>
                   <span><code>ixr-b1</code> <strong>(provider router on customer's premises, pure L2 <code>VPLS-200</code>)</strong> looks up <code>00:00:5e:00:02:01</code> in its EVPN FDB. Both Headend PEs advertised this Anycast MAC via EVPN Type-2; <code>ixr-b1</code> picks closest PE <code>sr1a</code> (IGP metric <code>100</code> vs <code>110</code>) and pushes <code>[SR Node-SID 16011 | EVPN VPLS-200 label]</code> across the <strong>provider access circuit</strong> to <code>agg1</code>.</span>

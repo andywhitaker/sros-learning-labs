@@ -4486,7 +4486,7 @@ containerlab inspect -t labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.ym
             <div class="packet-walk-wrap">
               <ol class="packet-walk">
                 <li>
-                  <span><code>ce-b1</code> <strong>(customer branch router)</strong> sends an <strong>untagged</strong> Ethernet frame out <code>eth1</code> (<code>10.20.1.2/30</code>) toward its default gateway <code>10.20.1.1</code>.</span>
+                  <span><code>ce-b1</code> <strong>(customer branch router)</strong> sends an <strong>untagged</strong> Ethernet frame out <code>eth1</code> (<code>10.20.1.2/30</code>) toward its default gateway <code>10.20.1.1</code> (which lives on the customer's colo router, <code>custB-colo:bond0.11</code>).</span>
                 </li>
                 <li>
                   <span><code>ixr-b1</code> <strong>(provider router on customer's premises — 100% pure L2, zero MPLS or BGP)</strong> bridges <code>sap 1/1/c2/1</code> to <code>sap 1/1/c1/1:201</code> in local <code>epipe "CUST-B-SITE1"</code> (<code>201</code>), <strong>pushing SP VLAN 201</strong> across the <strong>provider access circuit</strong> to <code>agg1</code>.</span>

@@ -43,7 +43,7 @@ Every customer router now carries only a single default route (`0.0.0.0/0`) poin
 
 Follow how a routed ping from [ce-b1](node:ce-b1) (`10.20.11.1`) reaches [sr1b](node:sr1b)'s `VPRN-200` loopback (`10.20.254.2`) across L2 EVPN-MPLS, Anycast IRB, and MP-BGP `vpn-ipv4`:
 
-1. [ce-b1](node:ce-b1) **(customer branch router)** matches `0.0.0.0/0 -> 10.20.0.1` and sends an untagged Ethernet frame with destination MAC `00:00:5e:00:02:01` (Anycast IRB MAC) out `eth1` into [ixr-b1](node:ixr-b1) `1/1/c2/1`.
+1. [ce-b1](node:ce-b1) **(customer branch router)** matches default route `0.0.0.0/0 -> 10.20.0.1` (the distributed Anycast IRB default gateway hosted on SP headend PEs [sr1a](node:sr1a) and [sr1b](node:sr1b)) and sends an untagged Ethernet frame with destination MAC `00:00:5e:00:02:01` (Anycast IRB MAC) out `eth1` into [ixr-b1](node:ixr-b1) `1/1/c2/1`.
 
 2. [ixr-b1](node:ixr-b1) **(provider router on customer's premises, pure L2 `VPLS-200`)** looks up `00:00:5e:00:02:01` in its EVPN FDB. Both [sr1a](node:sr1a) and [sr1b](node:sr1b) advertised the Anycast IRB MAC via EVPN Type-2, and [ixr-b1](node:ixr-b1) selects [sr1a](node:sr1a) (closest IGP metric `100` vs `110`) and pushes `[SR Node-SID 16011 | EVPN-MPLS VPLS-200 label]` across the **provider access circuit** to [agg1](node:agg1).
 

@@ -43,7 +43,7 @@ For Internet breakout, tenant VPRNs on the headend pair ([sr1a](node:sr1a) and [
 
 Follow how an Internet ping from [ce-b1](node:ce-b1) (`10.20.11.1`) reaches `8.8.8.8` on [isp1](node:isp1) once Customer B is attached:
 
-1. [ce-b1](node:ce-b1) **(customer branch router)** sends an ICMP echo (`10.20.11.1 -> 8.8.8.8`) out `eth1` toward its Anycast IRB default gateway `10.20.0.1`.
+1. [ce-b1](node:ce-b1) **(customer branch router)** sends an ICMP echo (`10.20.11.1 -> 8.8.8.8`) out `eth1` toward its Anycast IRB default gateway `10.20.0.1` (hosted directly on the on-prem provider PE [ixr-b1](node:ixr-b1)).
 
 2. [ixr-b1](node:ixr-b1) **(provider router on customer's premises)** receives the frame in `VPLS-200`, routes it into `VPRN-200`, matches `0.0.0.0/0` learned via MP-BGP `vpn-ipv4`, and encapsulates it over **SR-ISIS** (Node-SID `16011`/`16012` + VPN label) across the **provider access circuit** and [agg1](node:agg1) **(SP aggregation switch in the POP)** to [sr1a](node:sr1a) (or [sr1b](node:sr1b)).
 

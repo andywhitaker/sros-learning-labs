@@ -41,7 +41,7 @@ In Lab 4, **both headend Ethernet Segments (`lag-1`/`ESI-CUSTA-COLO` and `lag-2`
 
 Follow how a loopback ping moves from [ce-a1](node:ce-a1) (`10.10.11.1`) to [custA-colo](node:custA-colo) (`10.10.10.1`) and onward to [ce-a2](node:ce-a2) (`10.10.12.1`):
 
-1. [ce-a1](node:ce-a1) **(customer branch router)** sends an **untagged** Ethernet frame out `eth1` (`10.10.1.2/30`) toward its gateway `10.10.1.1`.
+1. [ce-a1](node:ce-a1) **(customer branch router)** sends an **untagged** Ethernet frame out `eth1` (`10.10.1.2/30`) toward its default gateway `10.10.1.1` (which lives on the customer's colo router, [custA-colo](node:custA-colo):`bond0.11`).
 
 2. [ixr-a1](node:ixr-a1) **(provider router on customer's premises)** ingresses the frame on `sap 1/1/c2/1` inside `epipe "CUST-A-SITE1"` (`service-id 101`, `evi 101`). Because both [sr1a](node:sr1a) and [sr1b](node:sr1b) advertised EVPN **Type-1 EAD/ES** and **EAD/EVI** routes for `ESI-CUSTA-COLO` (`eth-tag 11`), [ixr-a1](node:ixr-a1) pushes a **2-label MPLS stack** and hashes over the **provider access circuit** across BOTH SR-ISIS tunnels (`ecmp 2`):
    - **Path A (`sr1a`)**: Outer SR Node-SID `16101` + Inner EVPN-VPWS service label from `sr1a`

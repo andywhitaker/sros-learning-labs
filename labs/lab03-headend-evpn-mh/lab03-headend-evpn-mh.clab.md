@@ -43,7 +43,7 @@ In Labs 1 and 2, a single headend PE (`sr1a`) was a single point of failure. In 
 
 Follow how a packet travels from [ce-b1](node:ce-b1) (`10.20.11.1`) to [custB-colo](node:custB-colo) (`10.20.10.1`) in both **normal Active/Active** operation and **asymmetric failover**:
 
-1. [ce-b1](node:ce-b1) **(customer branch router)** sends an **untagged** Ethernet frame out `eth1` (`10.20.1.2/30`) toward its default gateway `10.20.1.1`.
+1. [ce-b1](node:ce-b1) **(customer branch router)** sends an **untagged** Ethernet frame out `eth1` (`10.20.1.2/30`) toward its default gateway `10.20.1.1` (which lives on the customer's colo router, [custB-colo](node:custB-colo):`bond0.11`).
 
 2. [ixr-b1](node:ixr-b1) **(provider router on customer's premises — 100% pure L2, zero MPLS or BGP)** matches `sap 1/1/c2/1` in local `epipe "CUST-B-SITE1"` (`201`), **pushes SP VLAN 201**, and transmits out `sap 1/1/c1/1:201` across the **provider access circuit** to [agg1](node:agg1).
 
