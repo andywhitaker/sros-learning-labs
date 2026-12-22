@@ -14,7 +14,7 @@ topology:
   nodes:
     # =========================================================================
     # Hands-On Router (Nokia 7750 SR-1) — Minimal starter config
-    # Learners build ports, Base routing (Static -> IS-IS), and VPRN-100 (Static -> eBGP)
+    # Learners build ports, Base routing (Static -> IS-IS), and CUST-A (Static -> eBGP)
     # =========================================================================
     sr1:
       kind: nokia_srsim
@@ -30,8 +30,8 @@ topology:
               type: me16-25gb-sfp28+2-100gb-qsfp28
 
     # =========================================================================
-    # Reference Router (Nokia 7750 SR-1) — Pre-configured working peer
-    # Inspect-only blueprint with Base IS-IS + floating static, VPRN-100 eBGP + floating static
+    # Reference Router (Nokia 7750 SR-1) — Pre-configured working PE blueprint
+    # Inspect-only SP PE with Base IS-IS + floating static, CUST-A eBGP to ce1
     # =========================================================================
     sr2:
       kind: nokia_srsim
@@ -46,8 +46,22 @@ topology:
             - slot: 2
               type: me16-25gb-sfp28+2-100gb-qsfp28
 
+    # =========================================================================
+    # Customer Edge Router (FRR 10.7.1) — Dual-homed to sr1 & sr2 (AS 65100)
+    # Pre-configured customer site advertising only lo 172.16.100.10/32
+    # =========================================================================
+    ce1:
+      kind: linux
+      image: quay.io/frrouting/frr:10.7.1
+      mgmt-ipv4: 172.20.40.21
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons:ro
+        - configs/frr/ce1.conf:/etc/frr/frr.conf:ro
+
   links:
-    # Link 1: router "Base" network transit on mda 1 (100G QSFP28, LLDP + Static -> IS-IS L2)
+    # Link 1: SP Core — router "Base" network transit on mda 1 (100G QSFP28, LLDP + Static -> IS-IS L2)
     - endpoints: ["sr1:1/1/c1/1", "sr2:1/1/c1/1"]
-    # Link 2: service VPRN-100 untagged access link on mda 2 (25G SFP28, SAP 1/2/c1/1, Static -> eBGP)
-    - endpoints: ["sr1:1/2/c1/1", "sr2:1/2/c1/1"]
+    # Link 2a: Hands-on PE-CE access link (sr1 mda 2 25G SFP28 <-> ce1:eth1, CUST-A Static -> eBGP)
+    - endpoints: ["sr1:1/2/c1/1", "ce1:eth1"]
+    # Link 2b: Reference PE-CE access link (sr2 mda 2 25G SFP28 <-> ce1:eth2, CUST-A live eBGP)
+    - endpoints: ["sr2:1/2/c1/1", "ce1:eth2"]

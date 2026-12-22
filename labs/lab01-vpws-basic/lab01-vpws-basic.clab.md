@@ -5,7 +5,7 @@ duration: 30m
 
 Connect remote customer branches to colocated hub routers using isolated Layer 2 virtual wires (`epipe` services) on a single Nokia 7750 SR-1 PE ([sr1a](node:sr1a)) — with no IGP, MPLS, or BGP control plane required. An `epipe` behaves like a point-to-point Ethernet cable between two **Service Access Points (SAPs)**, forwarding frames directly from one port/VLAN to the other.
 
-> **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab Topology View toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure` from `labs/lab01-vpws-basic` (inspect management IPs with `containerlab inspect -t lab01-vpws-basic.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup`.
+> **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab Topology View toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --reconfigure` from the repository root (inspect management IPs with `containerlab inspect -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --cleanup`.
 >
 > **Connecting to nodes:** Right-click any Nokia SR OS router ([sr1a](node:sr1a), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`), or right-click SR Linux ([agg1](node:agg1)) and choose **SSH** (`admin` / `NokiaSrl1!`). Blocks targeting the FRR customer routers ([ce-a1](node:ce-a1), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2), [custB-colo](node:custB-colo)) can still be run directly from this guide.
 
@@ -161,10 +161,10 @@ show service service-using
 
 ### 4. Optional: run baseline check from host
 
-From a host terminal in `labs/lab01-vpws-basic`, you can verify the clean baseline starting state before making changes:
+From a host terminal at the repository root, you can verify the clean baseline starting state before making changes:
 
 ```sh
-./scripts/verify.sh --baseline
+./labs/lab01-vpws-basic/scripts/verify.sh --baseline
 ```
 
 > **Expected:** All baseline checks pass, confirming Customer A is healthy and Customer B is clean.
@@ -184,7 +184,7 @@ Open an SSH session to [ixr-b1](node:ixr-b1) (`admin` / `admin`). You will confi
 Paste the following configuration block into [ixr-b1](node:ixr-b1):
 
 ```text
-configure global
+configure private
 port 1/1/c1 description "1G SFP connector northbound to agg1:e1-4"
 port 1/1/c1 connector breakout c1-1g
 port 1/1/c1 admin-state enable
@@ -239,7 +239,7 @@ Repeat the same access demarcation setup on [ixr-b2](node:ixr-b2) (`admin` / `ad
 Paste the following configuration block into [ixr-b2](node:ixr-b2):
 
 ```text
-configure global
+configure private
 port 1/1/c1 description "1G SFP connector northbound to agg1:e1-5"
 port 1/1/c1 connector breakout c1-1g
 port 1/1/c1 admin-state enable
@@ -302,7 +302,7 @@ Because Customer B's colo router sits on its own physical port (`1/1/c3/1`), reu
 Paste the following configuration block into [sr1a](node:sr1a):
 
 ```text
-configure global
+configure private
 service epipe "CUST-B-SITE1" customer "1"
 service epipe "CUST-B-SITE1" service-id 201
 service epipe "CUST-B-SITE1" description "Customer B Site 1 VPWS (SP VLAN 201 <-> Cust-B Colo VLAN 11)"
@@ -386,21 +386,26 @@ ping -c 2 -W 1 -I 10.20.11.1 10.10.11.1
 
 ### 4. Watch VLAN translation on the wire
 
-To see the VLAN swap happen live, capture traffic on both sides of [sr1a](node:sr1a).
+To see the VLAN swap happen live, capture traffic on both sides of [sr1a](node:sr1a) using the **VS Code Containerlab Topology View**:
 
-> **Tip (VS Code Wireshark):** In the VS Code Containerlab topology view, you can also right-click the links (`agg1:e1-1 <-> sr1a:1/1/c1/1` and `sr1a:1/1/c3/1 <-> custB-colo:eth1`) to open live Wireshark packet captures directly on the canvas.
+1. Right-click the `agg1:e1-1 <-> sr1a:1/1/c1/1` link → **Capture** → pick an endpoint (`agg1:e1-1` or `sr1a:1/1/c1/1`) to open a live Wireshark tab.
+2. Repeat on the `sr1a:1/1/c3/1 <-> custB-colo:eth1` link (`custB-colo:eth1` or `sr1a:1/1/c3/1`).
+3. Apply the Wireshark display filter `icmp || vlan` in both tabs to compare `802.1Q` IDs `201`/`202` vs. `11`/`12` side by side (see `getting-started.html` Step 6 for the filter cheat sheet).
 
-From your SSH session on [agg1](node:agg1) (`admin` / `NokiaSrl1!`), watch SP outer VLANs `201` and `202` on `e1-1`:
-
-```text
-bash sudo tcpdump -i e1-1 -e -nn
-```
-
-In a host terminal, watch [sr1a](node:sr1a) deliver the same packets on swapped VLANs `11` and `12` toward [custB-colo](node:custB-colo) (using `nsenter` from the host since the FRR container does not bundle `tcpdump`):
+**CLI alternative (`containerlab capture`):** From a host terminal at the repository root, stream both interfaces simultaneously through `tcpdump`:
 
 ```sh
-sudo nsenter -t "$(docker inspect -f '{{.State.Pid}}' clab-lab01-vpws-basic-custB-colo)" -n tcpdump -i eth1 -e -nn
+containerlab capture -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --target agg1:e1-1 --target custB-colo:eth1 -w - | tcpdump -l -e -nn -r -
 ```
+
+Or save a combined `.pcapng` capture to open in Wireshark (or decode via stdin to avoid AppArmor restrictions on `tcpdump -r`):
+
+```sh
+containerlab capture -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --target agg1:e1-1 --target custB-colo:eth1 --duration 30s -w vlan-swap.pcapng
+tcpdump -e -nn -r - < vlan-swap.pcapng
+```
+
+*(Run `containerlab capture -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --list` to inspect all capturable node/interface names; no `sudo`, `nsenter`, or in-container `tcpdump` is required when your user is in `clab_admins`.)*
 
 Generate a hub-and-spoke ping from [ce-b1](node:ce-b1) to [ce-b2](node:ce-b2):
 
@@ -408,18 +413,18 @@ Generate a hub-and-spoke ping from [ce-b1](node:ce-b1) to [ce-b2](node:ce-b2):
 ping -c 3 -W 2 -I 10.20.11.1 10.20.12.1
 ```
 
-> **Expected:** On `agg1:e1-1` you see `vlan 201` and `vlan 202`, while on `custB-colo:eth1` the exact same ICMP exchange appears on `vlan 11` and `vlan 12`.
+> **Expected:** On `agg1:e1-1` (or `sr1a:1/1/c1/1`) you see `802.1Q` IDs `201` and `202`, while on `custB-colo:eth1` (or `sr1a:1/1/c3/1`) the exact same ICMP exchange appears on swapped `vlan 11` and `vlan 12`.
 
 ---
 
 ### 5. Run the automated completion check
 
-From a host terminal in `labs/lab01-vpws-basic`, run the full verification suite:
+From a host terminal at the repository root, run the full verification suite:
 
 ```sh
-./scripts/verify.sh
+./labs/lab01-vpws-basic/scripts/verify.sh
 ```
 
 > **Expected:** All verification checks pass. Complete reference configs for [sr1a](node:sr1a), [ixr-b1](node:ixr-b1), and [ixr-b2](node:ixr-b2) are saved in `solutions/` if you want to compare your running configuration.
 
-> **Cleaning up:** When finished, click **■ Stop / Destroy (with cleanup)** on the VS Code Containerlab Topology View toolbar, or run `containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup` from `labs/lab01-vpws-basic`.
+> **Cleaning up:** When finished, click **■ Stop / Destroy (with cleanup)** on the VS Code Containerlab Topology View toolbar, or run `containerlab destroy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --cleanup` from the repository root.

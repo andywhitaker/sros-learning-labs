@@ -49,20 +49,20 @@ Extend Lab 1's single-tagged virtual wires to full **IEEE 802.1Q-in-802.1Q (QinQ
    - **Command line**:
 
      ```bash
-     containerlab deploy -t lab02-vpws-qinq.clab.yml --reconfigure
+     containerlab deploy -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --reconfigure
      ```
 
-2. Open [`guide.html`](guide.html) in your browser and follow Steps 1–8. Run the automated verification suite from this directory whenever ready:
+2. Open [`guide.html`](guide.html) in your browser and follow Steps 1–8. Run the automated verification suite from the repository root whenever ready:
 
    ```bash
-   ./scripts/verify.sh --baseline   # Confirm starting state before building Cust-B
-   ./scripts/verify.sh              # Full grade (all 8 QinQ Epipes, toggle test & wire proof)
+   ./labs/lab02-vpws-qinq/scripts/verify.sh --baseline   # Confirm starting state before building Cust-B
+   ./labs/lab02-vpws-qinq/scripts/verify.sh              # Full grade (all 8 QinQ Epipes, toggle test & wire proof)
    ```
 
 3. Tear down cleanly when finished (VS Code **Destroy (Cleanup)** or CLI):
 
    ```bash
-   containerlab destroy -t lab02-vpws-qinq.clab.yml --cleanup
+   containerlab destroy -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --cleanup
    ```
 
 ---

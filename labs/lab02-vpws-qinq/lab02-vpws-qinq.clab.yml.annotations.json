@@ -223,7 +223,7 @@
     },
     {
       "id": "note-agg-custB",
-      "text": "**SR Linux QinQ Stacking — Cust-B (Pre-configured)**\nmac-vrf-custB-site1: e1-4.0 [C 1..4094] ↔ e1-1.201 [S-Tag 201]\nmac-vrf-custB-site2: e1-5.0 [C 1..4094] ↔ e1-1.202 [S-Tag 202]\nSR Linux 26.7.2 (ixrd2l) · Do not edit — inspect only",
+      "text": "**SR Linux QinQ Stacking — Cust-B (Pre-configured)**\nmac-vrf-custB-site1: e1-4.0 [C 1..4094] ↔ e1-1.201 [S-Tag 201]\nmac-vrf-custB-site2: e1-5.0 [C 1..4094] ↔ e1-1.202 [S-Tag 202]\nSR Linux 26.7.2 (ixr-d2l) · Do not edit — inspect only",
       "position": {
         "x": 1006,
         "y": 656

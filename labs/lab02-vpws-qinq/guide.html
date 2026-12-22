@@ -2769,27 +2769,31 @@
       gap: 8px;
       min-height: 44px;
       padding: 11px 18px;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--accent);
       border-radius: 6px;
-      background-color: var(--bg-sheet);
-      color: var(--ink-primary);
+      background-color: var(--bg-rail-active);
+      color: var(--accent);
       font-size: var(--text-body);
-      font-weight: 500;
+      font-weight: 600;
       line-height: 1.35;
       text-align: center;
       text-decoration: none;
       flex: 0 0 auto;
-      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
     }
 
     .nav-btn-secondary:hover:not(:disabled) {
-      background-color: var(--bg-rail-hover);
-      border-color: var(--border-strong);
+      background-color: color-mix(in srgb, var(--accent) 18%, var(--bg-sheet));
+      border-color: var(--accent-hover);
+      color: var(--accent-hover);
       text-decoration: none;
     }
 
     .nav-btn-secondary:disabled {
-      opacity: 0.4;
+      border-color: var(--border);
+      background-color: var(--bg-sheet);
+      color: var(--ink-muted);
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
@@ -4134,13 +4138,13 @@
                       <div class="terminal-target">
                         <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
                         <span class="terminal-node">Host</span>
-                        <span class="terminal-context">labs/lab02-vpws-qinq</span>
+                        <span class="terminal-context">Repository root (sros-learning-labs)</span>
                       </div>
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab deploy -t lab02-vpws-qinq.clab.yml --reconfigure
-containerlab inspect -t lab02-vpws-qinq.clab.yml</code></pre>
+                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab deploy -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --reconfigure
+containerlab inspect -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml</code></pre>
                     </div>
                   </div>
                 </div>
@@ -4970,7 +4974,7 @@ show service service-using</code></pre>
                 <h3 class="substep-title">4. Run Optional Baseline Check</h3>
               </label>
               <p class="substep-prose">
-                Optional: from a host terminal in <code>labs/lab02-vpws-qinq</code>, confirm the baseline starting state:
+                Optional: from a host terminal at the repository root, confirm the baseline starting state:
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> Customer A reference checks pass and all Customer B unconfigured baseline checks pass.
@@ -4986,7 +4990,7 @@ show service service-using</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">./scripts/verify.sh --baseline</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab02-vpws-qinq/scripts/verify.sh --baseline</code></pre>
                 </div>
               </div>
             </div>
@@ -5124,7 +5128,7 @@ show service service-using</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 port 1/1/c1 description "1G SFP connector northbound to agg1:e1-4"
 port 1/1/c1 connector breakout c1-1g
 port 1/1/c1 admin-state enable
@@ -5277,7 +5281,7 @@ show service sap-using</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 port 1/1/c1 description "1G SFP connector northbound to agg1:e1-5"
 port 1/1/c1 connector breakout c1-1g
 port 1/1/c1 admin-state enable
@@ -5414,7 +5418,7 @@ show service sap-using</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 service epipe "CUST-B-R1-V10" customer "1"
 service epipe "CUST-B-R1-V10" service-id 2010
 service epipe "CUST-B-R1-V10" description "Customer B Site 1 VLAN 10 QinQ VPWS (201.10 &lt;-&gt; custB-colo 201.10)"
@@ -5668,7 +5672,7 @@ Number of SAPs : 16
                 Confirm Customer B cannot reach Customer A:
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>100% packet loss</code> — Customer A and Customer B remain strictly isolated.
+                <span class="callout-expected-label">Expected:</span> <code>ping: sendto: Network unreachable</code> (no route / <code>0</code> packets received) — Customer A and Customer B remain strictly isolated.
               </div>
             </div>
             <div class="substep-right">
@@ -5694,44 +5698,72 @@ Number of SAPs : 16
                 <h3 class="substep-title">3. Capture Preserved Double-Tagged Frames on the Wire</h3>
               </label>
               <p class="substep-prose">
-                To confirm both tags survive end-to-end, capture on <code>agg1:e1-1</code> via SSH (<code>admin</code> / <code>NokiaSrl1!</code>) and on <code>custB-colo:eth1</code> from a host terminal (since the FRR container does not bundle <code>tcpdump</code>).
+                To confirm both tags survive end-to-end, capture on both trunks: the SP link (<code>agg1:e1-1 &lt;-&gt; sr1a:1/1/c1/1</code>) and the colo link (<code>sr1a:1/1/c3/1 &lt;-&gt; custB-colo:eth1</code>).
               </p>
               <p class="substep-prose">
-                In VS Code Containerlab, you can also right-click the <code>agg1:e1-1 &lt;-&gt; sr1a:1/1/c1/1</code> and <code>sr1a:1/1/c3/1 &lt;-&gt; custB-colo:eth1</code> links on the canvas to open live Wireshark packet captures directly.
+                Use the <strong>VS Code Containerlab Topology View</strong> to open live Wireshark tabs, or switch to the <strong>Command Line</strong> tab for Containerlab's built-in <code>containerlab capture</code> command.
               </p>
               <p class="substep-prose">
-                Send VLAN 10 and VLAN 20 pings from <code>ce-b1</code> and <code>ce-b2</code>:
+                While capturing, send VLAN 10 and VLAN 20 pings from <code>ce-b1</code> and <code>ce-b2</code>:
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> Both captures display two sequential <code>802.1Q (0x8100)</code> tags on every frame (<code>vlan 201</code> + <code>vlan 10/20</code>, and <code>vlan 202</code> + <code>vlan 10/20</code>), confirming end-to-end QinQ preservation into <code>custB-colo</code>.
+                <span class="callout-expected-label">Expected:</span> Both captures display two sequential <code>802.1Q (0x8100)</code> headers on every frame (outer S-Tag <code>vlan 201</code> + inner C-Tag <code>vlan 10/20</code>, and <code>vlan 202</code> + <code>vlan 10/20</code>), confirming end-to-end QinQ preservation into <code>custB-colo</code>.
               </div>
             </div>
             <div class="substep-right">
-              <div class="terminal" data-node="agg1">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--fixed" title="Pre-configured node"></span>
-                    <span class="terminal-node">agg1</span>
-                    <span class="terminal-context">e1-1 capture</span>
+              <div class="clab-method-box" data-clab-box="capture">
+                <div class="clab-method-header">
+                  <span class="clab-method-title">
+                    <span class="semantic-dot semantic-dot--fixed" aria-hidden="true"></span>
+                    <span>Capture both trunks</span>
+                  </span>
+                  <div class="clab-tabs" role="tablist" aria-label="Containerlab method">
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-2-capture-plugin" aria-controls="panel-clab-2-capture-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-2-capture-cli" aria-controls="panel-clab-2-capture-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
                   </div>
-                  <button type="button" class="copy-btn">Copy</button>
                 </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="srlinux">bash sudo tcpdump -nn -e -i e1-1</code></pre>
+                <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-2-capture-plugin" aria-labelledby="tab-clab-2-capture-plugin" data-clab-panel="plugin">
+                  <p class="clab-plugin-steps">
+                    In the <strong>VS Code Containerlab Topology View</strong>, right-click the <code>agg1:e1-1 &lt;-&gt; sr1a:1/1/c1/1</code> link &rarr; <strong>Capture</strong> &rarr; pick an endpoint (<code>agg1:e1-1</code> or <code>sr1a:1/1/c1/1</code>) to open a live Wireshark tab.
+                  </p>
+                  <p class="clab-plugin-steps">
+                    Repeat on the <code>sr1a:1/1/c3/1 &lt;-&gt; custB-colo:eth1</code> link (<code>custB-colo:eth1</code> or <code>sr1a:1/1/c3/1</code>).
+                  </p>
+                  <p class="clab-plugin-alt">
+                    Apply display filter <code>icmp || vlan</code> and expand the <strong>two stacked <code>802.1Q Virtual LAN</code> headers</strong> (outer S-Tag <code>201</code>/<code>202</code> first, inner C-Tag <code>10</code>/<code>20</code> second; see <a href="../../getting-started.html#step-6">Getting Started &mdash; Step 6</a>).
+                  </p>
                 </div>
-              </div>
-
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
-                    <span class="terminal-node">Host</span>
-                    <span class="terminal-context">custB-colo:eth1 capture</span>
+                <div class="clab-cli-panel" role="tabpanel" id="panel-clab-2-capture-cli" aria-labelledby="tab-clab-2-capture-cli" data-clab-panel="cli">
+                  <div class="terminal">
+                    <div class="terminal-header">
+                      <div class="terminal-target">
+                        <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
+                        <span class="terminal-node">Host</span>
+                        <span class="terminal-context">Live dual-interface capture (repo root)</span>
+                      </div>
+                      <button type="button" class="copy-btn">Copy</button>
+                    </div>
+                    <div class="terminal-body">
+                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab capture -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --target agg1:e1-1 --target custB-colo:eth1 -w - | tcpdump -l -e -nn -r -</code></pre>
+                    </div>
                   </div>
-                  <button type="button" class="copy-btn">Copy</button>
-                </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">sudo nsenter -t "$(docker inspect -f '{{.State.Pid}}' clab-lab02-vpws-qinq-custB-colo)" -n tcpdump -nn -e -i eth1</code></pre>
+                  <div class="terminal">
+                    <div class="terminal-header">
+                      <div class="terminal-target">
+                        <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
+                        <span class="terminal-node">Host</span>
+                        <span class="terminal-context">Optional: save pcapng (open in Wireshark or decode via stdin)</span>
+                      </div>
+                      <button type="button" class="copy-btn">Copy</button>
+                    </div>
+                    <div class="terminal-body">
+                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab capture -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --target agg1:e1-1 --target custB-colo:eth1 --duration 30s -w qinq-proof.pcapng
+tcpdump -e -nn -r - &lt; qinq-proof.pcapng</code></pre>
+                    </div>
+                  </div>
+                  <p class="clab-plugin-alt">
+                    No <code>sudo</code>, <code>nsenter</code>, or in-container <code>tcpdump</code> is required when your user is in <code>clab_admins</code>. Run <code>containerlab capture -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --list</code> to see all capturable interfaces.
+                  </p>
                 </div>
               </div>
 
@@ -5817,7 +5849,7 @@ Number of SAPs : 16
                 <h3 class="substep-title">4. Run the Automated Completion Check &amp; Tear Down</h3>
               </label>
               <p class="substep-prose">
-                From a host terminal in <code>labs/lab02-vpws-qinq</code>, run the automated grading suite (which also proves per-VLAN Epipe independence by toggling VLAN 20 while VLAN 10 keeps passing):
+                From a host terminal at the repository root, run the automated grading suite (which also proves per-VLAN Epipe independence by toggling VLAN 20 while VLAN 10 keeps passing):
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All 7 verification sections pass with <code>Failed: 0</code>. Complete reference configs for <code>sr1a</code>, <code>ixr-b1</code>, and <code>ixr-b2</code> live in <code>solutions/</code>.
@@ -5829,12 +5861,12 @@ Number of SAPs : 16
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
                     <span class="terminal-node">Host</span>
-                    <span class="terminal-context">labs/lab02-vpws-qinq</span>
+                    <span class="terminal-context">Repository root (sros-learning-labs)</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">./scripts/verify.sh</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab02-vpws-qinq/scripts/verify.sh</code></pre>
                 </div>
               </div>
 
@@ -5842,7 +5874,7 @@ Number of SAPs : 16
                 <summary class="sample-output-summary">
                   <span class="sample-output-label">
                     <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <span>Sample output: <code>./scripts/verify.sh</code> summary</span>
+                    <span>Sample output: <code>./labs/lab02-vpws-qinq/scripts/verify.sh</code> summary</span>
                   </span>
                   <span class="sample-output-badge">Host</span>
                 </summary>
@@ -5858,8 +5890,8 @@ Number of SAPs : 16
 ========================================================================
   Verification Summary (lab02-vpws-qinq — full)
 ========================================================================</span>
-  Passed: <span class="out-ok">33+</span>
-  Failed: <span class="out-ok">0</span>
+  Total Passed: <span class="out-ok">104</span>
+  Total Failed: <span class="out-ok">0</span>
 
 <span class="out-ok">All Lab 2 (full) verification checks PASSED!</span></pre>
                 </div>
@@ -5932,7 +5964,7 @@ Number of SAPs : 16
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab destroy -t lab02-vpws-qinq.clab.yml --cleanup</code></pre>
+                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab destroy -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --cleanup</code></pre>
                     </div>
                   </div>
                 </div>
@@ -5991,7 +6023,7 @@ Number of SAPs : 16
         <p class="cheatsheet-summary" style="margin-top: 16px;">
           <strong>Access &amp; lifecycle:</strong>
           <span class="clab-only-plugin">VS Code Containerlab Plugin &mdash; <strong>&#9654; Deploy</strong> / <strong>Destroy (Cleanup)</strong> on <code>lab02-vpws-qinq.clab.yml</code>; right-click any node in the VS Code Containerlab Topology View for <strong>SSH</strong> (SR OS <code>admin</code>/<code>admin</code>, SR Linux <code>admin</code>/<code>NokiaSrl1!</code>) or <strong>Shell</strong> (FRR).</span>
-          <span class="clab-only-cli">CLI &mdash; <code>containerlab deploy -t lab02-vpws-qinq.clab.yml --reconfigure</code> &middot; <code>ssh admin@clab-lab02-vpws-qinq-&lt;node&gt;</code> &middot; <code>docker exec -it clab-lab02-vpws-qinq-&lt;ce&gt; sh</code> &middot; <code>containerlab destroy -t lab02-vpws-qinq.clab.yml --cleanup</code>.</span>
+          <span class="clab-only-cli">CLI &mdash; <code>containerlab deploy -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --reconfigure</code> &middot; <code>ssh admin@clab-lab02-vpws-qinq-&lt;node&gt;</code> &middot; <code>docker exec -it clab-lab02-vpws-qinq-&lt;ce&gt; sh</code> &middot; <code>containerlab destroy -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --cleanup</code>.</span>
         </p>
       </div>
     </div>

@@ -9,9 +9,9 @@ This series progresses from hands-on Nokia SR OS MD-CLI fundamentals and your fi
 ## Published Labs
 
 ### Lab 0 — Introduction to Nokia SR OS (MD-CLI)
-*Problem solved: Build core Nokia SR OS mental models—hardware/port addressing, MD-CLI trees, transactional commits & rollback, routing, and service isolation—on a fast 2-router lab before diving into multi-tenant service provider topologies.*
+*Problem solved: Build core Nokia SR OS mental models—hardware/port addressing, MD-CLI trees, transactional commits & rollback, routing, and service isolation—on a fast 3-node lab before diving into multi-tenant service provider topologies.*
 
-Using two `7750 SR-1` routers (`sr1` hands-on, `sr2` live reference, ~4 GiB RAM), you explore `chassis → card → mda → connector → port`, navigate `/configure`, `/state`, and `/show`, practice `commit confirmed` and `rollback`, and build `router "Base"` (`Static → IS-IS L2`) alongside your first isolated `vprn "CUST-100"` service (`mode access`, untagged `sap 1/1/c2/1`, `Static → eBGP` with a minimal `policy-statement`). Everyday operator diagnostics (`monitor port`, `log-id 99`/`100`, `show router fib 1`) bridge directly into Lab 1.
+Using two `7750 SR-1` routers (`sr1` hands-on, `sr2` live reference) and a dual-homed FRR customer edge (`ce1`, ~4 GiB RAM), you explore `chassis → card → mda → connector → port`, navigate `/configure`, `/state`, and `/show`, practice `commit confirmed` and `rollback`, and build `router "Base"` (`Static → IS-IS L2`) alongside your first isolated `vprn "CUST-A"` service (`mode access`, untagged `sap 1/2/c1/1`, `Static → eBGP` with a minimal `policy-statement`). Everyday operator diagnostics (`monitor port`, `log-id 99`/`100`, `show router fib 1`) bridge directly into Lab 1.
 
 - **Links:** [HTML Guide](lab00-sros-intro/guide.html) · [README](lab00-sros-intro/README.md) · [VS Code Containerlab Topology View `.clab.md`](lab00-sros-intro/lab00-sros-intro.clab.md) · [`solutions/`](lab00-sros-intro/solutions/)
 
@@ -50,19 +50,18 @@ You configure `ixr-b1` and `ixr-b2` as jumbo-MTU transparent access PEs (`mtu 92
 
 ## Lifecycle & Verification Reference
 
-Lab 0 uses **~4 GiB RAM** (`2× srsim`); Labs 1–2 use **~10 GiB RAM** (`5× srsim`, 12 nodes). Larger hosts can run multiple labs concurrently (each uses its own isolated management subnet), though we recommend destroying one lab before starting the next to keep host RAM free. Commands below assume sudo-less `containerlab` (prefix `sudo` if your host requires it).
+Lab 0 uses **~4 GiB RAM** (`2× srsim` + `1× FRR CE`, 3 nodes); Labs 1–2 use **~10 GiB RAM** (`5× srsim`, 12 nodes). Larger hosts can run multiple labs concurrently (each uses its own isolated management subnet), though we recommend destroying one lab before starting the next to keep host RAM free. Commands below run directly from the repository root (`sros-learning-labs`) and assume sudo-less `containerlab` (prefix `sudo` if your host requires it).
 
 ```bash
-cd labs/<lab-folder>
-containerlab deploy -t <lab>.clab.yml --reconfigure     # Deploy topology (~15–30s SR OS boot)
-./scripts/verify.sh --baseline                          # Confirm reference works & hands-on side is clean
-./scripts/verify.sh --static                            # Lab 0: intermediate checkpoint after Static routing
-./scripts/verify.sh                                     # Verify config, data plane, and isolation
-containerlab destroy -t <lab>.clab.yml --cleanup        # Tear down containers & delete clab-<lab>/ state
+containerlab deploy -t labs/<lab>/<lab>.clab.yml --reconfigure  # Deploy topology (~15–30s SR OS boot)
+./labs/<lab>/scripts/verify.sh --baseline                       # Confirm reference works & hands-on side is clean
+./labs/<lab>/scripts/verify.sh --static                         # Lab 0: intermediate checkpoint after Static routing
+./labs/<lab>/scripts/verify.sh                                  # Verify config, data plane, and isolation
+containerlab destroy -t labs/<lab>/<lab>.clab.yml --cleanup     # Tear down containers & delete clab-<lab>/ state
 ```
 
 | Lab | Directory | Topology File | Mgmt Subnet | Approx. RAM | Extra Verify |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Lab 0** | `labs/lab00-sros-intro` | `lab00-sros-intro.clab.yml` | `172.20.40.0/24` | ~4 GiB | `./scripts/verify.sh --static` |
+| **Lab 0** | `labs/lab00-sros-intro` | `lab00-sros-intro.clab.yml` | `172.20.40.0/24` | ~4 GiB | `./labs/lab00-sros-intro/scripts/verify.sh --static` |
 | **Lab 1** | `labs/lab01-vpws-basic` | `lab01-vpws-basic.clab.yml` | `172.20.41.0/24` | ~10 GiB | — |
 | **Lab 2** | `labs/lab02-vpws-qinq` | `lab02-vpws-qinq.clab.yml` | `172.20.42.0/24` | ~10 GiB | — |

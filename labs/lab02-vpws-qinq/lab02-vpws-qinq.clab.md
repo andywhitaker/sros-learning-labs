@@ -5,7 +5,7 @@ duration: 35m
 
 Extend Lab 1 to end-to-end IEEE 802.1Q-in-802.1Q (**QinQ**) so every remote branch can send overlapping customer inner VLANs (**C-Tags `10` and `20`**) across a shared provider access network without colliding. By stacking a per-site outer provider **S-Tag** (`101`, `102`, `201`, `202`) on top of each customer C-Tag, [sr1a](node:sr1a) delivers double-tagged trunks (`S-Tag.C-Tag`) cleanly into [custA-colo](node:custA-colo) and [custB-colo](node:custB-colo) via eight dedicated QinQ `epipe` services (`1010`–`2040`).
 
-> **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab Topology View toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t lab02-vpws-qinq.clab.yml --reconfigure` from `labs/lab02-vpws-qinq` (inspect management IPs with `containerlab inspect -t lab02-vpws-qinq.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t lab02-vpws-qinq.clab.yml --cleanup`.
+> **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab Topology View toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --reconfigure` from the repository root (inspect management IPs with `containerlab inspect -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --cleanup`.
 >
 > **Connecting to nodes:** Right-click any Nokia node on the canvas and choose **SSH** — SR OS routers ([sr1a](node:sr1a), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) use `admin` / `admin`, and SR Linux ([agg1](node:agg1)) uses `admin` / `NokiaSrl1!`. Blocks targeting the FRR customer routers can still be run directly from this guide.
 
@@ -156,10 +156,10 @@ show service service-using
 
 ### 4. Run optional baseline check
 
-Optional: from a host terminal in `labs/lab02-vpws-qinq`, confirm the baseline starting state:
+Optional: from a host terminal at the repository root, confirm the baseline starting state:
 
 ```sh
-./scripts/verify.sh --baseline
+./labs/lab02-vpws-qinq/scripts/verify.sh --baseline
 ```
 
 > **Expected:** Customer A reference checks pass and all Customer B unconfigured baseline checks pass.
@@ -179,7 +179,7 @@ Compared to Lab 1, keep two details in mind on the access PE:
 Open an SSH session to [ixr-b1](node:ixr-b1) (`admin` / `admin`) and paste the following configuration block:
 
 ```text
-configure global
+configure private
 port 1/1/c1 description "1G SFP connector northbound to agg1:e1-4"
 port 1/1/c1 connector breakout c1-1g
 port 1/1/c1 admin-state enable
@@ -231,7 +231,7 @@ show service sap-using
 Open an SSH session to [ixr-b2](node:ixr-b2) (`admin` / `admin`) and apply the matching transparent access configuration for Customer B Site 2 (`1/1/c1/1` to `agg1:e1-5`, `1/1/c2/1` to `ce-b2:eth1`, `mtu 9212`):
 
 ```text
-configure global
+configure private
 port 1/1/c1 description "1G SFP connector northbound to agg1:e1-5"
 port 1/1/c1 connector breakout c1-1g
 port 1/1/c1 admin-state enable
@@ -296,7 +296,7 @@ Because each `(Site, C-VLAN)` pair gets its own independent virtual wire, you wi
 Open an SSH session to [sr1a](node:sr1a) (`admin` / `admin`) and paste the following configuration block:
 
 ```text
-configure global
+configure private
 service epipe "CUST-B-R1-V10" customer "1"
 service epipe "CUST-B-R1-V10" service-id 2010
 service epipe "CUST-B-R1-V10" description "Customer B Site 1 VLAN 10 QinQ VPWS (201.10 <-> custB-colo 201.10)"
@@ -380,25 +380,32 @@ Confirm Customer B cannot reach Customer A:
 ping -c 2 -W 1 -I 10.20.101.2 10.10.101.1
 ```
 
-> **Expected:** `100% packet loss` — Customer A and Customer B remain strictly isolated.
+> **Expected:** `ping: sendto: Network unreachable` (no route / `0` packets received) — Customer A and Customer B remain strictly isolated.
 
 ---
 
 ### 3. Capture preserved double-tagged frames on the wire
 
-To confirm both tags survive end-to-end, start captures on both trunks. (In VS Code Containerlab, you can also right-click the `agg1:e1-1 <-> sr1a:1/1/c1/1` and `sr1a:1/1/c3/1 <-> custB-colo:eth1` links on the canvas to open live Wireshark packet captures directly.)
+To confirm both tags survive end-to-end, capture traffic on both trunks using the **VS Code Containerlab Topology View**:
 
-On [agg1](node:agg1) (SSH as `admin` / `NokiaSrl1!`), capture on `e1-1`:
+1. Right-click the `agg1:e1-1 <-> sr1a:1/1/c1/1` link → **Capture** → pick an endpoint (`agg1:e1-1` or `sr1a:1/1/c1/1`) to open a live Wireshark tab.
+2. Repeat on the `sr1a:1/1/c3/1 <-> custB-colo:eth1` link (`custB-colo:eth1` or `sr1a:1/1/c3/1`).
+3. Apply the display filter `icmp || vlan` and expand the **two stacked `802.1Q Virtual LAN` headers** (outer S-Tag `201`/`202` first, inner C-Tag `10`/`20` second; see `getting-started.html` Step 6).
 
-```text
-bash sudo tcpdump -nn -e -i e1-1
-```
-
-In a host terminal, capture on `custB-colo:eth1` (the FRR container does not bundle `tcpdump`, so run `tcpdump` from the host inside its network namespace):
+**CLI alternative (`containerlab capture`):** From a host terminal at the repository root, stream both trunks simultaneously through `tcpdump`:
 
 ```sh
-sudo nsenter -t "$(docker inspect -f '{{.State.Pid}}' clab-lab02-vpws-qinq-custB-colo)" -n tcpdump -nn -e -i eth1
+containerlab capture -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --target agg1:e1-1 --target custB-colo:eth1 -w - | tcpdump -l -e -nn -r -
 ```
+
+Or save a combined `.pcapng` capture to open in Wireshark (or decode via stdin to avoid AppArmor restrictions on `tcpdump -r`):
+
+```sh
+containerlab capture -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --target agg1:e1-1 --target custB-colo:eth1 --duration 30s -w qinq-proof.pcapng
+tcpdump -e -nn -r - < qinq-proof.pcapng
+```
+
+*(Run `containerlab capture -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --list` to inspect all capturable node/interface names; no `sudo`, `nsenter`, or in-container `tcpdump` is required when your user is in `clab_admins`.)*
 
 Send VLAN 10 and VLAN 20 pings from [ce-b1](node:ce-b1) and [ce-b2](node:ce-b2):
 
@@ -424,14 +431,14 @@ ping -c 2 -W 2 -I 10.20.202.2 10.20.202.1
 
 ### 4. Run the automated completion check
 
-From a host terminal in `labs/lab02-vpws-qinq`, run the full verification suite (which also tests per-VLAN Epipe separation by toggling VLAN 20 independently of VLAN 10):
+From a host terminal at the repository root, run the full verification suite (which also tests per-VLAN Epipe separation by toggling VLAN 20 independently of VLAN 10):
 
 ```sh
-./scripts/verify.sh
+./labs/lab02-vpws-qinq/scripts/verify.sh
 ```
 
 > **Expected:** All connectivity, isolation, and per-VLAN Epipe separation checks pass.
 
 Complete reference configs for [sr1a](node:sr1a), [ixr-b1](node:ixr-b1), and [ixr-b2](node:ixr-b2) are saved in `solutions/` if you want to compare your running configuration.
 
-> **Cleaning up:** When finished, click **■ Stop / Destroy (with cleanup)** on the VS Code Containerlab Topology View toolbar, or run `containerlab destroy -t lab02-vpws-qinq.clab.yml --cleanup` from `labs/lab02-vpws-qinq`.
+> **Cleaning up:** When finished, click **■ Stop / Destroy (with cleanup)** on the VS Code Containerlab Topology View toolbar, or run `containerlab destroy -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --cleanup` from the repository root.

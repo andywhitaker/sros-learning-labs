@@ -2769,27 +2769,31 @@
       gap: 8px;
       min-height: 44px;
       padding: 11px 18px;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--accent);
       border-radius: 6px;
-      background-color: var(--bg-sheet);
-      color: var(--ink-primary);
+      background-color: var(--bg-rail-active);
+      color: var(--accent);
       font-size: var(--text-body);
-      font-weight: 500;
+      font-weight: 600;
       line-height: 1.35;
       text-align: center;
       text-decoration: none;
       flex: 0 0 auto;
-      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
     }
 
     .nav-btn-secondary:hover:not(:disabled) {
-      background-color: var(--bg-rail-hover);
-      border-color: var(--border-strong);
+      background-color: color-mix(in srgb, var(--accent) 18%, var(--bg-sheet));
+      border-color: var(--accent-hover);
+      color: var(--accent-hover);
       text-decoration: none;
     }
 
     .nav-btn-secondary:disabled {
-      opacity: 0.4;
+      border-color: var(--border);
+      background-color: var(--bg-sheet);
+      color: var(--ink-muted);
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
@@ -4114,13 +4118,13 @@
                       <div class="terminal-target">
                         <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
                         <span class="terminal-node">Host</span>
-                        <span class="terminal-context">labs/lab01-vpws-basic</span>
+                        <span class="terminal-context">Repository root (sros-learning-labs)</span>
                       </div>
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure
-containerlab inspect -t lab01-vpws-basic.clab.yml</code></pre>
+                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab deploy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --reconfigure
+containerlab inspect -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml</code></pre>
                     </div>
                   </div>
                 </div>
@@ -4932,7 +4936,7 @@ show service service-using</code></pre>
                 <h3 class="substep-title">4. Optional: Run Baseline Check from Host</h3>
               </label>
               <p class="substep-prose">
-                From a host terminal in <code>labs/lab01-vpws-basic</code>, you can verify the clean baseline starting state before making changes:
+                From a host terminal at the repository root, you can verify the clean baseline starting state before making changes:
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All baseline checks pass, confirming Customer A is healthy and Customer B is clean.
@@ -4948,7 +4952,7 @@ show service service-using</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">./scripts/verify.sh --baseline</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab01-vpws-basic/scripts/verify.sh --baseline</code></pre>
                 </div>
               </div>
             </div>
@@ -5099,7 +5103,7 @@ show service service-using</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 port 1/1/c1 description "1G SFP connector northbound to agg1:e1-4"
 port 1/1/c1 connector breakout c1-1g
 port 1/1/c1 admin-state enable
@@ -5118,7 +5122,7 @@ port 1/1/c2/1 ethernet autonegotiate false
 port 1/1/c2/1 admin-state enable
 service epipe "CUST-B-ACCESS" customer "1"
 service epipe "CUST-B-ACCESS" service-id 200
-service epipe "CUST-B-ACCESS" description "SP Access PE L2 wire (ce-b1:eth1 <-> agg1:e1-4)"
+service epipe "CUST-B-ACCESS" description "SP Access PE L2 wire (ce-b1:eth1 &lt;-&gt; agg1:e1-4)"
 service epipe "CUST-B-ACCESS" sap 1/1/c2/1 description "Southbound untagged UNI to ce-b1"
 service epipe "CUST-B-ACCESS" sap 1/1/c2/1 admin-state enable
 service epipe "CUST-B-ACCESS" sap 1/1/c1/1 description "Northbound untagged uplink to agg1:e1-4"
@@ -5273,7 +5277,7 @@ Number of SAPs : 2
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 port 1/1/c1 description "1G SFP connector northbound to agg1:e1-5"
 port 1/1/c1 connector breakout c1-1g
 port 1/1/c1 admin-state enable
@@ -5292,7 +5296,7 @@ port 1/1/c2/1 ethernet autonegotiate false
 port 1/1/c2/1 admin-state enable
 service epipe "CUST-B-ACCESS" customer "1"
 service epipe "CUST-B-ACCESS" service-id 200
-service epipe "CUST-B-ACCESS" description "SP Access PE L2 wire (ce-b2:eth1 <-> agg1:e1-5)"
+service epipe "CUST-B-ACCESS" description "SP Access PE L2 wire (ce-b2:eth1 &lt;-&gt; agg1:e1-5)"
 service epipe "CUST-B-ACCESS" sap 1/1/c2/1 description "Southbound untagged UNI to ce-b2"
 service epipe "CUST-B-ACCESS" sap 1/1/c2/1 admin-state enable
 service epipe "CUST-B-ACCESS" sap 1/1/c1/1 description "Northbound untagged uplink to agg1:e1-5"
@@ -5407,10 +5411,10 @@ show service sap-using</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure global
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 service epipe "CUST-B-SITE1" customer "1"
 service epipe "CUST-B-SITE1" service-id 201
-service epipe "CUST-B-SITE1" description "Customer B Site 1 VPWS (SP VLAN 201 <-> Cust-B Colo VLAN 11)"
+service epipe "CUST-B-SITE1" description "Customer B Site 1 VPWS (SP VLAN 201 &lt;-&gt; Cust-B Colo VLAN 11)"
 service epipe "CUST-B-SITE1" sap 1/1/c1/1:201 description "ce-b1 via ixr-b1 & agg1:e1-1.201 (outer SP VLAN 201)"
 service epipe "CUST-B-SITE1" sap 1/1/c1/1:201 admin-state enable
 service epipe "CUST-B-SITE1" sap 1/1/c3/1:11 description "custB-colo:eth1.11 (customer-chosen VLAN 11)"
@@ -5418,7 +5422,7 @@ service epipe "CUST-B-SITE1" sap 1/1/c3/1:11 admin-state enable
 service epipe "CUST-B-SITE1" admin-state enable
 service epipe "CUST-B-SITE2" customer "1"
 service epipe "CUST-B-SITE2" service-id 202
-service epipe "CUST-B-SITE2" description "Customer B Site 2 VPWS (SP VLAN 202 <-> Cust-B Colo VLAN 12)"
+service epipe "CUST-B-SITE2" description "Customer B Site 2 VPWS (SP VLAN 202 &lt;-&gt; Cust-B Colo VLAN 12)"
 service epipe "CUST-B-SITE2" sap 1/1/c1/1:202 description "ce-b2 via ixr-b2 & agg1:e1-1.202 (outer SP VLAN 202)"
 service epipe "CUST-B-SITE2" sap 1/1/c1/1:202 admin-state enable
 service epipe "CUST-B-SITE2" sap 1/1/c3/1:12 description "custB-colo:eth1.12 (customer-chosen VLAN 12)"
@@ -5664,47 +5668,72 @@ Number of SAPs : 8
                 <h3 class="substep-title">4. Watch VLAN Translation on the Wire</h3>
               </label>
               <p class="substep-prose">
-                To see the VLAN swap happen live, capture traffic on both sides of <code>sr1a</code>. From your SSH session on <code>agg1</code> (<code>admin</code> / <code>NokiaSrl1!</code>), watch SP outer VLANs <code>201</code> and <code>202</code> on <code>e1-1</code>.
+                To see the VLAN swap happen live, capture traffic on both sides of <code>sr1a</code>: the SP trunk (<code>agg1:e1-1 &lt;-&gt; sr1a:1/1/c1/1</code>, VLANs <code>201</code>/<code>202</code>) and the colo trunk (<code>sr1a:1/1/c3/1 &lt;-&gt; custB-colo:eth1</code>, swapped VLANs <code>11</code>/<code>12</code>).
               </p>
               <p class="substep-prose">
-                In a host terminal, watch <code>sr1a</code> deliver the same packets on swapped VLANs <code>11</code> and <code>12</code> toward <code>custB-colo</code> (using <code>nsenter</code> from the host since the FRR container does not bundle <code>tcpdump</code>).
+                Use the <strong>VS Code Containerlab Topology View</strong> to open live Wireshark tabs, or switch to the <strong>Command Line</strong> tab for Containerlab's built-in <code>containerlab capture</code> command.
               </p>
-              <div class="callout-note">
-                <strong>Tip (VS Code Wireshark):</strong> In VS Code Containerlab, you can also right-click the links (<code>agg1:e1-1 &lt;-&gt; sr1a:1/1/c1/1</code> and <code>sr1a:1/1/c3/1 &lt;-&gt; custB-colo:eth1</code>) to open live Wireshark packet captures directly on the canvas.
-              </div>
               <p class="substep-prose">
-                Generate a hub-and-spoke ping from <code>ce-b1</code> to <code>ce-b2</code>:
+                While capturing, generate a hub-and-spoke ping from <code>ce-b1</code> to <code>ce-b2</code>:
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> On <code>agg1:e1-1</code> you see <code>vlan 201</code> and <code>vlan 202</code>, while on <code>custB-colo:eth1</code> the exact same ICMP exchange appears on <code>vlan 11</code> and <code>vlan 12</code>.
+                <span class="callout-expected-label">Expected:</span> On <code>agg1:e1-1</code> (or <code>sr1a:1/1/c1/1</code>) you see <code>802.1Q</code> IDs <code>201</code> and <code>202</code>, while on <code>custB-colo:eth1</code> (or <code>sr1a:1/1/c3/1</code>) the exact same ICMP exchange appears on swapped VLANs <code>11</code> and <code>12</code>.
               </div>
             </div>
             <div class="substep-right">
-              <div class="terminal" data-node="agg1">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--fixed" title="Pre-configured node"></span>
-                    <span class="terminal-node">agg1</span>
-                    <span class="terminal-context">e1-1 (SP outer VLANs)</span>
+              <div class="clab-method-box" data-clab-box="capture">
+                <div class="clab-method-header">
+                  <span class="clab-method-title">
+                    <span class="semantic-dot semantic-dot--fixed" aria-hidden="true"></span>
+                    <span>Capture both sides of sr1a</span>
+                  </span>
+                  <div class="clab-tabs" role="tablist" aria-label="Containerlab method">
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-8-capture-plugin" aria-controls="panel-clab-8-capture-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-8-capture-cli" aria-controls="panel-clab-8-capture-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
                   </div>
-                  <button type="button" class="copy-btn">Copy</button>
                 </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="srlinux">bash sudo tcpdump -i e1-1 -e -nn</code></pre>
+                <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-8-capture-plugin" aria-labelledby="tab-clab-8-capture-plugin" data-clab-panel="plugin">
+                  <p class="clab-plugin-steps">
+                    In the <strong>VS Code Containerlab Topology View</strong>, right-click the <code>agg1:e1-1 &lt;-&gt; sr1a:1/1/c1/1</code> link &rarr; <strong>Capture</strong> &rarr; pick an endpoint (<code>agg1:e1-1</code> or <code>sr1a:1/1/c1/1</code>) to open a live Wireshark tab.
+                  </p>
+                  <p class="clab-plugin-steps">
+                    Repeat on the <code>sr1a:1/1/c3/1 &lt;-&gt; custB-colo:eth1</code> link (<code>custB-colo:eth1</code> or <code>sr1a:1/1/c3/1</code>).
+                  </p>
+                  <p class="clab-plugin-alt">
+                    Apply Wireshark display filter <code>icmp || vlan</code> in both tabs to compare <code>802.1Q</code> IDs <code>201</code>/<code>202</code> vs. <code>11</code>/<code>12</code> side by side (see <a href="../../getting-started.html#step-6">Getting Started &mdash; Step 6</a> for the full filter cheat sheet).
+                  </p>
                 </div>
-              </div>
-
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
-                    <span class="terminal-node">Host</span>
-                    <span class="terminal-context">custB-colo:eth1 (swapped VLANs)</span>
+                <div class="clab-cli-panel" role="tabpanel" id="panel-clab-8-capture-cli" aria-labelledby="tab-clab-8-capture-cli" data-clab-panel="cli">
+                  <div class="terminal">
+                    <div class="terminal-header">
+                      <div class="terminal-target">
+                        <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
+                        <span class="terminal-node">Host</span>
+                        <span class="terminal-context">Live dual-interface capture (repo root)</span>
+                      </div>
+                      <button type="button" class="copy-btn">Copy</button>
+                    </div>
+                    <div class="terminal-body">
+                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab capture -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --target agg1:e1-1 --target custB-colo:eth1 -w - | tcpdump -l -e -nn -r -</code></pre>
+                    </div>
                   </div>
-                  <button type="button" class="copy-btn">Copy</button>
-                </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">sudo nsenter -t "$(docker inspect -f '{{.State.Pid}}' clab-lab01-vpws-basic-custB-colo)" -n tcpdump -i eth1 -e -nn</code></pre>
+                  <div class="terminal">
+                    <div class="terminal-header">
+                      <div class="terminal-target">
+                        <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
+                        <span class="terminal-node">Host</span>
+                        <span class="terminal-context">Optional: save pcapng (open in Wireshark or decode via stdin)</span>
+                      </div>
+                      <button type="button" class="copy-btn">Copy</button>
+                    </div>
+                    <div class="terminal-body">
+                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab capture -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --target agg1:e1-1 --target custB-colo:eth1 --duration 30s -w vlan-swap.pcapng
+tcpdump -e -nn -r - &lt; vlan-swap.pcapng</code></pre>
+                    </div>
+                  </div>
+                  <p class="clab-plugin-alt">
+                    No <code>sudo</code>, <code>nsenter</code>, or in-container <code>tcpdump</code> is required when your user is in <code>clab_admins</code>. Run <code>containerlab capture -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --list</code> to see all capturable interfaces.
+                  </p>
                 </div>
               </div>
 
@@ -5750,7 +5779,7 @@ Number of SAPs : 8
                 <h3 class="substep-title">5. Run the Automated Completion Check &amp; Tear Down</h3>
               </label>
               <p class="substep-prose">
-                From a host terminal in <code>labs/lab01-vpws-basic</code>, run the automated grading suite to verify all 12 containers, access PEs, <code>agg1</code> MAC-VRFs, <code>sr1a</code> Epipes, reachability, isolation, and wire-level VLAN translation:
+                From a host terminal at the repository root, run the automated grading suite to verify all 12 containers, access PEs, <code>agg1</code> MAC-VRFs, <code>sr1a</code> Epipes, reachability, isolation, and wire-level VLAN translation:
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All 6 verification sections pass with <code>Failed: 0</code>. Complete reference configs for <code>sr1a</code>, <code>ixr-b1</code>, and <code>ixr-b2</code> live in <code>solutions/</code>.
@@ -5762,12 +5791,12 @@ Number of SAPs : 8
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
                     <span class="terminal-node">Host</span>
-                    <span class="terminal-context">labs/lab01-vpws-basic</span>
+                    <span class="terminal-context">Repository root (sros-learning-labs)</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">./scripts/verify.sh</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab01-vpws-basic/scripts/verify.sh</code></pre>
                 </div>
               </div>
 
@@ -5775,7 +5804,7 @@ Number of SAPs : 8
                 <summary class="sample-output-summary">
                   <span class="sample-output-label">
                     <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <span>Sample output: <code>./scripts/verify.sh</code> summary</span>
+                    <span>Sample output: <code>./labs/lab01-vpws-basic/scripts/verify.sh</code> summary</span>
                   </span>
                   <span class="sample-output-badge">Host</span>
                 </summary>
@@ -5790,7 +5819,7 @@ Number of SAPs : 8
 ========================================================================
   Verification Summary (lab01-vpws-basic — full)
 ========================================================================</span>
-  Passed: <span class="out-ok">29</span>
+  Passed: <span class="out-ok">71</span>
   Failed: <span class="out-ok">0</span>
 
 <span class="out-ok">All Lab 1 (full) verification checks PASSED!</span></pre>
@@ -5864,7 +5893,7 @@ Number of SAPs : 8
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup</code></pre>
+                      <pre class="term-pre"><code class="term-code" data-lang="sh">containerlab destroy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --cleanup</code></pre>
                     </div>
                   </div>
                 </div>
@@ -5923,7 +5952,7 @@ Number of SAPs : 8
         <p class="cheatsheet-summary" style="margin-top: 16px;">
           <strong>Access &amp; lifecycle:</strong>
           <span class="clab-only-plugin">VS Code Containerlab Plugin &mdash; <strong>&#9654; Deploy</strong> / <strong>Destroy (Cleanup)</strong> on <code>lab01-vpws-basic.clab.yml</code>; right-click any node in the VS Code Containerlab Topology View for <strong>SSH</strong> (SR OS <code>admin</code>/<code>admin</code>, SR Linux <code>admin</code>/<code>NokiaSrl1!</code>) or <strong>Shell</strong> (FRR).</span>
-          <span class="clab-only-cli">CLI &mdash; <code>containerlab deploy -t lab01-vpws-basic.clab.yml --reconfigure</code> &middot; <code>ssh admin@clab-lab01-vpws-basic-&lt;node&gt;</code> &middot; <code>docker exec -it clab-lab01-vpws-basic-&lt;ce&gt; sh</code> &middot; <code>containerlab destroy -t lab01-vpws-basic.clab.yml --cleanup</code>.</span>
+          <span class="clab-only-cli">CLI &mdash; <code>containerlab deploy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --reconfigure</code> &middot; <code>ssh admin@clab-lab01-vpws-basic-&lt;node&gt;</code> &middot; <code>docker exec -it clab-lab01-vpws-basic-&lt;ce&gt; sh</code> &middot; <code>containerlab destroy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --cleanup</code>.</span>
         </p>
       </div>
     </div>
