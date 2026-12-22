@@ -8798,21 +8798,17 @@ Prefix [Flags]                                              Protocol
               </ul>
             </div>
             <div class="substep-right">
-              <div class="code-compare-box" data-compare-box>
-                <div class="code-compare-header">
-                  <div class="code-compare-tabs" role="tablist" aria-label="Compare Step 11 static route with Step 12 IS-IS L2">
-                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-12-isis" aria-controls="panel-cmp-12-isis" aria-selected="true" tabindex="0" data-compare-tab="isis"><span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>Step 12: IS-IS L2 (Apply)</button>
-                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-12-static" aria-controls="panel-cmp-12-static" aria-selected="false" tabindex="-1" data-compare-tab="static"><span class="semantic-dot semantic-dot--fixed" aria-hidden="true"></span>Step 11: Static (Removed)</button>
+              <div class="terminal">
+                <div class="terminal-header">
+                  <div class="terminal-target">
+                    <span class="semantic-dot semantic-dot--configure" title="Configure router"></span>
+                    <span class="terminal-node">sr1</span>
+                    <span class="terminal-context">Delete static route &amp; enable IS-IS L2</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
-                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-12-isis" aria-labelledby="tab-cmp-12-isis" data-compare-panel="isis">
-                  <div class="code-compare-meta">
-                    <span class="code-compare-meta-label">sr1 &middot; router "Base"</span>
-                    <span class="code-compare-meta-path">Atomic swap: delete static &rarr; enable IS-IS L2</span>
-                  </div>
-                  <div class="terminal-body">
-                    <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
+                <div class="terminal-body">
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 delete router "Base" static-routes route 10.255.0.2/32 route-type unicast
 router "Base" {
     isis 0 {
@@ -8832,26 +8828,47 @@ router "Base" {
 }
 commit comment "Step 12: Replace Base static route with IS-IS L2"
 exit all</code></pre>
-                  </div>
-                </div>
-                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-12-static" aria-labelledby="tab-cmp-12-static" data-compare-panel="static" hidden>
-                  <div class="code-compare-meta">
-                    <span class="code-compare-meta-label">sr1 &middot; router "Base" (previous Step 11)</span>
-                    <span class="code-compare-meta-path">Manual static route (Pref 5) being replaced</span>
-                  </div>
-                  <div class="terminal-body">
-                    <pre class="term-pre"><code class="term-code" data-lang="sros">router "Base" {
-    static-routes {
-        route 10.255.0.2/32 route-type unicast {
-            next-hop "10.0.12.2" {
-                admin-state enable
-            }
-        }
-    }
-}</code></pre>
-                  </div>
                 </div>
               </div>
+
+              <details class="sample-output">
+                <summary class="sample-output-summary">
+                  <span class="sample-output-label">
+                    <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Expected diff: <code>compare /</code> (if run before <code>commit</code>)</span>
+                  </span>
+                  <span class="sample-output-badge">sr1</span>
+                </summary>
+                <div class="sample-output-body">
+                  <pre class="sample-pre"><span class="out-dim">*[pr:/configure]
+A:admin@sr1# compare /</span>
+    configure {
+        router "Base" {
+<span class="out-add">+           isis 0 {</span>
+<span class="out-add">+               admin-state enable</span>
+<span class="out-add">+               area-address [49.0001]</span>
+<span class="out-add">+               level-capability 2</span>
+<span class="out-add">+               level 2 {</span>
+<span class="out-add">+                   wide-metrics-only true</span>
+<span class="out-add">+               }</span>
+<span class="out-add">+               interface "system" {</span>
+<span class="out-add">+                   passive true</span>
+<span class="out-add">+               }</span>
+<span class="out-add">+               interface "to-sr2" {</span>
+<span class="out-add">+                   interface-type point-to-point</span>
+<span class="out-add">+               }</span>
+<span class="out-add">+           }</span>
+<span class="out-del">-           static-routes {</span>
+<span class="out-del">-               route 10.255.0.2/32 route-type unicast {</span>
+<span class="out-del">-                   next-hop "10.0.12.2" {</span>
+<span class="out-del">-                       admin-state enable</span>
+<span class="out-del">-                   }</span>
+<span class="out-del">-               }</span>
+<span class="out-del">-           }</span>
+        }
+    }</pre>
+                </div>
+              </details>
             </div>
           </div>
 
