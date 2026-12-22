@@ -95,9 +95,14 @@ ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1
 SSH into [ixr-a1](node:ixr-a1) (`admin` / `admin`) and confirm it runs **only** a local Layer 2 `epipe` (`101`: untagged `1/1/c2/1` <-> dot1q `1/1/c1/1:101`) with zero MPLS, IS-IS, or BGP:
 
 ```text
-admin show configuration
+admin show configuration /configure service
 show service sap-using
 ```
+
+**What to look for:**
+- **`admin show configuration /configure service`:** Prints only the compact `epipe "CUST-A-SITE1"` (`service-id 101`) block bridging `sap 1/1/c2/1` (untagged `ce-a1`) to `sap 1/1/c1/1:101` (dot1q VLAN `101` to `agg1`) — without dumping the entire router config.
+- **`show service sap-using`:** Confirm both SAPs (`1/1/c1/1:101` and `1/1/c2/1`) in service `101` show `Up / Up`.
+- *(Optional: Run `show router status` to verify that `ISIS`, `MPLS`, and `BGP` all show `Not configured`.)*
 
 > **Expected:** Local `epipe "CUST-A-SITE1"` (ID `101`) is `Up/Up` with SAPs `1/1/c2/1` and `1/1/c1/1:101`, and no routing protocol configuration exists.
 
@@ -108,9 +113,13 @@ show service sap-using
 SSH into [agg1](node:agg1) (`admin` / `NokiaSrl1!`) to verify that `lag1` sees both `sr1a` (`ethernet-1/1`) and `sr1b` (`ethernet-1/2`) as a single LACP partner (`00:00:00:00:00:10`), and that all four `mac-vrf-*` instances are `up`:
 
 ```text
-show interface lag1 detail
+show lag lag1 lacp-state
 show network-instance summary
 ```
+
+**What to look for:**
+- **`show lag lag1 lacp-state`:** Confirm both `ethernet-1/1` (to `sr1a`) and `ethernet-1/2` (to `sr1b`) are `up` / `ACTIVE` / `IN_SYNC` under the same `Partner Id` (`00:00:00:00:00:10`) and `Partner Key` (`10`) — proving `agg1` sees both headends as one logical LACP peer.
+- **`show network-instance summary`:** Confirm `mac-vrf-101`, `mac-vrf-102`, `mac-vrf-201`, and `mac-vrf-202` are all `enable / up`.
 
 > **Expected:** `lag1` is `up` with both `ethernet-1/1` and `ethernet-1/2` `IN_SYNC` under `partner-id 00:00:00:00:00:10`, and `mac-vrf-101`, `mac-vrf-102`, `mac-vrf-201`, and `mac-vrf-202` are all `up`.
 
@@ -128,11 +137,19 @@ show service system bgp-evpn ethernet-segment
 show service service-using
 ```
 
-> **Expected:** Exactly `1` IS-IS L2 adjacency and `1` Established iBGP EVPN peer (`10.0.0.2`), Node-SIDs `101` (`16101`) and `102` (`16102`), both `ESI-AGG1` and `ESI-CUSTA-COLO` `Up` (`allActive`), and VPLS `101` & `102` `Up/Up`.
+**What to look for:**
+- **`show router isis adjacency` & `show router isis prefix-sids`:** Confirm `sr1b` is `L2 Up` on `to-sr1b` (`Adjacencies : 1`) and two Node-SIDs appear: `10.0.0.1/32` (`101`, `sr1a`) and `10.0.0.2/32` (`102`, `sr1b`).
+- **`show router bgp summary family evpn`:** Skip the long block of zero-counter stats at the top and look at the **`BGP EVPN Summary`** table at the bottom — confirm neighbor `10.0.0.2` (`AS 65000`) shows live `Recv/Actv/Sent` route counts (e.g., `16/16/15`) rather than `Connect`/`Active`.
+- **`show service system bgp-evpn ethernet-segment`:** Confirm both pre-configured ESIs (`ESI-AGG1` ending `:10` and `ESI-CUSTA-COLO` ending `:11`) show `Enabled / Up`.
+- **`show service service-using`:** Confirm Customer A's two `VPLS` services (`101` `CUST-A-SITE1` and `102` `CUST-A-SITE2`) are `Up / Up` (ignore the two built-in `_tmnx_Internal*` rows).
+
+> **Expected:** Exactly `1` IS-IS L2 adjacency and `1` Established iBGP EVPN peer (`10.0.0.2`), Node-SIDs `101` (`16101`) and `102` (`16102`), both `ESI-AGG1` and `ESI-CUSTA-COLO` `Enabled / Up`, and VPLS `101` & `102` `Up/Up`.
 
 ## 4. Confirm Customer B is cleanly unconfigured
 
-Customer B's remote access PEs ([ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)), [agg1](node:agg1) (`mac-vrf-201`/`202`), customer FRR routers ([ce-b1](node:ce-b1), [ce-b2](node:ce-b2), [custB-colo](node:custB-colo)), and physical ports `1/1/c4/1` on `sr1a` & `sr1b` are already ready. Confirm the clean starting baseline before building.
+Customer B's remote access PEs ([ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)), [agg1](node:agg1) (`mac-vrf-201`/`202`), customer routers ([ce-b1](node:ce-b1), [ce-b2](node:ce-b2), [custB-colo](node:custB-colo)), and physical ports `1/1/c4/1` on `sr1a` & `sr1b` are already ready. Confirm the clean starting baseline before building.
+
+> **Note on customer routers:** To keep lab CPU and RAM usage low, the customer CE and colo routers (`ce-*`, `cust*-colo`) run as lightweight **FRR Linux containers** rather than full router VMs. That is why you open a Linux **Shell** and inspect them with standard Linux commands (like `ip -br addr show` and `cat /proc/net/bonding/bond0`) instead of a vendor router CLI.
 
 ---
 
@@ -227,7 +244,9 @@ commit
 exit all
 ```
 
-> **Expected:** Commit succeeds cleanly. `top` returns from the `association lag "lag-2"` sub-context back to `/configure` before enabling the Ethernet Segment.
+> **Expected:** Commit succeeds cleanly.
+>
+> **MD-CLI note (`top` vs. `exit all` / `/`):** Because `association lag "lag-2"` is a sub-context (not a leaf), MD-CLI moves your prompt inside it. `top` returns to the top of `/configure` **without exiting configuration mode** (keeping your uncommitted candidate changes) — unlike `exit all` or `/` by itself, which exit configuration mode all the way back to operational root `[/]`.
 
 ---
 
@@ -424,7 +443,13 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO" evi 202
 
 ## 8. Verify Customer B end-to-end & test asymmetric failover
 
-Now verify Customer B hub-and-spoke reachability, strict multi-tenant isolation, and **asymmetric single-link failover** where `sr1a` loses its colo port while staying up toward `agg1`.
+First check that Customer B can ping across its network (and cannot reach Customer A). Then shut down **just one cable** between `sr1a` and `custB-colo` to watch the backup router automatically keep traffic moving with `0%` loss.
+
+| Phase | What happens | What you'll see in CLI | Traffic path & result |
+| --- | --- | --- | --- |
+| **1. Before — Healthy (2/2)** | Both cables into `custB-colo` are up | `sr1a`: `ESI-AGG1: Up`, `ESI-CUSTB-COLO: Up`<br>`custB-colo`: `bond0` has **2 of 2** ports | Straight up one router to `custB-colo`, then down to `ce-b2` (`0%` loss). Customer A stays blocked (`100%` loss). |
+| **2. During — One cable shut** | Task 8.2 shuts only `sr1a 1/1/c4/1` | `sr1a`: `ESI-CUSTB-COLO: Down`, **`ESI-AGG1: Up`**<br>`custB-colo`: `bond0` has **1 of 2** (`eth2`) | `agg1` keeps sending traffic to `sr1a`, which **automatically detours sideways to `sr1b`** and up the surviving cable (`0%` loss). |
+| **3. After — Restored (2/2)** | Task 8.3 turns `sr1a 1/1/c4/1` back on | `sr1a`: `ESI-CUSTB-COLO: Up`<br>`custB-colo`: `bond0` back to **2 of 2** | Normal straight-up forwarding resumes with no detour needed. |
 
 ---
 

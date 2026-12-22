@@ -103,11 +103,16 @@ show interface ethernet-1/1
 SSH into [ixr-a1](node:ixr-a1) (`admin` / `admin`) to see how a finished access PE is structured — two `c1-1g` breakout connectors, two `mode access` / `encap-type null` ports, and a local `epipe`:
 
 ```text
-admin show configuration
-show service id "CUST-A-ACCESS" sap
+admin show configuration /configure service
+show port 1/1/c2/1
 show service id "CUST-A-ACCESS" base
 show service sap-using
 ```
+
+**What to look for:**
+- **`admin show configuration /configure service`:** Prints only the compact `epipe "CUST-A-ACCESS"` (`service-id 100`) stanza bridging `sap 1/1/c2/1` (`ce-a1`) and `sap 1/1/c1/1` (`agg1`), instead of dumping the whole router config.
+- **`show port 1/1/c2/1`:** In the top summary block, check `Oper State : up`, `Configured Mode : access`, and `Encap Type : null` (ignore the lower transceiver and counter lines).
+- **`show service id "CUST-A-ACCESS" base` & `show service sap-using`:** Confirm local `Epipe` `100` (`CUST-A-ACCESS`) and both SAPs (`1/1/c1/1`, `1/1/c2/1`) are `Up / Up`.
 
 > **Expected:** Local `epipe "CUST-A-ACCESS"` (ID `100`) is active with both `1/1/c1/1` and `1/1/c2/1` SAPs `Up/Up` — `base` displays the service name alongside ID `100`, while `sap-using` lists all SAPs by numeric `SvcId`.
 
@@ -118,10 +123,15 @@ show service sap-using
 SSH into [sr1a](node:sr1a) (`admin` / `admin`) to inspect Customer A's working Epipes (`101` and `102`) and confirm port `1/1/c3/1` (toward [custB-colo](node:custB-colo)) is ready:
 
 ```text
-admin show configuration
+admin show configuration /configure service
 show port 1/1/c3/1
 show service service-using
 ```
+
+**What to look for:**
+- **`admin show configuration /configure service`:** Prints only Customer A's two `epipe` blocks (`101` `CUST-A-SITE1` and `102` `CUST-A-SITE2`) showing the dot1q VLAN swap SAP pairs (`1/1/c1/1:101` <-> `1/1/c2/1:11`, `1/1/c1/1:102` <-> `1/1/c2/1:12`).
+- **`show port 1/1/c3/1`:** In the top summary block, confirm `Oper State : up`, `Configured Mode : access`, and `Encap Type : dot1q` (ready for Customer B's colo SAPs; ignore the lower transceiver and counter lines).
+- **`show service service-using`:** Confirm Epipes `101` and `102` are `Up / Up` (ignore any built-in `_tmnx_Internal*` rows).
 
 > **Expected:** Epipes `101` and `102` are `Up/Up`, and port `1/1/c3/1` is already up in `dot1q` access mode.
 

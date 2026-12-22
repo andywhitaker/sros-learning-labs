@@ -168,13 +168,19 @@ ping -c 2 -W 1 -I 10.20.11.1 10.20.10.1
 SSH into [ixr-b1](node:ixr-b1) (`admin` / `admin`) and confirm base ports (`1/1/c1/1` `mtu 9000`, `1/1/c2/1` access) and interfaces (`system` `10.0.0.21/32`, `to-sr1a` `10.0.201.1/31`) are pre-configured while IS-IS, BGP, and Epipes are empty:
 
 ```text
-admin show configuration
+show port 1/1/c1/1
 show router interface
 show router route-table
 show service service-using
 ```
 
-> **Expected:** `system` and `to-sr1a` are `Up/Up`, `show router route-table` shows only the two local routes (IS-IS is not configured yet), and `show service service-using` returns `No Matching Entries`.
+**What to look for:**
+- **`show port 1/1/c1/1`:** In the top summary block, confirm `Oper State : up`, `Configured Mode : network`, and `MTU : 9000` (ready for MPLS transport; ignore the lower transceiver and counter lines).
+- **`show router interface`:** Confirm `system` (`10.0.0.21/32`) and `to-sr1a` (`10.0.201.1/31`) are both `Up / Up`.
+- **`show router route-table`:** Confirm only the two local routes (`10.0.0.21/32` and `10.0.201.0/31`) appear — zero IS-IS or remote loopback routes yet.
+- **`show service service-using`:** Confirm no Customer B Epipes (`201`/`202`) exist yet (ignore any built-in `_tmnx_Internal*` rows).
+
+> **Expected:** `system` and `to-sr1a` are `Up/Up`, `show router route-table` shows only the two local routes (IS-IS is not configured yet), and no Customer B services exist yet.
 
 ---
 

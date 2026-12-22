@@ -1801,6 +1801,457 @@
     .topo-svg .flow-action-text--fixed { fill: var(--topo-text); }
 
     /* =========================================================================
+       Interactive Step-Synced Packet Flow (Lab 3 Step 2 Prototype)
+       ========================================================================= */
+
+    .packet-walk-hint {
+      margin: 0 0 12px;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .packet-walk li[data-flow-step] {
+      cursor: pointer;
+      padding: 10px 12px;
+      border-radius: 8px;
+      transition: background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+    }
+
+    .packet-walk li[data-flow-step]:hover {
+      background-color: var(--bg-rail-hover);
+    }
+
+    .packet-walk li[data-flow-step]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .packet-walk li[data-flow-step].is-active {
+      background-color: var(--bg-rail-active);
+      box-shadow: inset 3px 0 0 var(--accent);
+      color: var(--ink-primary);
+    }
+
+    .packet-walk li[data-flow-step].is-active[data-flow-tone="hairpin"] {
+      box-shadow: inset 3px 0 0 var(--amber);
+    }
+
+    .packet-walk li[data-flow-step].is-active[data-flow-tone="return"] {
+      box-shadow: inset 3px 0 0 var(--emerald);
+    }
+
+    .packet-walk li[data-flow-step] + li[data-flow-step] {
+      border-top-color: var(--border);
+    }
+
+    .packet-walk li[data-flow-step].is-active + li[data-flow-step],
+    .packet-walk li[data-flow-step] + li[data-flow-step].is-active {
+      border-top-color: transparent;
+    }
+
+    .flow-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .flow-mode-group {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 8px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .flow-mode-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+    }
+
+    .flow-mode-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .flow-mode-btn.is-active {
+      background-color: var(--bg-sheet);
+      color: var(--accent);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .flow-mode-btn[data-flow-mode="failover"].is-active {
+      color: #dc2626;
+    }
+
+    [data-theme="dark"] .flow-mode-btn[data-flow-mode="failover"].is-active {
+      color: #f87171;
+    }
+
+    .flow-transport {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .flow-ctrl-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-sheet);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 140ms var(--ease-out), color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+    }
+
+    .flow-ctrl-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+      background-color: var(--bg-rail-hover);
+    }
+
+    .flow-ctrl-btn[data-flow-play].is-playing {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--bg-rail-active);
+    }
+
+    .flow-step-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+      min-width: 78px;
+      text-align: center;
+    }
+
+    #packetFlowMount .topo-svg .flow-zone-bg {
+      fill: var(--bg-sheet);
+      fill-opacity: 0.45;
+      stroke: var(--topo-border);
+      stroke-width: 1;
+    }
+
+    #packetFlowMount .topo-svg .flow-site-box {
+      fill: var(--bg-sheet);
+      fill-opacity: 0.52;
+      stroke: var(--topo-border);
+      stroke-width: 1;
+      stroke-dasharray: 4 3;
+    }
+
+    #packetFlowMount .topo-svg .flow-zone-label {
+      fill: var(--topo-muted);
+      letter-spacing: 0.06em;
+    }
+
+    #packetFlowMount .topo-svg .flow-zone-circuit {
+      fill: var(--topo-configure-text);
+      opacity: 0.85;
+      letter-spacing: 0.06em;
+    }
+
+    #packetFlowMount .topo-svg .flow-zone-divider {
+      stroke: var(--topo-border);
+      stroke-width: 1;
+      stroke-dasharray: 5 4;
+    }
+
+    #packetFlowMount .topo-svg .flow-link {
+      transition: opacity 220ms var(--ease-out);
+    }
+
+    #packetFlowMount .topo-svg .flow-link-path {
+      fill: none;
+      stroke: var(--topo-line);
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 180ms var(--ease-out), stroke-width 180ms var(--ease-out);
+    }
+
+    #packetFlowMount .topo-svg .flow-port-label {
+      fill: var(--topo-muted);
+      transition: fill 180ms var(--ease-out);
+    }
+
+    #packetFlowMount .topo-svg .flow-link.is-dim {
+      opacity: 0.22;
+    }
+
+    #packetFlowMount .topo-svg .flow-link.is-active .flow-link-path {
+      stroke: var(--accent);
+      stroke-width: 2.6;
+    }
+
+    #packetFlowMount .topo-svg .flow-link.is-active .flow-port-label {
+      fill: var(--topo-text);
+      font-weight: 600;
+    }
+
+    #packetFlowMount .topo-svg .flow-link.is-secondary .flow-link-path {
+      stroke: var(--accent);
+      stroke-width: 1.8;
+      stroke-dasharray: 5 4;
+      opacity: 0.65;
+    }
+
+    #packetFlowMount .topo-svg .flow-link.is-hairpin .flow-link-path {
+      stroke: var(--amber);
+      stroke-width: 2.8;
+      stroke-dasharray: 6 4;
+      animation: flowDash 0.9s linear infinite;
+    }
+
+    #packetFlowMount .topo-svg .flow-link.is-hairpin .flow-port-label {
+      fill: var(--amber-ink);
+      font-weight: 600;
+    }
+
+    #packetFlowMount .topo-svg .flow-link.is-return .flow-link-path {
+      stroke: var(--emerald);
+      stroke-width: 2.6;
+      stroke-dasharray: 6 4;
+      animation: flowDash 1s linear infinite;
+    }
+
+    #packetFlowMount .topo-svg .flow-link.is-return .flow-port-label {
+      fill: var(--emerald-ink);
+      font-weight: 600;
+    }
+
+    #packetFlowMount .topo-svg .flow-link.is-down .flow-link-path {
+      stroke: #dc2626;
+      stroke-width: 2.2;
+      stroke-dasharray: 4 4;
+    }
+
+    [data-theme="dark"] #packetFlowMount .topo-svg .flow-link.is-down .flow-link-path {
+      stroke: #f87171;
+    }
+
+    #packetFlowMount .topo-svg .flow-down-badge {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    #packetFlowMount .topo-svg[data-failover="true"] .flow-down-badge {
+      opacity: 1;
+    }
+
+    #packetFlowMount .topo-svg .flow-down-pill {
+      fill: #fef2f2;
+      stroke: #dc2626;
+      stroke-width: 1.1;
+    }
+
+    #packetFlowMount .topo-svg .flow-down-text {
+      fill: #b91c1c;
+    }
+
+    [data-theme="dark"] #packetFlowMount .topo-svg .flow-down-pill {
+      fill: rgba(239, 68, 68, 0.16);
+      stroke: #f87171;
+    }
+
+    [data-theme="dark"] #packetFlowMount .topo-svg .flow-down-text {
+      fill: #fca5a5;
+    }
+
+    #packetFlowMount .topo-svg .flow-bundle-pill {
+      fill: var(--topo-surface);
+      stroke: var(--topo-pill-border);
+      stroke-width: 1;
+    }
+
+    #packetFlowMount .topo-svg .flow-bundle-text {
+      fill: var(--topo-text);
+    }
+
+    #packetFlowMount .topo-svg .flow-bundle-sub {
+      fill: var(--topo-muted);
+    }
+
+    #packetFlowMount .topo-svg .topo-node {
+      transition: opacity 220ms var(--ease-out);
+    }
+
+    #packetFlowMount .topo-svg .topo-node.is-dim {
+      opacity: 0.34;
+    }
+
+    #packetFlowMount .topo-svg .topo-node.is-active-hop .topo-node-box {
+      stroke: var(--accent);
+      stroke-width: 2.2;
+      filter: drop-shadow(0 0 6px rgba(0, 90, 255, 0.22));
+    }
+
+    #packetFlowMount .topo-svg .flow-orb-core {
+      fill: var(--accent);
+      stroke: #ffffff;
+      stroke-width: 1.5;
+    }
+
+    #packetFlowMount .topo-svg .flow-orb-halo {
+      fill: var(--accent);
+      opacity: 0.22;
+    }
+
+    #packetFlowMount .topo-svg .flow-orb--hairpin .flow-orb-core,
+    #packetFlowMount .topo-svg .flow-orb--hairpin .flow-orb-halo {
+      fill: var(--amber);
+    }
+
+    #packetFlowMount .topo-svg .flow-orb--return .flow-orb-core,
+    #packetFlowMount .topo-svg .flow-orb--return .flow-orb-halo {
+      fill: var(--emerald);
+    }
+
+    @keyframes flowDash {
+      to { stroke-dashoffset: -20; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #packetFlowMount .topo-svg .flow-link.is-hairpin .flow-link-path,
+      #packetFlowMount .topo-svg .flow-link.is-return .flow-link-path {
+        animation: none;
+      }
+    }
+
+    .flow-wire-bar {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .flow-wire-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: var(--text-sm);
+    }
+
+    .flow-wire-caption {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .flow-wire-action {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background-color: var(--bg-rail-active);
+      color: var(--accent);
+      border: 1px solid rgba(0, 90, 255, 0.25);
+    }
+
+    .flow-wire-action--hairpin {
+      background-color: rgba(217, 119, 6, 0.12);
+      color: var(--amber-ink);
+      border-color: rgba(217, 119, 6, 0.35);
+    }
+
+    .flow-wire-action--return {
+      background-color: rgba(5, 150, 105, 0.12);
+      color: var(--emerald-ink);
+      border-color: rgba(5, 150, 105, 0.35);
+    }
+
+    .flow-wire-headers {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .wire-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-sheet);
+      color: var(--ink-primary);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .wire-chip--eth {
+      color: var(--ink-secondary);
+      border-color: var(--border);
+    }
+
+    .wire-chip--vlan {
+      background-color: var(--bg-rail-active);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .wire-chip--mpls {
+      background-color: rgba(217, 119, 6, 0.12);
+      border-color: var(--amber);
+      color: var(--amber-ink);
+      font-weight: 600;
+    }
+
+    .wire-chip--ip {
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+    }
+
+    .wire-chip--note {
+      border-style: dashed;
+      color: var(--ink-muted);
+      background: transparent;
+    }
+
+    .wire-chip--return {
+      background-color: rgba(5, 150, 105, 0.12);
+      border-color: var(--emerald);
+      color: var(--emerald-ink);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
        Theme-Adaptive VS Code Annotated UI SVG Classes (getting-started.html)
        ========================================================================= */
 
@@ -4474,20 +4925,21 @@ containerlab inspect -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml</code></pr
 
           <div class="packet-walk-split">
             <div class="packet-walk-wrap">
+              <p class="packet-walk-hint">Click any step below (or press <strong>Play</strong>) to animate that hop and inspect frame headers on the wire.</p>
               <ol class="packet-walk">
-                <li>
+                <li data-flow-step="1" tabindex="0">
                   <span><code>ce-a1</code> <strong>(customer branch router)</strong> transmits an 802.1Q single-tagged frame carrying <strong>C-Tag 10</strong> (<code>0x8100</code>) out <code>eth1.10</code> (<code>10.10.101.2/30</code>) toward its colocated hub <code>custA-colo</code>.</span>
                 </li>
-                <li>
+                <li data-flow-step="2" tabindex="0">
                   <span><code>ixr-a1</code> <strong>(provider router on customer's premises)</strong> receives the frame on <code>1/1/c2/1</code> (<code>mode access</code>, <code>encap-type null</code>, <code>mtu 9212</code>) and bridges it through local <code>epipe 100</code> out <code>1/1/c1/1</code> across the <strong>provider access circuit</strong> to <code>agg1</code> without touching C-Tag <code>10</code>.</span>
                 </li>
-                <li>
+                <li data-flow-step="3" tabindex="0">
                   <span><code>agg1</code> <strong>(SP aggregation switch in the POP)</strong> receives the frame on <code>ethernet-1/2.0</code> (<code>single-tagged-range 1..4094</code>, keeping C-Tag <code>10</code> intact), bridges across <code>mac-vrf-custA-site1</code> to <code>ethernet-1/1.101</code>, and <strong>pushes outer S-Tag 101</strong> (<code>TPID_0X8100</code>).</span>
                 </li>
-                <li>
+                <li data-flow-step="4" tabindex="0">
                   <span><code>sr1a</code> <strong>(SP core PE in the POP)</strong> matches <code>sap 1/1/c1/1:101.10</code> in <code>epipe "CUST-A-R1-V10"</code> (ID <code>1010</code>) and forwards out <code>sap 1/1/c2/1:101.10</code> on <code>1/1/c2/1</code> (<code>encap-type qinq</code>, <code>qinq-etype 0x8100</code>), preserving <strong>both</strong> tags <code>[S-Tag 101][C-Tag 10]</code> all the way to <code>custA-colo</code>.</span>
                 </li>
-                <li>
+                <li data-flow-step="5" tabindex="0">
                   <span><code>custA-colo</code> <strong>(customer colocated hub router in the POP)</strong> terminates the double-tagged frame on its nested Linux QinQ subinterface <code>eth1.101.10</code> (<code>10.10.101.1/30</code>).</span>
                 </li>
               </ol>
@@ -4498,10 +4950,23 @@ containerlab inspect -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml</code></pr
             </div>
 
             <div class="topology-stage">
+                            <div class="flow-toolbar" aria-label="Packet flow diagram controls">
+                <div class="flow-mode-group" role="group" aria-label="Forwarding scenario">
+                  <button type="button" class="flow-mode-btn is-active" data-flow-mode="v10">C-VLAN 10</button>
+                  <button type="button" class="flow-mode-btn" data-flow-mode="v20">C-VLAN 20</button>
+                </div>
+                <div class="flow-transport">
+                  <button type="button" class="flow-ctrl-btn" data-flow-prev aria-label="Previous step">&#9664;</button>
+                  <button type="button" class="flow-ctrl-btn" data-flow-play>Play</button>
+                  <button type="button" class="flow-ctrl-btn" data-flow-next aria-label="Next step">&#9654;</button>
+                  <span id="flowStepBadge" class="flow-step-badge">Full path</span>
+                </div>
+              </div>
+
               <div class="topology-frame" id="packetFlowMount">
-                <svg class="topo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 604" width="680" height="604" role="img" aria-labelledby="flow-svg-title flow-svg-desc">
-                  <title id="flow-svg-title">QinQ packet flow from ce-a1 (VLAN 10) to custA-colo</title>
-                  <desc id="flow-svg-desc">Bottom-to-top vertical QinQ packet flow showing single-tagged C-Tag 10 and double-tagged S-Tag 101 plus C-Tag 10 frame state from ce-a1 (customer router) through ixr-a1 (provider router on customer premises), across the provider access circuit to agg1 (SP aggregation switch in the POP), and through sr1a to custA-colo.</desc>
+                <svg class="topo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 590" width="680" height="590" data-failover="false" role="img" aria-labelledby="flow-svg-title flow-svg-desc">
+                  <title id="flow-svg-title">Interactive bottom-to-top QinQ packet flow for Customer A</title>
+                  <desc id="flow-svg-desc">Compact centered bottom-to-top chain from ce-a1 through transparent null ixr-a1 (MTU 9212), across access circuit to agg1 (pushes S-Tag 101), through sr1a (preserves QinQ double tags), up to custA-colo nested subinterface.</desc>
                   <defs>
                     <g id="flow-icon-router">
                       <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
@@ -4519,133 +4984,108 @@ containerlab inspect -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml</code></pr
                       <path d="M16 13 H6.5 M8.8 10.8 L6.5 13 L8.8 15.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
                     </g>
                   </defs>
-
-                  <rect x="0" y="0" width="680" height="604" class="topo-canvas" stroke="none"/>
-
-                  <!-- Diagram Header -->
-                  <text x="28" y="34" class="t-sans topo-title" font-size="15.5" font-weight="700" letter-spacing="-0.2">
-                    QinQ packet flow &middot; ce-a1 (VLAN 10) &rarr; custA-colo
-                  </text>
-                  <text x="652" y="34" class="t-sans topo-layer-label" font-size="11.5" font-weight="500" text-anchor="end">
-                    &uarr; Bottom to top
-                  </text>
-                  <line x1="28" y1="50" x2="652" y2="50" class="topo-divider" stroke-width="1"/>
-
-                  <!-- Vertical Upward Hop Arrows, Frame Badges & Interface Pairs -->
-                  <!-- Hop 4 -> 5: sr1a -> custA-colo ([ S-Tag 101 ] [ C-Tag 10 ]) -->
-                  <g>
-                    <rect x="32" y="138" width="2" height="28" rx="1" fill="var(--topo-border)"/>
-                    <text x="42" y="149" class="t-sans flow-return-title" font-size="10.5" font-weight="600">Colo handoff</text>
-                    <text x="42" y="163" class="t-sans flow-return-text" font-size="10">QinQ trunk in POP</text>
-                    <circle cx="386" cy="180" r="2.8" class="flow-port-dot"/>
-                    <line x1="386" y1="180" x2="386" y2="133" class="flow-arrow-line"/>
-                    <polygon points="386,125 381,134 391,134" class="flow-arrow-head"/>
-                    <rect x="206" y="141" width="82" height="22" rx="5" class="flow-pill--stag"/>
-                    <text x="247" y="155.5" class="t-mono flow-pill--stag-text" font-size="10.5" font-weight="600" text-anchor="middle">S-Tag 101</text>
-                    <rect x="294" y="141" width="76" height="22" rx="5" class="topo-vlan-pill"/>
-                    <text x="332" y="155.5" class="t-mono topo-vlan-text" font-size="10.5" font-weight="600" text-anchor="middle">C-Tag 10</text>
-                    <text x="402" y="155.5" class="t-mono flow-if-label" font-size="10.5" font-weight="500">1/1/c2/1:101.10 &rarr; eth1.101.10</text>
+                  <rect x="0" y="0" width="680" height="590" class="topo-canvas" stroke="none"/>
+                  <g class="flow-zones" aria-hidden="true">
+                    <rect x="110" y="12" width="460" height="330" rx="12" class="flow-zone-bg"/>
+                    <text x="128" y="30" class="t-sans flow-zone-label" font-size="10" font-weight="700">PROVIDER POP &#x00B7; QINQ (0x8100 / 0x8100)</text>
+                    <line x1="110" y1="384" x2="570" y2="384" class="flow-zone-divider"/>
+                    <text x="562" y="376" class="t-sans flow-zone-circuit" font-size="9" font-weight="700" text-anchor="end">ACCESS CIRCUIT &#x00B7; MTU 9212</text>
+                    <rect x="176" y="394" width="328" height="184" rx="10" class="flow-site-box"/>
+                    <text x="340" y="571" class="t-sans flow-zone-label" font-size="9" font-weight="700" text-anchor="middle">SITE 1 &#x00B7; CUSTOMER PREMISES</text>
                   </g>
-
-                  <!-- Hop 3 -> 4: agg1 -> sr1a ([ S-Tag 101 ] [ C-Tag 10 ]) -->
-                  <g>
-                    <rect x="32" y="254" width="2" height="28" rx="1" fill="var(--topo-border)"/>
-                    <text x="42" y="265" class="t-sans flow-return-title" font-size="10.5" font-weight="600">SP POP uplink</text>
-                    <text x="42" y="279" class="t-sans flow-return-text" font-size="10">Aggregated QinQ trunk</text>
-                    <circle cx="386" cy="296" r="2.8" class="flow-port-dot"/>
-                    <line x1="386" y1="296" x2="386" y2="249" class="flow-arrow-line"/>
-                    <polygon points="386,241 381,250 391,250" class="flow-arrow-head"/>
-                    <rect x="206" y="257" width="82" height="22" rx="5" class="flow-pill--stag"/>
-                    <text x="247" y="271.5" class="t-mono flow-pill--stag-text" font-size="10.5" font-weight="600" text-anchor="middle">S-Tag 101</text>
-                    <rect x="294" y="257" width="76" height="22" rx="5" class="topo-vlan-pill"/>
-                    <text x="332" y="271.5" class="t-mono topo-vlan-text" font-size="10.5" font-weight="600" text-anchor="middle">C-Tag 10</text>
-                    <text x="402" y="271.5" class="t-mono flow-if-label" font-size="10.5" font-weight="500">e1-1.101 &rarr; 1/1/c1/1:101.10</text>
+                  <g class="flow-links">
+                    <g class="flow-link" data-link="ce1-ixr1">
+                      <path class="flow-link-path" d="M 340 510 L 340 462"/>
+                      <text x="328" y="501" class="t-mono flow-port-label" font-size="8.5" text-anchor="end">eth1.10 / .20</text>
+                      <text x="328" y="474" class="t-mono flow-port-label" font-size="8.5" text-anchor="end">1/1/c2/1 (null)</text>
+                      <rect x="352" y="477" width="84" height="18" rx="4" class="flow-pill--stag"/>
+                      <text x="394" y="489" class="t-mono flow-pill--stag-text" font-size="8.5" font-weight="600" text-anchor="middle">C-Tag 10 / 20</text>
+                    </g>
+                    <g class="flow-link" data-link="ixr1-agg1">
+                      <path class="flow-link-path" d="M 340 408 L 340 326"/>
+                      <text x="328" y="398" class="t-mono flow-port-label" font-size="8.5" text-anchor="end">1/1/c1/1 (null)</text>
+                      <text x="328" y="339" class="t-mono flow-port-label" font-size="8.5" text-anchor="end">e1-2.0 (1..4094)</text>
+                      <rect x="352" y="352" width="98" height="18" rx="4" class="flow-pill--stag"/>
+                      <text x="401" y="364" class="t-mono flow-pill--stag-text" font-size="8.5" font-weight="600" text-anchor="middle">C-Tag untouched</text>
+                    </g>
+                    <g class="flow-link" data-link="agg1-sr1a">
+                      <path class="flow-link-path" d="M 340 272 L 340 212"/>
+                      <text x="328" y="262" class="t-mono flow-port-label" font-size="8.5" text-anchor="end">e1-1.101</text>
+                      <text x="328" y="224" class="t-mono flow-port-label" font-size="8.5" text-anchor="end">1/1/c1/1:101.*</text>
+                      <rect x="352" y="233" width="128" height="18" rx="4" class="flow-pill--stag"/>
+                      <text x="416" y="245" class="t-mono flow-pill--stag-text" font-size="8.5" font-weight="600" text-anchor="middle">[S:101] [C:10/20]</text>
+                    </g>
+                    <g class="flow-link" data-link="sr1a-colo">
+                      <path class="flow-link-path" d="M 340 154 L 340 94"/>
+                      <text x="328" y="144" class="t-mono flow-port-label" font-size="8.5" text-anchor="end">1/1/c2/1:101.*</text>
+                      <text x="328" y="106" class="t-mono flow-port-label" font-size="8.5" text-anchor="end">eth1.101.10/.20</text>
+                      <rect x="352" y="115" width="128" height="18" rx="4" class="flow-pill--stag"/>
+                      <text x="416" y="127" class="t-mono flow-pill--stag-text" font-size="8.5" font-weight="600" text-anchor="middle">[S:101] [C:10/20]</text>
+                    </g>
                   </g>
-
-                  <!-- Hop 2 -> 3: ixr-a1 -> agg1 ([ C-Tag 10 ]) -->
-                  <g>
-                    <rect x="32" y="370" width="2" height="28" rx="1" class="flow-return-bar"/>
-                    <text x="42" y="381" class="t-sans flow-return-title" font-size="10.5" font-weight="600">Provider access circuit</text>
-                    <text x="42" y="395" class="t-sans flow-return-text" font-size="10">Last-mile link (prem &rarr; POP)</text>
-                    <circle cx="386" cy="412" r="2.8" fill="var(--accent)"/>
-                    <line x1="386" y1="412" x2="386" y2="365" class="flow-arrow-line--accent"/>
-                    <polygon points="386,357 381,366 391,366" class="flow-arrow-head--accent"/>
-                    <rect x="294" y="373" width="76" height="22" rx="5" class="topo-vlan-pill"/>
-                    <text x="332" y="387.5" class="t-mono topo-vlan-text" font-size="10.5" font-weight="600" text-anchor="middle">C-Tag 10</text>
-                    <text x="402" y="387.5" class="t-mono flow-if-label" font-size="10.5" font-weight="500">1/1/c1/1 &rarr; e1-2.0</text>
+                  <g class="topo-node topo-node--fixed" data-node="custA-colo" tabindex="0" role="button" aria-label="custA-colo FRR Colo Hub, click to inspect device and links">
+                    <rect x="206" y="40" width="268" height="54" rx="8" class="topo-node-box"/>
+                    <rect x="218" y="51" width="32" height="32" rx="6" class="topo-node-icon-bg"/>
+                    <g transform="translate(224, 57)" class="topo-node-icon"><use href="#flow-icon-router" width="20" height="20"/></g>
+                    <text x="260" y="64" class="t-sans topo-node-name" font-size="13.5" font-weight="700">custA-colo</text>
+                    <text x="260" y="80" class="t-mono topo-node-sub" font-size="9">eth1.101.10 / .20 (nested QinQ)</text>
                   </g>
-
-                  <!-- Hop 1 -> 2: ce-a1 -> ixr-a1 ([ C-Tag 10 ]) -->
-                  <g>
-                    <rect x="32" y="482" width="2" height="28" rx="1" fill="var(--topo-border)"/>
-                    <text x="42" y="493" class="t-sans flow-return-title" font-size="10.5" font-weight="600">Customer premises</text>
-                    <text x="42" y="507" class="t-sans flow-return-text" font-size="10">Local handoff (CE &rarr; SP PE)</text>
-                    <circle cx="386" cy="524" r="2.8" class="flow-port-dot"/>
-                    <line x1="386" y1="524" x2="386" y2="477" class="flow-arrow-line"/>
-                    <polygon points="386,469 381,478 391,478" class="flow-arrow-head"/>
-                    <rect x="294" y="485" width="76" height="22" rx="5" class="topo-vlan-pill"/>
-                    <text x="332" y="499.5" class="t-mono topo-vlan-text" font-size="10.5" font-weight="600" text-anchor="middle">C-Tag 10</text>
-                    <text x="402" y="499.5" class="t-mono flow-if-label" font-size="10.5" font-weight="500">eth1.10 &rarr; 1/1/c2/1</text>
+                  <g class="topo-node topo-node--ref" data-node="sr1a" tabindex="0" role="button" aria-label="sr1a 7750 SR-1 PE, click to inspect device and links">
+                    <rect x="206" y="154" width="268" height="58" rx="8" class="topo-node-box"/>
+                    <rect x="218" y="167" width="32" height="32" rx="6" class="topo-node-icon-bg"/>
+                    <g transform="translate(222, 171)" class="topo-node-icon"><use href="#flow-icon-pe" width="24" height="24"/></g>
+                    <text x="260" y="177" class="t-sans topo-node-name" font-size="13.5" font-weight="700">sr1a</text>
+                    <text x="260" y="192" class="t-sans topo-node-accent" font-size="9.5" font-weight="600">epipe 1010 / 1020</text>
+                    <text x="260" y="204" class="t-mono topo-node-sub" font-size="8.6">qinq 0x8100 &#x00B7; preserves both tags</text>
                   </g>
-
-                  <!-- Node 5 (Top): custA-colo -->
-                  <g class="topo-node topo-node--fixed" data-node="custA-colo" tabindex="0" role="button" aria-label="custA-colo FRR QinQ Hub — Click to inspect device and links">
-                    <rect x="32" y="68" width="616" height="56" rx="8" class="topo-node-box"/>
-                    <rect x="46" y="80" width="32" height="32" rx="6" class="topo-node-icon-bg"/>
-                    <g transform="translate(52, 86)" class="topo-node-icon"><use href="#flow-icon-router" width="20" height="20"/></g>
-                    <text x="90" y="93" class="t-sans topo-node-name" font-size="14" font-weight="700">custA-colo</text>
-                    <text x="90" y="110" class="t-sans topo-node-sub" font-size="11.5">Customer colo hub (FRR) &middot; eth1.101.10 &middot; 10.10.101.1/30</text>
-                    <rect x="458" y="85" width="176" height="22" rx="5" class="flow-action-bg--fixed"/>
-                    <text x="546" y="99.5" class="t-sans flow-action-text--fixed" font-size="10.5" font-weight="600" text-anchor="middle">Terminates [S=101][C=10]</text>
+                  <g class="topo-node topo-node--ref" data-node="agg1" tabindex="0" role="button" aria-label="agg1 SR Linux Aggregation Switch, click to inspect device and links">
+                    <rect x="206" y="272" width="268" height="54" rx="8" class="topo-node-box"/>
+                    <rect x="218" y="283" width="32" height="32" rx="6" class="topo-node-icon-bg"/>
+                    <g transform="translate(223, 288)" class="topo-node-icon"><use href="#flow-icon-switch" width="22" height="22"/></g>
+                    <text x="260" y="296" class="t-sans topo-node-name" font-size="13.5" font-weight="700">agg1</text>
+                    <text x="260" y="312" class="t-mono topo-node-sub" font-size="9">pushes S-Tag 101 (TPID 0x8100)</text>
                   </g>
-
-                  <!-- Node 4: sr1a -->
-                  <g class="topo-node topo-node--configure topo-node--core" data-node="sr1a" tabindex="0" role="button" aria-label="sr1a 7750 SR-1 PE — Click to inspect device and links">
-                    <rect x="32" y="180" width="616" height="60" rx="9" class="topo-node-box"/>
-                    <rect x="46" y="192" width="36" height="36" rx="7" class="topo-node-icon-bg"/>
-                    <g transform="translate(52, 198)" class="topo-node-icon"><use href="#flow-icon-pe" width="24" height="24"/></g>
-                    <text x="94" y="206" class="t-sans topo-node-name" font-size="14.5" font-weight="700">sr1a</text>
-                    <text x="94" y="224" class="t-sans topo-node-accent" font-size="11.5" font-weight="600">7750 SR-1 PE (SP POP)<tspan class="topo-node-sub" font-weight="400"> &middot; epipe 1010 &middot; qinq 0x8100</tspan></text>
-                    <rect x="458" y="189" width="176" height="22" rx="5" class="topo-node-tag-bg"/>
-                    <text x="546" y="203.5" class="t-sans topo-node-tag-text" font-size="11" font-weight="600" text-anchor="middle">Preserve S=101 &middot; C=10</text>
-                    <text x="546" y="227" class="t-sans topo-node-sub" font-size="10.5" text-anchor="middle">101.10 &harr; 101.10</text>
+                  <g class="topo-node topo-node--ref" data-node="ixr-a1" tabindex="0" role="button" aria-label="ixr-a1 7250 IXR-e2n PE, click to inspect device and links">
+                    <rect x="206" y="408" width="268" height="54" rx="8" class="topo-node-box"/>
+                    <rect x="218" y="419" width="32" height="32" rx="6" class="topo-node-icon-bg"/>
+                    <g transform="translate(224, 425)" class="topo-node-icon"><use href="#flow-icon-router" width="20" height="20"/></g>
+                    <text x="260" y="432" class="t-sans topo-node-name" font-size="13.5" font-weight="700">ixr-a1</text>
+                    <text x="260" y="448" class="t-mono topo-node-sub" font-size="9">epipe 100 &#x00B7; null &#x00B7; MTU 9212</text>
                   </g>
-
-                  <!-- Node 3: agg1 -->
-                  <g class="topo-node topo-node--fixed" data-node="agg1" tabindex="0" role="button" aria-label="agg1 SR Linux Aggregation Switch — Click to inspect device and links">
-                    <rect x="32" y="296" width="616" height="60" rx="8" class="topo-node-box"/>
-                    <rect x="46" y="310" width="32" height="32" rx="6" class="topo-node-icon-bg"/>
-                    <g transform="translate(51, 315)" class="topo-node-icon"><use href="#flow-icon-switch" width="22" height="22"/></g>
-                    <text x="90" y="322" class="t-sans topo-node-name" font-size="14" font-weight="700">agg1</text>
-                    <text x="90" y="340" class="t-sans topo-node-sub" font-size="11.5">SR Linux (SP POP agg) &middot; mac-vrf-custA-site1</text>
-                    <rect x="458" y="305" width="176" height="22" rx="5" class="flow-action-bg--fixed"/>
-                    <text x="546" y="319.5" class="t-sans flow-action-text--fixed" font-size="11" font-weight="600" text-anchor="middle">Stack outer S-Tag 101</text>
-                    <text x="546" y="343" class="t-sans topo-node-sub" font-size="10.5" text-anchor="middle">0x8100, C-Tag 10 intact</text>
+                  <g class="topo-node topo-node--fixed" data-node="ce-a1" tabindex="0" role="button" aria-label="ce-a1 FRR Site 1 CE, click to inspect device and links">
+                    <rect x="206" y="510" width="268" height="46" rx="8" class="topo-node-box"/>
+                    <rect x="218" y="519" width="28" height="28" rx="6" class="topo-node-icon-bg"/>
+                    <g transform="translate(222, 523)" class="topo-node-icon"><use href="#flow-icon-router" width="20" height="20"/></g>
+                    <text x="256" y="531" class="t-sans topo-node-name" font-size="13" font-weight="700">ce-a1</text>
+                    <text x="256" y="545" class="t-mono topo-node-sub" font-size="8.8">eth1.10 (101.2) / eth1.20 (201.2)</text>
                   </g>
-
-                  <!-- Node 2: ixr-a1 -->
-                  <g class="topo-node topo-node--ref" data-node="ixr-a1" tabindex="0" role="button" aria-label="ixr-a1 7250 IXR-e2n Reference PE — Click to inspect device and links">
-                    <rect x="32" y="412" width="616" height="56" rx="8" class="topo-node-box"/>
-                    <rect x="46" y="424" width="32" height="32" rx="6" class="topo-node-icon-bg"/>
-                    <g transform="translate(52, 430)" class="topo-node-icon"><use href="#flow-icon-router" width="20" height="20"/></g>
-                    <text x="90" y="437" class="t-sans topo-node-name" font-size="14" font-weight="700">ixr-a1</text>
-                    <text x="90" y="454" class="t-sans topo-node-sub" font-size="11.5">7250 IXR-e2n (SP on-prem PE) &middot; epipe 100 &middot; null &middot; MTU 9212</text>
-                    <rect x="458" y="429" width="176" height="22" rx="5" class="topo-node-tag-bg"/>
-                    <text x="546" y="443.5" class="t-sans topo-node-tag-text" font-size="11" font-weight="600" text-anchor="middle">Pass C-Tag 10 untouched</text>
+                  <g id="flowAnimPaths" fill="none" stroke="none" aria-hidden="true">
+                    <path id="anim-full" d="M 340 510 L 340 462 L 340 408 L 340 326 L 340 272 L 340 212 L 340 154 L 340 94"/>
+                    <path id="anim-s1" d="M 340 510 L 340 462"/>
+                    <path id="anim-s2" d="M 340 408 L 340 326"/>
+                    <path id="anim-s3" d="M 340 272 L 340 212"/>
+                    <path id="anim-s4" d="M 340 154 L 340 94"/>
+                    <path id="anim-s5" d="M 206 67 L 474 67"/>
                   </g>
-
-                  <!-- Node 1 (Bottom): ce-a1 -->
-                  <g class="topo-node topo-node--fixed" data-node="ce-a1" tabindex="0" role="button" aria-label="ce-a1 FRR Site 1 CE — Click to inspect device and links">
-                    <rect x="32" y="524" width="616" height="56" rx="8" class="topo-node-box"/>
-                    <rect x="46" y="536" width="32" height="32" rx="6" class="topo-node-icon-bg"/>
-                    <g transform="translate(52, 542)" class="topo-node-icon"><use href="#flow-icon-router" width="20" height="20"/></g>
-                    <text x="90" y="549" class="t-sans topo-node-name" font-size="14" font-weight="700">ce-a1</text>
-                    <text x="90" y="566" class="t-sans topo-node-sub" font-size="11.5">Customer router (FRR) &middot; eth1.10 &middot; 10.10.101.2/30</text>
-                    <rect x="458" y="541" width="176" height="22" rx="5" class="flow-action-bg--fixed"/>
-                    <text x="546" y="555.5" class="t-sans flow-action-text--fixed" font-size="10.5" font-weight="600" text-anchor="middle">Tags C-Tag 10 (0x8100)</text>
+                  <g id="flowOrb1" class="flow-orb" aria-hidden="true" visibility="hidden">
+                    <circle r="9" class="flow-orb-halo"/>
+                    <circle r="4.5" class="flow-orb-core"/>
+                  </g>
+                  <g id="flowOrb2" class="flow-orb" aria-hidden="true" visibility="hidden">
+                    <circle r="9" class="flow-orb-halo"/>
+                    <circle r="4.5" class="flow-orb-core"/>
                   </g>
                 </svg>
               </div>
+
+              <div class="flow-wire-bar" id="flowWireBar" aria-live="polite">
+                <div class="flow-wire-head">
+                  <span class="flow-wire-caption">Loading packet flow...</span>
+                  <span class="flow-wire-action">TRACE</span>
+                </div>
+                <div class="flow-wire-headers"></div>
+              </div>
+
               <div class="topo-inspector" id="packetFlowInspector" aria-live="polite">
                 <span class="semantic-dot semantic-dot--fixed" data-inspector-dot></span>
                 <span class="topo-inspector-text" data-inspector-text>Hover any node to preview &middot; Click any node to inspect device &amp; links</span>
@@ -7153,6 +7593,189 @@ tcpdump -e -nn -r - &lt; qinq-proof.pcapng</code></pre>
       bindTopologyInteractivity(inlineTopologyMount, inlineTopoInspector, false);
       bindTopologyInteractivity(modalTopologyMount, modalTopoInspector, true);
       bindTopologyInteractivity(packetFlowMount, packetFlowInspector, false);
+
+      (function initLab2PacketFlow() {
+        if (!packetFlowMount) return;
+        var svg = packetFlowMount.querySelector('svg.topo-svg');
+        if (!svg) return;
+        var wireBar = document.getElementById('flowWireBar');
+        var stepBadge = document.getElementById('flowStepBadge');
+        var modeBtns = Array.prototype.slice.call(document.querySelectorAll('.flow-mode-btn[data-flow-mode]'));
+        var prevBtn = document.querySelector('[data-flow-prev]');
+        var nextBtn = document.querySelector('[data-flow-next]');
+        var playBtn = document.querySelector('[data-flow-play]');
+        var stepItems = Array.prototype.slice.call(document.querySelectorAll('.packet-walk li[data-flow-step]'));
+        var linkEls = Array.prototype.slice.call(svg.querySelectorAll('.flow-link[data-link]'));
+        var nodeEls = Array.prototype.slice.call(svg.querySelectorAll('.topo-node[data-node]'));
+        var orb1 = document.getElementById('flowOrb1');
+        var orb2 = document.getElementById('flowOrb2');
+        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var TOTAL_STEPS = 5;
+
+        var FLOW_STATES = {
+          '0': { activeLinks: ['ce1-ixr1', 'ixr1-agg1', 'agg1-sr1a', 'sr1a-colo'], activeNodes: ['ce-a1', 'ixr-a1', 'agg1', 'sr1a', 'custA-colo'], orbs: [{ pathId: 'anim-full', duration: 4200, cls: '' }], caption: 'End-to-end QinQ double-tagged path ({EPIPE})', action: 'PRESERVE C-TAG {CTAG}', actionCls: '', chips: [['Eth', 'eth'], ['S-Tag 101', 'vlan'], ['C-Tag {CTAG}', 'vlan'], ['IP {SRC} → {DST}', 'ip']] },
+          '1': { activeLinks: ['ce1-ixr1'], activeNodes: ['ce-a1', 'ixr-a1'], orbs: [{ pathId: 'anim-s1', duration: 1900, cls: '' }], caption: 'ce-a1:eth1.{CTAG} → ixr-a1:1/1/c2/1 (single 802.1Q tag)', action: 'SINGLE C-TAG {CTAG}', actionCls: '', chips: [['Eth', 'eth'], ['C-Tag {CTAG} (0x8100)', 'vlan'], ['IP {SRC} → {DST}', 'ip']] },
+          '2': { activeLinks: ['ixr1-agg1'], activeNodes: ['ixr-a1', 'agg1'], orbs: [{ pathId: 'anim-s2', duration: 2200, cls: '' }], caption: 'ixr-a1:1/1/c1/1 → agg1:e1-2.0 (null SAP, MTU 9212)', action: 'TRANSPARENT NULL', actionCls: '', chips: [['Eth', 'eth'], ['C-Tag {CTAG} (untouched)', 'vlan'], ['IP {SRC} → {DST}', 'ip']] },
+          '3': { activeLinks: ['agg1-sr1a'], activeNodes: ['agg1', 'sr1a'], orbs: [{ pathId: 'anim-s3', duration: 2000, cls: '' }], caption: 'agg1 pushes outer S-Tag 101 on e1-1.101 (TPID_0X8100)', action: 'PUSH S-TAG 101', actionCls: '', chips: [['Eth', 'eth'], ['S-Tag 101', 'vlan'], ['C-Tag {CTAG}', 'vlan'], ['IP {SRC} → {DST}', 'ip']] },
+          '4': { activeLinks: ['sr1a-colo'], activeNodes: ['sr1a', 'custA-colo'], orbs: [{ pathId: 'anim-s4', duration: 2000, cls: '' }], caption: 'sr1a {EPIPE}: sap 1/1/c1/1:101.{CTAG} → 1/1/c2/1:101.{CTAG}', action: 'PRESERVE QINQ', actionCls: '', chips: [['Eth', 'eth'], ['S-Tag 101 (0x8100)', 'vlan'], ['C-Tag {CTAG} (0x8100)', 'vlan'], ['IP {SRC} → {DST}', 'ip']] },
+          '5': { activeLinks: [], activeNodes: ['custA-colo'], orbs: [{ pathId: 'anim-s5', duration: 2600, cls: '' }], caption: 'custA-colo terminates nested eth1.101.{CTAG} ({DST}/30)', action: 'TERMINATE QINQ', actionCls: '', chips: [['eth1.101.{CTAG}', 'vlan'], ['S:101 / C:{CTAG} popped', 'note'], ['IP {DST}/30', 'ip']] }
+        };
+
+        var currentStep = 0;
+        var currentMode = 'v10';
+        var playTimer = null;
+        var rafId = null;
+        var animStart = 0;
+        var activeOrbs = [];
+
+        function setOrbPosition(orbEl, pathEl, frac) {
+          if (!orbEl || !pathEl) return;
+          var len = pathEl.getTotalLength();
+          var pt = pathEl.getPointAtLength(len * frac);
+          orbEl.setAttribute('transform', 'translate(' + pt.x.toFixed(1) + ',' + pt.y.toFixed(1) + ')');
+        }
+
+        function tick(now) {
+          if (document.hidden || reduceMotion || activeOrbs.length === 0) { rafId = null; return; }
+          if (!animStart) animStart = now;
+          var elapsed = now - animStart;
+          activeOrbs.forEach(function (cfg) {
+            var frac = ((elapsed / cfg.duration) + (cfg.offset || 0)) % 1;
+            setOrbPosition(cfg.el, cfg.pathEl, frac);
+          });
+          rafId = window.requestAnimationFrame(tick);
+        }
+
+        function startAnimation(orbDefs) {
+          if (rafId) { window.cancelAnimationFrame(rafId); rafId = null; }
+          animStart = 0;
+          activeOrbs = [];
+          [orb1, orb2].forEach(function (el) {
+            if (!el) return;
+            el.setAttribute('visibility', 'hidden');
+            el.setAttribute('class', 'flow-orb');
+          });
+          orbDefs.forEach(function (def, idx) {
+            var el = idx === 0 ? orb1 : orb2;
+            var pathEl = document.getElementById(def.pathId);
+            if (!el || !pathEl) return;
+            el.setAttribute('class', 'flow-orb' + (def.cls ? ' ' + def.cls : ''));
+            el.setAttribute('visibility', 'visible');
+            setOrbPosition(el, pathEl, reduceMotion ? 0.5 : (def.offset || 0));
+            activeOrbs.push({ el: el, pathEl: pathEl, duration: def.duration, offset: def.offset || 0 });
+          });
+          if (!reduceMotion && activeOrbs.length > 0 && !document.hidden) {
+            rafId = window.requestAnimationFrame(tick);
+          }
+        }
+
+        function renderState() {
+          var st = FLOW_STATES[String(currentStep)];
+          if (!st) return;
+          var isV20 = currentMode === 'v20';
+          var ctag = isV20 ? '20' : '10';
+          var ipSrc = isV20 ? '10.10.201.2' : '10.10.101.2';
+          var ipDst = isV20 ? '10.10.201.1' : '10.10.101.1';
+          var epipe = isV20 ? 'epipe 1020' : 'epipe 1010';
+          function sub(s) {
+            return s.replace(/\{CTAG\}/g, ctag).replace(/\{SRC\}/g, ipSrc).replace(/\{DST\}/g, ipDst).replace(/\{EPIPE\}/g, epipe);
+          }
+
+          svg.setAttribute('data-failover', 'false');
+          modeBtns.forEach(function (btn) {
+            var isAct = btn.getAttribute('data-flow-mode') === currentMode;
+            btn.classList.toggle('is-active', isAct);
+            btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+          });
+          stepItems.forEach(function (li) {
+            var s = parseInt(li.getAttribute('data-flow-step'), 10);
+            li.classList.toggle('is-active', s === currentStep);
+          });
+          if (stepBadge) {
+            stepBadge.textContent = currentStep === 0 ? 'Full path' : ('Step ' + currentStep + ' / ' + TOTAL_STEPS);
+          }
+          linkEls.forEach(function (el) {
+            var id = el.getAttribute('data-link');
+            el.classList.remove('is-active', 'is-secondary', 'is-hairpin', 'is-return', 'is-down', 'is-dim');
+            if (st.activeLinks.indexOf(id) !== -1) el.classList.add('is-active');
+            else el.classList.add('is-dim');
+          });
+          nodeEls.forEach(function (el) {
+            var id = el.getAttribute('data-node');
+            var active = st.activeNodes.indexOf(id) !== -1;
+            el.classList.toggle('is-dim', !active);
+            el.classList.toggle('is-active-hop', currentStep > 0 && active);
+          });
+          if (wireBar) {
+            var chipsHtml = st.chips.map(function (c) {
+              return '<span class="wire-chip wire-chip--' + c[1] + '">' + escapeHtml(sub(c[0])) + '</span>';
+            }).join('');
+            wireBar.innerHTML =
+              '<div class="flow-wire-head">' +
+                '<span class="flow-wire-caption">' + escapeHtml(sub(st.caption)) + '</span>' +
+                '<span class="flow-wire-action' + (st.actionCls ? ' ' + st.actionCls : '') + '">' + escapeHtml(sub(st.action)) + '</span>' +
+              '</div>' +
+              '<div class="flow-wire-headers">' + chipsHtml + '</div>';
+          }
+          startAnimation(st.orbs);
+        }
+
+        function stopPlay() {
+          if (playTimer) { window.clearInterval(playTimer); playTimer = null; }
+          if (playBtn) { playBtn.textContent = 'Play'; playBtn.classList.remove('is-playing'); }
+        }
+
+        function startPlay() {
+          stopPlay();
+          currentStep = (currentStep === 0 || currentStep >= TOTAL_STEPS) ? 1 : currentStep + 1;
+          renderState();
+          if (playBtn) { playBtn.textContent = 'Pause'; playBtn.classList.add('is-playing'); }
+          playTimer = window.setInterval(function () {
+            currentStep = currentStep >= TOTAL_STEPS ? 1 : currentStep + 1;
+            renderState();
+          }, 3200);
+        }
+
+        stepItems.forEach(function (li) {
+          function pick() {
+            stopPlay();
+            var s = parseInt(li.getAttribute('data-flow-step'), 10);
+            currentStep = (currentStep === s) ? 0 : s;
+            renderState();
+          }
+          li.addEventListener('click', pick);
+          li.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
+          });
+        });
+        modeBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            stopPlay();
+            currentMode = btn.getAttribute('data-flow-mode');
+            renderState();
+          });
+        });
+        if (prevBtn) prevBtn.addEventListener('click', function () {
+          stopPlay();
+          currentStep = currentStep <= 1 ? TOTAL_STEPS : currentStep - 1;
+          renderState();
+        });
+        if (nextBtn) nextBtn.addEventListener('click', function () {
+          stopPlay();
+          currentStep = currentStep >= TOTAL_STEPS ? 1 : currentStep + 1;
+          renderState();
+        });
+        if (playBtn) playBtn.addEventListener('click', function () {
+          if (playTimer) stopPlay(); else startPlay();
+        });
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden && !reduceMotion && activeOrbs.length > 0 && !rafId) {
+            animStart = 0;
+            rafId = window.requestAnimationFrame(tick);
+          }
+        });
+        renderState();
+      })();
 
       function roleSvgClass(role) {
         if (role === 'configure') return 'topo-node--configure';
