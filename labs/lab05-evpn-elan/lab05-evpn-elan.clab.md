@@ -3,7 +3,7 @@ title: "Lab 5 — Pure L2 EVPN-MPLS E-LAN (Cust-A Reference / Cust-B Build)"
 duration: 45m
 ---
 
-In this lab, we will be upgrading Lab 4's point-to-point EVPN-VPWS wires into a multipoint **Layer 2 EVPN-MPLS E-LAN (`vpls`)** broadcast domain so remote branch sites ([ce-a1](node:ce-a1)/[ce-a2](node:ce-a2) and [ce-b1](node:ce-b1)/[ce-b2](node:ce-b2)) switch directly PE-to-PE over SR-ISIS alongside their dual-homed colo hubs ([custA-colo](node:custA-colo) and [custB-colo](node:custB-colo)). Customer A's `VPLS-100` (`10.10.0.0/24`) runs out of the box as a live reference while you build Customer B's `VPLS-200` (`10.20.0.0/24`) across four PEs and verify All-Active ESI failover.
+In the last lab (Lab 4), we extended SR-MPLS and point-to-point **EVPN-VPWS (`epipe`)** wires to the remote access PEs, so branch-to-branch traffic ([ce-a1](node:ce-a1)/[ce-a2](node:ce-a2) and [ce-b1](node:ce-b1)/[ce-b2](node:ce-b2)) still had to hairpin through the colo hub ([custA-colo](node:custA-colo) and [custB-colo](node:custB-colo)). In this lab, the SR-ISIS underlay, iBGP EVPN Route Reflectors, and dual-homed LACP ESIs carry over pre-built, and we replace those point-to-point wires with a multipoint **Layer 2 EVPN-MPLS E-LAN (`vpls`)** service so remote branches switch directly PE-to-PE over SR-ISIS on one flat `/24` broadcast domain. **Customer A**'s `VPLS-100` (`10.10.0.0/24`) runs out of the box as a live reference while you build **Customer B**'s `VPLS-200` (`10.20.0.0/24`) across all four PEs and verify All-Active ESI failover.
 
 > **Launching & stopping this lab:** Click **▶ Deploy** on the VS Code Containerlab Topology View toolbar (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab05-evpn-elan/lab05-evpn-elan.clab.yml --reconfigure` from the repository root (inspect with `containerlab inspect -t labs/lab05-evpn-elan/lab05-evpn-elan.clab.yml`). When finished, click **■ Destroy (cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab05-evpn-elan/lab05-evpn-elan.clab.yml --cleanup`.
 >
@@ -13,12 +13,12 @@ In this lab, we will be upgrading Lab 4's point-to-point EVPN-VPWS wires into a 
 
 ## 1. Lab scope & overview
 
-**What you will do in this lab:**
+**In this lab, we will:**
 
-- **Inspect the underlay & Customer A `VPLS-100` reference**: Verify SR-ISIS tunnels, iBGP EVPN sessions, and Customer A's working multipoint `10.10.0.0/24` broadcast domain.
-- **Configure `VPLS-200` on remote access PEs ([ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2))**: Create `vpls "VPLS-200"` (`service-id 10200`, `evi 200`) with untagged customer SAPs and `bgp-evpn mpls` signaling.
-- **Configure `VPLS-200` on dual-homed headends ([sr1a](node:sr1a), [sr1b](node:sr1b))**: Bind `sap lag-2` (`ESI-CUSTB-COLO`) into `VPLS-200` with `ingress-replication-bum-label` for All-Active split-horizon.
-- **Verify EVPN signaling, direct switching & failover**: Inspect Type-2 MAC routes, Type-3 IMET flood lists, and DF election, confirm direct [ce-b1](node:ce-b1) ↔ [ce-b2](node:ce-b2) switching and tenant isolation, and test live headend failover.
+- **Inspect the underlay & Customer A `VPLS-100` reference**: Verify the pre-built SR-ISIS tunnels, iBGP EVPN sessions, and Customer A's working multipoint `10.10.0.0/24` broadcast domain. *(Steps 2–4)*
+- **Configure `VPLS-200` on remote access PEs ([ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2))**: Replace Lab 4's per-site `epipe` wires with multipoint `vpls "VPLS-200"` (`service-id 10200`, `evi 200`), untagged customer SAPs, and `bgp-evpn mpls` signaling. *(Step 5)*
+- **Configure `VPLS-200` on dual-homed headends ([sr1a](node:sr1a), [sr1b](node:sr1b))**: Bind `sap lag-2` (`ESI-CUSTB-COLO`) into `VPLS-200` with `ingress-replication-bum-label` for All-Active split-horizon. *(Steps 6–7)*
+- **Verify EVPN signaling, direct switching & failover**: Inspect Type-2 MAC routes, Type-3 IMET flood lists, and DF election, confirm direct [ce-b1](node:ce-b1) ↔ [ce-b2](node:ce-b2) switching without hub hairpinning, and test live headend failover. *(Step 8)*
 
 In **Lab 3**, you built dual-headend Active/Active multihoming at the colo site (`sr1a`/`sr1b`), and in **Lab 4** you extended SR-MPLS and point-to-point **EVPN-VPWS (`epipe`)** with ECMP aliasing to the remote access PEs. Because an E-Line (`epipe`) works like a private two-ended wire, branch-to-branch traffic (`ce-b1` <-> `ce-b2`) still had to hairpin through the colo hub.
 
@@ -45,9 +45,9 @@ In **Lab 5**, multipoint **EVPN-MPLS E-LAN (`vpls`)** turns the four customer PE
 
 Follow what happens when [ce-a1](node:ce-a1) (`10.10.0.11`) pings [custA-colo](node:custA-colo) (`10.10.0.10`) or [ce-a2](node:ce-a2) (`10.10.0.12`) across `VPLS-100`:
 
-1. **ARP broadcast (BUM via Type-3 IMET)**: [ce-a1](node:ce-a1) sends an untagged ARP Who-Has broadcast out `eth1` into [ixr-a1](node:ixr-a1) `sap 1/1/c2/1`. Because the destination is `ff:ff:ff:ff:ff:ff`, [ixr-a1](node:ixr-a1) replicates the frame using its **EVPN Type-3 IMET** list toward [ixr-a2](node:ixr-a2), [sr1a](node:sr1a), and [sr1b](node:sr1b) — pushing an inner EVPN BUM label and an outer SR-ISIS Node-SID label (`16032`, `16011`, `16012`).
+1. **ARP broadcast (BUM via Type-3 IMET)**: [ce-a1](node:ce-a1) **(customer branch router)** sends an untagged ARP Who-Has broadcast out `eth1` into [ixr-a1](node:ixr-a1) **(provider router on customer's premises)** `sap 1/1/c2/1`. Because the destination is `ff:ff:ff:ff:ff:ff`, [ixr-a1](node:ixr-a1) replicates the frame over the **provider access circuit** (via [agg1](node:agg1), **SP aggregation switch in the POP**) using its **EVPN Type-3 IMET** list toward [ixr-a2](node:ixr-a2), [sr1a](node:sr1a), and [sr1b](node:sr1b) — pushing an inner EVPN BUM label and an outer SR-ISIS Node-SID label (`16032`, `16011`, `16012`).
 
-2. **All-Active DF election & split-horizon**: Both [sr1a](node:sr1a) and [sr1b](node:sr1b) belong to `ESI-CUSTA-COLO`, but **only the elected Designated Forwarder (DF)** for `evi 100` forwards the BUM ARP out `sap lag-1` to [custA-colo](node:custA-colo). The non-DF drops BUM copies destined to the ESI so [custA-colo](node:custA-colo) never sees duplicate broadcasts.
+2. **All-Active DF election & split-horizon**: Both [sr1a](node:sr1a) and [sr1b](node:sr1b) **(dual SP headend PEs in the POP)** belong to `ESI-CUSTA-COLO`, but **only the elected Designated Forwarder (DF)** for `evi 100` forwards the BUM ARP out `sap lag-1` to [custA-colo](node:custA-colo) **(customer colocated hub router in the POP)**. The non-DF drops BUM copies destined to the ESI so [custA-colo](node:custA-colo) never sees duplicate broadcasts.
 
 3. **EVPN Type-2 MAC advertisement**: When [custA-colo](node:custA-colo) replies over `bond0`, whichever SR-1 receives the frame learns its MAC on `lag-1`, binds it to `ESI-CUSTA-COLO`, and advertises a **BGP EVPN Type-2 MAC route** through the Route Reflectors. Because both [sr1a](node:sr1a) and [sr1b](node:sr1b) advertise Type-1 AD-per-ES/AD-per-EVI routes for `ESI-CUSTA-COLO`, [ixr-a1](node:ixr-a1) installs **ECMP 2** aliasing paths to both Headend PEs!
 
@@ -179,7 +179,7 @@ show service service-using vpls
 
 ### 4. Optional: run baseline verification from host
 
-From a host terminal at the repository root, confirm the clean starting state:
+From a host terminal at the repository root, you can verify the clean baseline starting state before making changes with the custom verification script included with this lab (not a built-in Containerlab or SR OS command):
 
 ```sh
 ./labs/lab05-evpn-elan/scripts/verify.sh --baseline
@@ -452,7 +452,7 @@ exit all
 
 ### 5. Run the automated completion & failover suite
 
-From a host terminal at the repository root, run the full verification and automated failover suite:
+From a host terminal at the repository root, run the custom verification script included with this lab for full completion and automated failover verification:
 
 ```sh
 ./labs/lab05-evpn-elan/scripts/verify.sh

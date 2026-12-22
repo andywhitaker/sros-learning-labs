@@ -1082,6 +1082,26 @@
       font-weight: 600;
     }
 
+    .step-intro-lead {
+      margin: 18px 0 0;
+      max-width: 68ch;
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .step-intro-lead + .step-intro-list {
+      margin-top: 6px;
+    }
+
+    .step-roadmap-steps {
+      margin-left: 4px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
     .rule-full {
       border: 0;
       border-top: 1px solid var(--border);
@@ -2057,6 +2077,43 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+    }
+
+    .terminal-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .terminal-group-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .terminal-group-label code {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--border);
+      color: var(--ink-primary);
+    }
+
+    .terminal-group-meta {
+      font-weight: 400;
+      color: var(--ink-muted);
     }
 
     /* =========================================================================
@@ -5936,11 +5993,12 @@
           <p class="step-intro">
             In this lab, we will be getting hands-on with <strong>Nokia SR OS (<code>26.10.R1</code> MD-CLI)</strong> using a fast 3-node topology: two 7750 SR-1 PE routers (<code>sr1</code>, <code>sr2</code>) and a dual-homed FRR customer router (<code>ce1</code>). <strong><code>sr2</code></strong> is pre-configured as a live working blueprint while <strong><code>sr1</code></strong> starts from a minimal config so you can build core SR OS operational habits before moving into multi-tenant VPWS and EVPN topologies.
           </p>
+          <p class="step-intro-lead">In this lab, we will:</p>
           <ul class="step-intro-list">
-            <li><strong>Explore SR OS hardware &amp; MD-CLI:</strong> Decode <code>card / mda / connector / port</code> addressing on the 7750 SR-1, read the 2-line prompt, and navigate <code>/configure</code>, <code>/state</code>, and <code>/show</code>.</li>
-            <li><strong>Practice safe candidate transactions:</strong> Stage edits in <code>configure private</code>, inspect <code>compare /</code> diffs, test <code>commit confirmed</code> with <code>accept</code>/<code>cancel</code>, and roll back with <code>rollback 1</code>.</li>
-            <li><strong>Build <code>router "Base"</code> connectivity:</strong> Bring up 100G breakout port <code>1/1/c1/1</code> with LLDP and migrate <code>sr1 &harr; sr2</code> from static routing to IS-IS Level-2.</li>
-            <li><strong>Create your first isolated L3 service (<code>vprn</code>):</strong> Provision <code>vprn "CUST-A"</code> on 25G untagged <code>sap 1/2/c1/1</code>, migrate from static routing to eBGP with a <code>policy-statement</code> to <code>ce1</code>, and run everyday diagnostics.</li>
+            <li><strong>Explore SR OS hardware &amp; MD-CLI:</strong> Decode <code>card / mda / connector / port</code> addressing on the 7750 SR-1, read the 2-line prompt, and navigate <code>/configure</code>, <code>/state</code>, and <code>/show</code>. <span class="step-roadmap-steps">(Steps 2&ndash;8)</span></li>
+            <li><strong>Practice safe candidate transactions:</strong> Stage edits in <code>configure private</code>, inspect <code>compare /</code> diffs, test <code>commit confirmed</code> with <code>accept</code>/<code>cancel</code>, and roll back with <code>rollback 1</code>. <span class="step-roadmap-steps">(Step 9)</span></li>
+            <li><strong>Build <code>router "Base"</code> connectivity:</strong> Bring up 100G breakout port <code>1/1/c1/1</code> with LLDP and migrate <code>sr1 &harr; sr2</code> from static routing to IS-IS Level-2. <span class="step-roadmap-steps">(Steps 10&ndash;12)</span></li>
+            <li><strong>Create your first isolated L3 service (<code>vprn</code>):</strong> Provision <code>vprn "CUST-A"</code> on 25G untagged <code>sap 1/2/c1/1</code>, migrate from static routing to eBGP with a <code>policy-statement</code> to <code>ce1</code>, and run everyday diagnostics. <span class="step-roadmap-steps">(Steps 13&ndash;15)</span></li>
           </ul>
           <hr class="rule-full">
 
@@ -8745,35 +8803,49 @@ exit all</code></pre>
               </div>
             </div>
             <div class="substep-right">
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--configure" title="Configure router"></span>
-                    <span class="terminal-node">sr1</span>
-                    <span class="terminal-context">RTM, FIB 1, ping &amp; traceroute</span>
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>sr1</code></span>
+      <span class="terminal-group-meta">SR OS MD-CLI</span>
+    </div>
+                <div class="terminal">
+                  <div class="terminal-header">
+                    <div class="terminal-target">
+                      <span class="semantic-dot semantic-dot--configure" title="Configure router"></span>
+                      <span class="terminal-node">sr1</span>
+                      <span class="terminal-context">RTM, FIB 1, ping &amp; traceroute</span>
+                    </div>
+                    <button type="button" class="copy-btn">Copy</button>
                   </div>
-                  <button type="button" class="copy-btn">Copy</button>
-                </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show router route-table
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">show router route-table
 show router fib 1
 ping 10.255.0.2 source-address 10.255.0.1 count 3
 traceroute 10.255.0.2 source-address 10.255.0.1</code></pre>
-                </div>
-              </div>
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
-                    <span class="terminal-node">Host</span>
-                    <span class="terminal-context">Optional Step 11 checkpoint</span>
                   </div>
-                  <button type="button" class="copy-btn">Copy</button>
                 </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab00-sros-intro/scripts/verify.sh --static</code></pre>
+  </div>
+
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>Host</code></span>
+      <span class="terminal-group-meta">Host terminal</span>
+    </div>
+                <div class="terminal">
+                  <div class="terminal-header">
+                    <div class="terminal-target">
+                      <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
+                      <span class="terminal-node">Host</span>
+                      <span class="terminal-context">Optional Step 11 checkpoint</span>
+                    </div>
+                    <button type="button" class="copy-btn">Copy</button>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab00-sros-intro/scripts/verify.sh --static</code></pre>
+                  </div>
                 </div>
-              </div>
+  </div>
+
               <details class="sample-output">
                 <summary class="sample-output-summary">
                   <span class="sample-output-label">

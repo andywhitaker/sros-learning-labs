@@ -1,6 +1,6 @@
 # Lab 1: Basic L2 VPWS (Epipe) & VLAN Translation
 
-Connect remote customer branches to colocated hub routers using isolated Layer 2 virtual wires (`epipe` services) on Nokia SR OS — with zero MPLS or routing protocol complexity. You'll provision Customer B's access PEs and VLAN-translating headend Epipes alongside a live Customer A reference, letting both customers independently reuse VLANs `11` and `12`.
+In Lab 0, we learned Nokia SR OS MD-CLI fundamentals and built a single local `vprn` on a 3-node topology. In this lab, we move into our full 12-node multi-tenant service-provider topology to connect remote customer branches to colocated hub routers using isolated Layer 2 virtual wires (`epipe` services) — with zero MPLS or routing protocol complexity. You'll provision Customer B's access PEs and VLAN-translating headend Epipes alongside a live Customer A reference, letting both customers independently reuse VLANs `11` and `12`.
 
 > **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab01-vpws-basic.clab.md`](lab01-vpws-basic.clab.md) in the VS Code Containerlab Topology View Guide tab)
 >

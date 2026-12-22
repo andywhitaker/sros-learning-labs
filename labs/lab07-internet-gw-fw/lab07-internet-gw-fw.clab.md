@@ -3,7 +3,7 @@ title: "Lab 7 — Managed Internet Gateway & Stateful Firewall (VPRN-999)"
 duration: 45m
 ---
 
-In this capstone lab, we will be delivering secure, redundant Internet access to multi-tenant L3VPN customers without exposing the service-provider MPLS core (`router "Base"`) to public Internet routes or allowing lateral tenant traffic. You will inspect a live dedicated **Managed Internet Gateway (`VPRN-999`)** and dual-homed stateful `nftables` SNAT firewall ([fw1](node:fw1)) peered with [isp1](node:isp1) (`AS 65501`), attach **Customer B (`VPRN-200`)** across [sr1a](node:sr1a) and [sr1b](node:sr1b) with `cpe-check` health monitoring, and test live failover.
+In the last lab (Lab 6), we built isolated Layer 3 **Customer VPRNs (`VPRN-100` and `VPRN-200`)** with distributed Anycast IRB gateways across [sr1a](node:sr1a) and [sr1b](node:sr1b), giving tenants private site-to-site routing with no Internet breakout yet. In this capstone lab, both customer VPRNs carry over pre-built, and we add a dedicated **Managed Internet Gateway (`VPRN-999`)** peered with [isp1](node:isp1) (`AS 65501`) plus a dual-homed stateful `nftables` SNAT firewall ([fw1](node:fw1)) — delivering redundant Internet breakout while keeping public routes completely out of `router "Base"` and blocking lateral tenant traffic. **Customer A**'s Internet path runs out of the box as a live reference while you attach **Customer B (`VPRN-200`)** across [sr1a](node:sr1a) and [sr1b](node:sr1b) with `cpe-check` health monitoring, and test live failover.
 
 > **Deploying & connecting:** Launch this lab by clicking **▶ Play (Deploy)** in the VS Code Containerlab Topology View toolbar (or run `containerlab deploy -t labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.yml --reconfigure`; `fw1` uses `ghcr.io/nicolaka/netshoot:v0.17` with zero custom Docker builds). When finished, click **■ Stop / Destroy (with cleanup)** (or run `containerlab destroy -t labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.yml --cleanup`). Right-click any Nokia SR OS router ([sr1a](node:sr1a), [sr1b](node:sr1b), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`), or right-click SR Linux ([agg1](node:agg1)) and choose **SSH** (`admin` / `NokiaSrl1!`). Blocks targeting the Linux/FRR nodes ([isp1](node:isp1), [fw1](node:fw1), [custA-colo](node:custA-colo), [custB-colo](node:custB-colo), [ce-a1](node:ce-a1), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2)) can be run directly from this guide.
 
@@ -11,12 +11,12 @@ In this capstone lab, we will be delivering secure, redundant Internet access to
 
 ## 1. Lab scope & overview
 
-**What you will do in this lab:**
+**In this lab, we will:**
 
-- **Inspect `VPRN-999`, [fw1](node:fw1), and Customer A's live Internet path**: Confirm `router "Base"` holds zero Internet routes, inspect upstream eBGP to [isp1](node:isp1), and verify Customer A's working SNAT breakout.
-- **Attach Customer B (`VPRN-200`) to [fw1](node:fw1) on [sr1a](node:sr1a) and [sr1b](node:sr1b)**: Configure inside firewall sub-interface `to-fw-custB` on `sap 1/1/c5/1:2000` and a conditional `0.0.0.0/0` default route tracked by ICMP `cpe-check`.
-- **Verify stateful SNAT & strict tenant isolation**: Confirm Customer B branches reach `8.8.8.8` translated to `198.51.100.20` in `conntrack` while lateral traffic to Customer A (`VPRN-100`) is dropped.
-- **Prove `cpe-check` & active-PE failover**: Trigger a failure on [sr1a](node:sr1a) and verify automatic `0.0.0.0/0` withdrawal and seamless failover to [sr1b](node:sr1b).
+- **Inspect `VPRN-999`, [fw1](node:fw1), and Customer A's live Internet path**: Confirm `router "Base"` holds zero Internet routes, inspect upstream eBGP to [isp1](node:isp1), and verify Customer A's working SNAT breakout alongside Customer B's pre-built internal `VPRN-200`. *(Steps 2–4)*
+- **Attach Customer B (`VPRN-200`) to [fw1](node:fw1) on [sr1a](node:sr1a) and [sr1b](node:sr1b)**: Add inside firewall sub-interface `to-fw-custB` on `sap 1/1/c5/1:2000` and a conditional `0.0.0.0/0` default route tracked by ICMP `cpe-check`. *(Steps 5–6)*
+- **Verify stateful SNAT & strict tenant isolation**: Confirm Customer B branches reach `8.8.8.8` translated to `198.51.100.20` in `conntrack` while lateral traffic to Customer A (`VPRN-100`) is dropped. *(Step 7)*
+- **Prove `cpe-check` & active-PE failover**: Trigger a failure on [sr1a](node:sr1a) and verify automatic `0.0.0.0/0` withdrawal and seamless failover to [sr1b](node:sr1b). *(Step 8)*
 
 Every customer router ([custA-colo](node:custA-colo), [ce-a1](node:ce-a1), [ce-a2](node:ce-a2), [custB-colo](node:custB-colo), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2)) carries a single static default route pointing to its distributed **Anycast IRB** gateway (`10.10.0.1` in `VPRN-100`, `10.20.0.1` in `VPRN-200`). Inter-site loopback traffic stays inside each tenant VPRN over **MP-BGP `vpn-ipv4` and SR-ISIS**.
 
@@ -43,15 +43,15 @@ For Internet breakout, tenant VPRNs on the headend pair ([sr1a](node:sr1a) and [
 
 Follow how an Internet ping from [ce-b1](node:ce-b1) (`10.20.11.1`) reaches `8.8.8.8` on [isp1](node:isp1) once Customer B is attached:
 
-1. [ce-b1](node:ce-b1) sends an ICMP echo (`10.20.11.1 -> 8.8.8.8`) out `eth1` toward its Anycast IRB default gateway `10.20.0.1`.
+1. [ce-b1](node:ce-b1) **(customer branch router)** sends an ICMP echo (`10.20.11.1 -> 8.8.8.8`) out `eth1` toward its Anycast IRB default gateway `10.20.0.1`.
 
-2. [ixr-b1](node:ixr-b1) receives the frame in `VPLS-200`, routes it into `VPRN-200`, matches `0.0.0.0/0` learned via MP-BGP `vpn-ipv4`, and encapsulates it over **SR-ISIS** (Node-SID `16011`/`16012` + VPN label) across [agg1](node:agg1) to [sr1a](node:sr1a) (or [sr1b](node:sr1b)).
+2. [ixr-b1](node:ixr-b1) **(provider router on customer's premises)** receives the frame in `VPLS-200`, routes it into `VPRN-200`, matches `0.0.0.0/0` learned via MP-BGP `vpn-ipv4`, and encapsulates it over **SR-ISIS** (Node-SID `16011`/`16012` + VPN label) across the **provider access circuit** and [agg1](node:agg1) **(SP aggregation switch in the POP)** to [sr1a](node:sr1a) (or [sr1b](node:sr1b)).
 
-3. [sr1a](node:sr1a) pops the MPLS labels in `VPRN-200`, matches the `cpe-check`-monitored static `0.0.0.0/0 -> 10.20.250.2`, and transmits the packet out `to-fw-custB` (`sap 1/1/c5/1:2000`, **VLAN 2000**) to [fw1](node:fw1).
+3. [sr1a](node:sr1a) **(SP headend PE in the POP)** pops the MPLS labels in `VPRN-200`, matches the `cpe-check`-monitored static `0.0.0.0/0 -> 10.20.250.2`, and transmits the packet out `to-fw-custB` (`sap 1/1/c5/1:2000`, **VLAN 2000**) to [fw1](node:fw1).
 
-4. [fw1](node:fw1) receives the packet on `eth1.2000`, permits outbound Internet traffic in `nftables` (`inet filter forward` while dropping any lateral `VLAN 2000 <-> VLAN 1000` flow), creates a stateful `conntrack` entry, **SNATs `10.20.11.1 -> 198.51.100.20`**, and hairpins it out `eth3` (`198.51.100.2/30`) back to [sr1a](node:sr1a).
+4. [fw1](node:fw1) **(SP POP stateful firewall)** receives the packet on `eth1.2000`, permits outbound Internet traffic in `nftables` (`inet filter forward` while dropping any lateral `VLAN 2000 <-> VLAN 1000` flow), creates a stateful `conntrack` entry, **SNATs `10.20.11.1 -> 198.51.100.20`**, and hairpins it out `eth3` (`198.51.100.2/30`) back to [sr1a](node:sr1a).
 
-5. [sr1a](node:sr1a) receives the translated packet on dedicated outside port `1/1/c6/1` inside **`VPRN-999`**, matches eBGP route `8.8.8.8/32` from `AS 65501`, and forwards it out `1/1/c7/1` (`192.0.2.1/30`) to [isp1](node:isp1).
+5. [sr1a](node:sr1a) receives the translated packet on dedicated outside port `1/1/c6/1` inside **`VPRN-999`**, matches eBGP route `8.8.8.8/32` from `AS 65501`, and forwards it out `1/1/c7/1` (`192.0.2.1/30`) to [isp1](node:isp1) **(upstream transit ISP)**.
 
 6. [isp1](node:isp1) replies to `198.51.100.20` using the `198.51.100.0/24` NAT pool route advertised by `VPRN-999`; `sr1a` hands the return packet to [fw1](node:fw1) on `1/1/c6/1`, `fw1` un-NATs `198.51.100.20 -> 10.20.11.1` via `conntrack`, and returns it on `eth1.2000` into `VPRN-200` and back over SR-ISIS to [ce-b1](node:ce-b1).
 
@@ -188,7 +188,7 @@ show router 200 route-table 0.0.0.0/0
 
 ### 4. Optional: run baseline check from host
 
-From a host terminal at the repository root, verify the clean baseline state before editing:
+From a host terminal at the repository root, you can verify the clean baseline starting state before making changes with the custom verification script included with this lab (not a built-in Containerlab or SR OS command):
 
 ```sh
 ./labs/lab07-internet-gw-fw/scripts/verify.sh --baseline
@@ -353,7 +353,7 @@ show router route-table 8.8.8.8/32
 
 ### 4. Run the automated verification suite from host
 
-From a host terminal at the repository root, run the full completion grade:
+From a host terminal at the repository root, run the custom verification script included with this lab for the full completion check:
 
 ```sh
 ./labs/lab07-internet-gw-fw/scripts/verify.sh
@@ -433,7 +433,7 @@ vtysh -c "show ip bgp 198.51.100.0/24"
 
 ### 4. Run the automated failover verification suite from host
 
-From a host terminal at the repository root, run the full automated failover and recovery suite:
+From a host terminal at the repository root, run the custom verification script included with this lab for the automated failover and recovery check:
 
 ```sh
 ./labs/lab07-internet-gw-fw/scripts/verify.sh --failover

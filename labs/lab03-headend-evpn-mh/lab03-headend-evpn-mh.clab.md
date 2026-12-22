@@ -3,7 +3,7 @@ title: "Lab 3 — Dual-Headend Active/Active Multihoming (L2-Only Remote PEs)"
 duration: 45m
 ---
 
-In this lab, we will be eliminating the single headend router failure point from Labs 1–2 by pairing two Nokia 7750 SR-1 routers ([sr1a](node:sr1a) and [sr1b](node:sr1b)) in an Active/Active EVPN-MPLS cluster while keeping all four remote Nokia 7250 IXR-e2n access PEs ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) **100% pure Layer 2** with zero MPLS or BGP. **Customer A** runs out of the box as a live reference while you build **Customer B**'s dual-homed LACP LAG, Ethernet Segment, and 2-SAP EVPN-MPLS VPLS services, then prove 0% packet loss during an asymmetric single-link failover.
+In the last two labs (Labs 1 and 2), we built single-tag and QinQ `epipe` circuits through a single headend router ([sr1a](node:sr1a)), leaving every customer site exposed to a single point of failure. In this lab, we return to single-tag VLANs (`11` / `12`), keep all four remote Nokia 7250 IXR-e2n access PEs ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) **100% pure Layer 2** with zero MPLS or BGP, and add a **second Nokia 7750 SR-1 headend ([sr1b](node:sr1b))** paired with [sr1a](node:sr1a) in an **Active/Active EVPN-MPLS multihoming** cluster. **Customer A** runs out of the box as a live reference while you build **Customer B**'s dual-homed LACP LAG, Ethernet Segment, and 2-SAP EVPN-MPLS VPLS services, then prove 0% packet loss during an asymmetric single-link failover.
 
 > **Launching & stopping this lab:** Click **▶ Play (Deploy)** on the VS Code Containerlab Topology View toolbar (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.yml --reconfigure` from the repository root (inspect with `containerlab inspect -t labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.yml --cleanup`.
 >
@@ -13,12 +13,12 @@ In this lab, we will be eliminating the single headend router failure point from
 
 ## 1. Lab scope & overview
 
-**What you will do in this lab:**
+**In this lab, we will:**
 
-- **Inspect the dual-headend fabric & Customer A reference**: Verify the 2-node [sr1a](node:sr1a) ↔ [sr1b](node:sr1b) SR-ISIS/iBGP EVPN core, `CORE-EVPN` oper-group, and Customer A's working `lag-1` + `vpls 101`/`102`.
-- **Build Customer B's dual-homed LACP LAG & ESI ([sr1a](node:sr1a), [sr1b](node:sr1b))**: Configure `lag-2` with matching LACP parameters and bind `ethernet-segment "ESI-CUSTB-COLO"` across both headends.
-- **Provision 2-SAP EVPN-MPLS services (`vpls 201`, `202`)**: Terminate both `lag-10` (toward [agg1](node:agg1)) and `lag-2` (toward [custB-colo](node:custB-colo)) locally on each headend while keeping remote IXRs pure Layer 2.
-- **Prove zero-loss asymmetric failover**: Confirm normal local switching, verify tenant isolation, and shut a single colo link to watch EVPN-MPLS hairpinning deliver 0% packet loss.
+- **Inspect the dual-headend fabric & Customer A reference**: Verify the new 2-node [sr1a](node:sr1a) ↔ [sr1b](node:sr1b) SR-ISIS/iBGP EVPN core, `CORE-EVPN` oper-group, and Customer A's working `lag-1` + `vpls 101`/`102`. *(Steps 2–4)*
+- **Build Customer B's dual-homed LACP LAG & ESI ([sr1a](node:sr1a), [sr1b](node:sr1b))**: Replace Lab 1's single colo port with `lag-2` using matching LACP parameters and bind `ethernet-segment "ESI-CUSTB-COLO"` across both headends. *(Step 5)*
+- **Provision 2-SAP EVPN-MPLS services (`vpls 201`, `202`)**: Replace single-headend Epipes with 2-SAP `vpls` services terminating both `lag-10` (toward [agg1](node:agg1)) and `lag-2` (toward [custB-colo](node:custB-colo)) locally on each headend while remote IXRs stay pure Layer 2. *(Steps 6–7)*
+- **Prove zero-loss asymmetric failover**: Confirm normal local switching, verify tenant isolation, and shut a single colo link to watch EVPN-MPLS hairpinning deliver 0% packet loss. *(Step 8)*
 
 In Labs 1 and 2, a single headend PE (`sr1a`) was a single point of failure. In real Service Provider networks, you often want **two Active/Active headend routers** protecting the aggregation switch and colocated customer hubs — **without** having to upgrade every remote access ring to MPLS and BGP.
 
@@ -43,17 +43,17 @@ In Labs 1 and 2, a single headend PE (`sr1a`) was a single point of failure. In 
 
 Follow how a packet travels from [ce-b1](node:ce-b1) (`10.20.11.1`) to [custB-colo](node:custB-colo) (`10.20.10.1`) in both **normal Active/Active** operation and **asymmetric failover**:
 
-1. [ce-b1](node:ce-b1) sends an **untagged** Ethernet frame out `eth1` (`10.20.1.2/30`) toward its default gateway `10.20.1.1`.
+1. [ce-b1](node:ce-b1) **(customer branch router)** sends an **untagged** Ethernet frame out `eth1` (`10.20.1.2/30`) toward its default gateway `10.20.1.1`.
 
-2. [ixr-b1](node:ixr-b1) (100% pure Layer 2 — zero MPLS/BGP) matches `sap 1/1/c2/1` in local `epipe "CUST-B-SITE1"` (`201`), **pushes SP VLAN 201**, and transmits out `sap 1/1/c1/1:201` to [agg1](node:agg1).
+2. [ixr-b1](node:ixr-b1) **(provider router on customer's premises — 100% pure L2, zero MPLS or BGP)** matches `sap 1/1/c2/1` in local `epipe "CUST-B-SITE1"` (`201`), **pushes SP VLAN 201**, and transmits out `sap 1/1/c1/1:201` across the **provider access circuit** to [agg1](node:agg1).
 
-3. [agg1](node:agg1) receives VLAN `201` on `ethernet-1/5.201`, bridges it inside `mac-vrf-201` to `lag1.201`, and **LACP-hashes** the flow onto either `ethernet-1/1` (toward [sr1a](node:sr1a)) or `ethernet-1/2` (toward [sr1b](node:sr1b)).
+3. [agg1](node:agg1) **(SP aggregation switch in the POP)** receives VLAN `201` on `ethernet-1/5.201`, bridges it inside `mac-vrf-201` to `lag1.201`, and **LACP-hashes** the flow onto either `ethernet-1/1` (toward [sr1a](node:sr1a)) or `ethernet-1/2` (toward [sr1b](node:sr1b)).
 
-4. **Normal path (local switching)**: Suppose `agg1` hashes the flow to [sr1a](node:sr1a). `sr1a` receives VLAN `201` on `sap lag-10:201` inside `vpls "CUST-B-SITE1"` (`201`), sees that `custB-colo`'s MAC is reachable on its **local** `sap lag-2:11`, **strips VLAN 201, pushes VLAN 11**, and sends it straight out `1/1/c4/1` to [custB-colo](node:custB-colo):`bond0.11`.
+4. **Normal path (local switching)**: Suppose `agg1` hashes the flow to [sr1a](node:sr1a) **(dual SP headend PEs in the POP)**. `sr1a` receives VLAN `201` on `sap lag-10:201` inside `vpls "CUST-B-SITE1"` (`201`), sees that `custB-colo`'s MAC is reachable on its **local** `sap lag-2:11`, **strips VLAN 201, pushes VLAN 11**, and sends it straight out `1/1/c4/1` to [custB-colo](node:custB-colo):`bond0.11`.
 
 5. **Asymmetric failover path (EVPN-MPLS hairpin)**: Now suppose `sr1a`'s colo port `1/1/c4/1` fails while `sr1a <-> agg1` stays up. When `agg1` hashes a frame to `sr1a:lag-10:201`, `sr1a` sees its local `lag-2:11` is down, looks up `custB-colo`'s MAC learned via BGP-EVPN from `sr1b`, encapsulates the frame in **SR-ISIS Node-SID `16102` + EVPN service label**, and hairpins it over `1/1/c1/1` (`10.255.0.0/31`) to [sr1b](node:sr1b). `sr1b` pops MPLS, pushes VLAN `11`, and delivers the frame out `lag-2:11` to [custB-colo](node:custB-colo) with **0% packet loss**.
 
-6. [custB-colo](node:custB-colo) routes hub-and-spoke packets at Layer 3 from `bond0.11` out `bond0.12` (VLAN `12`), hashing across its surviving LACP link(s) into `vpls 202` (`CUST-B-SITE2`) -> `agg1` -> `ixr-b2` -> [ce-b2](node:ce-b2).
+6. [custB-colo](node:custB-colo) **(customer colocated hub router in the POP)** routes hub-and-spoke packets at Layer 3 from `bond0.11` out `bond0.12` (VLAN `12`), hashing across its surviving LACP link(s) into `vpls 202` (`CUST-B-SITE2`) -> `agg1` -> `ixr-b2` -> [ce-b2](node:ce-b2).
 
 ---
 
@@ -180,7 +180,7 @@ show service service-using
 
 ### 4. Optional: run baseline verification from host
 
-From a host terminal at the repository root, verify the clean starting baseline:
+From a host terminal at the repository root, you can verify the clean baseline starting state before making changes with the custom verification script included with this lab (not a built-in Containerlab or SR OS command):
 
 ```sh
 ./labs/lab03-headend-evpn-mh/scripts/verify.sh --baseline
@@ -493,7 +493,7 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"
 
 ### 4. Run the automated completion & failover checks
 
-From a host terminal at the repository root, run the full verification suite and the automated asymmetric failover test:
+From a host terminal at the repository root, run the custom verification script included with this lab for full completion checks and the automated asymmetric failover test:
 
 ```sh
 ./labs/lab03-headend-evpn-mh/scripts/verify.sh

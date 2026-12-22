@@ -1082,6 +1082,26 @@
       font-weight: 600;
     }
 
+    .step-intro-lead {
+      margin: 18px 0 0;
+      max-width: 68ch;
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .step-intro-lead + .step-intro-list {
+      margin-top: 6px;
+    }
+
+    .step-roadmap-steps {
+      margin-left: 4px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
     .rule-full {
       border: 0;
       border-top: 1px solid var(--border);
@@ -2057,6 +2077,43 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+    }
+
+    .terminal-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .terminal-group-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .terminal-group-label code {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--border);
+      color: var(--ink-primary);
+    }
+
+    .terminal-group-meta {
+      font-weight: 400;
+      color: var(--ink-muted);
     }
 
     /* =========================================================================
@@ -4037,13 +4094,14 @@
             </div>
           </div>
           <p class="step-intro">
-            In this lab, we will be evolving Lab 5's Layer 2 E-LAN into <strong>EVPN-IRB (<code>routed-vpls</code>)</strong> and isolated multi-tenant <strong>Customer VPRNs</strong> on redundant headends (<code>sr1a</code> and <code>sr1b</code>) so traffic routes at the closest headend PE while remote access PEs remain simple Layer 2 bridges. <strong>Customer A</strong>'s full L3 stack (<code>VPLS-100</code> + <code>VPRN-100</code>) runs as a live reference while you build <strong>Customer B</strong>'s Anycast IRB and <code>VPRN-200</code>.
+            In the last lab (Lab 5), we built pure Layer 2 multipoint <strong>EVPN-MPLS E-LAN (<code>VPLS-100</code> / <code>VPLS-200</code>)</strong> so every site shared one flat <code>/24</code> broadcast domain with no service-provider Layer 3 routing yet. In this lab, Customer B's Layer 2 <code>VPLS-200</code> carries over pre-built, and we add <strong>Layer 3 EVPN-IRB (<code>routed-vpls</code>)</strong> and isolated multi-tenant <strong>Customer VPRNs</strong> on the redundant headends (<code>sr1a</code> and <code>sr1b</code>) so hosts route through a distributed Anycast default gateway while remote access PEs remain simple Layer 2 bridges. <strong>Customer A</strong>'s full L3 stack (<code>VPLS-100</code> + <code>VPRN-100</code>) runs as a live reference while you build <strong>Customer B</strong>'s Anycast IRB and <code>VPRN-200</code>.
           </p>
+          <p class="step-intro-lead">In this lab, we will:</p>
           <ul class="step-intro-list">
-            <li><strong>Inspect the underlay &amp; Customer A <code>VPRN-100</code> reference:</strong> Verify iBGP <code>evpn</code> + <code>vpn-ipv4</code> sessions, Customer A's working Anycast IRB (<code>10.10.0.1/24</code>), and Customer B's pre-staged Layer 2 <code>VPLS-200</code>.</li>
-            <li><strong>Enable <code>routed-vpls</code> &amp; build <code>VPRN-200</code> on <code>sr1a</code> and <code>sr1b</code>:</strong> Configure RD/RT (<code>target:65000:200</code>), distributed Anycast IRB (<code>10.20.0.1/24</code>, MAC <code>00:00:5e:00:02:01</code>) with <code>evpn-local-es</code> ARP sync, VPRN loopbacks, and site routes.</li>
-            <li><strong>Verify <code>EvL[I]</code> ARP sync &amp; MP-BGP <code>vpn-ipv4</code> isolation:</strong> Confirm synchronized dual-homed ARP entries, end-to-end Layer 3 routing across Customer B, and zero route leakage with Customer A.</li>
-            <li><strong>Test live Anycast IRB failover:</strong> Fail <code>sr1a</code> and confirm Customer B keeps routing seamlessly through <code>sr1b</code> with zero host re-ARP.</li>
+            <li><strong>Inspect the underlay &amp; Customer A <code>VPRN-100</code> reference:</strong> Verify iBGP <code>evpn</code> + <code>vpn-ipv4</code> sessions, Customer A's working Anycast IRB (<code>10.10.0.1/24</code>), and Customer B's pre-staged Layer 2 <code>VPLS-200</code> carried over from Lab 5. <span class="step-roadmap-steps">(Steps 2&ndash;4)</span></li>
+            <li><strong>Enable <code>routed-vpls</code> &amp; build <code>VPRN-200</code> on <code>sr1a</code> and <code>sr1b</code>:</strong> Bridge Layer 2 <code>VPLS-200</code> into Layer 3 <code>VPRN-200</code> with RD/RT (<code>target:65000:200</code>), distributed Anycast IRB (<code>10.20.0.1/24</code>, MAC <code>00:00:5e:00:02:01</code>) with <code>evpn-local-es</code> ARP sync, VPRN loopbacks, and site routes. <span class="step-roadmap-steps">(Steps 5&ndash;6)</span></li>
+            <li><strong>Verify <code>EvL[I]</code> ARP sync &amp; MP-BGP <code>vpn-ipv4</code> isolation:</strong> Confirm synchronized dual-homed ARP entries, end-to-end Layer 3 routing across Customer B, and zero route leakage with Customer A. <span class="step-roadmap-steps">(Step 7)</span></li>
+            <li><strong>Test live Anycast IRB failover:</strong> Fail <code>sr1a</code> and confirm Customer B keeps routing seamlessly through <code>sr1b</code> with zero host re-ARP. <span class="step-roadmap-steps">(Step 8)</span></li>
           </ul>
           <hr class="rule-full">
 
@@ -4434,24 +4492,24 @@ containerlab inspect -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml</c
             <div class="packet-walk-wrap">
               <ol class="packet-walk">
                 <li>
-                  <span><code>ce-b1</code> matches <code>0.0.0.0/0 -&gt; 10.20.0.1</code> and sends an untagged Ethernet frame addressed to Anycast IRB MAC <code>00:00:5e:00:02:01</code> out <code>eth1</code> into <code>ixr-b1</code> <code>1/1/c2/1</code>.</span>
+                  <span><code>ce-b1</code> <strong>(customer branch router)</strong> matches <code>0.0.0.0/0 -&gt; 10.20.0.1</code> and sends an untagged Ethernet frame addressed to Anycast IRB MAC <code>00:00:5e:00:02:01</code> out <code>eth1</code> into <code>ixr-b1</code> <code>1/1/c2/1</code>.</span>
                 </li>
                 <li>
-                  <span><code>ixr-b1</code> (pure L2 <code>VPLS-200</code>) looks up <code>00:00:5e:00:02:01</code> in its EVPN FDB. Both Headend PEs advertised this Anycast MAC via EVPN Type-2; <code>ixr-b1</code> picks closest PE <code>sr1a</code> (IGP metric <code>100</code> vs <code>110</code>) and pushes <code>[SR Node-SID 16011 | EVPN VPLS-200 label]</code>.</span>
+                  <span><code>ixr-b1</code> <strong>(provider router on customer's premises, pure L2 <code>VPLS-200</code>)</strong> looks up <code>00:00:5e:00:02:01</code> in its EVPN FDB. Both Headend PEs advertised this Anycast MAC via EVPN Type-2; <code>ixr-b1</code> picks closest PE <code>sr1a</code> (IGP metric <code>100</code> vs <code>110</code>) and pushes <code>[SR Node-SID 16011 | EVPN VPLS-200 label]</code> across the <strong>provider access circuit</strong> to <code>agg1</code>.</span>
                 </li>
                 <li>
-                  <span><code>agg1</code> (<code>mac-vrf-ixr-b1</code>) bridges the MPLS-encapsulated frame from <code>e1-5.0</code> onto underlay VLAN <code>201</code> on <code>e1-1.201</code> toward <code>sr1a</code> <code>1/1/c2/1:201</code>.</span>
+                  <span><code>agg1</code> <strong>(SP aggregation switch in the POP)</strong> bridges the MPLS-encapsulated frame in <code>mac-vrf-ixr-b1</code> from <code>e1-5.0</code> onto underlay VLAN <code>201</code> on <code>e1-1.201</code> toward <code>sr1a</code> <code>1/1/c2/1:201</code>.</span>
                 </li>
                 <li>
                   <div>
-                    <span><code>sr1a</code> pops the EVPN-MPLS label, sees destination MAC <code>00:00:5e:00:02:01</code> matches its local <code>routed-vpls</code> interface <code>irb-custB</code>, strips L2, and runs an L3 FIB lookup inside <code>VPRN-200</code>.</span>
+                    <span><code>sr1a</code> <strong>(SP headend PE in the POP)</strong> pops the EVPN-MPLS label, sees destination MAC <code>00:00:5e:00:02:01</code> matches its local <code>routed-vpls</code> interface <code>irb-custB</code>, strips L2, and runs an L3 FIB lookup inside <code>VPRN-200</code>.</span>
                     <div class="callout-note packet-walk-note">
                       <strong>Why Anycast IRB scales cleanly:</strong> Remote access PEs stay simple L2 EVPN-MPLS switches, while dual Headend PEs share one gateway IP and MAC. If <code>sr1a</code> fails, <code>ixr-b1</code> automatically shifts <code>00:00:5e:00:02:01</code> to <code>sr1b</code> without host ARP timeouts.
                     </div>
                   </div>
                 </li>
                 <li>
-                  <span><code>VPRN-200</code> matches <code>10.20.254.2/32</code> learned from <code>sr1b</code> via MP-BGP <code>vpn-ipv4</code> (<code>target:65000:200</code>), pushes <code>[SR Node-SID 16012 | VPRN-200 VPN label]</code>, and forwards across <code>1/1/c1/1</code> to <code>sr1b</code>.</span>
+                  <span><code>VPRN-200</code> matches <code>10.20.254.2/32</code> learned from <code>sr1b</code> via MP-BGP <code>vpn-ipv4</code> (<code>target:65000:200</code>), pushes <code>[SR Node-SID 16012 | VPRN-200 VPN label]</code>, and forwards across <code>1/1/c1/1</code> to <code>sr1b</code> <strong>(redundant SP headend PE in the POP)</strong>.</span>
                 </li>
                 <li>
                   <span><code>sr1b</code> pops the VPN label, delivers the request to <code>lo-vprn200</code> (<code>10.20.254.2/32</code>), and routes the reply back to <code>10.20.11.1</code> via <code>VPRN-200</code> -&gt; <code>irb-custB</code> -&gt; <code>VPLS-200</code> -&gt; <code>ixr-b1</code> -&gt; <code>ce-b1</code>.</span>
@@ -4467,7 +4525,7 @@ containerlab inspect -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml</c
               <div class="topology-frame" id="packetFlowMount">
                 <svg class="topo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 656" width="680" height="656" role="img" aria-labelledby="flow-svg-title flow-svg-desc">
                   <title id="flow-svg-title">EVPN-IRB packet flow from ce-b1 to sr1b VPRN-200</title>
-                  <desc id="flow-svg-desc">Bottom-to-top vertical packet flow showing L2 EVPN-MPLS frame arriving at sr1a routed-vpls, Anycast IRB MAC termination, VPRN-200 L3 FIB lookup, and MP-BGP vpn-ipv4 forwarding over SR-ISIS to sr1b.</desc>
+                  <desc id="flow-svg-desc">Bottom-to-top vertical packet flow from ce-b1 (customer router) through ixr-b1 (provider router on customer premises), across the provider access circuit to agg1 (SP aggregation switch in the POP), to sr1a (SP headend PE in the POP) routed-vpls Anycast IRB MAC termination, VPRN-200 L3 FIB lookup, and MP-BGP vpn-ipv4 forwarding over SR-ISIS to sr1b.</desc>
                   <defs>
                     <g id="flow-icon-router">
                       <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
@@ -4506,42 +4564,54 @@ containerlab inspect -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml</c
 
                   <!-- Hop 4 -> 5: sr1a -> sr1b (MP-BGP VPN-IPv4 over SR-ISIS) -->
                   <g>
-                    <circle cx="340" cy="224" r="2.8" class="flow-port-dot"/>
-                    <line x1="340" y1="224" x2="340" y2="177" class="flow-arrow-line"/>
-                    <polygon points="340,169 335,178 345,178" class="flow-arrow-head"/>
-                    <rect x="132" y="185" width="188" height="22" rx="5" class="topo-vlan-pill"/>
-                    <text x="226" y="199.5" class="t-mono topo-vlan-text" font-size="10" font-weight="600" text-anchor="middle">SID 16012 | VPN-IPv4 lbl</text>
-                    <text x="358" y="199.5" class="t-mono flow-if-label" font-size="11" font-weight="500">1/1/c1/1 &rarr; 1/1/c1/1 (L3)</text>
+                    <rect x="32" y="182" width="2" height="28" rx="1" fill="var(--topo-border)"/>
+                    <text x="42" y="193" class="t-sans flow-return-title" font-size="10.5" font-weight="600">SP POP inter-PE link</text>
+                    <text x="42" y="207" class="t-sans flow-return-text" font-size="10">SR-ISIS + VPN-IPv4</text>
+                    <circle cx="412" cy="224" r="2.8" class="flow-port-dot"/>
+                    <line x1="412" y1="224" x2="412" y2="177" class="flow-arrow-line"/>
+                    <polygon points="412,169 407,178 417,178" class="flow-arrow-head"/>
+                    <rect x="208" y="185" width="188" height="22" rx="5" class="topo-vlan-pill"/>
+                    <text x="302" y="199.5" class="t-mono topo-vlan-text" font-size="10" font-weight="600" text-anchor="middle">SID 16012 | VPN-IPv4 lbl</text>
+                    <text x="428" y="199.5" class="t-mono flow-if-label" font-size="10.5" font-weight="500">1/1/c1/1 &rarr; 1/1/c1/1 (L3)</text>
                   </g>
 
                   <!-- Hop 3 -> 4: agg1 -> sr1a (EVPN-MPLS over SP VLAN 201) -->
                   <g>
-                    <circle cx="340" cy="348" r="2.8" class="flow-port-dot"/>
-                    <line x1="340" y1="348" x2="340" y2="301" class="flow-arrow-line"/>
-                    <polygon points="340,293 335,302 345,302" class="flow-arrow-head"/>
-                    <rect x="128" y="309" width="192" height="22" rx="5" class="topo-vlan-pill"/>
-                    <text x="224" y="323.5" class="t-mono topo-vlan-text" font-size="10" font-weight="600" text-anchor="middle">V201 | SID 16011 | EVPN</text>
-                    <text x="358" y="323.5" class="t-mono flow-if-label" font-size="11" font-weight="500">e1-1.201 &rarr; 1/1/c2/1:201</text>
+                    <rect x="32" y="306" width="2" height="28" rx="1" fill="var(--topo-border)"/>
+                    <text x="42" y="317" class="t-sans flow-return-title" font-size="10.5" font-weight="600">SP POP uplink</text>
+                    <text x="42" y="331" class="t-sans flow-return-text" font-size="10">SR-MPLS underlay trunk</text>
+                    <circle cx="412" cy="348" r="2.8" class="flow-port-dot"/>
+                    <line x1="412" y1="348" x2="412" y2="301" class="flow-arrow-line"/>
+                    <polygon points="412,293 407,302 417,302" class="flow-arrow-head"/>
+                    <rect x="204" y="309" width="192" height="22" rx="5" class="topo-vlan-pill"/>
+                    <text x="300" y="323.5" class="t-mono topo-vlan-text" font-size="10" font-weight="600" text-anchor="middle">V201 | SID 16011 | EVPN</text>
+                    <text x="428" y="323.5" class="t-mono flow-if-label" font-size="10.5" font-weight="500">e1-1.201 &rarr; 1/1/c2/1:201</text>
                   </g>
 
                   <!-- Hop 2 -> 3: ixr-b1 -> agg1 (EVPN-MPLS untagged underlay) -->
                   <g>
-                    <circle cx="340" cy="460" r="2.8" class="flow-port-dot"/>
-                    <line x1="340" y1="460" x2="340" y2="413" class="flow-arrow-line"/>
-                    <polygon points="340,405 335,414 345,414" class="flow-arrow-head"/>
-                    <rect x="150" y="421" width="170" height="22" rx="5" class="topo-vlan-pill"/>
-                    <text x="235" y="435.5" class="t-mono topo-vlan-text" font-size="10" font-weight="600" text-anchor="middle">SID 16011 | EVPN lbl</text>
-                    <text x="358" y="435.5" class="t-mono flow-if-label" font-size="11" font-weight="500">1/1/c1/1 &rarr; e1-5.0</text>
+                    <rect x="32" y="418" width="2" height="28" rx="1" class="flow-return-bar"/>
+                    <text x="42" y="429" class="t-sans flow-return-title" font-size="10.5" font-weight="600">Provider access circuit</text>
+                    <text x="42" y="443" class="t-sans flow-return-text" font-size="10">Last-mile link (prem &rarr; POP)</text>
+                    <circle cx="412" cy="460" r="2.8" fill="var(--accent)"/>
+                    <line x1="412" y1="460" x2="412" y2="413" class="flow-arrow-line--accent"/>
+                    <polygon points="412,405 407,414 417,414" class="flow-arrow-head--accent"/>
+                    <rect x="226" y="421" width="170" height="22" rx="5" class="topo-vlan-pill"/>
+                    <text x="311" y="435.5" class="t-mono topo-vlan-text" font-size="10" font-weight="600" text-anchor="middle">SID 16011 | EVPN lbl</text>
+                    <text x="428" y="435.5" class="t-mono flow-if-label" font-size="10.5" font-weight="500">1/1/c1/1 &rarr; e1-5.0</text>
                   </g>
 
                   <!-- Hop 1 -> 2: ce-b1 -> ixr-b1 (Untagged L2 to Anycast IRB MAC) -->
                   <g>
-                    <circle cx="340" cy="572" r="2.8" class="flow-port-dot"/>
-                    <line x1="340" y1="572" x2="340" y2="525" class="flow-arrow-line"/>
-                    <polygon points="340,517 335,526 345,526" class="flow-arrow-head"/>
-                    <rect x="148" y="533" width="172" height="22" rx="5" class="flow-pill--untagged"/>
-                    <text x="234" y="547.5" class="t-mono flow-pill--untagged-text" font-size="10" font-weight="500" text-anchor="middle">dMAC 00:00:5e:00:02:01</text>
-                    <text x="358" y="547.5" class="t-mono flow-if-label" font-size="11" font-weight="500">eth1 &rarr; 1/1/c2/1</text>
+                    <rect x="32" y="530" width="2" height="28" rx="1" fill="var(--topo-border)"/>
+                    <text x="42" y="541" class="t-sans flow-return-title" font-size="10.5" font-weight="600">Customer premises</text>
+                    <text x="42" y="555" class="t-sans flow-return-text" font-size="10">Local handoff (CE &rarr; SP PE)</text>
+                    <circle cx="412" cy="572" r="2.8" class="flow-port-dot"/>
+                    <line x1="412" y1="572" x2="412" y2="525" class="flow-arrow-line"/>
+                    <polygon points="412,517 407,526 417,526" class="flow-arrow-head"/>
+                    <rect x="224" y="533" width="172" height="22" rx="5" class="flow-pill--untagged"/>
+                    <text x="310" y="547.5" class="t-mono flow-pill--untagged-text" font-size="10" font-weight="500" text-anchor="middle">dMAC 00:00:5e:00:02:01</text>
+                    <text x="428" y="547.5" class="t-mono flow-if-label" font-size="10.5" font-weight="500">eth1 &rarr; 1/1/c2/1</text>
                   </g>
 
                   <!-- Node 5 (Top): sr1b -->
@@ -4550,7 +4620,7 @@ containerlab inspect -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml</c
                     <rect x="46" y="120" width="36" height="36" rx="7" class="topo-node-icon-bg"/>
                     <g transform="translate(52, 126)" class="topo-node-icon"><use href="#flow-icon-pe" width="24" height="24"/></g>
                     <text x="94" y="134" class="t-sans topo-node-name" font-size="14.5" font-weight="700">sr1b</text>
-                    <text x="94" y="152" class="t-sans topo-node-accent" font-size="11.5" font-weight="600">VPRN-200<tspan class="topo-node-sub" font-weight="400"> &middot; lo-vprn200 10.20.254.2/32</tspan></text>
+                    <text x="94" y="152" class="t-sans topo-node-accent" font-size="11.5" font-weight="600">SP POP PE &middot; VPRN-200<tspan class="topo-node-sub" font-weight="400"> &middot; lo-vprn200 10.20.254.2/32</tspan></text>
                     <rect x="444" y="118" width="190" height="22" rx="5" class="topo-node-tag-bg"/>
                     <text x="539" y="132.5" class="t-sans topo-node-tag-text" font-size="10.5" font-weight="600" text-anchor="middle">Pop VPN lbl &rarr; lo-vprn200</text>
                     <text x="539" y="156" class="t-sans topo-node-sub" font-size="10.5" text-anchor="middle">target:65000:200 &middot; SID 16012</text>
@@ -4562,7 +4632,7 @@ containerlab inspect -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml</c
                     <rect x="46" y="240" width="36" height="36" rx="7" class="topo-node-icon-bg"/>
                     <g transform="translate(52, 246)" class="topo-node-icon"><use href="#flow-icon-pe" width="24" height="24"/></g>
                     <text x="94" y="251" class="t-sans topo-node-name" font-size="14.5" font-weight="700">sr1a</text>
-                    <text x="94" y="268" class="t-sans topo-node-accent" font-size="11.5" font-weight="600">routed-vpls &rarr; irb-custB<tspan class="topo-node-sub" font-weight="400"> (10.20.0.1/24)</tspan></text>
+                    <text x="94" y="268" class="t-sans topo-node-accent" font-size="11.5" font-weight="600">SP POP PE &middot; routed-vpls &rarr; irb-custB<tspan class="topo-node-sub" font-weight="400"> (10.20.0.1/24)</tspan></text>
                     <text x="94" y="283" class="t-sans topo-node-sub" font-size="10.5">Terminates Anycast MAC &rarr; VPRN-200 L3 FIB lookup</text>
                     <rect x="442" y="236" width="192" height="22" rx="5" class="topo-node-tag-bg"/>
                     <text x="538" y="250.5" class="t-sans topo-node-tag-text" font-size="10.5" font-weight="600" text-anchor="middle">IRB L2 &rarr; L3 VPN-IPv4</text>
@@ -4575,7 +4645,7 @@ containerlab inspect -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml</c
                     <rect x="46" y="360" width="32" height="32" rx="6" class="topo-node-icon-bg"/>
                     <g transform="translate(51, 365)" class="topo-node-icon"><use href="#flow-icon-switch" width="22" height="22"/></g>
                     <text x="90" y="373" class="t-sans topo-node-name" font-size="14" font-weight="700">agg1</text>
-                    <text x="90" y="390" class="t-sans topo-node-sub" font-size="11.5">SR Linux &middot; mac-vrf-ixr-b1 &middot; MTU 9212</text>
+                    <text x="90" y="390" class="t-sans topo-node-sub" font-size="11.5">SR Linux (SP POP agg) &middot; mac-vrf-ixr-b1 &middot; MTU 9212</text>
                     <rect x="478" y="365" width="156" height="22" rx="5" class="flow-action-bg--fixed"/>
                     <text x="556" y="379.5" class="t-sans flow-action-text--fixed" font-size="10.5" font-weight="600" text-anchor="middle">Push Underlay VLAN 201</text>
                   </g>
@@ -4586,7 +4656,7 @@ containerlab inspect -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml</c
                     <rect x="46" y="472" width="32" height="32" rx="6" class="topo-node-icon-bg"/>
                     <g transform="translate(52, 478)" class="topo-node-icon"><use href="#flow-icon-router" width="20" height="20"/></g>
                     <text x="90" y="485" class="t-sans topo-node-name" font-size="14" font-weight="700">ixr-b1</text>
-                    <text x="90" y="502" class="t-sans topo-node-sub" font-size="11.5">7250 IXR-e2n &middot; Pure L2 VPLS-200 (EVI 200)</text>
+                    <text x="90" y="502" class="t-sans topo-node-sub" font-size="11.5">7250 IXR-e2n (SP on-prem PE) &middot; Pure L2 VPLS-200</text>
                     <rect x="424" y="477" width="210" height="22" rx="5" class="topo-node-tag-bg"/>
                     <text x="529" y="491.5" class="t-sans topo-node-tag-text" font-size="10.5" font-weight="600" text-anchor="middle">FDB lookup &rarr; Push SID 16011</text>
                   </g>
@@ -4597,7 +4667,7 @@ containerlab inspect -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml</c
                     <rect x="46" y="584" width="32" height="32" rx="6" class="topo-node-icon-bg"/>
                     <g transform="translate(52, 590)" class="topo-node-icon"><use href="#flow-icon-router" width="20" height="20"/></g>
                     <text x="90" y="597" class="t-sans topo-node-name" font-size="14" font-weight="700">ce-b1</text>
-                    <text x="90" y="614" class="t-sans topo-node-sub" font-size="11.5">FRR Site 1 CE &middot; 10.20.0.11/24 &middot; Lo 10.20.11.1/32</text>
+                    <text x="90" y="614" class="t-sans topo-node-sub" font-size="11.5">Customer router (FRR) &middot; 10.20.0.11/24 &middot; Lo 10.20.11.1/32</text>
                     <rect x="514" y="589" width="120" height="22" rx="5" class="flow-action-bg--fixed"/>
                     <text x="574" y="603.5" class="t-sans flow-action-text--fixed" font-size="10.5" font-weight="600" text-anchor="middle">GW 10.20.0.1</text>
                   </g>
@@ -4677,6 +4747,64 @@ containerlab inspect -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml</c
           <p class="step-intro">
             Before building Customer B's <code>VPRN-200</code>, verify the SR-ISIS underlay, iBGP <code>evpn</code> + <code>vpn-ipv4</code> Route Reflection, and Customer A's working <code>VPRN-100</code> blueprint.
           </p>
+          <details class="info-drawer" style="margin-top: 16px; max-width: 72ch;">
+            <summary class="info-drawer-summary">
+              <span class="info-drawer-label">
+                <svg class="info-drawer-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>How to connect to Step 3 devices (<code>ce-a1</code>, <code>agg1</code>, <code>sr1a</code>)</span>
+              </span>
+              <span class="info-drawer-badge">Connect guide</span>
+            </summary>
+            <div class="info-drawer-body">
+              <div class="clab-method-box" data-clab-box="connect-step-3">
+                <div class="clab-method-header">
+                  <span class="clab-method-title">
+                    <span class="semantic-dot semantic-dot--fixed" aria-hidden="true"></span>
+                    <span>Connect to Step 3 devices</span>
+                  </span>
+                  <div class="clab-tabs" role="tablist" aria-label="Containerlab method">
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-3-connect-plugin" aria-controls="panel-clab-3-connect-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-3-connect-cli" aria-controls="panel-clab-3-connect-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
+                  </div>
+                </div>
+                <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-3-connect-plugin" aria-labelledby="tab-clab-3-connect-plugin" data-clab-panel="plugin">
+                  <p class="clab-plugin-steps">
+                    Right-click any node in the <strong>VS Code Containerlab Topology View</strong> (or under <strong>Containerlab Explorer &rarr; Access</strong>):
+                  </p>
+                  <ul>
+                    <li><strong><code>ce-a1</code></strong> (FRR customer router): right-click &rarr; <strong>Shell</strong> <em>(root shell, no password)</em></li>
+                    <li><strong><code>agg1</code></strong> (SR Linux switch): right-click &rarr; <strong>SSH</strong> (<code>admin</code> / <code>NokiaSrl1!</code>)</li>
+                    <li><strong><code>sr1a</code></strong> (SR OS router): right-click &rarr; <strong>SSH</strong> (<code>admin</code> / <code>admin</code>)</li>
+                  </ul>
+                </div>
+                <div class="clab-cli-panel" role="tabpanel" id="panel-clab-3-connect-cli" aria-labelledby="tab-clab-3-connect-cli" data-clab-panel="cli">
+                  <div class="terminal">
+                    <div class="terminal-header">
+                      <div class="terminal-target">
+                        <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
+                        <span class="terminal-node">Host</span>
+                        <span class="terminal-context">Step 3 quick-connect commands</span>
+                      </div>
+                      <button type="button" class="copy-btn">Copy</button>
+                    </div>
+                    <div class="terminal-body">
+                      <pre class="term-pre"><code class="term-code" data-lang="sh"># ce-a1 (FRR customer router — Shell)
+docker exec -it clab-lab06-evpn-irb-vprn-ce-a1 sh
+
+# agg1 (SR Linux — SSH: admin / NokiaSrl1!)
+ssh admin@clab-lab06-evpn-irb-vprn-agg1
+
+# sr1a (SR OS — SSH: admin / admin)
+ssh admin@clab-lab06-evpn-irb-vprn-sr1a</code></pre>
+                    </div>
+                  </div>
+                  <p class="clab-plugin-alt">
+                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </details>
           <hr class="rule-full">
 
           <div class="substep" data-substep="3-1">
@@ -4845,6 +4973,60 @@ exit all</code></pre>
           <p class="step-intro">
             Customer B starts with Layer 2 <code>VPLS-200</code> already running across <code>ixr-b1</code>, <code>ixr-b2</code>, <code>sr1a</code>, and <code>sr1b</code>, but without <code>routed-vpls</code> or <code>VPRN-200</code>. Confirm L2 works while L3 IRB and loopback routing fail.
           </p>
+          <details class="info-drawer" style="margin-top: 16px; max-width: 72ch;">
+            <summary class="info-drawer-summary">
+              <span class="info-drawer-label">
+                <svg class="info-drawer-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>How to connect to Step 4 devices (<code>ce-b1</code>, <code>sr1a</code>)</span>
+              </span>
+              <span class="info-drawer-badge">Connect guide</span>
+            </summary>
+            <div class="info-drawer-body">
+              <div class="clab-method-box" data-clab-box="connect-step-4">
+                <div class="clab-method-header">
+                  <span class="clab-method-title">
+                    <span class="semantic-dot semantic-dot--fixed" aria-hidden="true"></span>
+                    <span>Connect to Step 4 devices</span>
+                  </span>
+                  <div class="clab-tabs" role="tablist" aria-label="Containerlab method">
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-4-connect-plugin" aria-controls="panel-clab-4-connect-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-4-connect-cli" aria-controls="panel-clab-4-connect-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
+                  </div>
+                </div>
+                <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-4-connect-plugin" aria-labelledby="tab-clab-4-connect-plugin" data-clab-panel="plugin">
+                  <p class="clab-plugin-steps">
+                    Right-click any node in the <strong>VS Code Containerlab Topology View</strong> (or under <strong>Containerlab Explorer &rarr; Access</strong>):
+                  </p>
+                  <ul>
+                    <li><strong><code>ce-b1</code></strong> (FRR customer router): right-click &rarr; <strong>Shell</strong> <em>(root shell, no password)</em></li>
+                    <li><strong><code>sr1a</code></strong> (SR OS router): right-click &rarr; <strong>SSH</strong> (<code>admin</code> / <code>admin</code>)</li>
+                  </ul>
+                </div>
+                <div class="clab-cli-panel" role="tabpanel" id="panel-clab-4-connect-cli" aria-labelledby="tab-clab-4-connect-cli" data-clab-panel="cli">
+                  <div class="terminal">
+                    <div class="terminal-header">
+                      <div class="terminal-target">
+                        <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
+                        <span class="terminal-node">Host</span>
+                        <span class="terminal-context">Step 4 quick-connect commands</span>
+                      </div>
+                      <button type="button" class="copy-btn">Copy</button>
+                    </div>
+                    <div class="terminal-body">
+                      <pre class="term-pre"><code class="term-code" data-lang="sh"># ce-b1 (FRR customer router — Shell)
+docker exec -it clab-lab06-evpn-irb-vprn-ce-b1 sh
+
+# sr1a (SR OS — SSH: admin / admin)
+ssh admin@clab-lab06-evpn-irb-vprn-sr1a</code></pre>
+                    </div>
+                  </div>
+                  <p class="clab-plugin-alt">
+                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </details>
           <hr class="rule-full">
 
           <div class="substep" data-substep="4-1">
@@ -4949,7 +5131,7 @@ exit all</code></pre>
                 <h2 class="substep-title">Optional: Run Baseline Verification from Host</h2>
               </label>
               <p class="substep-prose">
-                From a host terminal inside <code>labs/lab06-evpn-irb-vprn</code>, run the automated baseline verification script before making changes.
+                From a host terminal at the repository root, you can verify the clean baseline starting state before making changes with the custom verification script included with this lab (not a built-in Containerlab or SR OS command):
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All baseline checks pass, confirming Customer A L3 works and Customer B is cleanly L2-only.
@@ -5011,13 +5193,85 @@ exit all</code></pre>
             <li><strong>Distributed Anycast IRB (<code>irb-custB</code>)</strong>: IP <code>10.20.0.1/24</code>, Anycast MAC <code>00:00:5e:00:02:01</code>, bound to <code>vpls "VPLS-200"</code> with <code>evpn-local-es</code> ARP synchronization.</li>
             <li><strong>VPRN loopback &amp; site routes</strong>: <code>lo-vprn200</code> (<code>10.20.254.1/32</code>) exported via MP-BGP <code>vpn-ipv4</code> plus static routes to Customer B's three site loopbacks.</li>
           </ol>
+          <div class="clab-method-box" data-clab-box="ssh-sr1a" style="margin-top: 20px; max-width: 72ch;">
+            <div class="clab-method-header">
+              <span class="clab-method-title">
+                <span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>
+                <span>Connect to sr1a</span>
+              </span>
+              <div class="clab-tabs" role="tablist" aria-label="Containerlab method">
+                <button type="button" class="clab-tab" role="tab" id="tab-clab-ssh-plugin" aria-controls="panel-clab-ssh-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
+                <button type="button" class="clab-tab" role="tab" id="tab-clab-ssh-cli" aria-controls="panel-clab-ssh-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
+              </div>
+            </div>
+            <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-ssh-plugin" aria-labelledby="tab-clab-ssh-plugin" data-clab-panel="plugin">
+              <p class="clab-plugin-steps">
+                In the <strong>VS Code Containerlab Topology View</strong>, right-click <code>sr1a</code> and select <strong>SSH</strong> (or in <strong>Containerlab Explorer</strong>, right-click <code>sr1a</code> &rarr; <strong>Access &rarr; SSH</strong>).
+              </p>
+              <p class="clab-plugin-alt">
+                Sign in with <code>admin</code> / <code>admin</code> to open SR OS MD-CLI.
+              </p>
+              <div class="clab-svg-frame">
+                <svg class="clab-mini-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 156" role="img" aria-label="VS Code Containerlab Topology View: right-click sr1a and select SSH">
+                  <rect x="0" y="0" width="420" height="156" class="csvg-bg"/>
+                  <rect x="12" y="12" width="222" height="132" rx="7" class="csvg-card"/>
+                  <path d="M19 12 H227 Q234 12 234 19 V40 H12 V19 Q12 12 19 12 Z" class="csvg-bar"/>
+                  <line x1="12" y1="40" x2="234" y2="40" class="csvg-divider"/>
+                  <text x="20" y="24" class="csvg-sans csvg-muted" font-size="8" font-weight="600">VS Code Containerlab Topology View</text>
+                  <text x="20" y="34.5" class="csvg-mono csvg-muted" font-size="7.5" opacity="0.85">lab06-evpn-irb-vprn</text>
+                  <line x1="66" y1="66" x2="176" y2="66" class="csvg-link"/>
+                  <line x1="66" y1="78" x2="66" y2="112" class="csvg-link"/>
+                  <line x1="176" y1="78" x2="176" y2="112" class="csvg-link"/>
+                  <rect x="24" y="54" width="84" height="24" rx="6" class="csvg-node-muted"/>
+                  <text x="66" y="69.5" class="csvg-mono csvg-muted" font-size="9.5" text-anchor="middle">sr1b</text>
+                  <rect x="132" y="52" width="90" height="28" rx="7" class="csvg-node-ring"/>
+                  <rect x="134" y="54" width="86" height="24" rx="6" class="csvg-node-active"/>
+                  <circle cx="145" cy="66" r="3" class="csvg-emerald"/>
+                  <text x="154" y="69.5" class="csvg-mono csvg-text" font-size="10" font-weight="700">sr1a</text>
+                  <rect x="30" y="112" width="72" height="20" rx="5" class="csvg-node-muted"/>
+                  <text x="66" y="125.5" class="csvg-mono csvg-muted" font-size="8.5" text-anchor="middle">custB-colo</text>
+                  <rect x="146" y="112" width="60" height="20" rx="5" class="csvg-node-muted"/>
+                  <text x="176" y="125.5" class="csvg-mono csvg-muted" font-size="9" text-anchor="middle">agg1</text>
+                  <line x1="222" y1="66" x2="238" y2="66" stroke="var(--accent)" stroke-width="1.3" stroke-dasharray="3 2.5"/>
+                  <polygon points="214,65 214,78 218,74.5 222.5,79.5 224.5,78 220,73 225,72" class="csvg-cursor"/>
+                  <rect x="242" y="20" width="168" height="90" rx="7" class="csvg-menu-shadow" opacity="0.55"/>
+                  <rect x="240" y="18" width="168" height="90" rx="7" class="csvg-menu-bg"/>
+                  <text x="252" y="33" class="csvg-mono csvg-muted" font-size="8.5" font-weight="600">sr1a</text>
+                  <line x1="246" y1="39" x2="402" y2="39" class="csvg-divider"/>
+                  <rect x="246" y="45" width="156" height="24" rx="4.5" class="csvg-menu-active"/>
+                  <path d="M255 53.5 L259 57 L255 60.5 M261 60.5 H265" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <text x="271" y="60.5" class="csvg-sans csvg-accent" font-size="10.5" font-weight="700">SSH</text>
+                  <text x="394" y="60" class="csvg-mono csvg-accent" font-size="8.5" text-anchor="end">MD-CLI</text>
+                  <text x="271" y="83" class="csvg-sans csvg-muted" font-size="9.5">Shell</text>
+                  <text x="271" y="99" class="csvg-sans csvg-muted" font-size="9.5">Capture</text>
+                  <rect x="240" y="118" width="168" height="24" rx="6" class="csvg-pill"/>
+                  <text x="324" y="133.5" class="csvg-mono csvg-text" font-size="9.5" font-weight="600" text-anchor="middle">admin / admin</text>
+                </svg>
+              </div>
+            </div>
+            <div class="clab-cli-panel" role="tabpanel" id="panel-clab-ssh-cli" aria-labelledby="tab-clab-ssh-cli" data-clab-panel="cli">
+              <div class="terminal">
+                <div class="terminal-header">
+                  <div class="terminal-target">
+                    <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
+                    <span class="terminal-node">Host</span>
+                    <span class="terminal-context">SSH to sr1a (admin / admin)</span>
+                  </div>
+                  <button type="button" class="copy-btn">Copy</button>
+                </div>
+                <div class="terminal-body">
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">ssh admin@clab-lab06-evpn-irb-vprn-sr1a</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
           <hr class="rule-full">
 
           <div class="substep substep--stacked" data-substep="5-1">
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input" data-substep-check="5-1" data-parent-step="5">
-                <h2 class="substep-title">Connect &amp; Apply routed-vpls + VPRN-200 on sr1a</h2>
+                <h2 class="substep-title">Apply routed-vpls + VPRN-200 on sr1a</h2>
               </label>
               <p class="substep-prose">
                 <strong>How the pieces connect:</strong> Enabling <code>routed-vpls</code> turns Customer B's Layer 2 <code>VPLS-200</code> bridge into a routed domain, and <code>VPRN-200</code> binds the Layer 3 routing table to it:
@@ -5049,79 +5303,6 @@ exit all</code></pre>
               </details>
             </div>
             <div class="substep-right">
-              <div class="clab-method-box" data-clab-box="ssh-sr1a">
-                <div class="clab-method-header">
-                  <span class="clab-method-title">
-                    <span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>
-                    <span>Connect to sr1a</span>
-                  </span>
-                  <div class="clab-tabs" role="tablist" aria-label="Containerlab method">
-                    <button type="button" class="clab-tab" role="tab" id="tab-clab-ssh-plugin" aria-controls="panel-clab-ssh-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
-                    <button type="button" class="clab-tab" role="tab" id="tab-clab-ssh-cli" aria-controls="panel-clab-ssh-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
-                  </div>
-                </div>
-                <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-ssh-plugin" aria-labelledby="tab-clab-ssh-plugin" data-clab-panel="plugin">
-                  <p class="clab-plugin-steps">
-                    In the <strong>VS Code Containerlab Topology View</strong>, right-click <code>sr1a</code> and select <strong>SSH</strong> (or in <strong>Containerlab Explorer</strong>, right-click <code>sr1a</code> &rarr; <strong>Access &rarr; SSH</strong>).
-                  </p>
-                  <p class="clab-plugin-alt">
-                    Sign in with <code>admin</code> / <code>admin</code> to open SR OS MD-CLI.
-                  </p>
-                  <div class="clab-svg-frame">
-                    <svg class="clab-mini-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 156" role="img" aria-label="VS Code Containerlab Topology View: right-click sr1a and select SSH">
-                      <rect x="0" y="0" width="420" height="156" class="csvg-bg"/>
-                      <rect x="12" y="12" width="222" height="132" rx="7" class="csvg-card"/>
-                      <path d="M19 12 H227 Q234 12 234 19 V40 H12 V19 Q12 12 19 12 Z" class="csvg-bar"/>
-                      <line x1="12" y1="40" x2="234" y2="40" class="csvg-divider"/>
-                      <text x="20" y="24" class="csvg-sans csvg-muted" font-size="8" font-weight="600">VS Code Containerlab Topology View</text>
-                      <text x="20" y="34.5" class="csvg-mono csvg-muted" font-size="7.5" opacity="0.85">lab06-evpn-irb-vprn</text>
-                      <line x1="66" y1="66" x2="176" y2="66" class="csvg-link"/>
-                      <line x1="66" y1="78" x2="66" y2="112" class="csvg-link"/>
-                      <line x1="176" y1="78" x2="176" y2="112" class="csvg-link"/>
-                      <rect x="24" y="54" width="84" height="24" rx="6" class="csvg-node-muted"/>
-                      <text x="66" y="69.5" class="csvg-mono csvg-muted" font-size="9.5" text-anchor="middle">sr1b</text>
-                      <rect x="132" y="52" width="90" height="28" rx="7" class="csvg-node-ring"/>
-                      <rect x="134" y="54" width="86" height="24" rx="6" class="csvg-node-active"/>
-                      <circle cx="145" cy="66" r="3" class="csvg-emerald"/>
-                      <text x="154" y="69.5" class="csvg-mono csvg-text" font-size="10" font-weight="700">sr1a</text>
-                      <rect x="30" y="112" width="72" height="20" rx="5" class="csvg-node-muted"/>
-                      <text x="66" y="125.5" class="csvg-mono csvg-muted" font-size="8.5" text-anchor="middle">custB-colo</text>
-                      <rect x="146" y="112" width="60" height="20" rx="5" class="csvg-node-muted"/>
-                      <text x="176" y="125.5" class="csvg-mono csvg-muted" font-size="9" text-anchor="middle">agg1</text>
-                      <line x1="222" y1="66" x2="238" y2="66" stroke="var(--accent)" stroke-width="1.3" stroke-dasharray="3 2.5"/>
-                      <polygon points="214,65 214,78 218,74.5 222.5,79.5 224.5,78 220,73 225,72" class="csvg-cursor"/>
-                      <rect x="242" y="20" width="168" height="90" rx="7" class="csvg-menu-shadow" opacity="0.55"/>
-                      <rect x="240" y="18" width="168" height="90" rx="7" class="csvg-menu-bg"/>
-                      <text x="252" y="33" class="csvg-mono csvg-muted" font-size="8.5" font-weight="600">sr1a</text>
-                      <line x1="246" y1="39" x2="402" y2="39" class="csvg-divider"/>
-                      <rect x="246" y="45" width="156" height="24" rx="4.5" class="csvg-menu-active"/>
-                      <path d="M255 53.5 L259 57 L255 60.5 M261 60.5 H265" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-                      <text x="271" y="60.5" class="csvg-sans csvg-accent" font-size="10.5" font-weight="700">SSH</text>
-                      <text x="394" y="60" class="csvg-mono csvg-accent" font-size="8.5" text-anchor="end">MD-CLI</text>
-                      <text x="271" y="83" class="csvg-sans csvg-muted" font-size="9.5">Shell</text>
-                      <text x="271" y="99" class="csvg-sans csvg-muted" font-size="9.5">Capture</text>
-                      <rect x="240" y="118" width="168" height="24" rx="6" class="csvg-pill"/>
-                      <text x="324" y="133.5" class="csvg-mono csvg-text" font-size="9.5" font-weight="600" text-anchor="middle">admin / admin</text>
-                    </svg>
-                  </div>
-                </div>
-                <div class="clab-cli-panel" role="tabpanel" id="panel-clab-ssh-cli" aria-labelledby="tab-clab-ssh-cli" data-clab-panel="cli">
-                  <div class="terminal">
-                    <div class="terminal-header">
-                      <div class="terminal-target">
-                        <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
-                        <span class="terminal-node">Host</span>
-                        <span class="terminal-context">SSH to sr1a (admin / admin)</span>
-                      </div>
-                      <button type="button" class="copy-btn">Copy</button>
-                    </div>
-                    <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh">ssh admin@clab-lab06-evpn-irb-vprn-sr1a</code></pre>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
               <div class="terminal">
                 <div class="terminal-header">
                   <span class="terminal-target">
@@ -5163,42 +5344,6 @@ service vprn "VPRN-200" static-routes route 10.20.12.1/32 route-type unicast nex
 service vprn "VPRN-200" admin-state enable
 commit
 exit all</code></pre>
-                </div>
-              </div>
-
-              <div class="code-compare-box" data-compare-box>
-                <div class="code-compare-header">
-                  <div class="code-compare-tabs" role="tablist" aria-label="Compare Cust-A VPRN-100 and Cust-B VPRN-200 on sr1a">
-                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-5-vprn100" aria-controls="panel-cmp-5-vprn100" aria-selected="true" tabindex="0" data-compare-tab="vprn100"><span class="semantic-dot semantic-dot--reference" aria-hidden="true"></span>Cust-A: VPRN-100 (Ref)</button>
-                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-5-vprn200" aria-controls="panel-cmp-5-vprn200" aria-selected="false" tabindex="-1" data-compare-tab="vprn200"><span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>Cust-B: VPRN-200 (Build)</button>
-                  </div>
-                  <button type="button" class="copy-btn">Copy</button>
-                </div>
-                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-5-vprn100" aria-labelledby="tab-cmp-5-vprn100" data-compare-panel="vprn100">
-                  <div class="code-compare-meta">
-                    <span class="code-compare-meta-label">sr1a &middot; VPRN-100 (service-id 100)</span>
-                    <span class="code-compare-meta-path">RT 65000:100 &middot; MAC ..:01:01</span>
-                  </div>
-                  <div class="terminal-body">
-                    <pre class="term-pre"><code class="term-code" data-lang="sros">service vprn "VPRN-100" bgp-ipvpn mpls route-distinguisher "65000:10011"
-service vprn "VPRN-100" bgp-ipvpn mpls vrf-target community "target:65000:100"
-service vprn "VPRN-100" interface "irb-custA" mac 00:00:5e:00:01:01
-service vprn "VPRN-100" interface "irb-custA" ipv4 primary address 10.10.0.1 prefix-length 24
-service vprn "VPRN-100" interface "lo-vprn100" ipv4 primary address 10.10.254.1 prefix-length 32</code></pre>
-                  </div>
-                </div>
-                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-5-vprn200" aria-labelledby="tab-cmp-5-vprn200" data-compare-panel="vprn200" hidden>
-                  <div class="code-compare-meta">
-                    <span class="code-compare-meta-label">sr1a &middot; VPRN-200 (service-id 200)</span>
-                    <span class="code-compare-meta-path">RT 65000:200 &middot; MAC ..:02:01</span>
-                  </div>
-                  <div class="terminal-body">
-                    <pre class="term-pre"><code class="term-code" data-lang="sros">service vprn "VPRN-200" bgp-ipvpn mpls route-distinguisher "65000:20011"
-service vprn "VPRN-200" bgp-ipvpn mpls vrf-target community "target:65000:200"
-service vprn "VPRN-200" interface "irb-custB" mac 00:00:5e:00:02:01
-service vprn "VPRN-200" interface "irb-custB" ipv4 primary address 10.20.0.1 prefix-length 24
-service vprn "VPRN-200" interface "lo-vprn200" ipv4 primary address 10.20.254.1 prefix-length 32</code></pre>
-                  </div>
                 </div>
               </div>
             </div>
@@ -5329,40 +5474,6 @@ commit
 exit all</code></pre>
                 </div>
               </div>
-
-              <div class="code-compare-box" data-compare-box>
-                <div class="code-compare-header">
-                  <div class="code-compare-tabs" role="tablist" aria-label="Compare sr1a and sr1b VPRN-200 deltas">
-                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-6-sr1a" aria-controls="panel-cmp-6-sr1a" aria-selected="true" tabindex="0" data-compare-tab="sr1a"><span class="semantic-dot semantic-dot--reference" aria-hidden="true"></span>sr1a (Headend 1)</button>
-                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-6-sr1b" aria-controls="panel-cmp-6-sr1b" aria-selected="false" tabindex="-1" data-compare-tab="sr1b"><span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>sr1b (Headend 2)</button>
-                  </div>
-                  <button type="button" class="copy-btn">Copy</button>
-                </div>
-                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-6-sr1a" aria-labelledby="tab-cmp-6-sr1a" data-compare-panel="sr1a">
-                  <div class="code-compare-meta">
-                    <span class="code-compare-meta-label">sr1a &middot; unique RD &amp; loopback</span>
-                    <span class="code-compare-meta-path">Shared IRB 10.20.0.1 / 00:00:5e:00:02:01</span>
-                  </div>
-                  <div class="terminal-body">
-                    <pre class="term-pre"><code class="term-code" data-lang="sros">service vprn "VPRN-200" bgp-ipvpn mpls route-distinguisher "65000:20011"
-service vprn "VPRN-200" interface "irb-custB" mac 00:00:5e:00:02:01
-service vprn "VPRN-200" interface "irb-custB" ipv4 primary address 10.20.0.1 prefix-length 24
-service vprn "VPRN-200" interface "lo-vprn200" ipv4 primary address 10.20.254.1 prefix-length 32</code></pre>
-                  </div>
-                </div>
-                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-6-sr1b" aria-labelledby="tab-cmp-6-sr1b" data-compare-panel="sr1b" hidden>
-                  <div class="code-compare-meta">
-                    <span class="code-compare-meta-label">sr1b &middot; unique RD &amp; loopback</span>
-                    <span class="code-compare-meta-path">Shared IRB 10.20.0.1 / 00:00:5e:00:02:01</span>
-                  </div>
-                  <div class="terminal-body">
-                    <pre class="term-pre"><code class="term-code" data-lang="sros">service vprn "VPRN-200" bgp-ipvpn mpls route-distinguisher "65000:20012"
-service vprn "VPRN-200" interface "irb-custB" mac 00:00:5e:00:02:01
-service vprn "VPRN-200" interface "irb-custB" ipv4 primary address 10.20.0.1 prefix-length 24
-service vprn "VPRN-200" interface "lo-vprn200" ipv4 primary address 10.20.254.2 prefix-length 32</code></pre>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
 
@@ -5464,6 +5575,61 @@ No. of Routes: 6  (zero 10.10.x.x routes imported)</span></pre>
           <p class="step-intro">
             Validate Customer B's Anycast IRB routing, cross-PE MP-BGP <code>vpn-ipv4</code> forwarding, <code>EvL[I]</code> ARP synchronization across <code>ESI-CUSTB-COLO</code>, and strict VRF isolation from Customer A.
           </p>
+          <details class="info-drawer" style="margin-top: 16px; max-width: 72ch;">
+            <summary class="info-drawer-summary">
+              <span class="info-drawer-label">
+                <svg class="info-drawer-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>How to connect to Step 7 devices (<code>ce-b1</code>, <code>custB-colo</code>, <code>sr1a</code>)</span>
+              </span>
+              <span class="info-drawer-badge">Connect guide</span>
+            </summary>
+            <div class="info-drawer-body">
+              <div class="clab-method-box" data-clab-box="connect-step-7">
+                <div class="clab-method-header">
+                  <span class="clab-method-title">
+                    <span class="semantic-dot semantic-dot--fixed" aria-hidden="true"></span>
+                    <span>Connect to Step 7 devices</span>
+                  </span>
+                  <div class="clab-tabs" role="tablist" aria-label="Containerlab method">
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-7-connect-plugin" aria-controls="panel-clab-7-connect-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-7-connect-cli" aria-controls="panel-clab-7-connect-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
+                  </div>
+                </div>
+                <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-7-connect-plugin" aria-labelledby="tab-clab-7-connect-plugin" data-clab-panel="plugin">
+                  <p class="clab-plugin-steps">
+                    Right-click any node in the <strong>VS Code Containerlab Topology View</strong> (or under <strong>Containerlab Explorer &rarr; Access</strong>):
+                  </p>
+                  <ul>
+                    <li><strong><code>ce-b1</code></strong>, <strong><code>custB-colo</code></strong> (FRR customer routers): right-click &rarr; <strong>Shell</strong> <em>(root shell, no password)</em></li>
+                    <li><strong><code>sr1a</code></strong> (SR OS router): right-click &rarr; <strong>SSH</strong> (<code>admin</code> / <code>admin</code>)</li>
+                  </ul>
+                </div>
+                <div class="clab-cli-panel" role="tabpanel" id="panel-clab-7-connect-cli" aria-labelledby="tab-clab-7-connect-cli" data-clab-panel="cli">
+                  <div class="terminal">
+                    <div class="terminal-header">
+                      <div class="terminal-target">
+                        <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
+                        <span class="terminal-node">Host</span>
+                        <span class="terminal-context">Step 7 quick-connect commands</span>
+                      </div>
+                      <button type="button" class="copy-btn">Copy</button>
+                    </div>
+                    <div class="terminal-body">
+                      <pre class="term-pre"><code class="term-code" data-lang="sh"># ce-b1 &amp; custB-colo (FRR customer routers — Shell)
+docker exec -it clab-lab06-evpn-irb-vprn-ce-b1 sh
+docker exec -it clab-lab06-evpn-irb-vprn-custB-colo sh
+
+# sr1a (SR OS — SSH: admin / admin)
+ssh admin@clab-lab06-evpn-irb-vprn-sr1a</code></pre>
+                    </div>
+                  </div>
+                  <p class="clab-plugin-alt">
+                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </details>
           <hr class="rule-full">
 
           <div class="substep" data-substep="7-1">
@@ -5517,34 +5683,48 @@ ping -c 3 -W 2 -I 10.20.11.1 10.20.254.2</code></pre>
               </div>
             </div>
             <div class="substep-right">
-              <div class="terminal">
-                <div class="terminal-header">
-                  <span class="terminal-target">
-                    <span class="semantic-dot semantic-dot--fixed"></span>
-                    <span class="terminal-node">custB-colo</span>
-                    <span class="terminal-context">FRR shell</span>
-                  </span>
-                  <button type="button" class="copy-btn">Copy</button>
-                </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">ping -c 3 -W 2 -I 10.20.10.1 10.20.11.1
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>custB-colo</code></span>
+      <span class="terminal-group-meta">Customer B colo hub</span>
+    </div>
+                <div class="terminal">
+                  <div class="terminal-header">
+                    <span class="terminal-target">
+                      <span class="semantic-dot semantic-dot--fixed"></span>
+                      <span class="terminal-node">custB-colo</span>
+                      <span class="terminal-context">FRR shell</span>
+                    </span>
+                    <button type="button" class="copy-btn">Copy</button>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sh">ping -c 3 -W 2 -I 10.20.10.1 10.20.11.1
 ping -c 3 -W 2 -I 10.20.10.1 10.20.254.1
 ping -c 3 -W 2 -I 10.20.10.1 10.20.254.2</code></pre>
+                  </div>
                 </div>
-              </div>
-              <div class="terminal">
-                <div class="terminal-header">
-                  <span class="terminal-target">
-                    <span class="semantic-dot semantic-dot--configure"></span>
-                    <span class="terminal-node">sr1a</span>
-                    <span class="terminal-context">SR OS MD-CLI (also run on sr1b)</span>
-                  </span>
-                  <button type="button" class="copy-btn">Copy</button>
+  </div>
+
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>sr1a</code></span>
+      <span class="terminal-group-meta">Primary headend PE</span>
+    </div>
+                <div class="terminal">
+                  <div class="terminal-header">
+                    <span class="terminal-target">
+                      <span class="semantic-dot semantic-dot--configure"></span>
+                      <span class="terminal-node">sr1a</span>
+                      <span class="terminal-context">SR OS MD-CLI (also run on sr1b)</span>
+                    </span>
+                    <button type="button" class="copy-btn">Copy</button>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">show router 200 arp</code></pre>
+                  </div>
                 </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show router 200 arp</code></pre>
-                </div>
-              </div>
+  </div>
+
               <details class="sample-output">
                 <summary class="sample-output-summary">
                   <span class="sample-output-label">
@@ -5608,7 +5788,7 @@ ping -c 2 -W 1 -I 10.20.11.1 10.10.254.1</code></pre>
                 <h2 class="substep-title">Run the Automated Completion Check</h2>
               </label>
               <p class="substep-prose">
-                From a host terminal at the repository root, run the automated completion grading suite. Complete reference configs live in <code>solutions/</code>.
+                From a host terminal at the repository root, run the custom verification script included with this lab to verify full completion. Complete reference configs live in <code>solutions/</code>.
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All automated checks pass with <code>0 FAILED</code>.
@@ -5665,6 +5845,61 @@ ping -c 2 -W 1 -I 10.20.11.1 10.10.254.1</code></pre>
           <p class="step-intro">
             Because <code>sr1a</code> and <code>sr1b</code> originate the identical Anycast IRB IP (<code>10.20.0.1/24</code>) and MAC (<code>00:00:5e:00:02:01</code>), disabling <code>VPRN-200</code> on <code>sr1a</code> automatically converges remote access PE <code>ixr-b1</code> onto <code>sr1b</code> with zero host reconfiguration.
           </p>
+          <details class="info-drawer" style="margin-top: 16px; max-width: 72ch;">
+            <summary class="info-drawer-summary">
+              <span class="info-drawer-label">
+                <svg class="info-drawer-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>How to connect to Step 8 devices (<code>ce-b1</code>, <code>ixr-b1</code>, <code>sr1a</code>)</span>
+              </span>
+              <span class="info-drawer-badge">Connect guide</span>
+            </summary>
+            <div class="info-drawer-body">
+              <div class="clab-method-box" data-clab-box="connect-step-8">
+                <div class="clab-method-header">
+                  <span class="clab-method-title">
+                    <span class="semantic-dot semantic-dot--fixed" aria-hidden="true"></span>
+                    <span>Connect to Step 8 devices</span>
+                  </span>
+                  <div class="clab-tabs" role="tablist" aria-label="Containerlab method">
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-8-connect-plugin" aria-controls="panel-clab-8-connect-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-8-connect-cli" aria-controls="panel-clab-8-connect-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
+                  </div>
+                </div>
+                <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-8-connect-plugin" aria-labelledby="tab-clab-8-connect-plugin" data-clab-panel="plugin">
+                  <p class="clab-plugin-steps">
+                    Right-click any node in the <strong>VS Code Containerlab Topology View</strong> (or under <strong>Containerlab Explorer &rarr; Access</strong>):
+                  </p>
+                  <ul>
+                    <li><strong><code>ce-b1</code></strong> (FRR customer router): right-click &rarr; <strong>Shell</strong> <em>(root shell, no password)</em></li>
+                    <li><strong><code>ixr-b1</code></strong>, <strong><code>sr1a</code></strong> (SR OS routers): right-click &rarr; <strong>SSH</strong> (<code>admin</code> / <code>admin</code>)</li>
+                  </ul>
+                </div>
+                <div class="clab-cli-panel" role="tabpanel" id="panel-clab-8-connect-cli" aria-labelledby="tab-clab-8-connect-cli" data-clab-panel="cli">
+                  <div class="terminal">
+                    <div class="terminal-header">
+                      <div class="terminal-target">
+                        <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
+                        <span class="terminal-node">Host</span>
+                        <span class="terminal-context">Step 8 quick-connect commands</span>
+                      </div>
+                      <button type="button" class="copy-btn">Copy</button>
+                    </div>
+                    <div class="terminal-body">
+                      <pre class="term-pre"><code class="term-code" data-lang="sh"># ce-b1 (FRR customer router — Shell)
+docker exec -it clab-lab06-evpn-irb-vprn-ce-b1 sh
+
+# ixr-b1 &amp; sr1a (SR OS — SSH: admin / admin)
+ssh admin@clab-lab06-evpn-irb-vprn-ixr-b1
+ssh admin@clab-lab06-evpn-irb-vprn-sr1a</code></pre>
+                    </div>
+                  </div>
+                  <p class="clab-plugin-alt">
+                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </details>
           <hr class="rule-full">
 
           <div class="substep" data-substep="8-1">
@@ -5717,19 +5952,26 @@ exit all</code></pre>
               </div>
             </div>
             <div class="substep-right">
-              <div class="terminal">
-                <div class="terminal-header">
-                  <span class="terminal-target">
-                    <span class="semantic-dot semantic-dot--reference"></span>
-                    <span class="terminal-node">ixr-b1</span>
-                    <span class="terminal-context">SR OS MD-CLI</span>
-                  </span>
-                  <button type="button" class="copy-btn">Copy</button>
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>ixr-b1</code></span>
+      <span class="terminal-group-meta">Access PE (Site 1)</span>
+    </div>
+                <div class="terminal">
+                  <div class="terminal-header">
+                    <span class="terminal-target">
+                      <span class="semantic-dot semantic-dot--reference"></span>
+                      <span class="terminal-node">ixr-b1</span>
+                      <span class="terminal-context">SR OS MD-CLI</span>
+                    </span>
+                    <button type="button" class="copy-btn">Copy</button>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">show service id 10200 fdb detail</code></pre>
+                  </div>
                 </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show service id 10200 fdb detail</code></pre>
-                </div>
-              </div>
+  </div>
+
               <details class="sample-output">
                 <summary class="sample-output-summary">
                   <span class="sample-output-label">
@@ -5748,21 +5990,28 @@ ServId     MAC               Source-Identifier          Type</span>
 10200      aa:c1:ab:4b:02:01 evpn-mpls:10.255.0.42:524285 Evpn <span class="out-dim">(ce-b2)</span></pre>
                 </div>
               </details>
-              <div class="terminal">
-                <div class="terminal-header">
-                  <span class="terminal-target">
-                    <span class="semantic-dot semantic-dot--fixed"></span>
-                    <span class="terminal-node">ce-b1</span>
-                    <span class="terminal-context">FRR shell</span>
-                  </span>
-                  <button type="button" class="copy-btn">Copy</button>
-                </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">ping -c 3 -W 2 10.20.0.1
+
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>ce-b1</code></span>
+      <span class="terminal-group-meta">Customer B Site 1</span>
+    </div>
+                <div class="terminal">
+                  <div class="terminal-header">
+                    <span class="terminal-target">
+                      <span class="semantic-dot semantic-dot--fixed"></span>
+                      <span class="terminal-node">ce-b1</span>
+                      <span class="terminal-context">FRR shell</span>
+                    </span>
+                    <button type="button" class="copy-btn">Copy</button>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sh">ping -c 3 -W 2 10.20.0.1
 ping -c 3 -W 2 -I 10.20.11.1 10.20.12.1
 ping -c 3 -W 2 -I 10.20.11.1 10.20.254.2</code></pre>
+                  </div>
                 </div>
-              </div>
+  </div>
             </div>
           </div>
 
@@ -5773,45 +6022,58 @@ ping -c 3 -W 2 -I 10.20.11.1 10.20.254.2</code></pre>
                 <h2 class="substep-title">Restore sr1a, Run Failover Suite &amp; Tear Down</h2>
               </label>
               <p class="substep-prose">
-                Re-enable <code>VPRN-200</code> on <code>sr1a</code>, run <code>./labs/lab06-evpn-irb-vprn/scripts/verify.sh --failover</code> from a host terminal to verify automated failover and recovery end-to-end, then tear down cleanly when finished.
+                Re-enable <code>VPRN-200</code> on <code>sr1a</code>, run the custom verification script included with this lab (<code>./labs/lab06-evpn-irb-vprn/scripts/verify.sh --failover</code>) from a host terminal at the repository root to verify automated failover and recovery end-to-end, then tear down cleanly when finished.
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>sr1a</code> restores <code>10.20.254.1/32</code> via MP-BGP <code>vpn-ipv4</code> and all 6 automated verification sections pass with <code>0 FAILED</code>.
               </div>
             </div>
             <div class="substep-right">
-              <div class="terminal">
-                <div class="terminal-header">
-                  <span class="terminal-target">
-                    <span class="semantic-dot semantic-dot--configure"></span>
-                    <span class="terminal-node">sr1a</span>
-                    <span class="terminal-context">SR OS MD-CLI</span>
-                  </span>
-                  <button type="button" class="copy-btn">Copy</button>
-                </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>sr1a</code></span>
+      <span class="terminal-group-meta">Primary headend PE</span>
+    </div>
+                <div class="terminal">
+                  <div class="terminal-header">
+                    <span class="terminal-target">
+                      <span class="semantic-dot semantic-dot--configure"></span>
+                      <span class="terminal-node">sr1a</span>
+                      <span class="terminal-context">SR OS MD-CLI</span>
+                    </span>
+                    <button type="button" class="copy-btn">Copy</button>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 port 1/1/c4/1 admin-state enable
 service vpls "VPLS-200" bgp-evpn mpls 1 admin-state enable
 service vpls "VPLS-200" admin-state enable
 service vprn "VPRN-200" admin-state enable
 commit
 exit all</code></pre>
+                  </div>
                 </div>
-              </div>
-              <div class="terminal">
-                <div class="terminal-header">
-                  <span class="terminal-target">
-                    <span class="semantic-dot semantic-dot--fixed"></span>
-                    <span class="terminal-node">Host</span>
-                    <span class="terminal-context">Repository root (sros-learning-labs)</span>
-                  </span>
-                  <button type="button" class="copy-btn">Copy</button>
+  </div>
+
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>Host</code></span>
+      <span class="terminal-group-meta">Host terminal</span>
+    </div>
+                <div class="terminal">
+                  <div class="terminal-header">
+                    <span class="terminal-target">
+                      <span class="semantic-dot semantic-dot--fixed"></span>
+                      <span class="terminal-node">Host</span>
+                      <span class="terminal-context">Repository root (sros-learning-labs)</span>
+                    </span>
+                    <button type="button" class="copy-btn">Copy</button>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab06-evpn-irb-vprn/scripts/verify.sh --failover</code></pre>
+                  </div>
                 </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab06-evpn-irb-vprn/scripts/verify.sh --failover</code></pre>
-                </div>
-              </div>
+  </div>
 
               <details class="sample-output">
                 <summary class="sample-output-summary">

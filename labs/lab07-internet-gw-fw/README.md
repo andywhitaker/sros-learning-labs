@@ -1,6 +1,6 @@
 # Lab 7: Managed Internet Gateway & Stateful Firewall (`VPRN-999`)
 
-Deliver secure, redundant Internet access to multi-tenant L3VPN customers without exposing the service-provider MPLS core (`router "Base"`) to public eBGP routes or allowing lateral tenant traffic. In this capstone lab, you inspect a live dedicated Internet VRF (`VPRN-999`) and stateful `nftables` SNAT firewall (`fw1`), attach Customer B (`VPRN-200`) across both headend PEs (`sr1a`/`sr1b`) with `cpe-check` health monitoring, and verify live failover.
+In Lab 6, we built isolated internal Layer 3 Customer VPRNs (`VPRN-100` and `VPRN-200`) with distributed Anycast IRB gateways across `sr1a` and `sr1b` and no Internet breakout yet. In this capstone lab, both customer VPRNs carry over pre-built, and we add a dedicated Internet VRF (`VPRN-999`) peered with `isp1` plus a stateful `nftables` SNAT firewall (`fw1`) — delivering redundant Internet access with zero public routes in `router "Base"` and zero lateral tenant traffic. You will attach Customer B (`VPRN-200`) across `sr1a` and `sr1b` with `cpe-check` health monitoring and verify live failover.
 
 > **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab07-internet-gw-fw.clab.md`](lab07-internet-gw-fw.clab.md) in the VS Code Containerlab Topology View Guide tab)
 >

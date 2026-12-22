@@ -1082,6 +1082,26 @@
       font-weight: 600;
     }
 
+    .step-intro-lead {
+      margin: 18px 0 0;
+      max-width: 68ch;
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .step-intro-lead + .step-intro-list {
+      margin-top: 6px;
+    }
+
+    .step-roadmap-steps {
+      margin-left: 4px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
     .rule-full {
       border: 0;
       border-top: 1px solid var(--border);
@@ -4037,13 +4057,14 @@
             </div>
           </div>
           <p class="step-intro">
-            In this lab, we will be building <strong>basic Layer 2 VPWS (<code>epipe</code>) circuits with VLAN translation</strong> on Nokia SR OS — connecting remote customer branch offices back to their colocated hub routers across a shared service-provider network with zero MPLS or routing protocol complexity. Two enterprise tenants share this network: <strong>Customer A</strong> is pre-configured as a live working reference, and you will provision <strong>Customer B</strong> end to end so both customers can independently reuse VLANs <code>11</code> and <code>12</code> on their hub trunks without colliding.
+            In the last lab (Lab 0), we learned Nokia SR OS MD-CLI fundamentals, port breakouts, IS-IS, and a single local <code>vprn</code> service on a 3-node topology. In this lab, we move into our full 12-node multi-tenant service-provider topology and build <strong>basic Layer 2 VPWS (<code>epipe</code>) circuits with VLAN translation</strong> — connecting remote customer branch offices back to their colocated hub routers with zero MPLS or routing protocol complexity. Two enterprise tenants share this network: <strong>Customer A</strong> is pre-configured as a live working reference, and you will provision <strong>Customer B</strong> end to end so both customers can independently reuse VLANs <code>11</code> and <code>12</code> on their hub trunks without colliding.
           </p>
+          <p class="step-intro-lead">In this lab, we will:</p>
           <ul class="step-intro-list">
-            <li><strong>Inspect a live reference:</strong> Trace Customer A's working circuits across <code>ixr-a1</code>, <code>agg1</code>, and <code>sr1a</code> to see how the service is built.</li>
-            <li><strong>Provision Customer B's access PEs (<code>ixr-b1</code>, <code>ixr-b2</code>):</strong> Break out 1G ports and bridge each branch CE to the aggregation network using local untagged <code>epipe</code> wires.</li>
-            <li><strong>Build VLAN-translating headend Epipes (<code>sr1a</code>):</strong> Map provider outer VLANs <code>201</code> and <code>202</code> to Customer B's hub VLANs <code>11</code> and <code>12</code> on port <code>1/1/c3/1</code>.</li>
-            <li><strong>Verify forwarding, isolation, and VLAN swap:</strong> Confirm <code>ce-b1 &harr; custB-colo &harr; ce-b2</code> reachability, prove Customer A and Customer B stay isolated, and capture packets on both sides of <code>sr1a</code> to watch VLAN translation on the wire.</li>
+            <li><strong>Inspect a live reference:</strong> Trace Customer A's working circuits across <code>ixr-a1</code>, <code>agg1</code>, and <code>sr1a</code> to see how the service is built. <span class="step-roadmap-steps">(Steps 2&ndash;4)</span></li>
+            <li><strong>Provision Customer B's access PEs (<code>ixr-b1</code>, <code>ixr-b2</code>):</strong> Break out 1G ports and bridge each branch CE to the aggregation network using local untagged <code>epipe</code> wires. <span class="step-roadmap-steps">(Steps 5&ndash;6)</span></li>
+            <li><strong>Build VLAN-translating headend Epipes (<code>sr1a</code>):</strong> Map provider outer VLANs <code>201</code> and <code>202</code> to Customer B's hub VLANs <code>11</code> and <code>12</code> on port <code>1/1/c3/1</code>. <span class="step-roadmap-steps">(Step 7)</span></li>
+            <li><strong>Verify forwarding, isolation, and VLAN swap:</strong> Confirm <code>ce-b1 &harr; custB-colo &harr; ce-b2</code> reachability, prove Customer A and Customer B stay isolated, and capture packets on both sides of <code>sr1a</code> to watch VLAN translation on the wire. <span class="step-roadmap-steps">(Step 8)</span></li>
           </ul>
           <hr class="rule-full">
 
@@ -4919,6 +4940,61 @@ Matching Services : 2
           <p class="step-intro">
             In this lab, the customer routers are represented by FRR Linux containers (accessed via <strong>Shell</strong> rather than SSH). Customer B's customer routers (<code>ce-b1</code>, <code>ce-b2</code>, <code>custB-colo</code>) already have their IPs and VLAN subinterfaces configured, so traffic will flow immediately once you provision the SP PE nodes.
           </p>
+          <details class="info-drawer" style="margin-top: 16px; max-width: 72ch;">
+            <summary class="info-drawer-summary">
+              <span class="info-drawer-label">
+                <svg class="info-drawer-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>How to connect to Step 4 devices (<code>custB-colo</code>, <code>ce-b1</code>, <code>ixr-b1</code>)</span>
+              </span>
+              <span class="info-drawer-badge">Connect guide</span>
+            </summary>
+            <div class="info-drawer-body">
+              <div class="clab-method-box" data-clab-box="connect-step-4">
+                <div class="clab-method-header">
+                  <span class="clab-method-title">
+                    <span class="semantic-dot semantic-dot--fixed" aria-hidden="true"></span>
+                    <span>Connect to Step 4 devices</span>
+                  </span>
+                  <div class="clab-tabs" role="tablist" aria-label="Containerlab method">
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-4-connect-plugin" aria-controls="panel-clab-4-connect-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
+                    <button type="button" class="clab-tab" role="tab" id="tab-clab-4-connect-cli" aria-controls="panel-clab-4-connect-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
+                  </div>
+                </div>
+                <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-4-connect-plugin" aria-labelledby="tab-clab-4-connect-plugin" data-clab-panel="plugin">
+                  <p class="clab-plugin-steps">
+                    Right-click any node in the <strong>VS Code Containerlab Topology View</strong> (or under <strong>Containerlab Explorer &rarr; Access</strong>):
+                  </p>
+                  <ul>
+                    <li><strong><code>custB-colo</code></strong>, <strong><code>ce-b1</code></strong> (FRR customer routers): right-click &rarr; <strong>Shell</strong> <em>(root shell, no password)</em></li>
+                    <li><strong><code>ixr-b1</code></strong> (SR OS router): right-click &rarr; <strong>SSH</strong> (<code>admin</code> / <code>admin</code>)</li>
+                  </ul>
+                </div>
+                <div class="clab-cli-panel" role="tabpanel" id="panel-clab-4-connect-cli" aria-labelledby="tab-clab-4-connect-cli" data-clab-panel="cli">
+                  <div class="terminal">
+                    <div class="terminal-header">
+                      <div class="terminal-target">
+                        <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
+                        <span class="terminal-node">Host</span>
+                        <span class="terminal-context">Step 4 quick-connect commands</span>
+                      </div>
+                      <button type="button" class="copy-btn">Copy</button>
+                    </div>
+                    <div class="terminal-body">
+                      <pre class="term-pre"><code class="term-code" data-lang="sh"># custB-colo &amp; ce-b1 (FRR customer routers — Shell)
+docker exec -it clab-lab01-vpws-basic-custB-colo sh
+docker exec -it clab-lab01-vpws-basic-ce-b1 sh
+
+# ixr-b1 (SR OS — SSH: admin / admin)
+ssh admin@clab-lab01-vpws-basic-ixr-b1</code></pre>
+                    </div>
+                  </div>
+                  <p class="clab-plugin-alt">
+                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </details>
           <hr class="rule-full">
 
           <div class="substep" data-substep="4-1">
@@ -5840,7 +5916,7 @@ tcpdump -e -nn -r - &lt; vlan-swap.pcapng</code></pre>
                 <h3 class="substep-title">5. Run the Automated Completion Check &amp; Tear Down</h3>
               </label>
               <p class="substep-prose">
-                From a host terminal at the repository root, run the automated grading suite to verify all 12 containers, access PEs, <code>agg1</code> MAC-VRFs, <code>sr1a</code> Epipes, reachability, isolation, and wire-level VLAN translation:
+                From a host terminal at the repository root, run the custom verification script included with this lab to verify all 12 containers, access PEs, <code>agg1</code> MAC-VRFs, <code>sr1a</code> Epipes, reachability, isolation, and wire-level VLAN translation:
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All 6 verification sections pass with <code>Failed: 0</code>. Complete reference configs for <code>sr1a</code>, <code>ixr-b1</code>, and <code>ixr-b2</code> live in <code>solutions/</code>.

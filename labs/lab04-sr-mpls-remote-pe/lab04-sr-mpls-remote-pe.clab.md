@@ -3,7 +3,7 @@ title: "Lab 4 — Extending SR-MPLS & EVPN-VPWS to Remote PEs (with ECMP Aliasin
 duration: 45m
 ---
 
-In this lab, we will be upgrading the remote Nokia 7250 IXR-e2n access PEs ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) from pure Layer 2 switching into full **SR-MPLS** and **RFC 8214 EVPN-VPWS** routers that load-balance directly across the dual-homed Nokia 7750 SR-1 headends ([sr1a](node:sr1a) and [sr1b](node:sr1b)). With both headend Ethernet Segments from Lab 3 and all of **Customer A** running as a live reference, you will configure SR-ISIS, iBGP EVPN Route Reflection, and `ecmp 2` EVPN-VPWS aliasing for **Customer B**, then prove zero-loss failover.
+In the last lab (Lab 3), we added Active/Active dual-headend multihoming (`lag-2` and `ESI-CUSTB-COLO`) on [sr1a](node:sr1a) and [sr1b](node:sr1b), while the remote Nokia 7250 IXR-e2n access PEs ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) stayed pure Layer 2 switches connected through an aggregation LAG. In this lab, both headend Ethernet Segments carry over pre-built, and we retire the Layer 2 aggregation LAG to add **SR-MPLS** and **RFC 8214 EVPN-VPWS** directly on the remote access PEs so each PE discovers headend services dynamically via BGP and load-balances across both [sr1a](node:sr1a) and [sr1b](node:sr1b) with ECMP aliasing. **Customer A** starts running as a live reference while you bring **Customer B** onto SR-MPLS end to end.
 
 > **Launching & stopping this lab:** Click **▶ Play (Deploy)** on the VS Code Containerlab Topology View toolbar (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.clab.yml --reconfigure` from the repository root (inspect with `containerlab inspect -t labs/lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.clab.yml --cleanup`.
 >
@@ -13,12 +13,12 @@ In this lab, we will be upgrading the remote Nokia 7250 IXR-e2n access PEs ([ixr
 
 ## 1. Lab scope & overview
 
-**What you will do in this lab:**
+**In this lab, we will:**
 
-- **Inspect the SR-MPLS fabric & Customer A reference**: Verify the headend SR-ISIS/iBGP Route Reflectors, pre-built `lag-2`/`ESI-CUSTB-COLO`, and Customer A's live `ecmp 2` EVPN-VPWS circuits.
-- **Build the SR-MPLS & iBGP EVPN underlay ([ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2))**: Configure IS-IS Level-2 with SRGB Node-SIDs (`121`, `122`) and peer iBGP `evpn` with Route Reflectors [sr1a](node:sr1a) and [sr1b](node:sr1b).
-- **Signal RFC 8214 EVPN-VPWS circuits (`epipe 201`, `202`)**: Provision reciprocal `eth-tag` attachment circuits with `ecmp 2` aliasing across [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2), [sr1a](node:sr1a), and [sr1b](node:sr1b).
-- **Verify ECMP aliasing & live headend failover**: Confirm dual SR-ISIS next-hops (`16101` & `16102`) in the forwarding plane and prove seamless convergence when a headend fails.
+- **Inspect the SR-MPLS fabric & Customer A reference**: Verify the headend SR-ISIS/iBGP Route Reflectors, pre-built `lag-2`/`ESI-CUSTB-COLO` carried over from Lab 3, and Customer A's live `ecmp 2` EVPN-VPWS circuits. *(Steps 2–4)*
+- **Build the SR-MPLS & iBGP EVPN underlay ([ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2))**: Upgrade the remote IXRs from pure L2 by configuring IS-IS Level-2 with SRGB Node-SIDs (`121`, `122`) and iBGP `evpn` peering to Route Reflectors [sr1a](node:sr1a) and [sr1b](node:sr1b). *(Steps 5–6)*
+- **Signal RFC 8214 EVPN-VPWS circuits (`epipe 201`, `202`)**: Replace manual hop-by-hop VLAN stitching with BGP-signaled reciprocal `eth-tag` attachment circuits and `ecmp 2` aliasing across [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2), [sr1a](node:sr1a), and [sr1b](node:sr1b). *(Step 7)*
+- **Verify ECMP aliasing & live headend failover**: Confirm dual SR-ISIS next-hops (`16101` & `16102`) in the forwarding plane and prove seamless convergence when a headend fails. *(Step 8)*
 
 In Lab 3 you mastered dual-homed Active/Active LACP multihoming (`lag-2` and `ESI-CUSTB-COLO`) on [sr1a](node:sr1a) and [sr1b](node:sr1b), while the remote IXR access PEs remained pure Layer 2 devices connected through an aggregation LAG.
 
@@ -41,19 +41,19 @@ In Lab 4, **both headend Ethernet Segments (`lag-1`/`ESI-CUSTA-COLO` and `lag-2`
 
 Follow how a loopback ping moves from [ce-a1](node:ce-a1) (`10.10.11.1`) to [custA-colo](node:custA-colo) (`10.10.10.1`) and onward to [ce-a2](node:ce-a2) (`10.10.12.1`):
 
-1. [ce-a1](node:ce-a1) sends an **untagged** Ethernet frame out `eth1` (`10.10.1.2/30`) toward its gateway `10.10.1.1`.
+1. [ce-a1](node:ce-a1) **(customer branch router)** sends an **untagged** Ethernet frame out `eth1` (`10.10.1.2/30`) toward its gateway `10.10.1.1`.
 
-2. [ixr-a1](node:ixr-a1) ingresses the frame on `sap 1/1/c2/1` inside `epipe "CUST-A-SITE1"` (`service-id 101`, `evi 101`). Because both [sr1a](node:sr1a) and [sr1b](node:sr1b) advertised EVPN **Type-1 EAD/ES** and **EAD/EVI** routes for `ESI-CUSTA-COLO` (`eth-tag 11`), [ixr-a1](node:ixr-a1) pushes a **2-label MPLS stack** and hashes across BOTH SR-ISIS tunnels (`ecmp 2`):
+2. [ixr-a1](node:ixr-a1) **(provider router on customer's premises)** ingresses the frame on `sap 1/1/c2/1` inside `epipe "CUST-A-SITE1"` (`service-id 101`, `evi 101`). Because both [sr1a](node:sr1a) and [sr1b](node:sr1b) advertised EVPN **Type-1 EAD/ES** and **EAD/EVI** routes for `ESI-CUSTA-COLO` (`eth-tag 11`), [ixr-a1](node:ixr-a1) pushes a **2-label MPLS stack** and hashes over the **provider access circuit** across BOTH SR-ISIS tunnels (`ecmp 2`):
    - **Path A (`sr1a`)**: Outer SR Node-SID `16101` + Inner EVPN-VPWS service label from `sr1a`
    - **Path B (`sr1b`)**: Outer SR Node-SID `16102` + Inner EVPN-VPWS service label from `sr1b`
 
-3. [agg1](node:agg1) acts as a transparent Layer 2 fiber-aggregation mux (`mtu 9212`), bridging the MPLS-labeled frame across `mac-vrf-ixr-a1` (`e1-3.0` -> `e1-1.101`, VLAN `101`) to [sr1a](node:sr1a).
+3. [agg1](node:agg1) **(SP aggregation switch in the POP)** acts as a transparent Layer 2 fiber-aggregation mux (`mtu 9212`), bridging the MPLS-labeled frame across `mac-vrf-ixr-a1` (`e1-3.0` -> `e1-1.101`, VLAN `101`) to [sr1a](node:sr1a).
 
    > **Why dot1q underlay subinterfaces on `sr1a`/`sr1b`?** Using VLAN `101`/`201` on `sr1a:1/1/c2/1` (`mtu 9004`) and VLAN `102`/`202` on `sr1b:1/1/c2/1` (`mtu 9004`) lets one physical headend trunk port carry multiple isolated point-to-point `/31` IS-IS/SR-MPLS links through `agg1` — with the extra 4 bytes keeping the auto-derived IP MTU (`8986`) identical to `ixr-*` (`mtu 9000` untagged).
 
-4. If the flow carries **SID `16101`**, [sr1a](node:sr1a) pops both MPLS labels, pushes customer VLAN `11`, and delivers out `sap lag-1:11` into [custA-colo](node:custA-colo)'s `bond0.11`. If it carries **SID `16102`**, [sr1a](node:sr1a) acts as an SR-MPLS transit LSR and forwards it across `to-sr1b` (`10.0.11.0/31`) so [sr1b](node:sr1b) pops the labels and delivers out `lag-1:11`.
+4. On the **dual SP headend PEs in the POP**: if the flow carries **SID `16101`**, [sr1a](node:sr1a) pops both MPLS labels, pushes customer VLAN `11`, and delivers out `sap lag-1:11` into [custA-colo](node:custA-colo)'s `bond0.11`. If it carries **SID `16102`**, [sr1a](node:sr1a) acts as an SR-MPLS transit LSR and forwards it across `to-sr1b` (`10.0.11.0/31`) so [sr1b](node:sr1b) pops the labels and delivers out `lag-1:11`.
 
-5. [custA-colo](node:custA-colo) routes the packet at Layer 3 out `bond0.12` (VLAN `12`), hashing over `eth1` ([sr1a](node:sr1a)) or `eth2` ([sr1b](node:sr1b)). The receiving headend PE encapsulates it into Epipe `102` (outer SR Node-SID `16112` + inner EVPN service label) toward [ixr-a2](node:ixr-a2) and [ce-a2](node:ce-a2).
+5. [custA-colo](node:custA-colo) **(customer colocated hub router in the POP)** routes the packet at Layer 3 out `bond0.12` (VLAN `12`), hashing over `eth1` ([sr1a](node:sr1a)) or `eth2` ([sr1b](node:sr1b)). The receiving headend PE encapsulates it into Epipe `102` (outer SR Node-SID `16112` + inner EVPN service label) toward [ixr-a2](node:ixr-a2) and [ce-a2](node:ce-a2).
 
 ---
 
@@ -180,7 +180,7 @@ show service service-using
 
 ### 4. Optional: run baseline verification from host
 
-From a host terminal at the repository root, verify the clean starting baseline:
+From a host terminal at the repository root, you can verify the clean baseline starting state before making changes with the custom verification script included with this lab (not a built-in Containerlab or SR OS command):
 
 ```sh
 ./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh --baseline
@@ -586,7 +586,7 @@ show service id 201 evpn-mpls esi 01:00:00:00:00:02:00:00:02:00
 
 ### 5. Run the automated verification & failover grading suites
 
-From a host terminal at the repository root, run full completion verification and automated failover testing (protected by an `EXIT` trap so ports are always restored):
+From a host terminal at the repository root, run the custom verification script included with this lab for full completion verification and automated failover testing (protected by an `EXIT` trap so ports are always restored):
 
 ```sh
 ./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh

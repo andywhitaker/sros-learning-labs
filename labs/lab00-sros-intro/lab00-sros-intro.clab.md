@@ -13,12 +13,12 @@ In this lab, we will be getting hands-on with **Nokia SR OS (`26.10.R1` MD-CLI)*
 
 ## 1. Lab overview, hardware model & deploy
 
-**What you will do in this lab:**
+**In this lab, we will:**
 
-- **Explore SR OS hardware & MD-CLI**: Decode `card / mda / connector / port` addressing on the 7750 SR-1, read the 2-line prompt, and navigate `/configure`, `/state`, and `/show`.
-- **Practice safe candidate transactions**: Stage edits in `configure private`, inspect `compare /` diffs, test `commit confirmed` with `accept`/`cancel`, and roll back with `rollback 1`.
-- **Build `router "Base"` connectivity**: Bring up 100G breakout port `1/1/c1/1` with LLDP and migrate `sr1` ↔ `sr2` from static routing to IS-IS Level-2.
-- **Create your first isolated L3 service (`vprn`)**: Provision `vprn "CUST-A"` on 25G untagged `sap 1/2/c1/1`, migrate from static routing to eBGP with a `policy-statement` to [ce1](node:ce1), and run everyday diagnostics.
+- **Explore SR OS hardware & MD-CLI**: Decode `card / mda / connector / port` addressing on the 7750 SR-1, read the 2-line prompt, and navigate `/configure`, `/state`, and `/show`. *(Steps 1–2)*
+- **Practice safe candidate transactions**: Stage edits in `configure private`, inspect `compare /` diffs, test `commit confirmed` with `accept`/`cancel`, and roll back with `rollback 1`. *(Step 3)*
+- **Build `router "Base"` connectivity**: Bring up 100G breakout port `1/1/c1/1` with LLDP and migrate `sr1` ↔ `sr2` from static routing to IS-IS Level-2. *(Steps 4–6)*
+- **Create your first isolated L3 service (`vprn`)**: Provision `vprn "CUST-A"` on 25G untagged `sap 1/2/c1/1`, migrate from static routing to eBGP with a `policy-statement` to [ce1](node:ce1), and run everyday diagnostics. *(Steps 7–8)*
 
 Nokia 7750 SR-1 ports follow a 4-part hardware address: **`card / mda / connector / channel`** (`1/1/c1/1`, `1/2/c1/1`). Integrated `card 1` (`iom-1:he`) is the forwarding engine hosting **two heterogeneous MDAs**:
 - **`mda 1` (`me12-100gb-qsfp28`)**: 12× 100G QSFP28 cages — Link 1 uses `1/1/c1` (`breakout c1-100g`) → `1/1/c1/1` (`router "Base"`).

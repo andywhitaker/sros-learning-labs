@@ -3,7 +3,7 @@ title: "Lab 6 — EVPN-IRB & Multi-Tenant Customer VPRNs"
 duration: 40m
 ---
 
-In this lab, we will be evolving Lab 5's Layer 2 EVPN-MPLS E-LAN fabric into **Layer 3 Integrated Routing and Bridging (EVPN-IRB)** with isolated **multi-tenant Customer VPRNs (`VPRN-100` & `VPRN-200`)** on redundant headend PEs ([sr1a](node:sr1a) and [sr1b](node:sr1b)). All four remote access PEs ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) remain simple Layer 2 bridges while Customer A runs as a live reference and you enable `routed-vpls`, a distributed Anycast IRB gateway (`10.20.0.1/24`), `EvL[I]` ARP sync, and MP-BGP `vpn-ipv4` routing for **Customer B**.
+In the last lab (Lab 5), we built pure Layer 2 multipoint **EVPN-MPLS E-LAN (`VPLS-100` / `VPLS-200`)** so every site shared one flat `/24` broadcast domain with no service-provider Layer 3 routing yet. In this lab, Customer B's Layer 2 `VPLS-200` carries over pre-built, and we add **Layer 3 Integrated Routing and Bridging (EVPN-IRB)** and isolated **multi-tenant Customer VPRNs (`VPRN-100` & `VPRN-200`)** on the redundant headend PEs ([sr1a](node:sr1a) and [sr1b](node:sr1b)) so hosts route through a distributed Anycast default gateway while all four remote access PEs ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) remain simple Layer 2 bridges. **Customer A**'s full L3 stack (`VPLS-100` + `VPRN-100`) runs as a live reference while you enable `routed-vpls`, a distributed Anycast IRB gateway (`10.20.0.1/24`), `EvL[I]` ARP sync, and MP-BGP `vpn-ipv4` routing for **Customer B**.
 
 > **Launching & stopping this lab:** Click **▶ Deploy** on the VS Code Containerlab Topology View toolbar (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml --reconfigure` from the repository root (inspect with `containerlab inspect -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml`). When finished, click **■ Destroy (cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml --cleanup`.
 >
@@ -13,12 +13,12 @@ In this lab, we will be evolving Lab 5's Layer 2 EVPN-MPLS E-LAN fabric into **L
 
 ## 1. Lab scope & overview
 
-**What you will do in this lab:**
+**In this lab, we will:**
 
-- **Inspect the underlay & Customer A `VPRN-100` reference**: Verify iBGP `evpn` + `vpn-ipv4` sessions, Customer A's working Anycast IRB (`10.10.0.1/24`), and Customer B's pre-staged Layer 2 `VPLS-200`.
-- **Enable `routed-vpls` & build `VPRN-200` on [sr1a](node:sr1a) and [sr1b](node:sr1b)**: Configure RD/RT (`target:65000:200`), distributed Anycast IRB (`10.20.0.1/24`, MAC `00:00:5e:00:02:01`) with `evpn-local-es` ARP sync, VPRN loopbacks, and site routes.
-- **Verify `EvL[I]` ARP sync & MP-BGP `vpn-ipv4` isolation**: Confirm synchronized dual-homed ARP entries, end-to-end Layer 3 routing across Customer B, and zero route leakage with Customer A.
-- **Test live Anycast IRB failover**: Fail [sr1a](node:sr1a) and confirm Customer B keeps routing seamlessly through [sr1b](node:sr1b) with zero host re-ARP.
+- **Inspect the underlay & Customer A `VPRN-100` reference**: Verify iBGP `evpn` + `vpn-ipv4` sessions, Customer A's working Anycast IRB (`10.10.0.1/24`), and Customer B's pre-staged Layer 2 `VPLS-200` carried over from Lab 5. *(Steps 2–4)*
+- **Enable `routed-vpls` & build `VPRN-200` on [sr1a](node:sr1a) and [sr1b](node:sr1b)**: Bridge Layer 2 `VPLS-200` into Layer 3 `VPRN-200` with RD/RT (`target:65000:200`), distributed Anycast IRB (`10.20.0.1/24`, MAC `00:00:5e:00:02:01`) with `evpn-local-es` ARP sync, VPRN loopbacks, and site routes. *(Steps 5–6)*
+- **Verify `EvL[I]` ARP sync & MP-BGP `vpn-ipv4` isolation**: Confirm synchronized dual-homed ARP entries, end-to-end Layer 3 routing across Customer B, and zero route leakage with Customer A. *(Step 7)*
+- **Test live Anycast IRB failover**: Fail [sr1a](node:sr1a) and confirm Customer B keeps routing seamlessly through [sr1b](node:sr1b) with zero host re-ARP. *(Step 8)*
 
 Every customer router now carries only a single default route (`0.0.0.0/0`) pointing to its tenant's Anycast IRB gateway (`10.10.0.1` for Customer A, `10.20.0.1` for Customer B). Remote access PEs never need L3 VRFs — they simply switch frames destined to the Anycast IRB MAC across EVPN-MPLS to the closest Headend PE.
 
@@ -43,15 +43,15 @@ Every customer router now carries only a single default route (`0.0.0.0/0`) poin
 
 Follow how a routed ping from [ce-b1](node:ce-b1) (`10.20.11.1`) reaches [sr1b](node:sr1b)'s `VPRN-200` loopback (`10.20.254.2`) across L2 EVPN-MPLS, Anycast IRB, and MP-BGP `vpn-ipv4`:
 
-1. [ce-b1](node:ce-b1) matches `0.0.0.0/0 -> 10.20.0.1` and sends an untagged Ethernet frame with destination MAC `00:00:5e:00:02:01` (Anycast IRB MAC) out `eth1` into [ixr-b1](node:ixr-b1) `1/1/c2/1`.
+1. [ce-b1](node:ce-b1) **(customer branch router)** matches `0.0.0.0/0 -> 10.20.0.1` and sends an untagged Ethernet frame with destination MAC `00:00:5e:00:02:01` (Anycast IRB MAC) out `eth1` into [ixr-b1](node:ixr-b1) `1/1/c2/1`.
 
-2. [ixr-b1](node:ixr-b1) (`VPLS-200`, L2-only) looks up `00:00:5e:00:02:01` in its EVPN FDB. Both [sr1a](node:sr1a) and [sr1b](node:sr1b) advertised the Anycast IRB MAC via EVPN Type-2, and [ixr-b1](node:ixr-b1) selects [sr1a](node:sr1a) (closest IGP metric `100` vs `110`) and pushes `[SR Node-SID 16011 | EVPN-MPLS VPLS-200 label]`.
+2. [ixr-b1](node:ixr-b1) **(provider router on customer's premises, pure L2 `VPLS-200`)** looks up `00:00:5e:00:02:01` in its EVPN FDB. Both [sr1a](node:sr1a) and [sr1b](node:sr1b) advertised the Anycast IRB MAC via EVPN Type-2, and [ixr-b1](node:ixr-b1) selects [sr1a](node:sr1a) (closest IGP metric `100` vs `110`) and pushes `[SR Node-SID 16011 | EVPN-MPLS VPLS-200 label]` across the **provider access circuit** to [agg1](node:agg1).
 
-3. [agg1](node:agg1) (`mac-vrf-ixr-b1`) bridges the MPLS frame onto underlay VLAN `201` on `e1-1` toward [sr1a](node:sr1a) `1/1/c2/1:201`.
+3. [agg1](node:agg1) **(SP aggregation switch in the POP)** bridges the MPLS frame in `mac-vrf-ixr-b1` onto underlay VLAN `201` on `e1-1` toward [sr1a](node:sr1a) `1/1/c2/1:201`.
 
-4. [sr1a](node:sr1a) pops the EVPN-MPLS label, sees destination MAC `00:00:5e:00:02:01` matches its local `routed-vpls` IRB interface `irb-custB`, strips the L2 header, and performs a Layer 3 FIB lookup inside `VPRN-200`.
+4. [sr1a](node:sr1a) **(SP headend PE in the POP)** pops the EVPN-MPLS label, sees destination MAC `00:00:5e:00:02:01` matches its local `routed-vpls` IRB interface `irb-custB`, strips the L2 header, and performs a Layer 3 FIB lookup inside `VPRN-200`.
 
-5. `VPRN-200` matches `10.20.254.2/32`, learned from [sr1b](node:sr1b) via **MP-BGP `vpn-ipv4`** (`target:65000:200`) and resolved over SR-ISIS. [sr1a](node:sr1a) pushes `[SR Node-SID 16012 | VPRN-200 VPN label]` and forwards across `1/1/c1/1` to [sr1b](node:sr1b).
+5. `VPRN-200` matches `10.20.254.2/32`, learned from [sr1b](node:sr1b) **(redundant SP headend PE in the POP)** via **MP-BGP `vpn-ipv4`** (`target:65000:200`) and resolved over SR-ISIS. [sr1a](node:sr1a) pushes `[SR Node-SID 16012 | VPRN-200 VPN label]` and forwards across `1/1/c1/1` to [sr1b](node:sr1b).
 
 6. [sr1b](node:sr1b) pops the VPN label, delivers the ICMP request to `lo-vprn200` (`10.20.254.2/32`), and routes the reply back to `10.20.11.1` via `VPRN-200` -> `irb-custB` -> `VPLS-200` -> [ixr-b1](node:ixr-b1) -> [ce-b1](node:ce-b1).
 
@@ -187,7 +187,7 @@ exit all
 
 ### 4. Optional: run baseline verification from host
 
-From a host terminal at the repository root, run:
+From a host terminal at the repository root, you can verify the clean baseline starting state before making changes with the custom verification script included with this lab (not a built-in Containerlab or SR OS command):
 
 ```sh
 ./labs/lab06-evpn-irb-vprn/scripts/verify.sh --baseline
@@ -381,7 +381,7 @@ ping -c 2 -W 1 -I 10.20.11.1 10.10.254.1 || echo "VPRN-100 PE loopback isolated 
 
 ### 4. Run the automated completion check
 
-From a host terminal at the repository root, run:
+From a host terminal at the repository root, run the custom verification script included with this lab:
 
 ```sh
 ./labs/lab06-evpn-irb-vprn/scripts/verify.sh
@@ -449,7 +449,7 @@ commit
 exit all
 ```
 
-Confirm [ce-b1](node:ce-b1) reaches [sr1a](node:sr1a)'s VPRN loopback `10.20.254.1` again, or run the automated failover verification from a host terminal:
+Confirm [ce-b1](node:ce-b1) reaches [sr1a](node:sr1a)'s VPRN loopback `10.20.254.1` again, or run the custom verification script included with this lab (`--failover`) from a host terminal at the repository root:
 
 ```sh exec=ce-b1
 ping -c 3 -W 2 -I 10.20.11.1 10.20.254.1

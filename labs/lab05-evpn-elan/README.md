@@ -1,6 +1,6 @@
 # Lab 5: EVPN-MPLS E-LAN (Multipoint VPLS)
 
-Upgrade Lab 4's point-to-point EVPN-VPWS wires into a multipoint **Layer 2 EVPN-MPLS E-LAN (`vpls`)** broadcast domain so remote branch sites switch directly PE-to-PE over SR-ISIS without hairpinning through the colo hub. Customer A's `VPLS-100` (`10.10.0.0/24`) runs out of the box as a live reference while you provision Customer B's `VPLS-200` (`10.20.0.0/24`) across all four Customer B PEs and verify All-Active ESI failover.
+In Lab 4, we built point-to-point EVPN-VPWS (`epipe`) wires over SR-MPLS, which meant branch-to-branch traffic still hairpinned through the colo hub. In this lab, the SR-ISIS underlay, iBGP EVPN Route Reflectors, and dual-homed ESIs carry over pre-built, and we replace those wires with a multipoint **Layer 2 EVPN-MPLS E-LAN (`vpls`)** broadcast domain so remote branches switch directly PE-to-PE on one flat `/24` subnet. Customer A's `VPLS-100` (`10.10.0.0/24`) runs out of the box as a live reference while you provision Customer B's `VPLS-200` (`10.20.0.0/24`) across all four Customer B PEs and verify All-Active ESI failover.
 
 > **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab05-evpn-elan.clab.md`](lab05-evpn-elan.clab.md) in the VS Code Containerlab Topology View Guide tab)
 >

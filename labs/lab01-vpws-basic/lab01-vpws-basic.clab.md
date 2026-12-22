@@ -3,7 +3,7 @@ title: "Lab 1 — Basic L2 VPWS (Epipe) to Colocated Customer Trunks"
 duration: 30m
 ---
 
-In this lab, we will be building **basic Layer 2 VPWS (`epipe`) services with VLAN translation** on Nokia SR OS — connecting remote customer branches to their colocated hub routers across a shared service-provider network with zero IGP, MPLS, or BGP control plane required. Two enterprise tenants share this network: **Customer A** is pre-configured as a live working reference, and you will provision **Customer B** end to end on [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2), and [sr1a](node:sr1a) so both customers can independently reuse VLANs `11` and `12` without colliding.
+In the last lab (Lab 0), we learned Nokia SR OS MD-CLI fundamentals, port breakouts, IS-IS, and a single local `vprn` service on a 3-node topology. In this lab, we move into our full 12-node multi-tenant service-provider topology and build **basic Layer 2 VPWS (`epipe`) services with VLAN translation** — connecting remote customer branches to their colocated hub routers with zero IGP, MPLS, or BGP control plane required. Two enterprise tenants share this network: **Customer A** is pre-configured as a live working reference, and you will provision **Customer B** end to end on [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2), and [sr1a](node:sr1a) so both customers can independently reuse VLANs `11` and `12` without colliding.
 
 > **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab Topology View toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --reconfigure` from the repository root (inspect management IPs with `containerlab inspect -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --cleanup`.
 >
@@ -13,12 +13,12 @@ In this lab, we will be building **basic Layer 2 VPWS (`epipe`) services with VL
 
 ## 1. Lab scope & overview
 
-**What you will do in this lab:**
+**In this lab, we will:**
 
-- **Inspect a live reference**: Trace Customer A's working circuits across [ixr-a1](node:ixr-a1), [agg1](node:agg1), and [sr1a](node:sr1a) to see how the service is built.
-- **Provision Customer B's access PEs ([ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2))**: Break out 1G ports and bridge each branch CE to the aggregation network using local untagged `epipe` wires.
-- **Build VLAN-translating headend Epipes ([sr1a](node:sr1a))**: Map provider outer VLANs `201` and `202` to Customer B's hub VLANs `11` and `12` on port `1/1/c3/1`.
-- **Verify forwarding, isolation, and VLAN swap**: Confirm [ce-b1](node:ce-b1) ↔ [custB-colo](node:custB-colo) ↔ [ce-b2](node:ce-b2) reachability, prove Customer A and Customer B stay isolated, and capture packets on both sides of [sr1a](node:sr1a) to watch VLAN translation on the wire.
+- **Inspect a live reference**: Trace Customer A's working circuits across [ixr-a1](node:ixr-a1), [agg1](node:agg1), and [sr1a](node:sr1a) to see how the service is built. *(Steps 2–4)*
+- **Provision Customer B's access PEs ([ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2))**: Break out 1G ports and bridge each branch CE to the aggregation network using local untagged `epipe` wires. *(Steps 5–6)*
+- **Build VLAN-translating headend Epipes ([sr1a](node:sr1a))**: Map provider outer VLANs `201` and `202` to Customer B's hub VLANs `11` and `12` on port `1/1/c3/1`. *(Step 7)*
+- **Verify forwarding, isolation, and VLAN swap**: Confirm [ce-b1](node:ce-b1) ↔ [custB-colo](node:custB-colo) ↔ [ce-b2](node:ce-b2) reachability, prove Customer A and Customer B stay isolated, and capture packets on both sides of [sr1a](node:sr1a) to watch VLAN translation on the wire. *(Step 8)*
 
 An `epipe` behaves like a point-to-point Ethernet cable between two **Service Access Points (SAPs)**, forwarding frames directly from one port/VLAN to the other with no MAC learning or IP routing. Each remote CE sends untagged Ethernet frames into an SP-owned Nokia 7250 IXR-e2n access PE ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)). The aggregation switch ([agg1](node:agg1)) stamps a unique SP outer VLAN (`101`, `102`, `201`, `202`) on each circuit northbound.
 
@@ -428,7 +428,7 @@ ping -c 3 -W 2 -I 10.20.11.1 10.20.12.1
 
 ### 5. Run the automated completion check
 
-From a host terminal at the repository root, run the full verification suite:
+From a host terminal at the repository root, run the custom verification script included with this lab:
 
 ```sh
 ./labs/lab01-vpws-basic/scripts/verify.sh
