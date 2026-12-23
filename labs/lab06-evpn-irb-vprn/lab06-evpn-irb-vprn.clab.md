@@ -105,6 +105,7 @@ show router 100 arp
 - **`show router isis prefix-sids`:** Shows SID indexes `11`, `12`, `31`, `32`, `41`, `42` — SR OS adds these to the SRGB base (`16000`), producing MPLS Node-SID labels `16011`–`16042`.
 - **`show router bgp summary family evpn` & `vpn-ipv4`:** Skip the zero-counter stats block at the top and read the summary table at the bottom — all 5 peers (`10.255.0.12`, `.31`, `.32`, `.41`, `.42`) should show live `Recv/Actv/Sent` counts rather than `Connect`/`Active`.
 - **`show router 100 route-table` & `show router 100 arp`:** Notice SR OS classic `show router <service-id>` commands use the numeric `service-id` (`100` for `VPRN-100`, `200` for `VPRN-200`) even though you configure services by name.
+- **Reading SR OS IRB ARP flags (`[I]` = IRB interface):** `Oth[I]` = this PE's own Anycast IRB IP (`.0.1`); `Dyn[I]` = locally ARP'd host on this PE; `EvL[I]` = dual-homed host (`.0.10`) synced from the peer headend sharing the same ESI; `Evp[I]` = remote branch router (`.0.11`/`.0.12`) advertised over BGP EVPN by the remote IXRs' pre-configured `proxy-arp`.
 
 > **Expected:** `VPRN-100` shows local `10.10.254.1/32`, BGP VPN route `10.10.254.2/32` learned from `10.255.0.12` (`sr1b`), static routes for `.10.1`, `.11.1`, `.12.1`, and `EvL[I]` ARP sync for `10.10.0.10`.
 
@@ -215,9 +216,9 @@ From a **host** terminal at the repository root (not inside a container shell �
 Open an SSH session to [sr1a](node:sr1a) (`admin` / `admin` — confirm your prompt says `A:admin@sr1a#`). The config below has four simple building blocks:
 
 1. **Link L2 into L3 (`service vpls "VPLS-200" routed-vpls`)**: Turns Customer B's Layer 2 EVPN virtual switch into a routed domain so `VPRN-200` can attach an IRB interface to it.
-2. **MP-BGP VPN-IPv4 (`bgp-ipvpn mpls`)**: Sets `sr1a`'s unique **Route Distinguisher** (`65000:20011`), Customer B's tenant **Route Target** (`target:65000:200`, isolated from Customer A's `:100`), and `auto-bind-tunnel` filtered to `sr-isis`.
-3. **Distributed Anycast IRB (`interface "irb-custB"`)**: Sets the shared gateway IP (`10.20.0.1/24`) and virtual Anycast MAC (`00:00:5e:00:02:01`), bound to `vpls "VPLS-200"` with `evpn-local-es` so `sr1a` and `sr1b` sync dual-homed `custB-colo` ARP entries (`EvL[I]`).
-4. **VPRN Loopback & Static Site Routes (`lo-vprn200` + `static-routes`)**: Creates `10.20.254.1/32` (exported via MP-BGP `vpn-ipv4` to [sr1b](node:sr1b)) and routes for Customer B's three site loopbacks (`10.20.10.1/32`, `.11.1/32`, `.12.1/32`).
+2. **VPRN container & MP-BGP VPN-IPv4 (`bgp-ipvpn mpls`)**: Creates service `200` under mandatory SR OS subscriber `customer "1"` with `autonomous-system 65000` (required for VPRN BGP) and `ecmp 4` (up to 4 equal-cost paths), then sets `sr1a`'s unique **Route Distinguisher** (`65000:20011`), Customer B's tenant **Route Target** (`target:65000:200`, isolated from Customer A's `:100`), and `auto-bind-tunnel` filtered to `sr-isis`.
+3. **Distributed Anycast IRB (`interface "irb-custB"`)**: Sets the shared gateway IP (`10.20.0.1/24`) and virtual Anycast MAC (`00:00:5e:00:02:01`), linked to `vpls "VPLS-200"` with three EVPN ARP sync lines: `learn-dynamic false` (learn remote branches from BGP EVPN instead of broadcast ARP, shown as `Evp[I]`), `advertise dynamic` (share local `custB-colo` into BGP EVPN so the partner headend knows it), and `evpn-local-es entry-type evpn-local-es` (accept the partner headend's shared `custB-colo` entry as `EvL[I]` so failover needs zero re-ARP).
+4. **VPRN Loopback & Static Site Routes (`lo-vprn200` + `static-routes`)**: Creates a virtual VPRN loopback (`loopback true`, `10.20.254.1/32` — automatically exported via MP-BGP `vpn-ipv4` because `vrf-target` is set) and adds static `/32` routes for Customer B's three CE loopbacks (`10.20.10.1/32`, `.11.1/32`, `.12.1/32`) because the CEs use a simple static default route to `10.20.0.1` rather than running PE-CE BGP or OSPF.
 
 ---
 
@@ -437,7 +438,7 @@ head -n 24 /proc/net/bonding/bond0
 
 ### 2. Simulate Customer B Headend PE outage on sr1a
 
-SSH into [sr1a](node:sr1a) (`admin` / `admin` — confirm prompt `A:admin@sr1a#`) and disable `VPRN-200`, `VPLS-200`, and colo port `1/1/c4/1`:
+SSH into [sr1a](node:sr1a) (`admin` / `admin` — confirm prompt `A:admin@sr1a#`) and disable Customer B's L3 `VPRN-200`, L2 `VPLS-200` (explicitly disabling `bgp-evpn mpls 1` first for clean EVPN Type-2 withdrawal), and colo LACP port `1/1/c4/1` (we leave `sr1a`'s MPLS underlay ports up so Customer A stays unaffected and `ixr-b1` can still reach `sr1b` across the underlay):
 
 ```text
 configure private

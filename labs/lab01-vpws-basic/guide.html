@@ -5380,7 +5380,7 @@ ssh admin@clab-lab01-vpws-basic-sr1a</code></pre>
                 <h3 class="substep-title">1. Ping Across Customer A</h3>
               </label>
               <p class="substep-prose">
-                Open a shell on <code>ce-a1</code> and ping from its loopback (<code>10.10.11.1</code>) to <code>custA-colo</code> (<code>10.10.10.1</code>) and across <code>custA-colo</code> to <code>ce-a2</code> (<code>10.10.12.1</code>):
+                Open a shell on <code>ce-a1</code> and ping from its loopback (<code>10.10.11.1</code>) to <code>custA-colo</code> (<code>10.10.10.1</code>) and across <code>custA-colo</code> to <code>ce-a2</code> (<code>10.10.12.1</code>) <em>(Linux flags: <code>-c 3</code> = 3 pings, <code>-W 2</code> = 2-second timeout, <code>-I</code> = source IP)</em>:
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> Both pings succeed with <code>0% packet loss</code>, proving Customer A's hub-and-spoke path is live.
@@ -5526,7 +5526,7 @@ PortId             SvcId  Ing.QoS  Ing.Fltr  Egr.QoS  Egr.Fltr  Adm  Opr
               <p class="substep-prose"><strong>What to look for:</strong></p>
               <ul class="prose-list">
                 <li><strong><code>admin show configuration /configure service</code>:</strong> Prints only Customer A's two <code>epipe</code> blocks (<code>101</code> <code>CUST-A-SITE1</code> and <code>102</code> <code>CUST-A-SITE2</code>) showing the dot1q VLAN swap SAP pairs (<code>1/1/c1/1:101</code> &harr; <code>1/1/c2/1:11</code>, <code>1/1/c1/1:102</code> &harr; <code>1/1/c2/1:12</code>).</li>
-                <li><strong><code>show port 1/1/c3/1</code>:</strong> In the top summary block, confirm <code>Oper State : up</code>, <code>Configured Mode : access</code>, and <code>Encap Type : dot1q</code> (ready for Customer B's colo SAPs; ignore the lower transceiver and counter lines).</li>
+                <li><strong><code>show port 1/1/c3/1</code>:</strong> In the top summary block, confirm <code>Oper State : up</code>, <code>Configured Mode : access</code>, and <code>Encap Type : 802.1q</code> (the operational display name for config <code>encap-type dot1q</code>, ready for Customer B's colo SAPs; ignore the lower transceiver and counter lines).</li>
                 <li><strong><code>show service service-using</code>:</strong> Confirm Epipes <code>101</code> and <code>102</code> are <code>Up / Up</code> (ignore any built-in <code>_tmnx_Internal*</code> rows).</li>
               </ul>
               <div class="callout-expected">
@@ -5667,7 +5667,7 @@ ssh admin@clab-lab01-vpws-basic-ixr-b1</code></pre>
                 <h3 class="substep-title">1. Check custB-colo Interfaces</h3>
               </label>
               <p class="substep-prose">
-                Verify Linux host <code>custB-colo</code> already has <code>eth1.11</code> (<code>10.20.1.1/30</code>), <code>eth1.12</code> (<code>10.20.2.1/30</code>), and loopback <code>10.20.10.1/32</code>:
+                Verify Linux host <code>custB-colo</code> already has <code>eth1.11</code> (<code>10.20.1.1/30</code>), <code>eth1.12</code> (<code>10.20.2.1/30</code>), and loopback <code>10.20.10.1/32</code> using <code>ip -br addr show</code> <em>(Linux's compact 1-line-per-interface table, similar to the SR OS command <code>show router interface</code> or on some routers <code>show ip interface brief</code>)</em>:
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>lo</code>, <code>eth1.11</code>, and <code>eth1.12</code> are up with the Customer B IP addresses listed above.
@@ -6532,7 +6532,7 @@ tcpdump -e -nn -r - &lt; vlan-swap.pcapng</code></pre>
                     </div>
                   </div>
                   <p class="clab-plugin-alt">
-                    No <code>sudo</code>, <code>nsenter</code>, or in-container <code>tcpdump</code> is required when your user is in <code>clab_admins</code>. Run <code>containerlab capture -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --list</code> to see all capturable interfaces.
+                    <strong>Reading the flags:</strong> <code>-e</code> prints Ethernet/VLAN tags, <code>-nn</code> keeps numeric IPs instead of DNS names, <code>-l</code> prints packets live line by line, and <code>-r -</code> reads packets from the pipe or <code>&lt;</code> file redirect (avoiding Linux permission errors). Run <code>containerlab capture -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --list</code> to see all capturable interfaces.
                   </p>
                 </div>
               </div>
@@ -7085,7 +7085,7 @@ tcpdump -e -nn -r - &lt; vlan-swap.pcapng</code></pre>
         "platformOs": "Nokia 7250 IXR-e2n · SR OS 26.10.R1",
         "shortSub": "7250 IXR-e2n",
         "roleSummary": "SP Access PE (Cust-B Site 1)",
-        "loopback": "10.255.0.23/32",
+        "loopback": "None (pure L2)",
         "detail": "Build Epipe 200 · ce-b1 ↔ agg1:e1-4 (SP VLAN 201)",
         "step": 5,
         "connectLabel": "SSH",
@@ -7124,7 +7124,7 @@ tcpdump -e -nn -r - &lt; vlan-swap.pcapng</code></pre>
         "platformOs": "Nokia 7250 IXR-e2n · SR OS 26.10.R1",
         "shortSub": "7250 IXR-e2n",
         "roleSummary": "SP Access PE (Cust-B Site 2)",
-        "loopback": "10.255.0.24/32",
+        "loopback": "None (pure L2)",
         "detail": "Build Epipe 200 · ce-b2 ↔ agg1:e1-5 (SP VLAN 202)",
         "step": 6,
         "connectLabel": "SSH",

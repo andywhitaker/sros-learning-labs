@@ -21,7 +21,7 @@ for arg in "$@"; do
       echo "Usage: $0 [--baseline | --static]"
       echo "  (default)    Full completion check: Base IS-IS L2 + CUST-A eBGP + Base/VPRN isolation"
       echo "  --baseline   Baseline check: sr2 reference ready, sr1 clean minimal starter"
-      echo "  --static     Midpoint check (Step 5): sr1 Link 1, LLDP, Base system IP & static route"
+      echo "  --static     Midpoint check (Base static routing): sr1 Link 1, LLDP, Base system IP & static route"
       exit 0
       ;;
     *)

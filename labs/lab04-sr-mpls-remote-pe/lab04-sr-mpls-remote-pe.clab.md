@@ -22,6 +22,8 @@ In the last lab (Lab 3), we added Active/Active dual-headend multihoming (`lag-2
 
 In Lab 3 you built dual-homed Active/Active LACP multihoming (`lag-2` and `ESI-CUSTB-COLO`) on [sr1a](node:sr1a) and [sr1b](node:sr1b), while the remote IXR access PEs remained pure Layer 2 devices. In Lab 4, **both headend Ethernet Segments (`lag-1`/`ESI-CUSTA-COLO` and `lag-2`/`ESI-CUSTB-COLO`) start UP from the beginning** — zero repetition and zero backwards steps. Instead, we retire `agg1`'s Layer 2 LAG and extend **SR-MPLS + EVPN-VPWS** all the way out to every remote `7250 IXR-e2n`.
 
+**Why `epipe` (EVPN-VPWS) here instead of Lab 3's `vpls`?** Lab 3 needed a 2-SAP `vpls` on `sr1a`/`sr1b` only because each headend bridged two local access LAGs (`lag-10` and `lag-2`). Once `agg1`'s LACP `lag1` is retired in favor of four transparent point-to-point underlay bridges (`mac-vrf-ixr-*`, `mtu 9212`), each remote IXR runs a routed `/31` IS-IS/SR-MPLS link to its headend and each headend holds just **one** local customer SAP (`lag-2:11`) paired 1-to-1 with `ixr-b1`. That lets us use lightweight point-to-point **RFC 8214 EVPN-VPWS (`epipe`)** with zero MAC learning or flooding (multipoint `vpls` returns in Lab 5 when branches switch directly without a hub).
+
 ### Plain-English primer: Underlay, Overlay, EVPN-VPWS & ECMP Aliasing
 
 Think of this network in two simple halves: an **Underlay** (the MPLS shipping tunnel / street address that delivers packets between routers) and an **Overlay** (the BGP phonebook / apartment label that tells the destination router which customer circuit a frame belongs to).
@@ -219,8 +221,8 @@ From a **host** terminal at the repository root (not inside a container shell or
 Configure the shared SRGB (`16000–23999`), IS-IS Level-2 (`area 49.0001`, `wide-metrics-only true`), and Segment Routing Node-SIDs (`121` -> MPLS label `16121` on [ixr-b1](node:ixr-b1), `122` -> label `16122` on [ixr-b2](node:ixr-b2)).
 
 Each router's underlay block has three simple parts:
-1. **MPLS label block (`mpls-labels`)**: Reserves the exact same SRGB (`16000–23999`) used by `sr1a`, `sr1b`, `ixr-a1`, and `ixr-a2`.
-2. **IS-IS Level-2 + Segment Routing engine (`isis 0`)**: Enables `area-address [49.0001]`, `wide-metrics-only`, and `segment-routing` so IS-IS advertises MPLS Node-SIDs without LDP.
+1. **MPLS label block (`mpls-labels`)**: Reserves the exact same SRGB (`16000–23999`) used by `sr1a`, `sr1b`, `ixr-a1`, and `ixr-a2` (in SR OS, labels `0–31` are reserved and static labels begin at `32`, so `static-label-range 15968` aligns the SRGB cleanly at `32 + 15968 = 16000`).
+2. **IS-IS Level-2 + Segment Routing engine (`isis 0`)**: Enables `area-address [49.0001]`, `wide-metrics-only`, and `segment-routing` (`prefix-sid-range global` picks Node-SIDs from the shared `16000–23999` range) so IS-IS advertises MPLS Node-SIDs without LDP.
 3. **Interfaces**: Marks `system` passive with this router's Node-SID index (`121` or `122`), and adds the uplink (`to-sr1a` or `to-sr1b`) as `point-to-point` with `metric 100`.
 
 *(Optional: Run `admin show configuration /configure router "Base" isis` on `ixr-a1` first to compare against Customer A's live reference — `admin show configuration` by itself displays the full configuration, while adding `/configure router "Base" isis` scopes the output to just that section of the tree.)*
@@ -302,7 +304,7 @@ With `/32` `system` IPs reachable over IS-IS, bring up the **iBGP EVPN** control
 Each router's BGP block has three parts:
 1. **Global failover-speed knobs**: `rapid-withdrawal` and `rapid-update evpn` flush EVPN changes immediately instead of waiting for batching timers.
 2. **Peer group (`group "ibgp-rr"`)**: Defines `peer-as 65000`, `type internal`, this router's loopback `local-address`, fast `keepalive 5` / `hold-time 15`, and `family evpn true`.
-3. **Two Route Reflector neighbors**: Points to `10.0.0.1` (`sr1a`) and `10.0.0.2` (`sr1b`), which already accept `10.0.0.21` and `10.0.0.22` as RR clients.
+3. **Two Route Reflector neighbors**: Points to `10.0.0.1` (`sr1a`) and `10.0.0.2` (`sr1b`), which already configure `cluster-id` in their `ibgp-clients` group — in BGP, RR clients need zero special RR knobs, just plain `type internal` iBGP peering to both RRs.
 
 *(Optional: Run `admin show configuration /configure router "Base" bgp` on `ixr-a1` first to compare against Customer A's live reference.)*
 
@@ -379,8 +381,8 @@ show router bgp summary family evpn
 ## 7. Provision EVPN-VPWS Epipes (201 & 202) with ECMP Aliasing
 
 Now build Customer B's two RFC 8214 EVPN-VPWS services (`CUST-B-SITE1` `201` and `CUST-B-SITE2` `202`). Each Epipe has three simple parts:
-1. **`bgp 1`**: Sets a unique per-router **Route Distinguisher (RD)** (so the RRs keep both `sr1a` and `sr1b` paths distinct) and matching **Route Targets (RT)** (`target:65000:201` / `:202`).
-2. **`bgp-evpn`**: Sets `evi`, reciprocal `local-attachment-circuit` / `remote-attachment-circuit` `eth-tag`s (`11 <-> 201` for Site 1, `12 <-> 202` for Site 2), `ecmp 2` aliasing, and `auto-bind-tunnel ... sr-isis true`.
+1. **`bgp 1`**: Sets a unique per-router **Route Distinguisher (RD)** (so the RRs keep both `sr1a` and `sr1b` paths distinct) and matching **Route Targets (RT)** (`target:65000:201` / `:202`) controlling which PEs import each other's routes into this wire.
+2. **`bgp-evpn`**: Sets `evi` (the shared EVPN service number), reciprocal `local-attachment-circuit` / `remote-attachment-circuit` `eth-tag`s (the quoted names `"colo-b1"`/`"site-b1"` are just local labels — the **`eth-tag` numbers** `11 <-> 201` and `12 <-> 202` are what BGP actually checks to wire both ends together), `ecmp 2` (use both headends at once), and the 2-line `auto-bind-tunnel` (`resolution filter` + `sr-isis true`) restricting this wire to SR-ISIS MPLS tunnels.
 3. **Local `sap`**: Attaches the local customer port — `lag-2:11` / `lag-2:12` on [sr1a](node:sr1a) & [sr1b](node:sr1b) (reusing the already-up `ESI-CUSTB-COLO` LAG from Lab 3), and untagged `1/1/c2/1` on [ixr-b1](node:ixr-b1) & [ixr-b2](node:ixr-b2).
 
 *(Optional: Run `admin show configuration /configure service epipe "CUST-A-SITE1"` on `sr1a` or `ixr-a1` first to compare against Customer A's live reference.)*

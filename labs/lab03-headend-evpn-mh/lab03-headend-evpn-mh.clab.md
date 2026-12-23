@@ -26,7 +26,7 @@ In Labs 1 and 2, a single headend PE (`sr1a`) was a single point of failure. In 
 
 - **Active/Active multihoming**: Both [sr1a](node:sr1a) and [sr1b](node:sr1b) forward traffic at the same time. Downstream devices ([agg1](node:agg1), [custA-colo](node:custA-colo), and [custB-colo](node:custB-colo)) plug one cable into `sr1a` and one into `sr1b`, bundling them with standard 802.3ad LACP.
 - **6-byte LACP `system-id` vs. 10-byte ESI**: Standard LACP only bundles cables plugged into one switch. Setting the same 6-byte `system-id` (`00:00:00:00:00:22`), `system-priority`, and `administrative-key` makes `sr1a` and `sr1b` look like **one switch** to the customer router. The matching 10-byte **Ethernet Segment Identifier (ESI)** (`01:00:00:00:00:00:22:00:00:22`) is the shared ID BGP-EVPN uses so `sr1a` and `sr1b` know they are attached to the same customer bundle.
-- **Why 2-SAP EVPN-MPLS `vpls` on the headends instead of `epipe`?**: In Labs 1–2, an `epipe` wired 2 ports on one headend. Here, each customer site spans **4 attachment points across two headends** (`lag-10` toward `agg1` and `lag-1`/`lag-2` toward the colo hub on both `sr1a` and `sr1b`). Using a 2-SAP `vpls` lets each headend learn MACs, switch traffic **directly** between its two local SAPs during normal operation, and seamlessly **hairpin (detour)** frames over the pre-built 2-node `sr1a <-> sr1b` MPLS link if one cable fails asymmetrically — with **0% packet loss**.
+- **Why 2-SAP EVPN-MPLS `vpls` on the headends instead of `epipe`?**: In Labs 1–2, an `epipe` was a 2-port virtual cable with no MAC learning. A **VPLS (Virtual Private LAN Service)** is a multipoint Layer 2 virtual switch with a MAC table. Here, each customer site spans **4 attachment points across two headends** (`lag-10` toward `agg1` and `lag-1`/`lag-2` toward the colo hub on both `sr1a` and `sr1b`). Using a 2-SAP `vpls` lets each headend learn MACs, switch traffic **directly** between its two local SAPs during normal operation, and seamlessly **hairpin (detour)** frames over the pre-built 2-node `sr1a <-> sr1b` MPLS link if one cable fails asymmetrically — with **0% packet loss**.
 - **Designated Forwarder (DF) & Split-Horizon**: For broadcasts and ARPs (**BUM** traffic) heading down a 2-cable bundle, EVPN elects **one** router per service (EVI) to flood frames out that LAG (preventing duplicates). An **ESI Split-Horizon MPLS label** tags broadcasts sent sideways to the partner PE so they are never echoed back down the same LAG — preventing Layer 2 loops without Spanning Tree (STP).
 - **The 3 EVPN Route Types you will see in BGP (the "phonebook")**:
   - **Type-4 (Ethernet Segment / ES)**: Used by routers sharing the same multi-chassis LAG to discover each other and coordinate DF election (deciding which single router sends broadcasts down that LAG).
@@ -143,6 +143,7 @@ show router isis adjacency
 show router isis prefix-sids
 show router bgp summary family evpn
 show service system bgp-evpn ethernet-segment
+show service oper-group "CORE-EVPN"
 show service service-using
 ```
 
@@ -150,6 +151,7 @@ show service service-using
 - **`show router isis adjacency` & `show router isis prefix-sids`:** Confirm `sr1b` is `L2 Up` on `to-sr1b` (`Adjacencies : 1`). In `prefix-sids`, you will see SID indexes `101` (`sr1a`) and `102` (`sr1b`) — SR OS adds these to the pre-configured SRGB MPLS label base (`16000`), producing the MPLS Node-SID labels **`16101`** and **`16102`** shown on the diagram.
 - **`show router bgp summary family evpn`:** Skip the long block of zero-counter stats at the top and look at the **`BGP EVPN Summary`** table at the bottom — confirm neighbor `10.0.0.2` (`AS 65000`) shows live `Recv/Actv/Sent` route counts (e.g., `16/16/16`; exact numbers vary slightly) rather than `Connect`/`Active`.
 - **`show service system bgp-evpn ethernet-segment`:** Confirm both pre-configured ESIs (`ESI-AGG1` ending `:10` and `ESI-CUSTA-COLO` ending `:11`) show `Enabled / Up`.
+- **`show service oper-group "CORE-EVPN"`:** An SR OS **oper-group** is a fault-tracking group that watches uplink ports (here the inter-headend core link `1/1/c1/1`) and propagates a failure down to any access LAG monitoring it, preventing an isolated headend from blackholing customer traffic. Confirm `Oper Status: up` (`Members : 1`, `Monitoring : 2`).
 - **`show service service-using`:** Confirm Customer A's two `VPLS` services (`101` `CUST-A-SITE1` and `102` `CUST-A-SITE2`, under `CustomerId 10`) are `Up / Up` (ignore the two built-in `_tmnx_Internal*` rows).
 
 > **Expected:** Exactly `1` IS-IS L2 adjacency and `1` Established iBGP EVPN peer (`10.0.0.2`), Node-SID indexes `101` (MPLS label `16101`) and `102` (MPLS label `16102`), both `ESI-AGG1` and `ESI-CUSTA-COLO` `Enabled / Up`, and VPLS `101` & `102` `Up/Up`.
@@ -308,7 +310,7 @@ show lag 2
 show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"
 ```
 
-> **Expected:** `custB-colo` reports `MII Status: up`, `Number of ports: 2`, and `Partner Mac Address: 00:00:00:00:00:22` (`Partner Key: 200`). On `sr1a`, `lag-2` is `up/up` and `ESI-CUSTB-COLO` is `Oper State: Up`, `Oper Multi-homing: allActive`, `Lag: lag-2` (`Oper Group : (Not Specified)` on the ES is normal because `monitor-oper-group "CORE-EVPN"` is on `lag-2`). We'll verify EVPN Type-4 and Type-1 routes in Section 7 once VPLS `201`/`202` SAPs are bound to `lag-2`.
+> **Expected:** `custB-colo` reports `MII Status: up`, `Number of ports: 2`, and `Partner Mac Address: 00:00:00:00:00:22` (`Partner Key: 200`). On `sr1a`, `lag-2` is `up/up` (`Up-Count: 1` is normal because each headend owns 1 physical cable of the 2-chassis bundle, and `MC Act/Stdby: N/A` is normal because EVPN multihoming is used here, similar to the vendor-proprietary SR OS MC-LAG feature) and `ESI-CUSTB-COLO` is `Oper State: Up`, `Oper Multi-homing: allActive`, `Lag: lag-2` (`Oper Group : (Not Specified)` on the ES is normal because `monitor-oper-group "CORE-EVPN"` is on `lag-2`). We'll verify EVPN Type-4 and Type-1 routes in Section 7 once VPLS `201`/`202` SAPs are bound to `lag-2`.
 
 ## 6. Configure Customer B EVPN-MPLS VPLS on sr1a
 
@@ -316,7 +318,12 @@ Now create Customer B's dedicated SR OS customer object (`customer "20"`, `custo
 - **`CUST-B-SITE1` (`service-id 201`, `evi 201`)**: Bridges `sap lag-10:201` (from `agg1` / `ixr-b1` / `ce-b1`) <-> `sap lag-2:11` (to `custB-colo:bond0.11`), automatically swapping SP VLAN `201` <-> Customer VLAN `11` just from the SAP tags.
 - **`CUST-B-SITE2` (`service-id 202`, `evi 202`)**: Bridges `sap lag-10:202` (from `agg1` / `ixr-b2` / `ce-b2`) <-> `sap lag-2:12` (to `custB-colo:bond0.12`), automatically swapping SP VLAN `202` <-> Customer VLAN `12`.
 
-Key EVPN knobs (each VPLS has three parts — `bgp 1` sets the route tags RD/RT, `bgp-evpn` binds EVPN to the SR-ISIS MPLS tunnel, and `sap` attaches the two local VLAN ports): the **Route Distinguisher (`RD`)** (`65000:20101` on `sr1a`, `65000:20102` on `sr1b`) stamps each router's BGP routes uniquely so they don't overwrite each other, while the matching **Route Target (`RT`)** (`target:65000:201` / `:202`) acts as the group badge that imports both headends into the same VPLS. **`ingress-replication-bum-label true`** activates ESI Split-Horizon MPLS labels so replicated broadcasts never loop back onto `lag-10` or `lag-2`, **`ecmp 2`** allows up to 2 equal-cost remote paths (carried into Lab 4), and **`stp admin-state disable`** turns off legacy Spanning Tree since EVPN handles loop prevention natively. *(Optional: run `admin show configuration /configure service vpls "CUST-A-SITE1"` on `sr1a` first to compare against Customer A.)*
+Each VPLS has three parts — `bgp 1` (route tags RD/RT), `bgp-evpn` (EVPN forwarding & SR-ISIS tunnel binding), and `sap` (the two local VLAN ports). Notice you never type an ESI name inside the VPLS: because `ESI-AGG1` is bound to `lag-10` and `ESI-CUSTB-COLO` is bound to `lag-2` (Step 5), adding `sap lag-10:201` and `sap lag-2:11` inside an EVPN-enabled VPLS automatically ties this service to both Ethernet Segments. *(Optional: run `admin show configuration /configure service vpls "CUST-A-SITE1"` on `sr1a` first to compare against Customer A.)*
+
+- **`route-distinguisher` vs. `route-target`**: The **RD** (`65000:20101` on `sr1a`, `65000:20102` on `sr1b`) stamps each router's BGP routes uniquely so they don't overwrite each other, while the matching **RT** (`target:65000:201` / `:202`) acts as the group badge that pulls both headends into the same VPLS.
+- **`bgp 1`, `evi 201`, `mpls 1` & `ecmp 2`**: `1` is the SR OS instance ID; **EVI** (EVPN Instance ID) identifies the service across BGP-EVPN; `ecmp 2` allows up to 2 equal-cost remote paths (carried into Lab 4).
+- **`ingress-replication-bum-label true` & `auto-bind-tunnel`**: Activates ESI Split-Horizon MPLS labels so replicated broadcasts never loop back onto `lag-10` or `lag-2`. Setting `resolution filter` + `resolution-filter sr-isis true` tells SR OS to send EVPN detours only over the pre-built SR-ISIS MPLS tunnel to `sr1b` (Node-SID `16102`) rather than any other tunnel type.
+- **`stp admin-state disable`**: Turns off Spanning Tree since EVPN DF election and split-horizon handle loop prevention natively.
 
 ---
 
@@ -499,7 +506,7 @@ show service id 201 fdb detail
 show router bgp routes evpn mac
 ```
 
-> **Expected:** Customer B pings succeed with `0% packet loss`, while the ping to Customer A (`10.10.11.1`) fails with `100% packet loss`. On `sr1a`, `show service id 201 fdb detail` shows `custB-colo`'s MAC on local `sap:lag-2:11`, and `show router bgp routes evpn mac` already shows `sr1b` (`10.0.0.2`, RD `65000:20102`) advertising `custB-colo`'s MAC with an EVPN MPLS label — ready as an instant backup.
+> **Expected:** Customer B pings succeed with `0% packet loss`, while the ping to Customer A (`10.10.11.1`) fails with `100% packet loss`. On `sr1a`, `show service id 201 fdb detail` shows `custB-colo`'s MAC on local `sap:lag-2:11`, and `show router bgp routes evpn mac` shows Type-2 MAC routes synced from `sr1b` (`10.0.0.2`, RD `65000:20102` / `:20202`) for whichever flows LACP-hashed onto `sr1b` (you may see `ce-b1`, `custB-colo`, or both — either way, both headends' MAC tables stay synced).
 
 ---
 
@@ -538,7 +545,7 @@ On [sr1a](node:sr1a), inspect VPLS `201`'s MAC table during the outage:
 show service id 201 fdb detail
 ```
 
-> **Expected:** During the outage, `custB-colo` stays up with `Number of ports: 1` (`eth2` retains partner `00:00:00:00:00:22` while `eth1` drops to `00:00:00:00:00:00`), pings pass with `0% packet loss`, and in `show service id 201 fdb detail`, `custB-colo`'s MAC has shifted from local `sap:lag-2:11` (Task 8.1) to `eES: 01:00:00:00:00:00:22:00:00:22` (`Evpn`), proving `sr1a` now detours frames over MPLS (`16102`) to `sr1b`.
+> **Expected:** During the outage, `custB-colo` stays up with `Number of ports: 1` (`eth2` retains partner `00:00:00:00:00:22` while `eth1` drops to `00:00:00:00:00:00`), pings pass with `0% packet loss`, and in `show service id 201 fdb detail`, `custB-colo`'s MAC has shifted from local `sap:lag-2:11` (Task 8.1) to `eES: 01:00:00:00:00:00:22:00:00:22` (`eES` = *EVPN Ethernet Segment*, Type `Evpn`), proving `sr1a` now detours frames over MPLS (`16102`) to `sr1b`.
 
 ---
 

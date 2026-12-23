@@ -71,7 +71,7 @@ Before configuring Customer B, verify that Customer A is working end-to-end and 
 
 ### 1. Ping across Customer A
 
-Ping from [ce-a1](node:ce-a1)'s loopback (`10.10.11.1`) to [custA-colo](node:custA-colo) (`10.10.10.1`) and across [custA-colo](node:custA-colo) to [ce-a2](node:ce-a2) (`10.10.12.1`):
+Ping from [ce-a1](node:ce-a1)'s loopback (`10.10.11.1`) to [custA-colo](node:custA-colo) (`10.10.10.1`) and across [custA-colo](node:custA-colo) to [ce-a2](node:ce-a2) (`10.10.12.1`) *(Linux flags: `-c 3` = 3 pings, `-W 2` = 2-second timeout, `-I` = source IP)*:
 
 ```sh exec=ce-a1
 ping -c 3 -W 2 -I 10.10.11.1 10.10.10.1
@@ -130,7 +130,7 @@ show service service-using
 
 **What to look for:**
 - **`admin show configuration /configure service`:** Prints only Customer A's two `epipe` blocks (`101` `CUST-A-SITE1` and `102` `CUST-A-SITE2`) showing the dot1q VLAN swap SAP pairs (`1/1/c1/1:101` <-> `1/1/c2/1:11`, `1/1/c1/1:102` <-> `1/1/c2/1:12`).
-- **`show port 1/1/c3/1`:** In the top summary block, confirm `Oper State : up`, `Configured Mode : access`, and `Encap Type : dot1q` (ready for Customer B's colo SAPs; ignore the lower transceiver and counter lines).
+- **`show port 1/1/c3/1`:** In the top summary block, confirm `Oper State : up`, `Configured Mode : access`, and `Encap Type : 802.1q` (the operational display name for config `encap-type dot1q`, ready for Customer B's colo SAPs; ignore the lower transceiver and counter lines).
 - **`show service service-using`:** Confirm Epipes `101` and `102` are `Up / Up` (ignore any built-in `_tmnx_Internal*` rows).
 
 > **Expected:** Epipes `101` and `102` are `Up/Up`, and port `1/1/c3/1` is already up in `dot1q` access mode.
@@ -143,7 +143,7 @@ In this lab, the customer routers are represented by FRR Linux containers (acces
 
 ### 1. Check custB-colo interfaces
 
-Verify Linux host [custB-colo](node:custB-colo) already has `eth1.11` (`10.20.1.1/30`), `eth1.12` (`10.20.2.1/30`), and loopback `10.20.10.1/32`:
+Verify Linux host [custB-colo](node:custB-colo) already has `eth1.11` (`10.20.1.1/30`), `eth1.12` (`10.20.2.1/30`), and loopback `10.20.10.1/32` using `ip -br addr show` *(Linux's compact 1-line-per-interface table, similar to the SR OS command `show router interface` or on some routers `show ip interface brief`)*:
 
 ```sh exec=custB-colo
 ip -br addr show
@@ -417,14 +417,14 @@ To see the VLAN swap happen live, capture traffic on both sides of [sr1a](node:s
 containerlab capture -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --target agg1:e1-1 --target custB-colo:eth1 -w - | tcpdump -l -e -nn -r -
 ```
 
-Or save a combined `.pcapng` capture to open in Wireshark (or decode via stdin to avoid AppArmor restrictions on `tcpdump -r`):
+Or save a combined `.pcapng` capture to open in Wireshark (or print it in the terminal with `tcpdump`: `-e` shows VLAN tags, `-nn` keeps numeric IPs, `-l` prints live line by line, and `-r - < file` reads from stdin to avoid Linux permission errors):
 
 ```sh
 containerlab capture -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --target agg1:e1-1 --target custB-colo:eth1 --duration 30s -w vlan-swap.pcapng
 tcpdump -e -nn -r - < vlan-swap.pcapng
 ```
 
-*(Run `containerlab capture -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --list` to inspect all capturable node/interface names; no `sudo`, `nsenter`, or in-container `tcpdump` is required when your user is in `clab_admins`.)*
+*(Run `containerlab capture -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --list` to see all capturable node/interface names.)*
 
 Generate a hub-and-spoke ping from [ce-b1](node:ce-b1) to [ce-b2](node:ce-b2):
 

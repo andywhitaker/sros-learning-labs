@@ -5383,7 +5383,7 @@
                 <tbody>
                   <tr>
                     <td class="cell-nowrap"><strong>Nokia 7750 SR-1 &amp; 7250 IXR-e2n</strong></td>
-                    <td class="cell-nowrap"><code>sr1a</code>, <code>sr1b</code>, <code>ixr-*</code></td>
+                    <td class="cell-nowrap"><code>sr1</code>, <code>sr2</code>, <code>sr1a</code>, <code>sr1b</code>, <code>ixr-*</code></td>
                     <td class="cell-nowrap"><strong><code>Connect (SSH)</code></strong></td>
                     <td><code>admin</code> / <code>admin</code></td>
                   </tr>
@@ -5395,13 +5395,64 @@
                   </tr>
                   <tr>
                     <td class="cell-nowrap"><strong>Linux / FRR endpoints</strong></td>
-                    <td class="cell-nowrap"><code>ce-*</code>, <code>cust*-colo</code>, <code>isp1</code>, <code>fw1</code></td>
+                    <td class="cell-nowrap"><code>ce1</code>, <code>ce-*</code>, <code>cust*-colo</code>, <code>isp1</code>, <code>fw1</code></td>
                     <td class="cell-nowrap"><strong><code>Attach shell</code></strong></td>
                     <td>Root shell (no password; run <code>ping</code>, <code>ip</code>, <code>vtysh</code>)</td>
                   </tr>
                 </tbody>
               </table>
             </div>
+
+            <details class="info-drawer" open style="margin-top: 16px;">
+              <summary class="info-drawer-summary">
+                <span class="info-drawer-label">
+                  <svg class="info-drawer-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Quick Reference: 6 Linux Commands Used on Customer Routers (<code>ce1</code>, <code>ce-*</code>, <code>cust*-colo</code>, <code>isp1</code>, <code>fw1</code>)</span>
+                </span>
+                <span class="info-drawer-badge">New to Linux?</span>
+              </summary>
+              <div class="info-drawer-body">
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Linux Command</th>
+                        <th>SR OS Equivalent &amp; What It Does</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="cell-nowrap"><code>ip -br addr show</code></td>
+                        <td>Like the SR OS command <code>show router interface</code> (or on some routers <code>show ip interface brief</code>) &mdash; lists each interface, link state, and IP on one clean line.</td>
+                      </tr>
+                      <tr>
+                        <td class="cell-nowrap"><code>ip route</code></td>
+                        <td>Like the SR OS command <code>show router route-table</code> (or on some routers <code>show ip route</code>) &mdash; displays the Linux routing table.</td>
+                      </tr>
+                      <tr>
+                        <td class="cell-nowrap"><code>ip neigh</code></td>
+                        <td>Like the SR OS command <code>show router arp</code> (or on some routers <code>show arp</code>) &mdash; displays learned IP-to-MAC ARP entries.</td>
+                      </tr>
+                      <tr>
+                        <td class="cell-nowrap"><code>ping -c 3 -W 2 -I &lt;src&gt; &lt;dst&gt;</code></td>
+                        <td>Like the SR OS command <code>ping &lt;dst&gt; source-address &lt;src&gt; count 3 timeout 2</code> &mdash; sends <code>3</code> pings (<code>-c</code>), waits max <code>2s</code> per reply (<code>-W</code>), sourced from <code>&lt;src&gt;</code> (<code>-I</code>).</td>
+                      </tr>
+                      <tr>
+                        <td class="cell-nowrap"><code>head -n 24 /proc/net/bonding/bond0</code></td>
+                        <td>Like the SR OS command <code>show lag 2</code> &mdash; prints the top 24 lines of Linux's live LACP LAG status (<code>bond0</code> = LAG; <code>MII Status: up</code> = link up).</td>
+                      </tr>
+                      <tr>
+                        <td class="cell-nowrap"><code>vtysh -c "show ip bgp summary"</code></td>
+                        <td>Runs an FRR router CLI command straight from the Linux shell without entering interactive mode (like SR OS <code>show router bgp summary</code>).</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p style="margin: 12px 0 0;">
+                  <strong>Shell glue you'll see in Labs 5&ndash;7:</strong> <code>&amp;&amp;</code> runs the next command only if the first succeeds; <code>|| echo "..."</code> prints a friendly message when an expected-to-fail isolation ping fails; <code>2&gt;/dev/null | grep X | head -n 10</code> hides extra status messages, keeps lines containing <code>X</code>, and shows the first 10 matches.
+                </p>
+              </div>
+            </details>
           </div>
 
           <div class="step-complete-banner" data-complete-banner="5" aria-live="polite">
@@ -5700,7 +5751,7 @@
                     <h2 class="substep-title">1. Run Baseline Verification Before Configuring</h2>
                   </label>
                   <p class="substep-prose">
-                    From the repository root (<code>sros-learning-labs</code>), run <code>./labs/lab01-vpws-basic/scripts/verify.sh --baseline</code> right after boot finishes to confirm Customer A works and Customer B is clean.
+                    From the repository root (<code>sros-learning-labs</code>), run <code>./labs/&lt;lab&gt;/scripts/verify.sh --baseline</code> right after boot finishes to confirm the reference works (<code>sr2</code> in Lab 0; Customer A in Labs 1&ndash;7) and your side is clean.
                   </p>
                 </li>
                 <li class="task-item" data-substep="7-2">
@@ -5709,7 +5760,7 @@
                     <h2 class="substep-title">2. Run Completion Verification When You Finish</h2>
                   </label>
                   <p class="substep-prose">
-                    Run <code>./labs/&lt;lab&gt;/scripts/verify.sh</code> after provisioning Customer B. It checks SR OS port and service states, end-to-end pings, customer isolation, and wire-level VLAN tags automatically. On <strong>Labs 3–7</strong>, you can also run <code>./labs/&lt;lab&gt;/scripts/verify.sh --failover</code> to test live PE, link, or firewall failover and recovery.
+                    Run <code>./labs/&lt;lab&gt;/scripts/verify.sh</code> after finishing your configuration. It checks SR OS port and service states, end-to-end pings, customer isolation, and wire-level tags automatically. On <strong>Lab 0</strong>, you can also run <code>--static</code> as an optional midpoint check; on <strong>Labs 3&ndash;7</strong>, run <code>--failover</code> to test live PE, link, or firewall failover and recovery.
                   </p>
                   <div class="callout-note">
                     <strong>Host CLI prerequisite:</strong> <code>verify.sh</code> requires <code>sshpass</code> on the Linux host to query SR OS over SSH (e.g., <code>sudo apt install -y sshpass</code>). In Labs 1–2, colo-side packet-capture checks also use host <code>tcpdump</code> with <code>sudo nsenter</code>.

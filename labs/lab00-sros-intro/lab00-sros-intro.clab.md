@@ -175,7 +175,7 @@ commit confirmed accept
 
 ### 7. Inspect commit history, execute `rollback 1`, and save to flash
 
-Navigate to `/configure` (`rollback` must run from `/configure`, not root `/`), inspect commit history, compare against `rollback-id 1`, roll back the temporary location change, and persist to `cf3:/config.cfg`:
+Run `top` to jump up to `[pr:/configure]` without leaving configuration mode (`rollback` must run from `/configure`, not root `/`), inspect commit history, compare against `rollback-id 1`, roll back the temporary location change, and persist to `cf3:/config.cfg`:
 
 ```text
 top
@@ -198,7 +198,7 @@ SR OS creates every new port and interface with **`admin-state disable`** by def
 
 ### 1. Break out `1/1/c1` & configure `router "Base"` on sr1
 
-On [sr1](node:sr1), activate connector `1/1/c1` (`c1-100g`), configure `1/1/c1/1` in `mode network`, and bring up `interface "system"` (`10.255.0.1/32`) and transit `interface "to-sr2"` (`10.0.12.1/30`):
+On [sr1](node:sr1), break out physical cage `1/1/c1` (`breakout c1-100g` = 1× 100G channel, which creates logical port `1/1/c1/1`), configure `1/1/c1/1` in `mode network` with `encap-type null` (untagged Ethernet — no VLAN tags), and bring up reserved loopback `interface "system"` (`10.255.0.1/32` — SR OS's built-in router loopback, used automatically by routing and MPLS protocols) plus transit `interface "to-sr2"` (`10.0.12.1/30`):
 
 ```text
 configure private
@@ -240,7 +240,7 @@ router "Base" {
         }
     }
 }
-commit comment "Step 10: Link 1 breakout and Base interfaces"
+commit comment "Step 4: Link 1 breakout and Base interfaces"
 exit all
 ```
 
@@ -253,7 +253,7 @@ show router arp
 ping 10.0.12.2 count 3
 ```
 
-> **Expected:** `1/1/c1/1` is `Up/Yes/Up` (`netw`/`null`), both `system` and `to-sr2` are `Up/Up`, ARP resolves `10.0.12.2`, and `ping 10.0.12.2` succeeds with `0.00% packet loss`.
+> **Expected:** `1/1/c1/1` shows `Admin State : up`, `Oper State : up`, `Physical Link : Yes`, and `Configured Mode : network` / `Encap Type : null`; both `system` and `to-sr2` show `Adm Up` and `Opr(v4/v6) Up/Down` (IPv4 Up, IPv6 unconfigured); ARP resolves `10.0.12.2`; and `ping 10.0.12.2` succeeds with `0.00% packet loss`.
 
 ### 3. Enable LLDP on port `1/1/c1/1`
 
@@ -280,7 +280,7 @@ port 1/1/c1/1 {
         }
     }
 }
-commit comment "Step 10: Enable LLDP on port 1/1/c1/1"
+commit comment "Step 4: Enable LLDP on port 1/1/c1/1"
 exit all
 ```
 
@@ -335,7 +335,7 @@ traceroute 10.255.0.2 source-address 10.255.0.1
 
 ## 6. Replace static routing with IS-IS
 
-Static routes have preference `5` — better than IS-IS L2 (`18`). Remove the static route on [sr1](node:sr1) (note the composite key `route-type unicast`) and enable `isis 0` Level 2 so both routers dynamically exchange `system` loopbacks.
+Static routes have preference `5` — better than IS-IS L2 (`18`). Remove the static route on [sr1](node:sr1) (note the composite key `route-type unicast`) and enable `isis 0` Level 2 so both routers dynamically exchange `system` loopbacks (`area-address [49.0001]` sets the IS-IS area — SR OS builds the router's IS-IS ID automatically from your `system` IP; `wide-metrics-only` turns on modern link metrics needed for MPLS; `passive true` advertises `system` without hellos; `point-to-point` skips leader/DIS election).
 
 ### 1. Delete the static route and enable `isis 0` L2 on sr1
 
@@ -437,11 +437,11 @@ service {
         }
     }
 }
-commit comment "Step 13: CUST-A untagged SAP + static route"
+commit comment "Step 7: CUST-A untagged SAP + static route"
 exit all
 ```
 
-Test VPRN reachability to `ce1` (`172.16.100.10`) and confirm `router "Base"` cannot reach it:
+Test VPRN reachability to `ce1` (`172.16.100.10`) and confirm `router "Base"` cannot reach it *(note: SR OS sets a VPRN's local BGP AS with `autonomous-system 65000` at the `vprn` level for the next step, and `ce1` already carries a floating static return route at AD `200` so pings work now and switch automatically to eBGP AD `20` below)*:
 
 ```text
 ping 172.16.100.10 router-instance "CUST-A" source-address 172.16.100.1 count 3
@@ -515,11 +515,13 @@ service {
         }
     }
 }
-commit comment "Step 14: Replace VPRN static with eBGP + policy-options"
+commit comment "Step 7: Replace VPRN static with eBGP + policy-options"
 exit all
 ```
 
 ### 3. Verify VPRN service, eBGP, `hunt`, `policy-test` & isolation on sr1
+
+Confirm eBGP (`1/1/1` = Received/Active/Sent), view full received and sent BGP route details with `hunt`, dry-run `accept-all` against routes in BGP with `policy-test`, and verify `BGP` (`Pref 170`) in RTM and FIB `1`:
 
 ```text
 show service id 100 base
@@ -542,7 +544,7 @@ Optional — inspect both PE eBGP sessions from `ce1`:
 docker exec -it clab-lab00-sros-intro-ce1 vtysh -c "show ip bgp summary"
 ```
 
-> **Expected:** `VPRN 100` and `sap:1/2/c1/1` are `Up/Up`, eBGP peer `192.168.100.2` shows `1/1/1 (IPv4)`, `hunt` shows `Flags: Used Valid Best In-RTM` (`u*>i`), `172.16.100.10/32` is learned via `BGP` (`Pref 170`) in both RTM and FIB `1`, VPRN loopback ping passes, and `ce1` shows both `sr1` (`192.168.100.1`) and `sr2` (`192.168.100.5`) Established (`1` received / `1` sent each).
+> **Expected:** `VPRN 100` and `sap:1/2/c1/1` are `Up/Up`, eBGP peer `192.168.100.2` shows `1/1/1 (IPv4)`, `hunt` shows `Flags: Used Valid Best In-RTM`, `policy-test` prints `Accepted by Policy accept-all Default action` for `172.16.100.10/32`, `172.16.100.10/32` is learned via `BGP` (`Pref 170`) in both RTM and FIB `1`, VPRN loopback ping passes, and `ce1` shows both `sr1` (`192.168.100.1`) and `sr2` (`192.168.100.5`) Established (`1` received / `1` sent each).
 
 ---
 

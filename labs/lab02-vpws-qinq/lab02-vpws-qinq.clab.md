@@ -24,7 +24,7 @@ Every remote customer CE ([ce-a1](node:ce-a1), [ce-a2](node:ce-a2), [ce-b1](node
 
 - **Access PEs** ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)): 7250 IXR-e2n nodes pass customer 802.1Q tags transparently through a `null`-encapsulated `epipe` (`mtu 9212`).
 
-- **Aggregation** ([agg1](node:agg1)): Matches `single-tagged-range 1..4094` to preserve each customer **C-Tag** while pushing a per-site outer **S-Tag** (`101`, `102`, `201`, `202`).
+- **Aggregation** ([agg1](node:agg1)): Matches `single-tagged-range 1..4094` to preserve each customer **C-Tag** while pushing a per-site outer **S-Tag** (`101`, `102`, `201`, `202`) using VLAN tag type `0x8100` (`TPID_0X8100` — the marker that tells switches and Linux routers "an 802.1Q VLAN tag follows").
 
 - **Core PE** ([sr1a](node:sr1a)): Matches **both** tags (`S-Tag.C-Tag`) across eight dedicated QinQ `epipe`s (`1010`–`2040`) and delivers double-tagged trunks directly into [custA-colo](node:custA-colo) and [custB-colo](node:custB-colo).
 
@@ -110,7 +110,7 @@ show service sap-using
 **What to look for:**
 
 - **`show port 1/1/c2/1`:** In the top summary section, check `Oper State : up`, `Configured Mode : access`, `Encap Type : null` (passes customer C-Tags untouched), and `MTU : 9212` (the jumbo MTU added over Lab 1). You can ignore the lower transceiver and counter lines.
-- **`show service id 100 base` & `show service sap-using`:** Confirm local `Epipe` service `100` (`CUST-A-ACCESS`) is `Up / Up` with both `null` SAPs (`1/1/c1/1` toward [agg1](node:agg1) and `1/1/c2/1` toward [ce-a1](node:ce-a1)) `Up / Up` at `9212` MTU.
+- **`show service id 100 base` & `show service sap-using`:** Confirm local `Epipe` service `100` (`CUST-A-ACCESS`) is `Up / Up` and both `null` SAP rows (`sap:1/1/c1/1` toward [agg1](node:agg1) and `sap:1/1/c2/1` toward [ce-a1](node:ce-a1)) show `AdmMTU 9212` / `OprMTU 9212` and `Up / Up`. *(Seeing default `MTU : 1514` in the top `Service Basic Information` header is normal — local SAP-to-SAP forwarding uses the `9212` SAP/port MTU.)*
 
 *(Optional: Run `admin show configuration` if you want to view the raw `port 1/1/c1/1`–`c2/1` and `service epipe "CUST-A-ACCESS"` blocks.)*
 
@@ -299,7 +299,7 @@ show service sap-using
 
 ## 7. Configure Customer B QinQ Epipes on sr1a
 
-Ports `1/1/c1/1` (to [agg1](node:agg1)) and `1/1/c3/1` (to [custB-colo](node:custB-colo)) on [sr1a](node:sr1a) are already configured with `mode access`, `encap-type qinq`, `qinq-etype 0x8100`, and `mtu 9212`.
+Ports `1/1/c1/1` (to [agg1](node:agg1)) and `1/1/c3/1` (to [custB-colo](node:custB-colo)) on [sr1a](node:sr1a) are already configured with `mode access`, `encap-type qinq`, `qinq-etype 0x8100` (matching `agg1`'s `TPID_0X8100` instead of `0x88a8` so Linux colo hubs read nested `eth1.<S>.<C>` VLANs directly), and `mtu 9212`.
 
 Because each `(Site, C-VLAN)` pair gets its own independent virtual wire, you will create four QinQ `epipe` services matching explicit `S-Tag.C-Tag` SAPs on both sides:
 
@@ -419,14 +419,14 @@ To confirm both tags survive end-to-end, capture traffic on both trunks using th
 containerlab capture -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --target agg1:e1-1 --target custB-colo:eth1 -w - | tcpdump -l -e -nn -r -
 ```
 
-Or save a combined `.pcapng` capture to open in Wireshark (or decode via stdin to avoid AppArmor restrictions on `tcpdump -r`):
+Or save a combined `.pcapng` capture to open in Wireshark (or print it in the terminal with `tcpdump`: `-e` shows VLAN tags, `-nn` keeps numeric IPs, `-l` prints live line by line, and `-r - < file` reads from stdin to avoid Linux permission errors):
 
 ```sh
 containerlab capture -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --target agg1:e1-1 --target custB-colo:eth1 --duration 30s -w qinq-proof.pcapng
 tcpdump -e -nn -r - < qinq-proof.pcapng
 ```
 
-*(Run `containerlab capture -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --list` to inspect all capturable node/interface names; no `sudo`, `nsenter`, or in-container `tcpdump` is required when your user is in `clab_admins`.)*
+*(Run `containerlab capture -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --list` to see all capturable node/interface names.)*
 
 Send VLAN 10 and VLAN 20 pings from [ce-b1](node:ce-b1) and [ce-b2](node:ce-b2):
 

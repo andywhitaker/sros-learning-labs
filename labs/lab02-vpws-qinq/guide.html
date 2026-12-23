@@ -4718,7 +4718,7 @@
                   <strong>Access PEs</strong> (<code>ixr-a1</code>..<code>ixr-b2</code>): Pass customer C-Tags untouched through a <code>null</code>-encapsulated <code>epipe</code> with jumbo <code>mtu 9212</code>.
                 </li>
                 <li>
-                  <strong>Aggregation</strong> (<code>agg1</code>): Matches <code>single-tagged-range 1..4094</code> to preserve each <strong>C-Tag</strong> while pushing a per-site outer <strong>S-Tag</strong> (<code>TPID_0X8100</code>).
+                  <strong>Aggregation</strong> (<code>agg1</code>): Matches <code>single-tagged-range 1..4094</code> to preserve each <strong>C-Tag</strong> while pushing a per-site outer <strong>S-Tag</strong> using VLAN tag type <code>0x8100</code> (<code>TPID_0X8100</code>&mdash;the marker that tells switches and Linux routers "an 802.1Q VLAN tag follows"; using <code>0x8100</code> on both outer and inner tags lets the Linux colo hubs read the double-tagged VLANs directly).
                 </li>
                 <li>
                   <strong>Core PE</strong> (<code>sr1a</code>): Matches both tags (<code>S-Tag.C-Tag</code>) across eight QinQ <code>epipe</code>s (<code>1010</code>–<code>2040</code>) and preserves both tags into <code>custA-colo</code> and <code>custB-colo</code>.
@@ -5529,7 +5529,7 @@ show network-instance summary</code></pre>
               <p class="substep-prose"><strong>What to look for:</strong></p>
               <ul class="prose-list">
                 <li><strong><code>show port 1/1/c2/1</code>:</strong> In the top summary section, check <code>Oper State : up</code>, <code>Configured Mode : access</code>, <code>Encap Type : null</code> (passes customer C-Tags untouched), and <code>MTU : 9212</code> (the jumbo MTU added over Lab 1). You can ignore the lower transceiver and counter lines.</li>
-                <li><strong><code>show service id 100 base</code> &amp; <code>show service sap-using</code>:</strong> Confirm local <code>Epipe</code> service <code>100</code> (<code>CUST-A-ACCESS</code>) is <code>Up / Up</code> with both <code>null</code> SAPs (<code>1/1/c1/1</code> toward <code>agg1</code> and <code>1/1/c2/1</code> toward <code>ce-a1</code>) <code>Up / Up</code> at <code>9212</code> MTU.</li>
+                <li><strong><code>show service id 100 base</code> &amp; <code>show service sap-using</code>:</strong> Confirm local <code>Epipe</code> service <code>100</code> (<code>CUST-A-ACCESS</code>) is <code>Up / Up</code> and both <code>null</code> SAP rows (<code>sap:1/1/c1/1</code> toward <code>agg1</code> and <code>sap:1/1/c2/1</code> toward <code>ce-a1</code>) show <code>AdmMTU 9212</code> / <code>OprMTU 9212</code> and <code>Up / Up</code>. <em>(Seeing default <code>MTU : 1514</code> in the top <code>Service Basic Information</code> header is normal&mdash;local SAP-to-SAP forwarding uses the <code>9212</code> SAP/port MTU.)</em></li>
               </ul>
               <p class="substep-prose">
                 <em>Optional:</em> Run <code>admin show configuration</code> if you also want to view the raw <code>port 1/1/c1/1</code>&ndash;<code>c2/1</code> and <code>service epipe "CUST-A-ACCESS"</code> config blocks.
@@ -6609,7 +6609,7 @@ tcpdump -e -nn -r - &lt; qinq-proof.pcapng</code></pre>
                     </div>
                   </div>
                   <p class="clab-plugin-alt">
-                    No <code>sudo</code>, <code>nsenter</code>, or in-container <code>tcpdump</code> is required when your user is in <code>clab_admins</code>. Run <code>containerlab capture -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --list</code> to see all capturable interfaces.
+                    <strong>Reading the flags:</strong> <code>-e</code> prints Ethernet/VLAN tags, <code>-nn</code> keeps numeric IPs instead of DNS names, <code>-l</code> prints packets live line by line, and <code>-r -</code> reads packets from the pipe or <code>&lt;</code> file redirect (avoiding Linux permission errors). Run <code>containerlab capture -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --list</code> to see all capturable interfaces.
                   </p>
                 </div>
               </div>
@@ -7225,7 +7225,7 @@ tcpdump -e -nn -r - &lt; qinq-proof.pcapng</code></pre>
         "platformOs": "Nokia 7250 IXR-e2n · SR OS 26.10.R1",
         "shortSub": "7250 IXR-e2n",
         "roleSummary": "SP Access PE (Cust-B Site 1)",
-        "loopback": "10.255.0.23/32",
+        "loopback": "None (pure L2)",
         "detail": "Build Epipe 200 · null encap, MTU 9212 · C-VLANs 10/20 (S-Tag 201)",
         "step": 5,
         "connectLabel": "SSH",
@@ -7264,7 +7264,7 @@ tcpdump -e -nn -r - &lt; qinq-proof.pcapng</code></pre>
         "platformOs": "Nokia 7250 IXR-e2n · SR OS 26.10.R1",
         "shortSub": "7250 IXR-e2n",
         "roleSummary": "SP Access PE (Cust-B Site 2)",
-        "loopback": "10.255.0.24/32",
+        "loopback": "None (pure L2)",
         "detail": "Build Epipe 200 · null encap, MTU 9212 · C-VLANs 10/20 (S-Tag 202)",
         "step": 6,
         "connectLabel": "SSH",

@@ -25,7 +25,7 @@ In Lab 6, Customer A (`VPRN-100`) and Customer B (`VPRN-200`) could route privat
 - **1. A separate Internet VRF (`VPRN-999`) protects the core**: Instead of mixing public Internet routes into `router "Base"` (your internal MPLS network), the ISP connection ([isp1](node:isp1)) lives in its own isolated VRF called **`VPRN-999`**. That keeps **0 Internet routes** in `router "Base"` and **0 private customer routes** in `VPRN-999`.
 - **2. Traffic detours ("hairpins") through one shared firewall ([fw1](node:fw1))**: Customer VRFs never connect straight to the Internet VRF. Instead, Internet traffic leaves [sr1a](node:sr1a)/[sr1b](node:sr1b) into **[fw1](node:fw1)** — which blocks customers from talking to each other and translates private IPs (`10.20.x.x`) to a public IP (Source NAT) — and loops right back into `VPRN-999` toward the ISP. Return traffic follows the reverse path so [fw1](node:fw1) translates it back to the right customer site.
 - **3. Health checks (`cpe-check`) automate failover**: A normal static `0.0.0.0/0` default route stays active even if the firewall behind it stops responding. Turning on **`cpe-check`** makes [sr1a](node:sr1a) and [sr1b](node:sr1b) ping [fw1](node:fw1) every second — if [fw1](node:fw1) stops answering, that router drops `0.0.0.0/0` automatically so remote sites instantly switch to the surviving headend.
-- **How Labs 4–6 connect here**: Customer B routers already send unknown traffic to their local Anycast IRB gateway (`10.20.0.1`) on [ixr-b1](node:ixr-b1)/[ixr-b2](node:ixr-b2) inside `VPRN-200`. As soon as you add a healthy `0.0.0.0/0` route on [sr1a](node:sr1a)/[sr1b](node:sr1b), BGP automatically advertises it to `ixr-b1`/`ixr-b2`, which send Internet traffic to the healthy headend over SR-ISIS MPLS tunnels (Node-SID `16011` for `sr1a`, `16012` for `sr1b`).
+- **How Labs 4–6 connect here (Distributed Edge IRB upgrade)**: In Lab 6, `VPRN-200` and Anycast IRB lived only on `sr1a`/`sr1b` while the IXRs stayed L2-only. Lab 7 pre-extends `VPRN-100`/`VPRN-200` and Anycast IRB (`10.20.0.1`) onto [ixr-b1](node:ixr-b1)/[ixr-b2](node:ixr-b2) so remote sites handle Layer 3 routing locally at the branch PE. As soon as you add a healthy `0.0.0.0/0` route on [sr1a](node:sr1a)/[sr1b](node:sr1b), BGP automatically advertises it to `ixr-b1`/`ixr-b2`, which send Internet traffic to the healthy headend over SR-ISIS MPLS tunnels (Node-SID `16011` for `sr1a`, `16012` for `sr1b`).
 
 ---
 
@@ -76,7 +76,7 @@ Before attaching Customer B, inspect how `VPRN-999`, `isp1`, `fw1`, and Customer
 
 ### 1. Verify isp1 eBGP & public NAT pool
 
-Check [isp1](node:isp1) (`AS 65501`) using `vtysh -c` (runs FRR router commands from Linux without entering interactive mode; ignore any benign `Can't open configuration file /etc/frr/vtysh.conf` line) to confirm eBGP is Established to both [sr1a](node:sr1a) (`192.0.2.1`) and [sr1b](node:sr1b) (`192.0.2.5`), and that both headend PEs advertise `198.51.100.0/24`:
+Both `sr1a` and `sr1b` run eBGP inside `VPRN-999` toward [isp1](node:isp1) (`AS 65501`) with strict policies: `import-isp-routes` admits only upstream Internet prefixes, while `export-nat-pool` advertises only the `198.51.100.0/24` NAT pool (protected by `cpe-check` to `fw1`). Check [isp1](node:isp1) using `vtysh -c` (runs FRR router commands from Linux without entering interactive mode; ignore any benign `Can't open configuration file /etc/frr/vtysh.conf` line) to confirm eBGP is Established to both [sr1a](node:sr1a) (`192.0.2.1`) and [sr1b](node:sr1b) (`192.0.2.5`), and that both headend PEs advertise `198.51.100.0/24`:
 
 ```sh exec=isp1
 vtysh -c "show ip bgp summary" -c "show ip bgp 198.51.100.0/24"
@@ -92,7 +92,7 @@ SSH into [sr1a](node:sr1a) (`admin` / `admin`) and verify why terminating eBGP i
 
 **Why we run `environment more false` first:** By default, SR OS pauses long outputs with `Press any key to continue` (pagination), which breaks multi-line pastes. Running `environment more false` turns paging off for this SSH session only.
 
-*(SR OS CLI tip: In `show` commands, you pass the numeric VPRN service ID — `show router 999 ...` queries `VPRN-999`, `show router 100 ...` queries `VPRN-100`, while `show router route-table` with no number queries `router "Base"`.)*
+*(SR OS CLI tip: In `show` commands, you pass the numeric VPRN service ID — `show router 999 ...` queries `VPRN-999`, `show router 100 ...` queries `VPRN-100`, while `show router route-table` with no number queries `router "Base"`. Optional: run `admin show configuration /configure service vprn "VPRN-999"` and `admin show configuration /configure policy-options` to inspect the `import-isp-routes` / `export-nat-pool` eBGP policies and `VPRN-999`'s `cpe-check` on `198.51.100.0/24`.)*
 
 ```text
 environment more false
@@ -206,7 +206,7 @@ Open an SSH session to [sr1a](node:sr1a) (`admin` / `admin` — confirm your pro
 You will configure two pieces inside `VPRN-200` *(optional: run `admin show configuration /configure service vprn "VPRN-100"` first to compare with Customer A's working config)*:
 
 1. **Inside firewall sub-interface `to-fw-custB`**: `10.20.250.1/30` bound to `sap 1/1/c5/1:2000` (VLAN `2000`).
-2. **Conditional default route `0.0.0.0/0 -> 10.20.250.2`**: Protected by ICMP `cpe-check 10.20.250.2` (`interval 1`, `drop-count 2`). Without `cpe-check`, a static `0.0.0.0/0` route stays active as long as local port `1/1/c5/1` is up — even if [fw1](node:fw1) behind it is unreachable. With `cpe-check`, SR OS pings `10.20.250.2` every second and automatically withdraws `0.0.0.0/0` from `VPRN-200` (and MP-BGP `vpn-ipv4`) after 2 missed replies, shifting traffic cleanly to [sr1b](node:sr1b).
+2. **Conditional default route `0.0.0.0/0 -> 10.20.250.2`**: Routes Internet traffic to `next-hop "10.20.250.2"` and attaches ICMP `cpe-check 10.20.250.2` (`interval 1` = ping every 1s, `drop-count 2` = fail after 2 missed replies; `10.20.250.2` appears twice because SR OS separates the forwarding next-hop from the probe target). Two SR OS behaviors work together here: (1) **no `redistribute static` needed** — configuring `vrf-target` on a VPRN automatically exports all *active* connected and static routes into MP-BGP `vpn-ipv4` (unlike eBGP to `isp1` in `VPRN-999`, which requires an explicit export policy); and (2) **`cpe-check` prevents silent blackholes** — after 2 missed replies, SR OS marks the static route inactive and immediately withdraws `0.0.0.0/0` from MP-BGP `vpn-ipv4`, shifting traffic cleanly to [sr1b](node:sr1b).
 
 ---
 
@@ -405,6 +405,8 @@ exit all
 ```
 
 > **Expected:** Within ~3–10 seconds, `cpe-check` withdraws `0.0.0.0/0` via `10.20.250.2` on `sr1a`, `fw1`'s 1-second monitor drops its metric-100 `eth3` default route (falling back to `eth4`), and `sr1a` withdraws `198.51.100.0/24` from `isp1`.
+>
+> **Why shut both ports (and how `fw1` flips):** Shutting both inside (`1/1/c5/1`) and outside (`1/1/c6/1`) links simulates a full `sr1a`-to-`fw1` failure, triggering `cpe-check` in both tenant VPRNs (withdrawing `0.0.0.0/0`) and in `VPRN-999` (withdrawing `198.51.100.0/24` from `isp1`). Because shutting a virtual router port in Containerlab does not unplug the virtual cable on `fw1`, `fw1` runs a matching 1s / 2-drop ping monitor that removes its preferred routes via `sr1a` so return traffic shifts cleanly to `sr1b`.
 
 ---
 
