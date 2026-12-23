@@ -1,6 +1,6 @@
 # Lab 7: Managed Internet Gateway & Stateful Firewall (`VPRN-999`)
 
-In Lab 6, we built isolated internal Layer 3 Customer VPRNs (`VPRN-100` and `VPRN-200`) with distributed Anycast IRB gateways across `sr1a` and `sr1b` and no Internet breakout yet. In this capstone lab, both customer VPRNs carry over pre-built, and we add a dedicated Internet VRF (`VPRN-999`) peered with `isp1` plus a stateful `nftables` SNAT firewall (`fw1`) — delivering redundant Internet access with zero public routes in `router "Base"` and zero lateral tenant traffic. You will attach Customer B (`VPRN-200`) across `sr1a` and `sr1b` with `cpe-check` health monitoring and verify live failover.
+In Lab 6, Customer A (`VPRN-100`) and Customer B (`VPRN-200`) could route privately between their own sites, but neither had Internet access yet. In this final lab, we add redundant Internet access safely using two new building blocks: a shared firewall (`fw1`) that translates private customer IPs to public IPs (NAT) and keeps customers isolated, and a separate Internet VRF (`VPRN-999`) connected to the upstream ISP (`isp1`). Customer A already has working Internet access as a live example — you will connect Customer B (`VPRN-200`) to `fw1` on `sr1a` and `sr1b` and test automatic failover.
 
 > **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab07-internet-gw-fw.clab.md`](lab07-internet-gw-fw.clab.md) in the VS Code Containerlab Topology View Guide tab)
 >

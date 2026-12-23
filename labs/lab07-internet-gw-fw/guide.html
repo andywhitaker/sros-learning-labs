@@ -28,11 +28,7 @@
         }
       } catch (e) {}
       if (!theme) {
-        try {
-          if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            theme = 'dark';
-          }
-        } catch (e) {}
+        theme = 'light';
       }
       if (theme === 'dark') {
         document.documentElement.setAttribute('data-theme', 'dark');
@@ -4523,6 +4519,38 @@
       font-weight: 500;
       line-height: 1.4;
     }
+    a.topbar-btn,
+    a.topbar-btn:hover {
+      text-decoration: none;
+    }
+    .step-feedback-bar {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+    .step-feedback-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .step-feedback-link:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+    @media print {
+      .step-feedback-bar,
+      #feedbackTopBtn { display: none !important; }
+    }
   </style>
 </head>
 <body data-view="steps">
@@ -4667,29 +4695,29 @@
             </div>
           </div>
           <p class="step-intro">
-            In the last lab (Lab 6), we built isolated Layer 3 <strong>Customer VPRNs (<code>VPRN-100</code> and <code>VPRN-200</code>)</strong> with distributed Anycast IRB gateways across <code>sr1a</code> and <code>sr1b</code>, giving tenants private site-to-site routing with no Internet breakout yet. In this capstone lab, both customer VPRNs carry over pre-built, and we add a dedicated <strong>Managed Internet Gateway (<code>VPRN-999</code>)</strong> peered with <code>isp1</code> plus a dual-homed stateful firewall (<code>fw1</code>) — delivering redundant SNAT Internet breakout while keeping public routes completely out of <code>router "Base"</code> and blocking lateral tenant traffic. <strong>Customer A</strong>'s Internet path runs out of the box as a live reference while you attach <strong>Customer B</strong> (<code>VPRN-200</code>) across <code>sr1a</code> and <code>sr1b</code> with <code>cpe-check</code> failover.
+            In Lab 6, Customer A (<code>VPRN-100</code>) and Customer B (<code>VPRN-200</code>) could route privately between their own sites, but neither had Internet access yet. In this final lab, we add redundant Internet access safely using two new building blocks: a <strong>shared firewall (<code>fw1</code>)</strong> that hides private customer IPs behind public IPs (NAT) and keeps customers isolated, and a <strong>separate Internet VRF (<code>VPRN-999</code>)</strong> connected to the upstream ISP (<code>isp1</code>). <strong>Customer A</strong> already has working Internet access as a live example &mdash; your job is to connect <strong>Customer B</strong> to the firewall on <code>sr1a</code> and <code>sr1b</code> and test automatic failover.
           </p>
           <p class="step-intro-lead">In this lab, we will:</p>
           <ul class="step-intro-list">
-            <li><strong>Inspect <code>VPRN-999</code>, <code>fw1</code>, and Customer A's live Internet path:</strong> Confirm <code>router "Base"</code> holds zero Internet routes, inspect upstream eBGP to <code>isp1</code>, and verify Customer A's working SNAT breakout alongside Customer B's pre-built internal <code>VPRN-200</code>. <span class="step-roadmap-steps">(Steps 2&ndash;4)</span></li>
-            <li><strong>Attach Customer B (<code>VPRN-200</code>) to <code>fw1</code> on <code>sr1a</code> and <code>sr1b</code>:</strong> Add inside firewall sub-interface <code>to-fw-custB</code> on <code>sap 1/1/c5/1:2000</code> and a conditional <code>0.0.0.0/0</code> default route tracked by ICMP <code>cpe-check</code>. <span class="step-roadmap-steps">(Steps 5&ndash;6)</span></li>
-            <li><strong>Verify stateful SNAT &amp; strict tenant isolation:</strong> Confirm Customer B branches reach <code>8.8.8.8</code> translated to <code>198.51.100.20</code> in <code>conntrack</code> while lateral traffic to Customer A (<code>VPRN-100</code>) is dropped. <span class="step-roadmap-steps">(Step 7)</span></li>
-            <li><strong>Prove <code>cpe-check</code> &amp; active-PE failover:</strong> Capture a healthy "before" snapshot, shut <code>sr1a</code>'s firewall links to verify automatic <code>0.0.0.0/0</code> withdrawal and seamless failover to <code>sr1b</code>, then restore and run automated verification. <span class="step-roadmap-steps">(Step 8)</span></li>
+            <li><strong>Explore the live setup:</strong> See how the Internet VRF (<code>VPRN-999</code>), the ISP (<code>isp1</code>), the firewall (<code>fw1</code>), and Customer A's working Internet path fit together. <span class="step-roadmap-steps">(Steps 2&ndash;4)</span></li>
+            <li><strong>Connect Customer B to the firewall:</strong> Add one firewall interface and one health-checked default route (<code>0.0.0.0/0</code>) inside <code>VPRN-200</code> on <code>sr1a</code> and <code>sr1b</code>. <span class="step-roadmap-steps">(Steps 5&ndash;6)</span></li>
+            <li><strong>Verify Internet access &amp; customer isolation:</strong> Confirm Customer B reaches <code>8.8.8.8</code> through the firewall's NAT while Customer A and Customer B still cannot reach each other. <span class="step-roadmap-steps">(Step 7)</span></li>
+            <li><strong>Test automatic failover:</strong> Shut <code>sr1a</code>'s firewall links, watch traffic shift automatically to <code>sr1b</code>, then restore and run automated verification. <span class="step-roadmap-steps">(Step 8)</span></li>
           </ul>
           <hr class="rule-full">
 
           <div class="overview-split">
             <div class="overview-prose">
-              <h2>How the Internet Gateway &amp; Firewall Hairpin Work</h2>
+              <h2>How It Works (3 Simple Ideas)</h2>
               <ul class="prose-list">
                 <li>
-                  <strong>Dedicated Internet VRF (<code>VPRN-999</code>) vs. <code>router "Base"</code>:</strong> Upstream eBGP transit to <code>isp1</code> (<code>AS 65501</code>) terminates inside its own routing table (<strong><code>VPRN-999</code></strong>). That keeps <code>router "Base"</code> (the internal MPLS underlay) holding <strong>0 Internet routes</strong> &mdash; protecting the core from public BGP churn &mdash; and keeps <code>VPRN-999</code> holding <strong>0 private customer routes</strong> (<code>10.10.0.0/16</code>, <code>10.20.0.0/16</code>).
+                  <strong>1. A separate Internet VRF (<code>VPRN-999</code>) protects the core:</strong> Instead of mixing public Internet routes into <code>router "Base"</code> (your internal MPLS network), the ISP connection (<code>isp1</code>) lives in its own isolated VRF called <strong><code>VPRN-999</code></strong>. That keeps <strong>0 Internet routes</strong> in <code>router "Base"</code> and <strong>0 private customer routes</strong> in <code>VPRN-999</code>.
                 </li>
                 <li>
-                  <strong>Stateful Linux firewall hairpin (<code>fw1</code>, <code>nftables</code> + <code>conntrack</code>):</strong> Private customer VPRNs never connect directly to <code>VPRN-999</code>. Instead, Customer B traffic leaves <code>VPRN-200</code> on <code>sr1a</code>/<code>sr1b</code> via inside trunk <code>1/1/c5/1</code> (<strong>VLAN <code>2000</code></strong>), passes through <code>fw1</code> &mdash; which blocks lateral <code>VPRN-100 &harr; VPRN-200</code> traffic and Source NATs <code>10.20.0.0/16 &rarr; 198.51.100.20</code> &mdash; and immediately loops back into <code>VPRN-999</code> on dedicated outside port <code>1/1/c6/1</code> toward <code>isp1</code>. Return replies reverse the hairpin and get un-NATed back to the right branch.
+                  <strong>2. Traffic detours (&ldquo;hairpins&rdquo;) through one shared firewall (<code>fw1</code>):</strong> Customer VRFs never connect straight to the Internet VRF. Instead, Internet traffic leaves <code>sr1a</code>/<code>sr1b</code> into <strong><code>fw1</code></strong> &mdash; which blocks customers from talking to each other and translates private IPs (<code>10.20.x.x</code>) to a public IP (Source NAT) &mdash; and loops right back into <code>VPRN-999</code> toward the ISP. Return traffic follows the reverse path so <code>fw1</code> translates it back to the right customer site.
                 </li>
                 <li>
-                  <strong><code>cpe-check</code> health tracking:</strong> A plain static <code>0.0.0.0/0</code> route stays active as long as the local port is up &mdash; even if the firewall behind it stops answering. With <code>cpe-check</code>, <code>sr1a</code> and <code>sr1b</code> send 1-second ICMP pings (<code>drop-count 2</code>) to <code>fw1</code>; if <code>fw1</code> misses 2 replies, SR OS automatically removes <code>0.0.0.0/0</code> and withdraws it over MP-BGP <code>vpn-ipv4</code> so remote PEs instantly shift to the surviving headend over SR-ISIS.
+                  <strong>3. Health checks (<code>cpe-check</code>) automate failover:</strong> A normal static <code>0.0.0.0/0</code> default route stays active even if the firewall behind it stops responding. Turning on <strong><code>cpe-check</code></strong> makes <code>sr1a</code> and <code>sr1b</code> ping <code>fw1</code> every second &mdash; if <code>fw1</code> stops answering, that router drops <code>0.0.0.0/0</code> automatically so remote sites instantly switch to the surviving headend.
                 </li>
               </ul>
 
@@ -4697,20 +4725,20 @@
                 <summary class="info-drawer-summary">
                   <span class="info-drawer-label">
                     <svg class="info-drawer-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <span>Plain-English Cheat Sheet: Tie-Back to Labs 4&ndash;6 &amp; Linux Firewall Terms</span>
+                    <span>Quick Refresh: How Labs 4&ndash;6 Connect Here &amp; Linux Firewall Terms</span>
                   </span>
                   <span class="info-drawer-badge">Beginner primer</span>
                 </summary>
                 <div class="info-drawer-body">
-                  <p style="margin-top: 0;"><strong>How Labs 4&ndash;6 carry traffic to the healthy Internet headend:</strong></p>
+                  <p style="margin-top: 0;"><strong>How traffic reaches <code>sr1a</code> / <code>sr1b</code> (from Labs 4&ndash;6):</strong></p>
                   <ul class="prose-list" style="margin-top: 4px;">
-                    <li><strong>Anycast IRB + VPRN (Lab 6):</strong> Every Customer B router already sends unknown traffic to its local Anycast IRB gateway (<code>10.20.0.1</code>) on <code>ixr-b1</code>/<code>ixr-b2</code> inside <code>VPRN-200</code>.</li>
-                    <li><strong>MP-BGP <code>vpn-ipv4</code> + SR-ISIS (Labs 4&ndash;6):</strong> The moment you add a healthy <code>0.0.0.0/0</code> static route inside <code>VPRN-200</code> on <code>sr1a</code>/<code>sr1b</code>, MP-BGP automatically advertises it to <code>ixr-b1</code>/<code>ixr-b2</code> (matched by <code>target:65000:200</code>). Remote PEs wrap Internet packets in the healthy headend's SR-ISIS MPLS tunnel (<code>16011</code> for <code>sr1a</code>, <code>16012</code> for <code>sr1b</code>) + VPRN label.</li>
+                    <li><strong>Local gateway (Lab 6):</strong> Customer B routers already send unknown traffic to their local Anycast IRB gateway (<code>10.20.0.1</code>) on <code>ixr-b1</code>/<code>ixr-b2</code> inside <code>VPRN-200</code>.</li>
+                    <li><strong>Automatic route sharing (Labs 4&ndash;6):</strong> As soon as you add a healthy <code>0.0.0.0/0</code> route inside <code>VPRN-200</code> on <code>sr1a</code>/<code>sr1b</code>, BGP automatically advertises it to <code>ixr-b1</code>/<code>ixr-b2</code>, which send Internet traffic to the healthy headend over SR-ISIS MPLS tunnels (Node-SID <code>16011</code> for <code>sr1a</code>, <code>16012</code> for <code>sr1b</code>).</li>
                   </ul>
-                  <p style="margin-top: 12px;"><strong>Two Linux firewall tools you will inspect on <code>fw1</code>:</strong></p>
+                  <p style="margin-top: 12px;"><strong>Two Linux firewall tools you will check on <code>fw1</code>:</strong></p>
                   <ul class="prose-list" style="margin-top: 4px; margin-bottom: 0;">
-                    <li><strong><code>nftables</code> (<code>nft list ruleset</code>):</strong> Linux's built-in firewall and NAT rule engine. Here it runs two tables: <code>inet filter</code> (drops lateral Customer A &harr; Customer B traffic and allows outbound Internet flows) and <code>ip nat</code> (rewrites private <code>10.10.x.x</code> / <code>10.20.x.x</code> sources to public <code>198.51.100.10</code> / <code>.20</code>).</li>
-                    <li><strong><code>conntrack</code> (<code>conntrack -L</code>):</strong> Linux's live connection-tracking table. Every time a branch pings <code>8.8.8.8</code>, <code>fw1</code> writes a row remembering both the private IP and the translated public IP so return replies from <code>isp1</code> get un-NATed back to the right branch automatically.</li>
+                    <li><strong><code>nftables</code> (<code>nft list ruleset</code>):</strong> Linux's firewall and NAT rule engine. One rule set blocks traffic between Customer A and Customer B; the other translates private IPs (<code>10.10.x.x</code> / <code>10.20.x.x</code>) to public IPs (<code>198.51.100.10</code> / <code>.20</code>).</li>
+                    <li><strong><code>conntrack</code> (<code>conntrack -L</code>):</strong> Linux's live session table. When a site pings <code>8.8.8.8</code>, <code>fw1</code> logs the private-to-public translation here so replies from the ISP return to the exact right site.</li>
                   </ul>
                 </div>
               </details>
@@ -4720,10 +4748,10 @@
               <h2>What Is Pre-Configured vs. What You Will Build</h2>
               <ul class="prose-list">
                 <li>
-                  <strong>Pre-configured reference &amp; infrastructure</strong>: The SR-ISIS underlay, <code>agg1</code>, all four remote Access PEs (<code>ixr-a1</code>–<code>ixr-b2</code>), <code>isp1</code>, <code>fw1</code>, <code>VPRN-999</code>, Customer A's complete Internet path (<code>VPRN-100</code>), and Customer B's internal site-to-site <code>VPRN-200</code> routing.
+                  <strong>Already built for you:</strong> The entire provider network, the ISP (<code>isp1</code>), the firewall (<code>fw1</code>), the Internet VRF (<code>VPRN-999</code>), Customer A's working Internet access (<code>VPRN-100</code>), and Customer B's private site-to-site routing (<code>VPRN-200</code>).
                 </li>
                 <li>
-                  <strong>Your hands-on build</strong>: Attach Customer B (<code>VPRN-200</code>) to <code>fw1</code> on both <code>sr1a</code> and <code>sr1b</code> (sub-interface <code>to-fw-custB</code> on VLAN <code>2000</code> plus a <code>cpe-check</code>-monitored <code>0.0.0.0/0</code> default route), verify stateful SNAT and lateral isolation, and test live headend failover.
+                  <strong>What you will build:</strong> Just two small pieces inside <code>VPRN-200</code> on <code>sr1a</code> and <code>sr1b</code> &mdash; one interface to <code>fw1</code> and one health-checked <code>0.0.0.0/0</code> default route &mdash; then verify Internet access, customer isolation, and automatic failover.
                 </li>
               </ul>
 
@@ -8497,11 +8525,6 @@ exit all</code></pre>
       var NEXT_LAB = CONFIG.nextLab || null;
 
       function detectSystemTheme() {
-        try {
-          if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            return 'dark';
-          }
-        } catch (e) {}
         return 'light';
       }
 
@@ -10361,5 +10384,89 @@ exit all</code></pre>
     })();
   </script>
   <!-- ENGINE:SCRIPT-END -->
+  <script id="feedback-links-script">
+    (function () {
+      var ISSUE_BASE = 'https://github.com/andywhitaker/sros-learning-labs/issues/new';
+      var labFull = (document.title || '').trim();
+      var labMatch = labFull.match(/^Lab\s+\d+/i);
+      var labShort = labMatch ? labMatch[0] : 'Getting Started';
+      var sections = Array.prototype.slice.call(document.querySelectorAll('.step-section[data-step]'));
+      if (!sections.length) return;
+
+      var iconSvg =
+        '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+          '<path d="M2.5 3.5h11a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H6.5L3 14.25V12h-.5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>' +
+          '<path d="M5 6.75h6M5 9.25h4" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>' +
+        '</svg>';
+
+      function buildIssueUrl(stepNum, stepTitle) {
+        var title = '[' + labShort + ' \u00b7 Step ' + stepNum + '] Feedback: ' + stepTitle;
+        var body =
+          '**Guide:** ' + labFull + '\n' +
+          '**Step:** Step ' + stepNum + ' \u2014 ' + stepTitle + '\n\n' +
+          '### What was unclear, broken, or could be improved?\n\n\n' +
+          '### Suggested improvement (optional)\n';
+        return ISSUE_BASE +
+          '?title=' + encodeURIComponent(title) +
+          '&body=' + encodeURIComponent(body) +
+          '&labels=feedback';
+      }
+
+      // 1. Bottom-of-step feedback bar inside every step section
+      sections.forEach(function (sec) {
+        var stepNum = sec.getAttribute('data-step') || '1';
+        var stepTitle = sec.getAttribute('data-title') || ('Step ' + stepNum);
+        var bar = document.createElement('div');
+        bar.className = 'step-feedback-bar';
+
+        var prompt = document.createElement('span');
+        prompt.textContent = 'Found something unclear or broken on Step ' + stepNum + '?';
+
+        var link = document.createElement('a');
+        link.className = 'step-feedback-link';
+        link.href = buildIssueUrl(stepNum, stepTitle);
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.innerHTML = iconSvg + '<span>Provide feedback on this step &#8599;</span>';
+
+        bar.appendChild(prompt);
+        bar.appendChild(link);
+        sec.appendChild(bar);
+      });
+
+      // 2. Compact sticky-topbar Feedback button synced to active step
+      var topbarRight = document.querySelector('.topbar-right');
+      if (topbarRight && !document.getElementById('feedbackTopBtn')) {
+        var topBtn = document.createElement('a');
+        topBtn.id = 'feedbackTopBtn';
+        topBtn.className = 'topbar-btn';
+        topBtn.target = '_blank';
+        topBtn.rel = 'noopener noreferrer';
+        topBtn.innerHTML = iconSvg + '<span class="topbar-btn-label">Feedback</span>';
+
+        function syncTopBtn() {
+          var active = document.querySelector('.step-section.is-visible') || sections[0];
+          var stepNum = active.getAttribute('data-step') || '1';
+          var stepTitle = active.getAttribute('data-title') || ('Step ' + stepNum);
+          topBtn.href = buildIssueUrl(stepNum, stepTitle);
+          topBtn.setAttribute('aria-label', 'Provide feedback on Step ' + stepNum + ': ' + stepTitle);
+          topBtn.title = 'Provide feedback on Step ' + stepNum + ' (opens GitHub issue)';
+        }
+
+        var segmented = topbarRight.querySelector('.segmented');
+        if (segmented) topbarRight.insertBefore(topBtn, segmented);
+        else topbarRight.appendChild(topBtn);
+
+        syncTopBtn();
+
+        if (typeof MutationObserver !== 'undefined') {
+          var observer = new MutationObserver(syncTopBtn);
+          sections.forEach(function (sec) {
+            observer.observe(sec, { attributes: true, attributeFilter: ['class'] });
+          });
+        }
+      }
+    })();
+  </script>
 </body>
 </html>

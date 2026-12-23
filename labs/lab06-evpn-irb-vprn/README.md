@@ -1,6 +1,6 @@
 # Lab 6: EVPN-IRB & Multi-Tenant Customer VPRNs
 
-In Lab 5, we built pure Layer 2 multipoint EVPN-MPLS E-LAN (`VPLS-100`/`VPLS-200`) with no service-provider Layer 3 routing yet. In this lab, Customer B's Layer 2 `VPLS-200` carries over pre-built, and we add **Layer 3 Integrated Routing and Bridging (EVPN-IRB)** and isolated **multi-tenant Customer VPRNs (`VPRN-100` & `VPRN-200`)** on `sr1a` and `sr1b`. Remote access PEs stay simple Layer 2 bridges while you enable `routed-vpls`, a distributed Anycast IRB gateway (`10.20.0.1/24`), `EvL[I]` ARP sync, and MP-BGP `vpn-ipv4` routing for Customer B.
+In Lab 5, we built pure Layer 2 multipoint EVPN-MPLS E-LAN (`VPLS-100`/`VPLS-200`) with no service-provider Layer 3 routing yet. In this lab, Customer B's Layer 2 `VPLS-200` carries over pre-built, and we add **Layer 3 Integrated Routing and Bridging (EVPN-IRB)** and isolated **multi-tenant Customer VPRNs (`VPRN-100` & `VPRN-200`)** on `sr1a` and `sr1b` (**VPRN** — *Virtual Private Routed Network* — is Nokia SR OS's name for a Layer 3 **VRF**). Remote access PEs stay simple Layer 2 bridges while you enable `routed-vpls`, a distributed Anycast IRB gateway (`10.20.0.1/24`), `EvL[I]` ARP sync, and MP-BGP `vpn-ipv4` routing for Customer B.
 
 > **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab06-evpn-irb-vprn.clab.md`](lab06-evpn-irb-vprn.clab.md) in the VS Code Containerlab Topology View Guide tab)
 >
