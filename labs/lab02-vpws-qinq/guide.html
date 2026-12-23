@@ -5859,7 +5859,7 @@ show service service-using</code></pre>
                 <h3 class="substep-title">4. Run Optional Baseline Check</h3>
               </label>
               <p class="substep-prose">
-                Optional: from a host terminal at the repository root, you can verify the clean baseline starting state before making changes with the custom verification script included with this lab <em>(requires <code>sshpass</code> and host <code>tcpdump</code>; Section 6 uses <code>sudo nsenter</code> and may prompt for your Linux password)</em>:
+                Optional: from a host terminal at the repository root, you can verify the clean baseline starting state before making changes with the custom verification script included with this lab (not a built-in Containerlab or SR OS command):
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> Customer A reference checks pass and all Customer B unconfigured baseline checks pass.
@@ -6742,7 +6742,7 @@ tcpdump -e -nn -r - &lt; qinq-proof.pcapng</code></pre>
                 <h3 class="substep-title">4. Run the Automated Completion Check &amp; Tear Down</h3>
               </label>
               <p class="substep-prose">
-                From a host terminal at the repository root, run the custom verification script included with this lab (which also proves per-VLAN Epipe independence by toggling VLAN 20 while VLAN 10 keeps passing; <em>requires <code>sshpass</code> and host <code>tcpdump</code>, and Section 6 uses <code>sudo nsenter</code> which may prompt for your Linux password</em>):
+                From a host terminal at the repository root, run the custom verification script included with this lab (which also proves per-VLAN Epipe independence by toggling VLAN 20 while VLAN 10 keeps passing):
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All 7 verification sections pass with <code>Failed: 0</code>. Complete reference configs for <code>sr1a</code>, <code>ixr-b1</code>, and <code>ixr-b2</code> live in <code>solutions/</code>.

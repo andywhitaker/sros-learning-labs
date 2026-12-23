@@ -182,7 +182,7 @@ show service service-using
 
 ### 4. Optional: run baseline check from host
 
-From a host terminal at the repository root, you can verify the clean baseline starting state before making changes with a custom script we've included in this lab *(requires `sshpass` and host `tcpdump`; Section 6 uses `sudo nsenter` and may prompt for your Linux password)*:
+From a host terminal at the repository root, you can verify the clean baseline starting state before making changes with a custom script we've included in this lab:
 
 ```sh
 ./labs/lab01-vpws-basic/scripts/verify.sh --baseline
@@ -443,7 +443,7 @@ ping -c 3 -W 2 -I 10.20.11.1 10.20.12.1
 
 ### 5. Run the automated completion check
 
-From a host terminal at the repository root, run the custom verification script included with this lab *(requires `sshpass` and host `tcpdump`; Section 6 uses `sudo nsenter` and may prompt for your Linux password)*:
+From a host terminal at the repository root, run the custom verification script included with this lab:
 
 ```sh
 ./labs/lab01-vpws-basic/scripts/verify.sh

@@ -38,7 +38,6 @@ In Lab 0, we learned Nokia SR OS MD-CLI fundamentals and built a single local `v
 
 - **Environment setup**: Docker, Containerlab (or the VS Code Containerlab extension), and the `localhost/nokia/srsim:26.10.R1` image + license — see the [Repository Overview](../../README.md) and [Getting Started Guide](../../getting-started.html).
 - **Resources**: 12 containers (~10 GiB RAM). Wait ~30–60 seconds after deploy for all 5 SR OS routers to finish booting.
-- **Host verification tools**: `scripts/verify.sh` requires `sshpass` and host `tcpdump` (with `sudo nsenter` for Section 6 wire-capture checks, which may prompt for your Linux password).
 
 ---
 

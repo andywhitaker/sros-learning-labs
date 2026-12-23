@@ -5757,7 +5757,7 @@ show service service-using</code></pre>
                 <h3 class="substep-title">4. Optional: Run Baseline Check from Host</h3>
               </label>
               <p class="substep-prose">
-                From a host terminal at the repository root, you can verify the clean baseline starting state before making changes with a custom script we've included in this lab <em>(requires <code>sshpass</code> and host <code>tcpdump</code>; Section 6 uses <code>sudo nsenter</code> and may prompt for your Linux password)</em>:
+                From a host terminal at the repository root, you can verify the clean baseline starting state before making changes with a custom script we've included in this lab:
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All baseline checks pass, confirming Customer A is healthy and Customer B is clean.
@@ -6584,7 +6584,7 @@ tcpdump -e -nn -r - &lt; vlan-swap.pcapng</code></pre>
                 <h3 class="substep-title">5. Run the Automated Completion Check &amp; Tear Down</h3>
               </label>
               <p class="substep-prose">
-                From a host terminal at the repository root, run the custom verification script included with this lab to verify all 12 containers, access PEs, <code>agg1</code> MAC-VRFs, <code>sr1a</code> Epipes, reachability, isolation, and wire-level VLAN translation <em>(requires <code>sshpass</code> and host <code>tcpdump</code>; Section 6 uses <code>sudo nsenter</code> and may prompt for your Linux password)</em>:
+                From a host terminal at the repository root, run the custom verification script included with this lab to verify all 12 containers, access PEs, <code>agg1</code> MAC-VRFs, <code>sr1a</code> Epipes, reachability, isolation, and wire-level VLAN translation:
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All 6 verification sections pass with <code>Failed: 0</code>. Complete reference configs for <code>sr1a</code>, <code>ixr-b1</code>, and <code>ixr-b2</code> live in <code>solutions/</code>.

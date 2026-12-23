@@ -179,7 +179,7 @@ show service service-using
 
 ### 4. Run optional baseline check
 
-Optional: from a host terminal at the repository root, you can verify the clean baseline starting state before making changes with the custom verification script included with this lab *(requires `sshpass` and host `tcpdump`; Section 6 uses `sudo nsenter` and may prompt for your Linux password)*:
+Optional: from a host terminal at the repository root, you can verify the clean baseline starting state before making changes with the custom verification script included with this lab (not a built-in Containerlab or SR OS command):
 
 ```sh
 ./labs/lab02-vpws-qinq/scripts/verify.sh --baseline
@@ -457,7 +457,7 @@ ping -c 2 -W 2 -I 10.20.202.2 10.20.202.1
 
 ### 4. Run the automated completion check
 
-From a host terminal at the repository root, run the custom verification script included with this lab (which also tests per-VLAN Epipe separation by toggling VLAN 20 independently of VLAN 10; *requires `sshpass` and host `tcpdump`, and Section 6 uses `sudo nsenter` which may prompt for your Linux password*):
+From a host terminal at the repository root, run the custom verification script included with this lab (which also tests per-VLAN Epipe separation by toggling VLAN 20 independently of VLAN 10):
 
 ```sh
 ./labs/lab02-vpws-qinq/scripts/verify.sh

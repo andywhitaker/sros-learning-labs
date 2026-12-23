@@ -39,7 +39,6 @@ In Lab 1, we connected untagged customer branches over a single provider VLAN (`
 - **Environment setup**: Docker, Containerlab (or the VS Code Containerlab extension), and the `localhost/nokia/srsim:26.10.R1` image + license — see the [Repository Overview](../../README.md) and [Getting Started Guide](../../getting-started.html).
 - **Recommended prior lab**: [Lab 1: Basic L2 VPWS (Epipe)](../lab01-vpws-basic/README.md).
 - **Resources**: 12 containers (~10 GiB RAM). Wait ~30–60 seconds after deploy for all 5 SR OS routers to finish booting.
-- **Host verification tools**: `scripts/verify.sh` requires `sshpass` and host `tcpdump` (with `sudo nsenter` for Section 6 wire-capture checks, which may prompt for your Linux password).
 
 ---
 
