@@ -1,0 +1,302 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 700" width="960" height="700" role="img" aria-labelledby="title desc">
+  <title id="title">Lab 7 — Managed Internet Gateway &amp; Stateful Firewall (VPRN-999)</title>
+  <desc id="desc">Minimalist 6-tier topology of Lab 7 showing 15 nodes: upstream Internet router isp1 (AS 65501) alone at the top, colocated LACP hubs custA-colo and custB-colo, dual 7750 SR-1 headend PEs (sr1a and sr1b) with side-mounted stateful nftables SNAT firewall fw1 on an amber hairpin bus, SR Linux agg1 aggregation switch, 7250 IXR-e2n access PEs, and Customer A and Customer B remote CEs.</desc>
+
+  <defs>
+    <style>
+      .sans { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+
+    <linearGradient id="grad-amber" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f213d"/>
+      <stop offset="100%" stop-color="#131927"/>
+    </linearGradient>
+    <linearGradient id="grad-emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f2321"/>
+      <stop offset="100%" stop-color="#131927"/>
+    </linearGradient>
+
+    <!-- Router icon (20x20) -->
+    <g id="icon-router">
+      <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <path d="M5 10 H8 M12 10 H15 M10 5 V8 M10 12 V15" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      <circle cx="10" cy="10" r="1.6" fill="currentColor"/>
+    </g>
+
+    <!-- Core PE hexagon icon (24x24) -->
+    <g id="icon-pe">
+      <polygon points="12,1.5 21,6.7 21,17.3 12,22.5 3,17.3 3,6.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.85"/>
+      <circle cx="12" cy="12" r="1.7" fill="currentColor"/>
+    </g>
+
+    <!-- Switch icon (22x22) -->
+    <g id="icon-switch">
+      <rect x="1.5" y="4" width="19" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <path d="M6 9 H15.5 M13.2 6.8 L15.5 9 L13.2 11.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M16 13 H6.5 M8.8 10.8 L6.5 13 L8.8 15.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Firewall shield icon (20x20) -->
+    <g id="icon-firewall">
+      <path d="M10 1.8 L17 4.6 V10.2 C17 14.3 14 17.2 10 18.5 C6 17.2 3 14.3 3 10.2 V4.6 Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M6.8 10.2 H13.2 M10 7 V13.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+    </g>
+
+    <!-- Globe / ISP icon (20x20) -->
+    <g id="icon-globe">
+      <circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <ellipse cx="10" cy="10" rx="3.8" ry="8.2" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <line x1="2.2" y1="10" x2="17.8" y2="10" stroke="currentColor" stroke-width="1.2"/>
+    </g>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="1" y="1" width="958" height="698" rx="14" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="24" y="37" class="sans" font-size="16" font-weight="700" fill="#f8fafc" letter-spacing="-0.2">
+    Lab 7 — Managed Internet Gateway &amp; Stateful Firewall
+  </text>
+
+  <!-- Inline 3-pill legend -->
+  <g id="legend">
+    <rect x="610" y="19" width="94" height="24" rx="12" fill="#0f213d" stroke="#3b82f6" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="625" cy="31" r="4" fill="#3b82f6"/>
+    <text x="636" y="35" class="sans" font-size="11" font-weight="500" fill="#dbeafe">Configure</text>
+
+    <rect x="712" y="19" width="94" height="24" rx="12" fill="#0f1f22" stroke="#4d8f7e" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="727" cy="31" r="4" fill="#4d8f7e"/>
+    <text x="738" y="35" class="sans" font-size="11" font-weight="500" fill="#cde8e1">Reference</text>
+
+    <rect x="814" y="19" width="122" height="24" rx="12" fill="#131c31" stroke="#334155" stroke-width="1"/>
+    <circle cx="829" cy="31" r="4.2" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="2.6 1.8"/>
+    <text x="840" y="35" class="sans" font-size="11" font-weight="500" fill="#94a3b8">Pre-configured</text>
+  </g>
+
+  <line x1="24" y1="56" x2="936" y2="56" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- Left-hand 6-tier layer captions -->
+  <g id="layer-captions" class="sans" font-size="10.5" font-weight="600" fill="#64748b" letter-spacing="0.9">
+    <text x="24" y="102">UPSTREAM ISP</text>
+    <text x="24" y="188">COLO HUBS</text>
+    <text x="24" y="323">HEADEND &amp; FW</text>
+    <text x="24" y="475">AGGREGATION</text>
+    <text x="24" y="577">ACCESS PES</text>
+    <text x="24" y="661">REMOTE CES</text>
+  </g>
+
+  <!-- Connectors (drawn behind all node cards) -->
+  <g id="connectors" fill="none" stroke="#475569" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+    <!-- custA-colo dual-homed LACP -> sr1a & sr1b -->
+    <line x1="212" y1="210" x2="212" y2="290"/>
+    <path d="M 268 210 L 268 242 Q 268 248 274 248 L 582 248 Q 588 248 588 254 L 588 290" stroke-opacity="0.55"/>
+
+    <!-- custB-colo dual-homed LACP -> sr1b & sr1a -->
+    <line x1="668" y1="210" x2="668" y2="290"/>
+    <path d="M 612 210 L 612 256 Q 612 262 606 262 L 298 262 Q 292 262 292 268 L 292 290" stroke-opacity="0.55"/>
+
+    <!-- sr1a & sr1b <-> agg1 (MPLS underlay dot1q trunks) -->
+    <path d="M 276 348 L 276 410 Q 276 416 282 416 L 502 416 Q 508 416 508 422 L 508 444"/>
+    <line x1="592" y1="348" x2="592" y2="444"/>
+
+    <!-- agg1 <-> Access PEs -->
+    <line x1="548" y1="498" x2="548" y2="524"/>
+    <path d="M 548 524 L 259 524 Q 251 524 251 532 L 251 546"/>
+    <line x1="449" y1="524" x2="449" y2="546"/>
+    <line x1="647" y1="524" x2="647" y2="546"/>
+    <path d="M 548 524 L 837 524 Q 845 524 845 532 L 845 546"/>
+
+    <!-- Access PEs <-> Remote CEs -->
+    <line x1="251" y1="600" x2="251" y2="632"/>
+    <line x1="449" y1="600" x2="449" y2="632"/>
+    <line x1="647" y1="600" x2="647" y2="632"/>
+    <line x1="845" y1="600" x2="845" y2="632"/>
+  </g>
+
+  <!-- Sky-blue eBGP VPRN-999 links (isp1 -> sr1a & sr1b through open center lane) -->
+  <g id="connectors-ebgp" fill="none" stroke="#38bdf8" stroke-opacity="0.82" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 440 124 L 440 228 L 358 228 Q 352 228 352 234 L 352 290"/>
+    <path d="M 440 228 L 522 228 Q 528 228 528 234 L 528 290"/>
+  </g>
+
+  <!-- Amber Intra-Headend & Stateful Firewall Hairpin Bus (sr1a & sr1b <-> fw1) -->
+  <g id="connectors-fw" fill="none" stroke="#3b82f6" stroke-opacity="0.88" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <!-- sr1a <-> sr1b intra-headend IS-IS/SR-MPLS -->
+    <line x1="392" y1="319" x2="488" y2="319" stroke-opacity="0.72" stroke-width="1.6"/>
+    <!-- sr1a & sr1b <-> fw1 SNAT Hairpin Bus -->
+    <path d="M 352 348 L 352 368 Q 352 374 358 374 L 850 374 Q 856 374 856 368 L 856 348"/>
+    <path d="M 660 348 L 660 368 Q 660 374 666 374 L 680 374"/>
+  </g>
+
+  <!-- Concise link labels -->
+  <g id="link-labels">
+    <!-- eBGP VPRN-999 (in open center lane between Colo Hubs) -->
+    <rect x="381" y="174" width="118" height="20" rx="10" fill="#0f172a" stroke="#0284c7" stroke-opacity="0.7" stroke-width="1"/>
+    <text x="440" y="187.5" class="mono" font-size="9.5" font-weight="600" fill="#7dd3fc" text-anchor="middle">eBGP VPRN-999</text>
+
+    <!-- LACP left / right -->
+    <rect x="186" y="242" width="52" height="20" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+    <text x="212" y="255.5" class="mono" font-size="9.5" font-weight="600" fill="#94a3b8" text-anchor="middle">LACP</text>
+
+    <rect x="642" y="242" width="52" height="20" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+    <text x="668" y="255.5" class="mono" font-size="9.5" font-weight="600" fill="#94a3b8" text-anchor="middle">LACP</text>
+
+    <!-- Intra-headend -->
+    <rect x="400" y="309" width="80" height="20" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+    <text x="440" y="322.5" class="mono" font-size="9.5" font-weight="600" fill="#cbd5e1" text-anchor="middle">IS-IS · SR</text>
+
+    <!-- FW Hairpin Bus -->
+    <rect x="678" y="364" width="166" height="20" rx="10" fill="#0f172a" stroke="#3b82f6" stroke-opacity="0.7" stroke-width="1"/>
+    <text x="761" y="377.5" class="mono" font-size="9.5" font-weight="600" fill="#dbeafe" text-anchor="middle">In V1000/2000 · Out 999</text>
+
+    <!-- sr1a / sr1b <-> agg1 -->
+    <rect x="338" y="405" width="108" height="22" rx="11" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+    <text x="392" y="419.5" class="mono" font-size="10" font-weight="600" fill="#e2e8f0" text-anchor="middle">VLAN 101, 201</text>
+
+    <rect x="538" y="405" width="108" height="22" rx="11" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+    <text x="592" y="419.5" class="mono" font-size="10" font-weight="600" fill="#e2e8f0" text-anchor="middle">VLAN 102, 202</text>
+
+    <!-- agg1 <-> ixr-* -->
+    <rect x="472" y="514" width="152" height="20" rx="10" fill="#0f172a"/>
+    <text x="548" y="527.5" class="mono" font-size="10" fill="#64748b" text-anchor="middle">MPLS underlay · SR-ISIS</text>
+
+    <!-- ixr-* <-> ce-* -->
+    <text x="548" y="619.5" class="mono" font-size="10" fill="#64748b" text-anchor="middle">GW: 10.10.0.1 / 10.20.0.1</text>
+  </g>
+
+  <!-- Tier 1: Upstream ISP (Alone at the top) -->
+  <g id="layer-upstream-isp">
+    <rect x="344" y="72" width="192" height="52" rx="10" fill="#131c31" stroke="#475569" stroke-width="1.35" stroke-dasharray="5 3.5"/>
+    <rect x="355" y="83" width="30" height="30" rx="7" fill="#1e293b"/>
+    <g transform="translate(360, 88)" color="#38bdf8"><use href="#icon-globe" width="20" height="20"/></g>
+    <text x="395" y="96" class="sans" font-size="14" font-weight="700" fill="#f8fafc">isp1</text>
+    <text x="395" y="112" class="sans" font-size="10.5" fill="#94a3b8">AS 65501 · 8.8.8.8</text>
+  </g>
+
+  <!-- Tier 2: Colo Hubs (Left & Right, open center lane for eBGP) -->
+  <g id="layer-colo-hubs">
+    <!-- custA-colo -->
+    <rect x="160" y="158" width="176" height="52" rx="10" fill="#131c31" stroke="#475569" stroke-width="1.35" stroke-dasharray="5 3.5"/>
+    <rect x="170" y="169" width="30" height="30" rx="7" fill="#1e293b"/>
+    <g transform="translate(175, 174)" color="#94a3b8"><use href="#icon-router" width="20" height="20"/></g>
+    <text x="209" y="182" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">custA-colo</text>
+    <text x="209" y="198" class="sans" font-size="10.5" fill="#94a3b8">FRR · bond0</text>
+
+    <!-- custB-colo -->
+    <rect x="544" y="158" width="176" height="52" rx="10" fill="#131c31" stroke="#475569" stroke-width="1.35" stroke-dasharray="5 3.5"/>
+    <rect x="554" y="169" width="30" height="30" rx="7" fill="#1e293b"/>
+    <g transform="translate(559, 174)" color="#94a3b8"><use href="#icon-router" width="20" height="20"/></g>
+    <text x="593" y="182" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">custB-colo</text>
+    <text x="593" y="198" class="sans" font-size="10.5" fill="#94a3b8">FRR · bond0</text>
+  </g>
+
+  <!-- Tier 3: Headend PEs (sr1a & sr1b — Hands-on Configure) + Side-mounted Stateful Firewall (fw1) -->
+  <g id="layer-headend-fw">
+    <!-- sr1a [BUILD] -->
+    <rect x="160" y="290" width="232" height="58" rx="11" fill="url(#grad-amber)" stroke="#3b82f6" stroke-width="1.8"/>
+    <rect x="171" y="301" width="36" height="36" rx="8" fill="rgba(245,158,11,0.14)" stroke="rgba(245,158,11,0.35)" stroke-width="1"/>
+    <g transform="translate(177, 307)" color="#60a5fa"><use href="#icon-pe" width="24" height="24"/></g>
+    <text x="216" y="315" class="sans" font-size="15" font-weight="700" fill="#f8fafc">sr1a</text>
+    <rect x="338" y="301" width="44" height="17" rx="4" fill="rgba(245,158,11,0.18)" stroke="#3b82f6" stroke-opacity="0.65" stroke-width="0.9"/>
+    <text x="360" y="312.5" class="mono" font-size="9" font-weight="700" fill="#60a5fa" text-anchor="middle">BUILD</text>
+    <text x="216" y="334" class="sans" font-size="10.5" font-weight="500" fill="#60a5fa">7750 SR-1<tspan fill="#94a3b8" font-weight="400"> · VPRN-200 / 999</tspan></text>
+
+    <!-- sr1b [BUILD] -->
+    <rect x="488" y="290" width="232" height="58" rx="11" fill="url(#grad-amber)" stroke="#3b82f6" stroke-width="1.8"/>
+    <rect x="499" y="301" width="36" height="36" rx="8" fill="rgba(245,158,11,0.14)" stroke="rgba(245,158,11,0.35)" stroke-width="1"/>
+    <g transform="translate(505, 307)" color="#60a5fa"><use href="#icon-pe" width="24" height="24"/></g>
+    <text x="544" y="315" class="sans" font-size="15" font-weight="700" fill="#f8fafc">sr1b</text>
+    <rect x="666" y="301" width="44" height="17" rx="4" fill="rgba(245,158,11,0.18)" stroke="#3b82f6" stroke-opacity="0.65" stroke-width="0.9"/>
+    <text x="688" y="312.5" class="mono" font-size="9" font-weight="700" fill="#60a5fa" text-anchor="middle">BUILD</text>
+    <text x="544" y="334" class="sans" font-size="10.5" font-weight="500" fill="#60a5fa">7750 SR-1<tspan fill="#94a3b8" font-weight="400"> · VPRN-200 / 999</tspan></text>
+
+    <!-- fw1 (Side-mounted Service Firewall / SNAT Hairpin) -->
+    <text x="851" y="280" class="mono" font-size="9.5" font-weight="600" fill="#60a5fa" opacity="0.85" text-anchor="middle" letter-spacing="0.5">SNAT HAIRPIN</text>
+    <rect x="766" y="290" width="170" height="58" rx="10" fill="#131c31" stroke="#475569" stroke-width="1.35" stroke-dasharray="5 3.5"/>
+    <rect x="777" y="304" width="30" height="30" rx="7" fill="#1e293b"/>
+    <g transform="translate(782, 309)" color="#f87171"><use href="#icon-firewall" width="20" height="20"/></g>
+    <text x="816" y="316" class="sans" font-size="14" font-weight="700" fill="#f8fafc">fw1</text>
+    <text x="816" y="333" class="sans" font-size="10.5" fill="#94a3b8">nftables · SNAT</text>
+  </g>
+
+  <!-- Tier 4: Aggregation -->
+  <g id="layer-aggregation">
+    <rect x="454" y="444" width="188" height="54" rx="10" fill="#131c31" stroke="#475569" stroke-width="1.4" stroke-dasharray="5 3.5"/>
+    <rect x="468" y="455" width="32" height="32" rx="7" fill="#1e293b"/>
+    <g transform="translate(473, 460)" color="#94a3b8"><use href="#icon-switch" width="22" height="22"/></g>
+    <text x="512" y="468" class="sans" font-size="14.5" font-weight="700" fill="#f8fafc">agg1</text>
+    <text x="512" y="485" class="sans" font-size="11" fill="#94a3b8">SR Linux · MTU 9212</text>
+  </g>
+
+  <!-- Tier 5: Access PEs (All 4 Pre-configured Reference — Emerald) -->
+  <g id="layer-access-pes">
+    <!-- ixr-a1 [REF] -->
+    <rect x="160" y="546" width="182" height="54" rx="10" fill="url(#grad-emerald)" stroke="#4d8f7e" stroke-width="1.6"/>
+    <rect x="170" y="557" width="32" height="32" rx="7" fill="rgba(16,185,129,0.14)"/>
+    <g transform="translate(176, 563)" color="#7bc4b2"><use href="#icon-router" width="20" height="20"/></g>
+    <text x="210" y="570" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">ixr-a1</text>
+    <rect x="296" y="557" width="36" height="17" rx="4" fill="rgba(16,185,129,0.18)" stroke="#4d8f7e" stroke-opacity="0.6" stroke-width="0.9"/>
+    <text x="314" y="568.5" class="mono" font-size="9" font-weight="700" fill="#7bc4b2" text-anchor="middle">REF</text>
+    <text x="210" y="587" class="sans" font-size="10.5" fill="#94a3b8">7250 IXR-e2n · V100</text>
+
+    <!-- ixr-a2 [REF] -->
+    <rect x="358" y="546" width="182" height="54" rx="10" fill="url(#grad-emerald)" stroke="#4d8f7e" stroke-width="1.6"/>
+    <rect x="368" y="557" width="32" height="32" rx="7" fill="rgba(16,185,129,0.14)"/>
+    <g transform="translate(374, 563)" color="#7bc4b2"><use href="#icon-router" width="20" height="20"/></g>
+    <text x="408" y="570" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">ixr-a2</text>
+    <rect x="494" y="557" width="36" height="17" rx="4" fill="rgba(16,185,129,0.18)" stroke="#4d8f7e" stroke-opacity="0.6" stroke-width="0.9"/>
+    <text x="512" y="568.5" class="mono" font-size="9" font-weight="700" fill="#7bc4b2" text-anchor="middle">REF</text>
+    <text x="408" y="587" class="sans" font-size="10.5" fill="#94a3b8">7250 IXR-e2n · V100</text>
+
+    <!-- ixr-b1 [REF] -->
+    <rect x="556" y="546" width="182" height="54" rx="10" fill="url(#grad-emerald)" stroke="#4d8f7e" stroke-width="1.6"/>
+    <rect x="566" y="557" width="32" height="32" rx="7" fill="rgba(16,185,129,0.14)"/>
+    <g transform="translate(572, 563)" color="#7bc4b2"><use href="#icon-router" width="20" height="20"/></g>
+    <text x="606" y="570" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">ixr-b1</text>
+    <rect x="692" y="557" width="36" height="17" rx="4" fill="rgba(16,185,129,0.18)" stroke="#4d8f7e" stroke-opacity="0.6" stroke-width="0.9"/>
+    <text x="710" y="568.5" class="mono" font-size="9" font-weight="700" fill="#7bc4b2" text-anchor="middle">REF</text>
+    <text x="606" y="587" class="sans" font-size="10.5" fill="#94a3b8">7250 IXR-e2n · V200</text>
+
+    <!-- ixr-b2 [REF] -->
+    <rect x="754" y="546" width="182" height="54" rx="10" fill="url(#grad-emerald)" stroke="#4d8f7e" stroke-width="1.6"/>
+    <rect x="764" y="557" width="32" height="32" rx="7" fill="rgba(16,185,129,0.14)"/>
+    <g transform="translate(770, 563)" color="#7bc4b2"><use href="#icon-router" width="20" height="20"/></g>
+    <text x="804" y="570" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">ixr-b2</text>
+    <rect x="890" y="557" width="36" height="17" rx="4" fill="rgba(16,185,129,0.18)" stroke="#4d8f7e" stroke-opacity="0.6" stroke-width="0.9"/>
+    <text x="908" y="568.5" class="mono" font-size="9" font-weight="700" fill="#7bc4b2" text-anchor="middle">REF</text>
+    <text x="804" y="587" class="sans" font-size="10.5" fill="#94a3b8">7250 IXR-e2n · V200</text>
+  </g>
+
+  <!-- Tier 6: Remote CEs -->
+  <g id="layer-remote-ces">
+    <!-- ce-a1 -->
+    <rect x="160" y="632" width="182" height="48" rx="9" fill="#131c31" stroke="#475569" stroke-width="1.3" stroke-dasharray="5 3.5"/>
+    <rect x="170" y="641" width="30" height="30" rx="7" fill="#1e293b"/>
+    <g transform="translate(175, 646)" color="#94a3b8"><use href="#icon-router" width="20" height="20"/></g>
+    <text x="210" y="654" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">ce-a1</text>
+    <text x="210" y="670" class="sans" font-size="10.5" fill="#94a3b8">FRR · 10.10.0.11</text>
+
+    <!-- ce-a2 -->
+    <rect x="358" y="632" width="182" height="48" rx="9" fill="#131c31" stroke="#475569" stroke-width="1.3" stroke-dasharray="5 3.5"/>
+    <rect x="368" y="641" width="30" height="30" rx="7" fill="#1e293b"/>
+    <g transform="translate(373, 646)" color="#94a3b8"><use href="#icon-router" width="20" height="20"/></g>
+    <text x="408" y="654" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">ce-a2</text>
+    <text x="408" y="670" class="sans" font-size="10.5" fill="#94a3b8">FRR · 10.10.0.12</text>
+
+    <!-- ce-b1 -->
+    <rect x="556" y="632" width="182" height="48" rx="9" fill="#131c31" stroke="#475569" stroke-width="1.3" stroke-dasharray="5 3.5"/>
+    <rect x="566" y="641" width="30" height="30" rx="7" fill="#1e293b"/>
+    <g transform="translate(571, 646)" color="#94a3b8"><use href="#icon-router" width="20" height="20"/></g>
+    <text x="606" y="654" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">ce-b1</text>
+    <text x="606" y="670" class="sans" font-size="10.5" fill="#94a3b8">FRR · 10.20.0.11</text>
+
+    <!-- ce-b2 -->
+    <rect x="754" y="632" width="182" height="48" rx="9" fill="#131c31" stroke="#475569" stroke-width="1.3" stroke-dasharray="5 3.5"/>
+    <rect x="764" y="641" width="30" height="30" rx="7" fill="#1e293b"/>
+    <g transform="translate(769, 646)" color="#94a3b8"><use href="#icon-router" width="20" height="20"/></g>
+    <text x="804" y="654" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">ce-b2</text>
+    <text x="804" y="670" class="sans" font-size="10.5" fill="#94a3b8">FRR · 10.20.0.12</text>
+  </g>
+</svg>

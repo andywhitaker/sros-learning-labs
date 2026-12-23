@@ -1,0 +1,168 @@
+name: lab06-evpn-irb-vprn
+
+mgmt:
+  network: lab06-evpn-irb-vprn-mgmt
+  ipv4-subnet: 172.20.46.0/24
+
+topology:
+  kinds:
+    nokia_srsim:
+      image: localhost/nokia/srsim:26.10.R1
+      license: ~/licenses/srsim26.lic
+    nokia_srlinux:
+      image: ghcr.io/nokia/srlinux:26.7.2
+      type: ixr-d2l
+
+  nodes:
+    # =========================================================================
+    # SP Headend PE / RR / EVPN-IRB Anycast Gateway Pair (2x Nokia 7750 SR-1)
+    # =========================================================================
+    sr1a:
+      kind: nokia_srsim
+      type: sr-1
+      startup-config: configs/sros/sr1a.partial.sros.cfg
+      components:
+        - slot: A
+          type: cpm-1
+          mda:
+            - slot: 1
+              type: me12-100gb-qsfp28
+
+    sr1b:
+      kind: nokia_srsim
+      type: sr-1
+      startup-config: configs/sros/sr1b.partial.sros.cfg
+      components:
+        - slot: A
+          type: cpm-1
+          mda:
+            - slot: 1
+              type: me12-100gb-qsfp28
+
+    # =========================================================================
+    # SP Access Aggregation Switch (Nokia SR Linux 26.7.2 - ixr-d2l)
+    # =========================================================================
+    agg1:
+      kind: nokia_srlinux
+      startup-config: configs/agg/agg1.srl.cfg
+
+    # =========================================================================
+    # Remote SP Access PEs (4x Nokia 7250 IXR-e2n: L2 EVPN-MPLS VPLS-100/200)
+    # =========================================================================
+    ixr-a1:
+      kind: nokia_srsim
+      type: ixr-e2n
+      startup-config: configs/sros/ixr-a1.partial.sros.cfg
+
+    ixr-a2:
+      kind: nokia_srsim
+      type: ixr-e2n
+      startup-config: configs/sros/ixr-a2.partial.sros.cfg
+
+    ixr-b1:
+      kind: nokia_srsim
+      type: ixr-e2n
+      startup-config: configs/sros/ixr-b1.partial.sros.cfg
+
+    ixr-b2:
+      kind: nokia_srsim
+      type: ixr-e2n
+      startup-config: configs/sros/ixr-b2.partial.sros.cfg
+
+    # =========================================================================
+    # Customer-Managed Colocated Routers (2x FRR 10.7.1, 802.3ad LACP bond0)
+    # =========================================================================
+    custA-colo:
+      kind: linux
+      image: quay.io/frrouting/frr:10.7.1
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons:ro
+        - configs/frr/custA-colo.conf:/etc/frr/frr.conf:ro
+        - configs/frr/colo-init.sh:/usr/local/bin/colo-init.sh:ro
+      exec:
+        - /usr/local/bin/colo-init.sh
+
+    custB-colo:
+      kind: linux
+      image: quay.io/frrouting/frr:10.7.1
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons:ro
+        - configs/frr/custB-colo.conf:/etc/frr/frr.conf:ro
+        - configs/frr/colo-init.sh:/usr/local/bin/colo-init.sh:ro
+      exec:
+        - /usr/local/bin/colo-init.sh
+
+    # =========================================================================
+    # Customer-Managed Remote CE Routers (4x FRR 10.7.1, default -> Anycast IRB)
+    # =========================================================================
+    ce-a1:
+      kind: linux
+      image: quay.io/frrouting/frr:10.7.1
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons:ro
+        - configs/frr/ce-a1.conf:/etc/frr/frr.conf:ro
+      exec:
+        - ip route del default dev eth0
+        - vtysh -b
+
+    ce-a2:
+      kind: linux
+      image: quay.io/frrouting/frr:10.7.1
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons:ro
+        - configs/frr/ce-a2.conf:/etc/frr/frr.conf:ro
+      exec:
+        - ip route del default dev eth0
+        - vtysh -b
+
+    ce-b1:
+      kind: linux
+      image: quay.io/frrouting/frr:10.7.1
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons:ro
+        - configs/frr/ce-b1.conf:/etc/frr/frr.conf:ro
+      exec:
+        - ip route del default dev eth0
+        - vtysh -b
+
+    ce-b2:
+      kind: linux
+      image: quay.io/frrouting/frr:10.7.1
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons:ro
+        - configs/frr/ce-b2.conf:/etc/frr/frr.conf:ro
+      exec:
+        - ip route del default dev eth0
+        - vtysh -b
+
+  links:
+    # -------------------------------------------------------------------------
+    # 1. Intra-Headend Core Link (IS-IS L2 metric 10, SR-ISIS, CORE-EVPN)
+    # -------------------------------------------------------------------------
+    - endpoints: ["sr1a:1/1/c1/1", "sr1b:1/1/c1/1"]
+
+    # -------------------------------------------------------------------------
+    # 2. MPLS Underlay Transport via agg1 (VLANs 101/201 -> sr1a, 102/202 -> sr1b)
+    # -------------------------------------------------------------------------
+    - endpoints: ["sr1a:1/1/c2/1", "agg1:e1-1"]
+    - endpoints: ["sr1b:1/1/c2/1", "agg1:e1-2"]
+    - endpoints: ["agg1:e1-3", "ixr-a1:1/1/c1/1"]
+    - endpoints: ["agg1:e1-4", "ixr-a2:1/1/c1/1"]
+    - endpoints: ["agg1:e1-5", "ixr-b1:1/1/c1/1"]
+    - endpoints: ["agg1:e1-6", "ixr-b2:1/1/c1/1"]
+
+    # -------------------------------------------------------------------------
+    # 3. Colocated Customer Dual-Homed LACP All-Active ESIs (bond0)
+    # -------------------------------------------------------------------------
+    - endpoints: ["sr1a:1/1/c3/1", "custA-colo:eth1"]
+    - endpoints: ["sr1b:1/1/c3/1", "custA-colo:eth2"]
+    - endpoints: ["sr1a:1/1/c4/1", "custB-colo:eth1"]
+    - endpoints: ["sr1b:1/1/c4/1", "custB-colo:eth2"]
+
+    # -------------------------------------------------------------------------
+    # 4. Remote Access PE to Customer CE Access Links (untagged -> EVPN-MPLS)
+    # -------------------------------------------------------------------------
+    - endpoints: ["ixr-a1:1/1/c2/1", "ce-a1:eth1"]
+    - endpoints: ["ixr-a2:1/1/c2/1", "ce-a2:eth1"]
+    - endpoints: ["ixr-b1:1/1/c2/1", "ce-b1:eth1"]
+    - endpoints: ["ixr-b2:1/1/c2/1", "ce-b2:eth1"]

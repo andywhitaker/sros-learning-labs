@@ -1,0 +1,197 @@
+name: lab03-headend-evpn-mh
+
+mgmt:
+  network: lab03-headend-evpn-mh-mgmt
+  ipv4-subnet: 172.20.43.0/24
+
+topology:
+  kinds:
+    nokia_srsim:
+      image: localhost/nokia/srsim:26.10.R1
+      license: ~/licenses/srsim26.lic
+    nokia_srlinux:
+      image: ghcr.io/nokia/srlinux:26.7.2
+      type: ixr-d2l
+    linux:
+      image: quay.io/frrouting/frr:10.7.1
+
+  nodes:
+    # =========================================================================
+    # SP Headend Active/Active Multihoming Pair (2x Nokia 7750 SR-1)
+    #   Baseline: 2-node sr1a <-> sr1b IS-IS/SR-ISIS/iBGP EVPN fabric,
+    #             CORE-EVPN oper-group, ESI-AGG1 (lag-10), and Customer A
+    #             (lag-1, ESI-CUSTA-COLO, VPLS 101 & 102) live as reference.
+    #   Hands-on: Configure Customer B lag-2, ESI-CUSTB-COLO, and 2-SAP
+    #             EVPN-MPLS VPLS 201 & 202 on sr1a and sr1b.
+    # =========================================================================
+    sr1a:
+      kind: nokia_srsim
+      type: sr-1
+      mgmt-ipv4: 172.20.43.11
+      startup-config: configs/sros/sr1a.partial.sros.cfg
+      components:
+        - slot: A
+          type: cpm-1
+          mda:
+            - slot: 1
+              type: me12-100gb-qsfp28
+
+    sr1b:
+      kind: nokia_srsim
+      type: sr-1
+      mgmt-ipv4: 172.20.43.12
+      startup-config: configs/sros/sr1b.partial.sros.cfg
+      components:
+        - slot: A
+          type: cpm-1
+          mda:
+            - slot: 1
+              type: me12-100gb-qsfp28
+
+    # =========================================================================
+    # SP Access Aggregation Switch (Nokia SR Linux 26.7.2 - ixr-d2l)
+    #   Northbound 2-link 802.3ad LACP lag1 spanning sr1a (e1-1) + sr1b (e1-2)
+    #   4 strict 1-to-1 P2P MAC-VRFs bridging southbound dot1q ports to lag1:
+    #     mac-vrf-101: e1-3.101 (ixr-a1) <-> lag1.101
+    #     mac-vrf-102: e1-4.102 (ixr-a2) <-> lag1.102
+    #     mac-vrf-201: e1-5.201 (ixr-b1) <-> lag1.201
+    #     mac-vrf-202: e1-6.202 (ixr-b2) <-> lag1.202
+    # =========================================================================
+    agg1:
+      kind: nokia_srlinux
+      type: ixr-d2l
+      mgmt-ipv4: 172.20.43.15
+      startup-config: configs/agg/agg1.srl.cfg
+
+    # =========================================================================
+    # Remote SP Access PEs (4x Nokia 7250 IXR-e2n) — 100% PURE LAYER 2
+    #   Reference (inspect only) — ZERO MPLS, ZERO IS-IS, ZERO BGP!
+    #   Each IXR bridges untagged CE (1/1/c2/1) <-> dot1q uplink (1/1/c1/1:VID)
+    # =========================================================================
+    ixr-a1:
+      kind: nokia_srsim
+      type: ixr-e2n
+      mgmt-ipv4: 172.20.43.21
+      startup-config: configs/sros/ixr-a1.partial.sros.cfg
+
+    ixr-a2:
+      kind: nokia_srsim
+      type: ixr-e2n
+      mgmt-ipv4: 172.20.43.22
+      startup-config: configs/sros/ixr-a2.partial.sros.cfg
+
+    ixr-b1:
+      kind: nokia_srsim
+      type: ixr-e2n
+      mgmt-ipv4: 172.20.43.23
+      startup-config: configs/sros/ixr-b1.partial.sros.cfg
+
+    ixr-b2:
+      kind: nokia_srsim
+      type: ixr-e2n
+      mgmt-ipv4: 172.20.43.24
+      startup-config: configs/sros/ixr-b2.partial.sros.cfg
+
+    # =========================================================================
+    # Customer-Managed Colocated Hub Routers (2x FRR 10.7.1)
+    #   Dual-homed 802.3ad LACP bond0 across sr1a (eth1) + sr1b (eth2)
+    #   VLAN subinterfaces bond0.11 (Site 1) & bond0.12 (Site 2)
+    # =========================================================================
+    custA-colo:
+      kind: linux
+      mgmt-ipv4: 172.20.43.31
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons:ro
+        - configs/frr/custA-colo.conf:/etc/frr/frr.conf:ro
+        - configs/frr/init-colo.sh:/usr/local/bin/init-node.sh:ro
+      exec:
+        - /usr/local/bin/init-node.sh
+
+    custB-colo:
+      kind: linux
+      mgmt-ipv4: 172.20.43.32
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons:ro
+        - configs/frr/custB-colo.conf:/etc/frr/frr.conf:ro
+        - configs/frr/init-colo.sh:/usr/local/bin/init-node.sh:ro
+      exec:
+        - /usr/local/bin/init-node.sh
+
+    # =========================================================================
+    # Customer-Managed Remote Site CEs (4x FRR 10.7.1, untagged eth1)
+    # =========================================================================
+    ce-a1:
+      kind: linux
+      mgmt-ipv4: 172.20.43.33
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons:ro
+        - configs/frr/ce-a1.conf:/etc/frr/frr.conf:ro
+        - configs/frr/init-ce.sh:/usr/local/bin/init-node.sh:ro
+      exec:
+        - /usr/local/bin/init-node.sh
+
+    ce-a2:
+      kind: linux
+      mgmt-ipv4: 172.20.43.34
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons:ro
+        - configs/frr/ce-a2.conf:/etc/frr/frr.conf:ro
+        - configs/frr/init-ce.sh:/usr/local/bin/init-node.sh:ro
+      exec:
+        - /usr/local/bin/init-node.sh
+
+    ce-b1:
+      kind: linux
+      mgmt-ipv4: 172.20.43.35
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons:ro
+        - configs/frr/ce-b1.conf:/etc/frr/frr.conf:ro
+        - configs/frr/init-ce.sh:/usr/local/bin/init-node.sh:ro
+      exec:
+        - /usr/local/bin/init-node.sh
+
+    ce-b2:
+      kind: linux
+      mgmt-ipv4: 172.20.43.36
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons:ro
+        - configs/frr/ce-b2.conf:/etc/frr/frr.conf:ro
+        - configs/frr/init-ce.sh:/usr/local/bin/init-node.sh:ro
+      exec:
+        - /usr/local/bin/init-node.sh
+
+  links:
+    # -------------------------------------------------------------------------
+    # 1. Inter-Headend EVPN-MPLS Link (2-node IS-IS L2 + SR-ISIS + iBGP EVPN)
+    # -------------------------------------------------------------------------
+    - endpoints: ["sr1a:1/1/c1/1", "sr1b:1/1/c1/1"]
+
+    # -------------------------------------------------------------------------
+    # 2. Headend <-> Aggregation Dual-Homed 802.3ad LACP LAG (lag-10 <-> lag1)
+    # -------------------------------------------------------------------------
+    - endpoints: ["sr1a:1/1/c2/1", "agg1:e1-1"]
+    - endpoints: ["sr1b:1/1/c2/1", "agg1:e1-2"]
+
+    # -------------------------------------------------------------------------
+    # 3. Headend <-> Colocated Hubs Dual-Homed 802.3ad LACP (lag-1/2 <-> bond0)
+    # -------------------------------------------------------------------------
+    - endpoints: ["sr1a:1/1/c3/1", "custA-colo:eth1"]
+    - endpoints: ["sr1b:1/1/c3/1", "custA-colo:eth2"]
+    - endpoints: ["sr1a:1/1/c4/1", "custB-colo:eth1"]
+    - endpoints: ["sr1b:1/1/c4/1", "custB-colo:eth2"]
+
+    # -------------------------------------------------------------------------
+    # 4. Aggregation <-> Remote 7250 IXR-e2n Pure L2 Access PEs (dot1q)
+    # -------------------------------------------------------------------------
+    - endpoints: ["agg1:e1-3", "ixr-a1:1/1/c1/1"]
+    - endpoints: ["agg1:e1-4", "ixr-a2:1/1/c1/1"]
+    - endpoints: ["agg1:e1-5", "ixr-b1:1/1/c1/1"]
+    - endpoints: ["agg1:e1-6", "ixr-b2:1/1/c1/1"]
+
+    # -------------------------------------------------------------------------
+    # 5. Remote 7250 IXR-e2n Access PEs <-> Remote Customer CEs (untagged L2)
+    # -------------------------------------------------------------------------
+    - endpoints: ["ixr-a1:1/1/c2/1", "ce-a1:eth1"]
+    - endpoints: ["ixr-a2:1/1/c2/1", "ce-a2:eth1"]
+    - endpoints: ["ixr-b1:1/1/c2/1", "ce-b1:eth1"]
+    - endpoints: ["ixr-b2:1/1/c2/1", "ce-b2:eth1"]

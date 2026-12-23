@@ -1,0 +1,873 @@
+{
+  "freeTextAnnotations": [
+    {
+      "id": "title-main",
+      "text": "Lab 3 — Dual-Headend Active/Active Multihoming (L2-Only Remote PEs)",
+      "position": {
+        "x": 60,
+        "y": -84
+      },
+      "fontSize": 20,
+      "fontColor": "#38bdf8",
+      "backgroundColor": "transparent",
+      "fontWeight": "bold",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 1060
+    },
+    {
+      "id": "legend-scope-title",
+      "text": "**LAB SCOPE LEGEND**",
+      "position": {
+        "x": -202,
+        "y": 34
+      },
+      "fontSize": 11.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "transparent",
+      "fontWeight": "bold",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 216
+    },
+    {
+      "id": "legend-scope-configure",
+      "text": "**Configure (Hands-on)**\nBuild & verify your task here",
+      "position": {
+        "x": -176,
+        "y": 64
+      },
+      "fontSize": 10.5,
+      "fontColor": "#60a5fa",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 196
+    },
+    {
+      "id": "legend-scope-reference",
+      "text": "**Reference (Inspect)**\nWorking blueprint — read only",
+      "position": {
+        "x": -176,
+        "y": 114
+      },
+      "fontSize": 10.5,
+      "fontColor": "#7bc4b2",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 196
+    },
+    {
+      "id": "legend-scope-fixed",
+      "text": "**Pre-configured (Fixed)**\nDo not edit — infra & endpoints",
+      "position": {
+        "x": -176,
+        "y": 164
+      },
+      "fontSize": 10.5,
+      "fontColor": "#94a3b8",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 196
+    },
+    {
+      "id": "subtitle-arch",
+      "text": "13-Node Headend Active/Active EVPN-MPLS  |  2-Node sr1a ↔ sr1b Fabric ONLY  |  SR Linux LACP lag1  |  4x Pure-L2 7250 IXR-e2n (Zero MPLS/BGP)",
+      "position": {
+        "x": 60,
+        "y": -42
+      },
+      "fontSize": 12,
+      "fontColor": "#94a3b8",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 1380
+    },
+    {
+      "id": "note-custA-colo",
+      "text": "**custA-colo (FRR Hub · Dual-Homed LACP bond0)**\nLo: 10.10.10.1/32 · eth1 → sr1a | eth2 → sr1b\nbond0.11 (VLAN 11): 10.10.1.1/30 → ce-a1\nbond0.12 (VLAN 12): 10.10.2.1/30 → ce-a2",
+      "position": {
+        "x": 84,
+        "y": 66
+      },
+      "fontSize": 10,
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 300,
+      "groupId": "colo-a"
+    },
+    {
+      "id": "note-custB-colo",
+      "text": "**custB-colo (FRR Hub · Dual-Homed LACP bond0)**\nLo: 10.20.10.1/32 · eth1 → sr1a | eth2 → sr1b\nbond0.11 (VLAN 11): 10.20.1.1/30 → ce-b1\nbond0.12 (VLAN 12): 10.20.2.1/30 → ce-b2",
+      "position": {
+        "x": 1136,
+        "y": 66
+      },
+      "fontSize": 10,
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 300,
+      "groupId": "colo-b"
+    },
+    {
+      "id": "note-headend-ref",
+      "text": "**[PRE-CONFIGURED REF] 2-Node Fabric + ESI-AGG1 + Cust-A**\nsr1a (10.0.0.1, SID 16101) ↔ sr1b (10.0.0.2, SID 16102) on 10.255.0.0/31\nESI-AGG1 (lag-10 · ...:10) + ESI-CUSTA-COLO (lag-1 · ...:11)\nVPLS 101 (lag-10:101 ↔ lag-1:11) & VPLS 102 (lag-10:102 ↔ lag-1:12)",
+      "position": {
+        "x": 84,
+        "y": 330
+      },
+      "fontSize": 10,
+      "fontColor": "#cde8e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 410,
+      "groupId": "headend-pes"
+    },
+    {
+      "id": "note-headend-task",
+      "text": "**[YOUR TASK · CONFIGURE] Cust-B on BOTH sr1a & sr1b**\n1. lag-2 (LACP active, sys-id 00:00:00:00:00:22, prio 100, c4/1)\n2. ESI-CUSTB-COLO (01:00:00:00:00:00:22:00:00:22, all-active)\n3. VPLS 201 (lag-10:201 ↔ lag-2:11) & VPLS 202 (lag-10:202 ↔ lag-2:12)",
+      "position": {
+        "x": 1026,
+        "y": 330
+      },
+      "fontSize": 10,
+      "fontColor": "#dbeafe",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 410,
+      "groupId": "headend-pes"
+    },
+    {
+      "id": "note-evpn-link",
+      "text": "**Inter-Headend EVPN-MPLS (sr1a:c1/1 ↔ sr1b:c1/1)**\n10.255.0.0/31 · IS-IS L2 + SR-ISIS + iBGP EVPN\nHairpin backup on asymmetric single-link failure",
+      "position": {
+        "x": 605,
+        "y": 448
+      },
+      "fontSize": 9.5,
+      "fontColor": "#fde68a",
+      "backgroundColor": "rgba(15, 23, 42, 0.92)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 310,
+      "groupId": "headend-pes"
+    },
+    {
+      "id": "note-agg-custA",
+      "text": "**SR Linux LACP lag1 + P2P MAC-VRFs — Cust-A (Fixed)**\nlag1 (e1-1 → sr1a, e1-2 → sr1b) · 802.3ad LACP FAST ACTIVE\nmac-vrf-101: e1-3.101 (ixr-a1) ↔ lag1.101\nmac-vrf-102: e1-4.102 (ixr-a2) ↔ lag1.102",
+      "position": {
+        "x": 84,
+        "y": 656
+      },
+      "fontSize": 10,
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 430,
+      "groupId": "aggregation"
+    },
+    {
+      "id": "note-agg-custB",
+      "text": "**SR Linux LACP lag1 + P2P MAC-VRFs — Cust-B (Fixed)**\nmac-vrf-201: e1-5.201 (ixr-b1) ↔ lag1.201\nmac-vrf-202: e1-6.202 (ixr-b2) ↔ lag1.202\nSR Linux 26.7.2 (ixr-d2l) · Do not edit — inspect only",
+      "position": {
+        "x": 1006,
+        "y": 656
+      },
+      "fontSize": 10,
+      "fontColor": "#cbd5e1",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 430,
+      "groupId": "aggregation"
+    },
+    {
+      "id": "note-ce-a1",
+      "text": "**ce-a1 (FRR Site 1)**\neth1: 10.10.1.2/30 (gw .1.1)\nLo: 10.10.11.1/32 · VLAN 101 → 11",
+      "position": {
+        "x": 90,
+        "y": 1300
+      },
+      "fontSize": 9.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 260,
+      "groupId": "customer-a"
+    },
+    {
+      "id": "note-ce-a2",
+      "text": "**ce-a2 (FRR Site 2)**\neth1: 10.10.2.2/30 (gw .2.1)\nLo: 10.10.12.1/32 · VLAN 102 → 12",
+      "position": {
+        "x": 450,
+        "y": 1300
+      },
+      "fontSize": 9.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 260,
+      "groupId": "customer-a"
+    },
+    {
+      "id": "note-ce-b1",
+      "text": "**ce-b1 (FRR Site 1)**\neth1: 10.20.1.2/30 (gw .1.1)\nLo: 10.20.11.1/32 · VLAN 201 → 11",
+      "position": {
+        "x": 810,
+        "y": 1300
+      },
+      "fontSize": 9.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 260,
+      "groupId": "customer-b"
+    },
+    {
+      "id": "note-ce-b2",
+      "text": "**ce-b2 (FRR Site 2)**\neth1: 10.20.2.2/30 (gw .2.1)\nLo: 10.20.12.1/32 · VLAN 202 → 12",
+      "position": {
+        "x": 1170,
+        "y": 1300
+      },
+      "fontSize": 9.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "rgba(15, 23, 42, 0.88)",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "center",
+      "fontFamily": "Arial",
+      "roundedBackground": true,
+      "width": 260,
+      "groupId": "customer-b"
+    },
+    {
+      "id": "legend-packet-walk",
+      "text": "**Packet Walk — Active/Active Local Switching + Asymmetric EVPN Hairpin**\n1. ce-b1 untagged → ixr-b1 pushes VLAN 201 → agg1 hashes onto LACP lag1 (sr1a OR sr1b)\n2. Normal: whichever headend receives VLAN 201 switches locally in VPLS 201 out lag-2:11 → custB-colo\n3. Asymmetric failover (sr1a c4/1 down): sr1a still receives VLAN 201 from agg1, then hairpins over\n   the 2-node sr1a → sr1b EVPN-MPLS tunnel (SID 16102) so sr1b delivers out lag-2:11 with 0% loss",
+      "position": {
+        "x": 76,
+        "y": 1444
+      },
+      "fontSize": 10.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 628
+    },
+    {
+      "id": "legend-why",
+      "text": "**Why L2-Only Remote PEs + 2-Node EVPN-MPLS Headend?**\nYou get Active/Active headend redundancy WITHOUT deploying MPLS or BGP on remote access rings!\nAll 4x 7250 IXR-e2n PEs stay 100% pure L2 epipe. Only sr1a & sr1b run IS-IS, SR-ISIS, and iBGP EVPN.\nEVPN ESI Type-1/Type-4 coordinates DF election & split-horizon across both lag-10 and lag-1/lag-2.\nMgmt Subnet: 172.20.43.0/24 (.11–.36 · lab03-headend-evpn-mh-mgmt)",
+      "position": {
+        "x": 816,
+        "y": 1444
+      },
+      "fontSize": 10.5,
+      "fontColor": "#e2e8f0",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "Arial",
+      "roundedBackground": false,
+      "width": 628
+    }
+  ],
+  "freeShapeAnnotations": [
+    {
+      "id": "legend-scope-bg",
+      "shapeType": "rectangle",
+      "position": {
+        "x": -220,
+        "y": 20
+      },
+      "width": 250,
+      "height": 200,
+      "fillColor": "#0f172a",
+      "fillOpacity": 0.92,
+      "borderColor": "#334155",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "cornerRadius": 12,
+      "zIndex": -1
+    },
+    {
+      "id": "legend-swatch-configure",
+      "shapeType": "rectangle",
+      "position": {
+        "x": -202,
+        "y": 70
+      },
+      "width": 16,
+      "height": 16,
+      "fillColor": "#2563eb",
+      "fillOpacity": 1,
+      "borderColor": "#60a5fa",
+      "borderWidth": 2,
+      "borderStyle": "solid",
+      "cornerRadius": 4,
+      "zIndex": 0
+    },
+    {
+      "id": "legend-swatch-reference",
+      "shapeType": "rectangle",
+      "position": {
+        "x": -202,
+        "y": 120
+      },
+      "width": 16,
+      "height": 16,
+      "fillColor": "#3d7a6b",
+      "fillOpacity": 1,
+      "borderColor": "#7bc4b2",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "cornerRadius": 4,
+      "zIndex": 0
+    },
+    {
+      "id": "legend-swatch-fixed",
+      "shapeType": "rectangle",
+      "position": {
+        "x": -202,
+        "y": 170
+      },
+      "width": 16,
+      "height": 16,
+      "fillColor": "#1e293b",
+      "fillOpacity": 1,
+      "borderColor": "#64748b",
+      "borderWidth": 1.5,
+      "borderStyle": "dashed",
+      "cornerRadius": 4,
+      "zIndex": 0
+    },
+    {
+      "id": "card-walk-bg",
+      "shapeType": "rectangle",
+      "position": {
+        "x": 60,
+        "y": 1430
+      },
+      "width": 660,
+      "height": 136,
+      "fillColor": "#0f172a",
+      "fillOpacity": 0.88,
+      "borderColor": "#4d8f7e",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "cornerRadius": 10,
+      "zIndex": -1
+    },
+    {
+      "id": "card-why-bg",
+      "shapeType": "rectangle",
+      "position": {
+        "x": 800,
+        "y": 1430
+      },
+      "width": 660,
+      "height": 136,
+      "fillColor": "#0f172a",
+      "fillOpacity": 0.88,
+      "borderColor": "#38bdf8",
+      "borderWidth": 1.5,
+      "borderStyle": "solid",
+      "cornerRadius": 10,
+      "zIndex": -1
+    }
+  ],
+  "trafficRateAnnotations": [],
+  "scriptButtonAnnotations": [],
+  "groupStyleAnnotations": [
+    {
+      "id": "colo-a",
+      "name": "Customer A — Colocated Hub  [PRE-CONFIGURED · LACP bond0]",
+      "level": "1",
+      "position": {
+        "x": 60,
+        "y": 20
+      },
+      "width": 660,
+      "height": 200,
+      "backgroundColor": "#475569",
+      "backgroundOpacity": 5,
+      "borderColor": "#475569",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 12,
+      "labelColor": "#94a3b8",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "colo-b",
+      "name": "Customer B — Colocated Hub  [PRE-CONFIGURED · LACP bond0]",
+      "level": "1",
+      "position": {
+        "x": 800,
+        "y": 20
+      },
+      "width": 660,
+      "height": 200,
+      "backgroundColor": "#475569",
+      "backgroundOpacity": 5,
+      "borderColor": "#475569",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 12,
+      "labelColor": "#94a3b8",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "headend-pes",
+      "name": "SP Headend Active/Active Pair — 2x 7750 SR-1  [REF: Cust-A | YOUR TASK: Cust-B]",
+      "level": "1",
+      "position": {
+        "x": 60,
+        "y": 290
+      },
+      "width": 1400,
+      "height": 230,
+      "backgroundColor": "#2563eb",
+      "backgroundOpacity": 10,
+      "borderColor": "#3b82f6",
+      "borderWidth": 2.5,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#60a5fa",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "aggregation",
+      "name": "SP Access Aggregation — Nokia SR Linux  [PRE-CONFIGURED · LACP lag1]",
+      "level": "1",
+      "position": {
+        "x": 60,
+        "y": 600
+      },
+      "width": 1400,
+      "height": 210,
+      "backgroundColor": "#475569",
+      "backgroundOpacity": 5,
+      "borderColor": "#475569",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 12,
+      "labelColor": "#94a3b8",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "sp-access-a",
+      "name": "SP Access PEs (Cust A) — 7250 IXR-e2n  [REFERENCE · PURE L2 ONLY]",
+      "level": "1",
+      "position": {
+        "x": 60,
+        "y": 890
+      },
+      "width": 660,
+      "height": 180,
+      "backgroundColor": "#4d8f7e",
+      "backgroundOpacity": 7,
+      "borderColor": "#4d8f7e",
+      "borderWidth": 1.25,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#7bc4b2",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "sp-access-b",
+      "name": "SP Access PEs (Cust B) — 7250 IXR-e2n  [REFERENCE · PURE L2 ONLY]",
+      "level": "1",
+      "position": {
+        "x": 800,
+        "y": 890
+      },
+      "width": 660,
+      "height": 180,
+      "backgroundColor": "#4d8f7e",
+      "backgroundOpacity": 7,
+      "borderColor": "#4d8f7e",
+      "borderWidth": 1.25,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "labelColor": "#7bc4b2",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "customer-a",
+      "name": "Customer A — Remote CEs (FRR)  [PRE-CONFIGURED · TEST ENDPOINTS]",
+      "level": "1",
+      "position": {
+        "x": 60,
+        "y": 1150
+      },
+      "width": 660,
+      "height": 240,
+      "backgroundColor": "#475569",
+      "backgroundOpacity": 5,
+      "borderColor": "#475569",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 12,
+      "labelColor": "#94a3b8",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    },
+    {
+      "id": "customer-b",
+      "name": "Customer B — Remote CEs (FRR)  [PRE-CONFIGURED · TEST ENDPOINTS]",
+      "level": "1",
+      "position": {
+        "x": 800,
+        "y": 1150
+      },
+      "width": 660,
+      "height": 240,
+      "backgroundColor": "#475569",
+      "backgroundOpacity": 5,
+      "borderColor": "#475569",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 12,
+      "labelColor": "#94a3b8",
+      "labelPosition": "top-left",
+      "zIndex": -1
+    }
+  ],
+  "networkNodeAnnotations": [],
+  "nodeAnnotations": [
+    {
+      "id": "custA-colo",
+      "icon": "router",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
+      "interfacePattern": "eth{n}",
+      "groupId": "colo-a",
+      "position": {
+        "x": 520,
+        "y": 115
+      }
+    },
+    {
+      "id": "custB-colo",
+      "icon": "router",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
+      "interfacePattern": "eth{n}",
+      "groupId": "colo-b",
+      "position": {
+        "x": 960,
+        "y": 115
+      }
+    },
+    {
+      "id": "sr1a",
+      "icon": "pe",
+      "iconColor": "#3b82f6",
+      "box": {
+        "color": "#0c2344",
+        "opacity": 92,
+        "borderColor": "#3b82f6",
+        "borderWidth": 2.5,
+        "textColor": "#dbeafe"
+      },
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "headend-pes",
+      "position": {
+        "x": 580,
+        "y": 380
+      }
+    },
+    {
+      "id": "sr1b",
+      "icon": "pe",
+      "iconColor": "#3b82f6",
+      "box": {
+        "color": "#0c2344",
+        "opacity": 92,
+        "borderColor": "#3b82f6",
+        "borderWidth": 2.5,
+        "textColor": "#dbeafe"
+      },
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "headend-pes",
+      "position": {
+        "x": 920,
+        "y": 380
+      }
+    },
+    {
+      "id": "agg1",
+      "icon": "switch",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
+      "interfacePattern": "e1-{n}",
+      "groupId": "aggregation",
+      "position": {
+        "x": 740,
+        "y": 680
+      }
+    },
+    {
+      "id": "ixr-a1",
+      "icon": "pe",
+      "iconColor": "#5da694",
+      "box": {
+        "color": "#0f2421",
+        "opacity": 88,
+        "borderColor": "#4d8f7e",
+        "borderWidth": 1.25,
+        "textColor": "#cde8e1"
+      },
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "sp-access-a",
+      "position": {
+        "x": 200,
+        "y": 950
+      }
+    },
+    {
+      "id": "ixr-a2",
+      "icon": "pe",
+      "iconColor": "#5da694",
+      "box": {
+        "color": "#0f2421",
+        "opacity": 88,
+        "borderColor": "#4d8f7e",
+        "borderWidth": 1.25,
+        "textColor": "#cde8e1"
+      },
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "sp-access-a",
+      "position": {
+        "x": 560,
+        "y": 950
+      }
+    },
+    {
+      "id": "ixr-b1",
+      "icon": "pe",
+      "iconColor": "#5da694",
+      "box": {
+        "color": "#0f2421",
+        "opacity": 88,
+        "borderColor": "#4d8f7e",
+        "borderWidth": 1.25,
+        "textColor": "#cde8e1"
+      },
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "sp-access-b",
+      "position": {
+        "x": 920,
+        "y": 950
+      }
+    },
+    {
+      "id": "ixr-b2",
+      "icon": "pe",
+      "iconColor": "#5da694",
+      "box": {
+        "color": "#0f2421",
+        "opacity": 88,
+        "borderColor": "#4d8f7e",
+        "borderWidth": 1.25,
+        "textColor": "#cde8e1"
+      },
+      "interfacePattern": "1/1/c{n}/1",
+      "groupId": "sp-access-b",
+      "position": {
+        "x": 1280,
+        "y": 950
+      }
+    },
+    {
+      "id": "ce-a1",
+      "icon": "router",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
+      "interfacePattern": "eth{n}",
+      "groupId": "customer-a",
+      "position": {
+        "x": 200,
+        "y": 1200
+      }
+    },
+    {
+      "id": "ce-a2",
+      "icon": "router",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
+      "interfacePattern": "eth{n}",
+      "groupId": "customer-a",
+      "position": {
+        "x": 560,
+        "y": 1200
+      }
+    },
+    {
+      "id": "ce-b1",
+      "icon": "router",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
+      "interfacePattern": "eth{n}",
+      "groupId": "customer-b",
+      "position": {
+        "x": 920,
+        "y": 1200
+      }
+    },
+    {
+      "id": "ce-b2",
+      "icon": "router",
+      "iconColor": "#64748b",
+      "box": {
+        "color": "#0f172a",
+        "opacity": 78,
+        "borderColor": "#475569",
+        "borderWidth": 1,
+        "textColor": "#94a3b8",
+        "shadow": false
+      },
+      "interfacePattern": "eth{n}",
+      "groupId": "customer-b",
+      "position": {
+        "x": 1280,
+        "y": 1200
+      }
+    }
+  ],
+  "edgeAnnotations": [],
+  "viewerSettings": {
+    "edgeLabelMode": "show-all"
+  }
+}

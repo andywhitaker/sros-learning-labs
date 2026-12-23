@@ -50,6 +50,16 @@ COLO_NODES=(custA-colo custB-colo)
 CE_NODES=(ce-a1 ce-a2 ce-b1 ce-b2)
 ALL_NODES=("${SR1_NODES[@]}" "${AGG_NODES[@]}" "${IXR_NODES[@]}" "${COLO_NODES[@]}" "${CE_NODES[@]}")
 
+for cmd in docker ssh sshpass; do
+  if ! command -v "${cmd}" >/dev/null 2>&1; then
+    echo -e "${RED}ERROR:${NC} Required host tool '${cmd}' is not installed or not in PATH." >&2
+    if [[ "${cmd}" == "sshpass" ]]; then
+      echo "  Install sshpass (e.g., 'sudo apt install -y sshpass' or 'sudo dnf install -y sshpass') and re-run." >&2
+    fi
+    exit 1
+  fi
+done
+
 log_section() {
   echo -e "\n${BLUE}========================================================================${NC}"
   echo -e "${BLUE}  $1${NC}"
@@ -475,11 +485,25 @@ trap 'rm -f "${CAP_AGG}" "${CAP_CA}" "${CAP_CB}"' EXIT
 PID_CA="$(node_pid custA-colo)"
 PID_CB="$(node_pid custB-colo)"
 
+NSENTER_CMD=(nsenter)
+if ! command -v nsenter >/dev/null 2>&1 || ! command -v tcpdump >/dev/null 2>&1; then
+  echo -e "  [${YELLOW}WARN${NC}] Host 'nsenter' and 'tcpdump' are required for colo-side VLAN tag captures (e.g., 'sudo apt install -y tcpdump util-linux')." >&2
+elif [[ "${EUID}" -ne 0 ]]; then
+  if sudo -n true 2>/dev/null; then
+    NSENTER_CMD=(sudo nsenter)
+  elif [[ -t 0 ]] && sudo -v; then
+    NSENTER_CMD=(sudo nsenter)
+  else
+    echo -e "  [${YELLOW}WARN${NC}] Colo-side tcpdump requires sudo for nsenter; re-run with 'sudo $0' or configure passwordless sudo." >&2
+    NSENTER_CMD=(sudo -n nsenter)
+  fi
+fi
+
 if [[ "${MODE}" == "baseline" ]]; then
   info "Starting simultaneous tcpdump captures on agg1:e1-1 and custA-colo:eth1..."
   timeout 20 docker exec "$(cname "agg1")" tcpdump -i e1-1 -e -nn -U -l >"${CAP_AGG}" 2>/dev/null &
   TCP_AGG=$!
-  timeout 20 sudo nsenter -t "${PID_CA}" -n tcpdump -i eth1 -e -nn -U -l >"${CAP_CA}" 2>/dev/null &
+  timeout 20 "${NSENTER_CMD[@]}" -t "${PID_CA}" -n tcpdump -i eth1 -e -nn -U -l >"${CAP_CA}" 2>/dev/null &
   TCP_CA=$!
 
   sleep 2
@@ -512,9 +536,9 @@ else
   info "Starting simultaneous tcpdump captures on agg1:e1-1, custA-colo:eth1, and custB-colo:eth1..."
   timeout 20 docker exec "$(cname "agg1")" tcpdump -i e1-1 -e -nn -U -l >"${CAP_AGG}" 2>/dev/null &
   TCP_AGG=$!
-  timeout 20 sudo nsenter -t "${PID_CA}" -n tcpdump -i eth1 -e -nn -U -l >"${CAP_CA}" 2>/dev/null &
+  timeout 20 "${NSENTER_CMD[@]}" -t "${PID_CA}" -n tcpdump -i eth1 -e -nn -U -l >"${CAP_CA}" 2>/dev/null &
   TCP_CA=$!
-  timeout 20 sudo nsenter -t "${PID_CB}" -n tcpdump -i eth1 -e -nn -U -l >"${CAP_CB}" 2>/dev/null &
+  timeout 20 "${NSENTER_CMD[@]}" -t "${PID_CB}" -n tcpdump -i eth1 -e -nn -U -l >"${CAP_CB}" 2>/dev/null &
   TCP_CB=$!
 
   sleep 2

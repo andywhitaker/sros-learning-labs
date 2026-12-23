@@ -28,11 +28,7 @@
         }
       } catch (e) {}
       if (!theme) {
-        try {
-          if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            theme = 'dark';
-          }
-        } catch (e) {}
+        theme = 'light';
       }
       if (theme === 'dark') {
         document.documentElement.setAttribute('data-theme', 'dark');
@@ -1082,6 +1078,26 @@
       font-weight: 600;
     }
 
+    .step-intro-lead {
+      margin: 18px 0 0;
+      max-width: 68ch;
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .step-intro-lead + .step-intro-list {
+      margin-top: 6px;
+    }
+
+    .step-roadmap-steps {
+      margin-left: 4px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
     .rule-full {
       border: 0;
       border-top: 1px solid var(--border);
@@ -2057,6 +2073,43 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+    }
+
+    .terminal-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .terminal-group-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .terminal-group-label code {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--border);
+      color: var(--ink-primary);
+    }
+
+    .terminal-group-meta {
+      font-weight: 400;
+      color: var(--ink-muted);
     }
 
     /* =========================================================================
@@ -3893,6 +3946,161 @@
     }
   </style>
   <!-- ENGINE:STYLE-END -->
+  <style>
+    .admonition-note {
+      margin: 16px 0;
+      padding: 14px 16px;
+      border: 1px solid var(--topo-mgmt-pill-border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      background-color: var(--bg-rail-active);
+      color: var(--ink-secondary);
+      font-size: var(--text-body);
+      line-height: 1.62;
+    }
+    .admonition-note-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 6px;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .admonition-note p {
+      margin: 0;
+    }
+    .admonition-note strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+    .info-drawer,
+    .sample-output {
+      background-color: var(--bg-rail);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out), background-color 180ms var(--ease-out);
+    }
+    [data-theme="dark"] .info-drawer,
+    [data-theme="dark"] .sample-output {
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    .info-drawer {
+      border-left: 3px solid var(--accent);
+    }
+    .info-drawer:hover,
+    .info-drawer[open] {
+      border-color: var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 90, 255, 0.09);
+    }
+    [data-theme="dark"] .info-drawer:hover,
+    [data-theme="dark"] .info-drawer[open] {
+      box-shadow: 0 2px 8px rgba(79, 140, 255, 0.16);
+    }
+    .sample-output {
+      border-left: 3px solid var(--emerald);
+    }
+    .sample-output:hover,
+    .sample-output[open] {
+      border-color: var(--emerald);
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.09);
+    }
+    [data-theme="dark"] .sample-output:hover,
+    [data-theme="dark"] .sample-output[open] {
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.16);
+    }
+    .info-drawer-summary,
+    .sample-output-summary {
+      background-color: var(--bg-rail);
+      font-weight: 600;
+    }
+    .info-drawer-summary:hover,
+    .sample-output-summary:hover {
+      background-color: var(--bg-rail-hover);
+    }
+    .info-drawer[open] .info-drawer-summary {
+      background-color: var(--bg-rail-active);
+    }
+    .sample-output[open] .sample-output-summary {
+      background-color: rgba(5, 150, 105, 0.08);
+    }
+    [data-theme="dark"] .sample-output[open] .sample-output-summary {
+      background-color: rgba(16, 185, 129, 0.12);
+    }
+    .info-drawer-chevron,
+    .sample-output-chevron {
+      width: 22px;
+      height: 22px;
+      padding: 4px;
+      border-radius: 6px;
+      transition: transform 160ms var(--ease-out), background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+    .info-drawer-chevron {
+      background-color: var(--bg-rail-active);
+      color: var(--accent);
+    }
+    .info-drawer[open] .info-drawer-chevron {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+    .sample-output-chevron {
+      background-color: rgba(5, 150, 105, 0.11);
+      color: var(--emerald-ink);
+    }
+    [data-theme="dark"] .sample-output-chevron {
+      background-color: rgba(16, 185, 129, 0.16);
+    }
+    .sample-output[open] .sample-output-chevron {
+      background-color: var(--emerald);
+      color: #ffffff;
+    }
+    .info-drawer-badge,
+    .sample-output-badge {
+      padding: 2px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background-color: var(--bg-sheet);
+      color: var(--ink-secondary);
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    a.topbar-btn,
+    a.topbar-btn:hover {
+      text-decoration: none;
+    }
+    .step-feedback-bar {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+    .step-feedback-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .step-feedback-link:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+    @media print {
+      .step-feedback-bar,
+      #feedbackTopBtn { display: none !important; }
+    }
+  </style>
   <style id="lab0-visuals">
     /* =========================================================================
        Lab 0 Bespoke Full-Width Interactive Visual Teaching Bands
@@ -5936,11 +6144,12 @@
           <p class="step-intro">
             In this lab, we will be getting hands-on with <strong>Nokia SR OS (<code>26.10.R1</code> MD-CLI)</strong> using a fast 3-node topology: two 7750 SR-1 PE routers (<code>sr1</code>, <code>sr2</code>) and a dual-homed FRR customer router (<code>ce1</code>). <strong><code>sr2</code></strong> is pre-configured as a live working blueprint while <strong><code>sr1</code></strong> starts from a minimal config so you can build core SR OS operational habits before moving into multi-tenant VPWS and EVPN topologies.
           </p>
+          <p class="step-intro-lead">In this lab, we will:</p>
           <ul class="step-intro-list">
-            <li><strong>Explore SR OS hardware &amp; MD-CLI:</strong> Decode <code>card / mda / connector / port</code> addressing on the 7750 SR-1, read the 2-line prompt, and navigate <code>/configure</code>, <code>/state</code>, and <code>/show</code>.</li>
-            <li><strong>Practice safe candidate transactions:</strong> Stage edits in <code>configure private</code>, inspect <code>compare /</code> diffs, test <code>commit confirmed</code> with <code>accept</code>/<code>cancel</code>, and roll back with <code>rollback 1</code>.</li>
-            <li><strong>Build <code>router "Base"</code> connectivity:</strong> Bring up 100G breakout port <code>1/1/c1/1</code> with LLDP and migrate <code>sr1 &harr; sr2</code> from static routing to IS-IS Level-2.</li>
-            <li><strong>Create your first isolated L3 service (<code>vprn</code>):</strong> Provision <code>vprn "CUST-A"</code> on 25G untagged <code>sap 1/2/c1/1</code>, migrate from static routing to eBGP with a <code>policy-statement</code> to <code>ce1</code>, and run everyday diagnostics.</li>
+            <li><strong>Explore SR OS hardware &amp; MD-CLI:</strong> Decode <code>card / mda / connector / port</code> addressing on the 7750 SR-1, read the 2-line prompt, and navigate <code>/configure</code>, <code>/state</code>, and <code>/show</code>. <span class="step-roadmap-steps">(Steps 2&ndash;8)</span></li>
+            <li><strong>Practice safe candidate transactions:</strong> Stage edits in <code>configure private</code>, inspect <code>compare /</code> diffs, test <code>commit confirmed</code> with <code>accept</code>/<code>cancel</code>, and roll back with <code>rollback 1</code>. <span class="step-roadmap-steps">(Step 9)</span></li>
+            <li><strong>Build <code>router "Base"</code> connectivity:</strong> Bring up 100G breakout port <code>1/1/c1/1</code> with LLDP and migrate <code>sr1 &harr; sr2</code> from static routing to IS-IS Level-2. <span class="step-roadmap-steps">(Steps 10&ndash;12)</span></li>
+            <li><strong>Create your first isolated L3 service (<code>vprn</code>):</strong> Provision <code>vprn "CUST-A"</code> on 25G untagged <code>sap 1/2/c1/1</code>, migrate from static routing to eBGP with a <code>policy-statement</code> to <code>ce1</code>, and run everyday diagnostics. <span class="step-roadmap-steps">(Steps 13&ndash;15)</span></li>
           </ul>
           <hr class="rule-full">
 
@@ -8745,35 +8954,49 @@ exit all</code></pre>
               </div>
             </div>
             <div class="substep-right">
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--configure" title="Configure router"></span>
-                    <span class="terminal-node">sr1</span>
-                    <span class="terminal-context">RTM, FIB 1, ping &amp; traceroute</span>
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>sr1</code></span>
+      <span class="terminal-group-meta">SR OS MD-CLI</span>
+    </div>
+                <div class="terminal">
+                  <div class="terminal-header">
+                    <div class="terminal-target">
+                      <span class="semantic-dot semantic-dot--configure" title="Configure router"></span>
+                      <span class="terminal-node">sr1</span>
+                      <span class="terminal-context">RTM, FIB 1, ping &amp; traceroute</span>
+                    </div>
+                    <button type="button" class="copy-btn">Copy</button>
                   </div>
-                  <button type="button" class="copy-btn">Copy</button>
-                </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show router route-table
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">show router route-table
 show router fib 1
 ping 10.255.0.2 source-address 10.255.0.1 count 3
 traceroute 10.255.0.2 source-address 10.255.0.1</code></pre>
-                </div>
-              </div>
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
-                    <span class="terminal-node">Host</span>
-                    <span class="terminal-context">Optional Step 11 checkpoint</span>
                   </div>
-                  <button type="button" class="copy-btn">Copy</button>
                 </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab00-sros-intro/scripts/verify.sh --static</code></pre>
+  </div>
+
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>Host</code></span>
+      <span class="terminal-group-meta">Host terminal</span>
+    </div>
+                <div class="terminal">
+                  <div class="terminal-header">
+                    <div class="terminal-target">
+                      <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
+                      <span class="terminal-node">Host</span>
+                      <span class="terminal-context">Optional Step 11 checkpoint</span>
+                    </div>
+                    <button type="button" class="copy-btn">Copy</button>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab00-sros-intro/scripts/verify.sh --static</code></pre>
+                  </div>
                 </div>
-              </div>
+  </div>
+
               <details class="sample-output">
                 <summary class="sample-output-summary">
                   <span class="sample-output-label">
@@ -10207,11 +10430,6 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
       var NEXT_LAB = CONFIG.nextLab || null;
 
       function detectSystemTheme() {
-        try {
-          if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            return 'dark';
-          }
-        } catch (e) {}
         return 'light';
       }
 
@@ -12406,6 +12624,90 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
           applyMode(band.dataset.defaultMode);
         }
       });
+    })();
+  </script>
+  <script id="feedback-links-script">
+    (function () {
+      var ISSUE_BASE = 'https://github.com/andywhitaker/sros-learning-labs/issues/new';
+      var labFull = (document.title || '').trim();
+      var labMatch = labFull.match(/^Lab\s+\d+/i);
+      var labShort = labMatch ? labMatch[0] : 'Getting Started';
+      var sections = Array.prototype.slice.call(document.querySelectorAll('.step-section[data-step]'));
+      if (!sections.length) return;
+
+      var iconSvg =
+        '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+          '<path d="M2.5 3.5h11a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H6.5L3 14.25V12h-.5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>' +
+          '<path d="M5 6.75h6M5 9.25h4" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>' +
+        '</svg>';
+
+      function buildIssueUrl(stepNum, stepTitle) {
+        var title = '[' + labShort + ' \u00b7 Step ' + stepNum + '] Feedback: ' + stepTitle;
+        var body =
+          '**Guide:** ' + labFull + '\n' +
+          '**Step:** Step ' + stepNum + ' \u2014 ' + stepTitle + '\n\n' +
+          '### What was unclear, broken, or could be improved?\n\n\n' +
+          '### Suggested improvement (optional)\n';
+        return ISSUE_BASE +
+          '?title=' + encodeURIComponent(title) +
+          '&body=' + encodeURIComponent(body) +
+          '&labels=feedback';
+      }
+
+      // 1. Bottom-of-step feedback bar inside every step section
+      sections.forEach(function (sec) {
+        var stepNum = sec.getAttribute('data-step') || '1';
+        var stepTitle = sec.getAttribute('data-title') || ('Step ' + stepNum);
+        var bar = document.createElement('div');
+        bar.className = 'step-feedback-bar';
+
+        var prompt = document.createElement('span');
+        prompt.textContent = 'Found something unclear or broken on Step ' + stepNum + '?';
+
+        var link = document.createElement('a');
+        link.className = 'step-feedback-link';
+        link.href = buildIssueUrl(stepNum, stepTitle);
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.innerHTML = iconSvg + '<span>Provide feedback on this step &#8599;</span>';
+
+        bar.appendChild(prompt);
+        bar.appendChild(link);
+        sec.appendChild(bar);
+      });
+
+      // 2. Compact sticky-topbar Feedback button synced to active step
+      var topbarRight = document.querySelector('.topbar-right');
+      if (topbarRight && !document.getElementById('feedbackTopBtn')) {
+        var topBtn = document.createElement('a');
+        topBtn.id = 'feedbackTopBtn';
+        topBtn.className = 'topbar-btn';
+        topBtn.target = '_blank';
+        topBtn.rel = 'noopener noreferrer';
+        topBtn.innerHTML = iconSvg + '<span class="topbar-btn-label">Feedback</span>';
+
+        function syncTopBtn() {
+          var active = document.querySelector('.step-section.is-visible') || sections[0];
+          var stepNum = active.getAttribute('data-step') || '1';
+          var stepTitle = active.getAttribute('data-title') || ('Step ' + stepNum);
+          topBtn.href = buildIssueUrl(stepNum, stepTitle);
+          topBtn.setAttribute('aria-label', 'Provide feedback on Step ' + stepNum + ': ' + stepTitle);
+          topBtn.title = 'Provide feedback on Step ' + stepNum + ' (opens GitHub issue)';
+        }
+
+        var segmented = topbarRight.querySelector('.segmented');
+        if (segmented) topbarRight.insertBefore(topBtn, segmented);
+        else topbarRight.appendChild(topBtn);
+
+        syncTopBtn();
+
+        if (typeof MutationObserver !== 'undefined') {
+          var observer = new MutationObserver(syncTopBtn);
+          sections.forEach(function (sec) {
+            observer.observe(sec, { attributes: true, attributeFilter: ['class'] });
+          });
+        }
+      }
     })();
   </script>
 </body>

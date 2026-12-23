@@ -3,7 +3,7 @@ title: "Lab 1 — Basic L2 VPWS (Epipe) to Colocated Customer Trunks"
 duration: 30m
 ---
 
-In this lab, we will be building **basic Layer 2 VPWS (`epipe`) services with VLAN translation** on Nokia SR OS — connecting remote customer branches to their colocated hub routers across a shared service-provider network with zero IGP, MPLS, or BGP control plane required. Two enterprise tenants share this network: **Customer A** is pre-configured as a live working reference, and you will provision **Customer B** end to end on [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2), and [sr1a](node:sr1a) so both customers can independently reuse VLANs `11` and `12` without colliding.
+In the last lab (Lab 0), we learned Nokia SR OS MD-CLI fundamentals, port breakouts, IS-IS, and a single local `vprn` service on a 3-node topology. In this lab, we move into our full 12-node multi-tenant service-provider topology and build **basic Layer 2 VPWS (`epipe`) services with VLAN translation** — connecting remote customer branches to their colocated hub routers with zero IGP, MPLS, or BGP control plane required. Two enterprise tenants share this network: **Customer A** is pre-configured as a live working reference, and you will provision **Customer B** end to end on [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2), and [sr1a](node:sr1a) so both customers can independently reuse VLANs `11` and `12` without colliding.
 
 > **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab Topology View toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --reconfigure` from the repository root (inspect management IPs with `containerlab inspect -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --cleanup`.
 >
@@ -13,12 +13,12 @@ In this lab, we will be building **basic Layer 2 VPWS (`epipe`) services with VL
 
 ## 1. Lab scope & overview
 
-**What you will do in this lab:**
+**In this lab, we will:**
 
-- **Inspect a live reference**: Trace Customer A's working circuits across [ixr-a1](node:ixr-a1), [agg1](node:agg1), and [sr1a](node:sr1a) to see how the service is built.
-- **Provision Customer B's access PEs ([ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2))**: Break out 1G ports and bridge each branch CE to the aggregation network using local untagged `epipe` wires.
-- **Build VLAN-translating headend Epipes ([sr1a](node:sr1a))**: Map provider outer VLANs `201` and `202` to Customer B's hub VLANs `11` and `12` on port `1/1/c3/1`.
-- **Verify forwarding, isolation, and VLAN swap**: Confirm [ce-b1](node:ce-b1) ↔ [custB-colo](node:custB-colo) ↔ [ce-b2](node:ce-b2) reachability, prove Customer A and Customer B stay isolated, and capture packets on both sides of [sr1a](node:sr1a) to watch VLAN translation on the wire.
+- **Inspect a live reference**: Trace Customer A's working circuits across [ixr-a1](node:ixr-a1), [agg1](node:agg1), and [sr1a](node:sr1a) to see how the service is built. *(Steps 2–4)*
+- **Provision Customer B's access PEs ([ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2))**: Break out 1G ports and bridge each branch CE to the aggregation network using local untagged `epipe` wires. *(Steps 5–6)*
+- **Build VLAN-translating headend Epipes ([sr1a](node:sr1a))**: Map provider outer VLANs `201` and `202` to Customer B's hub VLANs `11` and `12` on port `1/1/c3/1`. *(Step 7)*
+- **Verify forwarding, isolation, and VLAN swap**: Confirm [ce-b1](node:ce-b1) ↔ [custB-colo](node:custB-colo) ↔ [ce-b2](node:ce-b2) reachability, prove Customer A and Customer B stay isolated, and capture packets on both sides of [sr1a](node:sr1a) to watch VLAN translation on the wire. *(Step 8)*
 
 An `epipe` behaves like a point-to-point Ethernet cable between two **Service Access Points (SAPs)**, forwarding frames directly from one port/VLAN to the other with no MAC learning or IP routing. Each remote CE sends untagged Ethernet frames into an SP-owned Nokia 7250 IXR-e2n access PE ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)). The aggregation switch ([agg1](node:agg1)) stamps a unique SP outer VLAN (`101`, `102`, `201`, `202`) on each circuit northbound.
 
@@ -103,11 +103,16 @@ show interface ethernet-1/1
 SSH into [ixr-a1](node:ixr-a1) (`admin` / `admin`) to see how a finished access PE is structured — two `c1-1g` breakout connectors, two `mode access` / `encap-type null` ports, and a local `epipe`:
 
 ```text
-admin show configuration
-show service id "CUST-A-ACCESS" sap
+admin show configuration /configure service
+show port 1/1/c2/1
 show service id "CUST-A-ACCESS" base
 show service sap-using
 ```
+
+**What to look for:**
+- **`admin show configuration /configure service`:** Prints only the compact `epipe "CUST-A-ACCESS"` (`service-id 100`) stanza bridging `sap 1/1/c2/1` (`ce-a1`) and `sap 1/1/c1/1` (`agg1`), instead of dumping the whole router config.
+- **`show port 1/1/c2/1`:** In the top summary block, check `Oper State : up`, `Configured Mode : access`, and `Encap Type : null` (ignore the lower transceiver and counter lines).
+- **`show service id "CUST-A-ACCESS" base` & `show service sap-using`:** Confirm local `Epipe` `100` (`CUST-A-ACCESS`) and both SAPs (`1/1/c1/1`, `1/1/c2/1`) are `Up / Up`.
 
 > **Expected:** Local `epipe "CUST-A-ACCESS"` (ID `100`) is active with both `1/1/c1/1` and `1/1/c2/1` SAPs `Up/Up` — `base` displays the service name alongside ID `100`, while `sap-using` lists all SAPs by numeric `SvcId`.
 
@@ -118,10 +123,15 @@ show service sap-using
 SSH into [sr1a](node:sr1a) (`admin` / `admin`) to inspect Customer A's working Epipes (`101` and `102`) and confirm port `1/1/c3/1` (toward [custB-colo](node:custB-colo)) is ready:
 
 ```text
-admin show configuration
+admin show configuration /configure service
 show port 1/1/c3/1
 show service service-using
 ```
+
+**What to look for:**
+- **`admin show configuration /configure service`:** Prints only Customer A's two `epipe` blocks (`101` `CUST-A-SITE1` and `102` `CUST-A-SITE2`) showing the dot1q VLAN swap SAP pairs (`1/1/c1/1:101` <-> `1/1/c2/1:11`, `1/1/c1/1:102` <-> `1/1/c2/1:12`).
+- **`show port 1/1/c3/1`:** In the top summary block, confirm `Oper State : up`, `Configured Mode : access`, and `Encap Type : dot1q` (ready for Customer B's colo SAPs; ignore the lower transceiver and counter lines).
+- **`show service service-using`:** Confirm Epipes `101` and `102` are `Up / Up` (ignore any built-in `_tmnx_Internal*` rows).
 
 > **Expected:** Epipes `101` and `102` are `Up/Up`, and port `1/1/c3/1` is already up in `dot1q` access mode.
 
@@ -428,7 +438,7 @@ ping -c 3 -W 2 -I 10.20.11.1 10.20.12.1
 
 ### 5. Run the automated completion check
 
-From a host terminal at the repository root, run the full verification suite:
+From a host terminal at the repository root, run the custom verification script included with this lab:
 
 ```sh
 ./labs/lab01-vpws-basic/scripts/verify.sh

@@ -1,6 +1,6 @@
 # Lab 2: Full QinQ L2 VPWS (Epipe) — Double-Tagging
 
-Extend Lab 1's single-tagged virtual wires to full **IEEE 802.1Q-in-802.1Q (QinQ)** so every customer branch can send multiple overlapping VLANs (`10` and `20`) across a shared provider network without collisions. You'll configure transparent jumbo-MTU access PEs and four explicit `S-Tag.C-Tag` QinQ Epipes for Customer B alongside a live Customer A reference, preserving both tags all the way to the colocated hub router.
+In Lab 1, we connected untagged customer branches over a single provider VLAN (`201`/`202`) and swapped it on `sr1a` into a single hub VLAN (`11`/`12`) using two `dot1q` Epipes. In this lab, the same physical topology stays in place, and we add **IEEE 802.1Q-in-802.1Q (QinQ) double-tagging** and **jumbo MTU (`9212`)** so every customer branch can send multiple overlapping VLANs (`10` and `20`) across a shared provider network without collisions. You'll configure transparent jumbo-MTU access PEs and four explicit `S-Tag.C-Tag` QinQ Epipes for Customer B alongside a live Customer A reference, preserving both tags all the way to the colocated hub router.
 
 > **Start Here — Open [`guide.html`](guide.html) in your browser** (or open [`lab02-vpws-qinq.clab.md`](lab02-vpws-qinq.clab.md) in the VS Code Containerlab Topology View Guide tab)
 >
@@ -86,4 +86,4 @@ lab02-vpws-qinq/
 
 - **Previous**: [← Lab 1: Basic L2 VPWS (Epipe)](../lab01-vpws-basic/README.md)
 - **Curriculum**: [All Labs Overview](../../README.md)
-*Upcoming SR-MPLS, EVPN, L3VPN, and firewall labs are on the roadmap — see the [Repository Overview](../../README.md#roadmap) for what's next.*
+- **Next**: [Lab 3: Dual-Headend Active/Active Multihoming →](../lab03-headend-evpn-mh/README.md)

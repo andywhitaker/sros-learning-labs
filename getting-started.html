@@ -28,11 +28,7 @@
         }
       } catch (e) {}
       if (!theme) {
-        try {
-          if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            theme = 'dark';
-          }
-        } catch (e) {}
+        theme = 'light';
       }
       if (theme === 'dark') {
         document.documentElement.setAttribute('data-theme', 'dark');
@@ -1080,6 +1076,26 @@
     .step-intro-list strong {
       color: var(--ink-primary);
       font-weight: 600;
+    }
+
+    .step-intro-lead {
+      margin: 18px 0 0;
+      max-width: 68ch;
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .step-intro-lead + .step-intro-list {
+      margin-top: 6px;
+    }
+
+    .step-roadmap-steps {
+      margin-left: 4px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-muted);
+      white-space: nowrap;
     }
 
     .rule-full {
@@ -3893,6 +3909,161 @@
     }
   </style>
   <!-- ENGINE:STYLE-END -->
+  <style>
+    .admonition-note {
+      margin: 16px 0;
+      padding: 14px 16px;
+      border: 1px solid var(--topo-mgmt-pill-border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      background-color: var(--bg-rail-active);
+      color: var(--ink-secondary);
+      font-size: var(--text-body);
+      line-height: 1.62;
+    }
+    .admonition-note-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 6px;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .admonition-note p {
+      margin: 0;
+    }
+    .admonition-note strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+    .info-drawer,
+    .sample-output {
+      background-color: var(--bg-rail);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out), background-color 180ms var(--ease-out);
+    }
+    [data-theme="dark"] .info-drawer,
+    [data-theme="dark"] .sample-output {
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    .info-drawer {
+      border-left: 3px solid var(--accent);
+    }
+    .info-drawer:hover,
+    .info-drawer[open] {
+      border-color: var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 90, 255, 0.09);
+    }
+    [data-theme="dark"] .info-drawer:hover,
+    [data-theme="dark"] .info-drawer[open] {
+      box-shadow: 0 2px 8px rgba(79, 140, 255, 0.16);
+    }
+    .sample-output {
+      border-left: 3px solid var(--emerald);
+    }
+    .sample-output:hover,
+    .sample-output[open] {
+      border-color: var(--emerald);
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.09);
+    }
+    [data-theme="dark"] .sample-output:hover,
+    [data-theme="dark"] .sample-output[open] {
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.16);
+    }
+    .info-drawer-summary,
+    .sample-output-summary {
+      background-color: var(--bg-rail);
+      font-weight: 600;
+    }
+    .info-drawer-summary:hover,
+    .sample-output-summary:hover {
+      background-color: var(--bg-rail-hover);
+    }
+    .info-drawer[open] .info-drawer-summary {
+      background-color: var(--bg-rail-active);
+    }
+    .sample-output[open] .sample-output-summary {
+      background-color: rgba(5, 150, 105, 0.08);
+    }
+    [data-theme="dark"] .sample-output[open] .sample-output-summary {
+      background-color: rgba(16, 185, 129, 0.12);
+    }
+    .info-drawer-chevron,
+    .sample-output-chevron {
+      width: 22px;
+      height: 22px;
+      padding: 4px;
+      border-radius: 6px;
+      transition: transform 160ms var(--ease-out), background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+    .info-drawer-chevron {
+      background-color: var(--bg-rail-active);
+      color: var(--accent);
+    }
+    .info-drawer[open] .info-drawer-chevron {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+    .sample-output-chevron {
+      background-color: rgba(5, 150, 105, 0.11);
+      color: var(--emerald-ink);
+    }
+    [data-theme="dark"] .sample-output-chevron {
+      background-color: rgba(16, 185, 129, 0.16);
+    }
+    .sample-output[open] .sample-output-chevron {
+      background-color: var(--emerald);
+      color: #ffffff;
+    }
+    .info-drawer-badge,
+    .sample-output-badge {
+      padding: 2px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background-color: var(--bg-sheet);
+      color: var(--ink-secondary);
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    a.topbar-btn,
+    a.topbar-btn:hover {
+      text-decoration: none;
+    }
+    .step-feedback-bar {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+    .step-feedback-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .step-feedback-link:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+    @media print {
+      .step-feedback-bar,
+      #feedbackTopBtn { display: none !important; }
+    }
+  </style>
 </head>
 <body data-view="steps">
   <div class="app-shell">
@@ -5540,6 +5711,9 @@
                   <p class="substep-prose">
                     Run <code>./labs/&lt;lab&gt;/scripts/verify.sh</code> after provisioning Customer B. It checks SR OS port and service states, end-to-end pings, customer isolation, and wire-level VLAN tags automatically. On <strong>Labs 3–7</strong>, you can also run <code>./labs/&lt;lab&gt;/scripts/verify.sh --failover</code> to test live PE, link, or firewall failover and recovery.
                   </p>
+                  <div class="callout-note">
+                    <strong>Host CLI prerequisite:</strong> <code>verify.sh</code> requires <code>sshpass</code> on the Linux host to query SR OS over SSH (e.g., <code>sudo apt install -y sshpass</code>). In Labs 1–2, colo-side packet-capture checks also use host <code>tcpdump</code> with <code>sudo nsenter</code>.
+                  </div>
                 </li>
               </ul>
             </div>
@@ -6098,7 +6272,7 @@ containerlab deploy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --reconfi
           <div class="full-band">
             <h2 class="band-heading">Available Learning Labs (8-Lab Progression)</h2>
             <p class="substep-prose">
-              Every lab boots a live working reference (<code>sr2</code> in Lab 0; <strong>Customer A</strong> in Labs 1–2) while you build your side step by step. Run one lab at a time (<strong>~4 GiB RAM</strong> for Lab 0; <strong>~10 GiB RAM</strong> for Labs 1–2; <strong>16 GiB minimum</strong> / <strong>24–32 GiB comfortable</strong>). Upcoming SR-MPLS, EVPN, L3VPN, and firewall labs are on the roadmap.
+              Every lab boots a live working reference (<code>sr2</code> in Lab 0; <strong>Customer A</strong> in Labs 1–7) while you build your side step by step. Run one lab at a time (<strong>~4 GiB RAM</strong> for Lab 0; <strong>~10 GiB RAM</strong> for Labs 1–2; <strong>~12–15 GiB RAM</strong> for Labs 3–7; <strong>16 GiB minimum</strong> / <strong>24–32 GiB comfortable</strong>).
             </p>
             <ul class="lab-launch-grid">
               <li class="lab-launch-item">
@@ -6144,6 +6318,81 @@ containerlab deploy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --reconfi
                     <a href="./labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.md">.clab.md</a>
                   </span>
                   <a class="nav-btn-secondary" href="./labs/lab02-vpws-qinq/guide.html">Open Lab 2 guide &rarr;</a>
+                </div>
+              </li>
+              <li class="lab-launch-item">
+                <div class="lab-launch-info">
+                  <h3 class="lab-launch-title">Lab 3 — Dual-Headend Active/Active Multihoming (L2-Only Remote PEs)</h3>
+                  <p class="lab-launch-desc">Adds <code>sr1b</code>, All-Active LACP ESIs on <code>agg1</code> + colo <code>bond0</code>, 2-node <code>sr1a &harr; sr1b</code> EVPN-MPLS hairpin failover, and pure-L2 remote IXRs.</p>
+                  <p class="lab-launch-meta"><code>labs/lab03-headend-evpn-mh</code> · 13 nodes · ~12–15 GiB RAM · <code>--failover</code></p>
+                </div>
+                <div class="lab-launch-actions">
+                  <span class="lab-launch-links">
+                    <a href="./labs/lab03-headend-evpn-mh/README.md">README</a>
+                    <span aria-hidden="true">&middot;</span>
+                    <a href="./labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.md">.clab.md</a>
+                  </span>
+                  <a class="nav-btn-secondary" href="./labs/lab03-headend-evpn-mh/guide.html">Open Lab 3 guide &rarr;</a>
+                </div>
+              </li>
+              <li class="lab-launch-item">
+                <div class="lab-launch-info">
+                  <h3 class="lab-launch-title">Lab 4 — Extending SR-MPLS &amp; EVPN-VPWS to Remote PEs (With ECMP Aliasing)</h3>
+                  <p class="lab-launch-desc">Extends IS-IS, SR-ISIS Node-SIDs, iBGP EVPN Route Reflectors, and RFC 8214 EVPN-VPWS with <code>ecmp 2</code> aliasing out to <code>ixr-a1..b2</code>.</p>
+                  <p class="lab-launch-meta"><code>labs/lab04-sr-mpls-remote-pe</code> · 13 nodes · ~12–15 GiB RAM · <code>--failover</code></p>
+                </div>
+                <div class="lab-launch-actions">
+                  <span class="lab-launch-links">
+                    <a href="./labs/lab04-sr-mpls-remote-pe/README.md">README</a>
+                    <span aria-hidden="true">&middot;</span>
+                    <a href="./labs/lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.clab.md">.clab.md</a>
+                  </span>
+                  <a class="nav-btn-secondary" href="./labs/lab04-sr-mpls-remote-pe/guide.html">Open Lab 4 guide &rarr;</a>
+                </div>
+              </li>
+              <li class="lab-launch-item">
+                <div class="lab-launch-info">
+                  <h3 class="lab-launch-title">Lab 5 — EVPN-MPLS E-LAN (Multipoint <code>vpls</code>)</h3>
+                  <p class="lab-launch-desc">Type-2 MAC learning, Type-3 IMET BUM flooding, Designated Forwarder election, and flat <code>/24</code> site-to-site L2 switching.</p>
+                  <p class="lab-launch-meta"><code>labs/lab05-evpn-elan</code> · 13 nodes · ~12–15 GiB RAM · <code>--failover</code></p>
+                </div>
+                <div class="lab-launch-actions">
+                  <span class="lab-launch-links">
+                    <a href="./labs/lab05-evpn-elan/README.md">README</a>
+                    <span aria-hidden="true">&middot;</span>
+                    <a href="./labs/lab05-evpn-elan/lab05-evpn-elan.clab.md">.clab.md</a>
+                  </span>
+                  <a class="nav-btn-secondary" href="./labs/lab05-evpn-elan/guide.html">Open Lab 5 guide &rarr;</a>
+                </div>
+              </li>
+              <li class="lab-launch-item">
+                <div class="lab-launch-info">
+                  <h3 class="lab-launch-title">Lab 6 — EVPN-IRB &amp; Multi-Tenant Customer VPRNs</h3>
+                  <p class="lab-launch-desc"><code>routed-vpls</code>, distributed Anycast IRB gateways with <code>EvL[I]</code> ARP sync, and MP-BGP <code>vpn-ipv4</code> L3VPNs (<code>VPRN-100</code> &amp; <code>VPRN-200</code>).</p>
+                  <p class="lab-launch-meta"><code>labs/lab06-evpn-irb-vprn</code> · 13 nodes · ~12–15 GiB RAM · <code>--failover</code></p>
+                </div>
+                <div class="lab-launch-actions">
+                  <span class="lab-launch-links">
+                    <a href="./labs/lab06-evpn-irb-vprn/README.md">README</a>
+                    <span aria-hidden="true">&middot;</span>
+                    <a href="./labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.md">.clab.md</a>
+                  </span>
+                  <a class="nav-btn-secondary" href="./labs/lab06-evpn-irb-vprn/guide.html">Open Lab 6 guide &rarr;</a>
+                </div>
+              </li>
+              <li class="lab-launch-item">
+                <div class="lab-launch-info">
+                  <h3 class="lab-launch-title">Lab 7 — Managed Internet Gateway &amp; Stateful Firewall (<code>VPRN-999</code>)</h3>
+                  <p class="lab-launch-desc">Dedicated Internet <code>VPRN-999</code>, eBGP to <code>isp1</code>, stateful <code>nftables</code> SNAT firewall <code>fw1</code> (<code>ghcr.io/nicolaka/netshoot:v0.17</code>, zero build), and <code>cpe-check</code> failover.</p>
+                  <p class="lab-launch-meta"><code>labs/lab07-internet-gw-fw</code> · 15 nodes · ~12–15 GiB RAM · <code>--failover</code></p>
+                </div>
+                <div class="lab-launch-actions">
+                  <span class="lab-launch-links">
+                    <a href="./labs/lab07-internet-gw-fw/README.md">README</a>
+                    <span aria-hidden="true">&middot;</span>
+                    <a href="./labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.md">.clab.md</a>
+                  </span>
+                  <a class="nav-btn-secondary" href="./labs/lab07-internet-gw-fw/guide.html">Open Lab 7 guide &rarr;</a>
                 </div>
               </li>
             </ul>
@@ -6436,11 +6685,6 @@ containerlab deploy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --reconfi
       var NEXT_LAB = CONFIG.nextLab || null;
 
       function detectSystemTheme() {
-        try {
-          if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            return 'dark';
-          }
-        } catch (e) {}
         return 'light';
       }
 
@@ -8103,5 +8347,89 @@ containerlab deploy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --reconfi
     })();
   </script>
   <!-- ENGINE:SCRIPT-END -->
+  <script id="feedback-links-script">
+    (function () {
+      var ISSUE_BASE = 'https://github.com/andywhitaker/sros-learning-labs/issues/new';
+      var labFull = (document.title || '').trim();
+      var labMatch = labFull.match(/^Lab\s+\d+/i);
+      var labShort = labMatch ? labMatch[0] : 'Getting Started';
+      var sections = Array.prototype.slice.call(document.querySelectorAll('.step-section[data-step]'));
+      if (!sections.length) return;
+
+      var iconSvg =
+        '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+          '<path d="M2.5 3.5h11a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H6.5L3 14.25V12h-.5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>' +
+          '<path d="M5 6.75h6M5 9.25h4" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>' +
+        '</svg>';
+
+      function buildIssueUrl(stepNum, stepTitle) {
+        var title = '[' + labShort + ' \u00b7 Step ' + stepNum + '] Feedback: ' + stepTitle;
+        var body =
+          '**Guide:** ' + labFull + '\n' +
+          '**Step:** Step ' + stepNum + ' \u2014 ' + stepTitle + '\n\n' +
+          '### What was unclear, broken, or could be improved?\n\n\n' +
+          '### Suggested improvement (optional)\n';
+        return ISSUE_BASE +
+          '?title=' + encodeURIComponent(title) +
+          '&body=' + encodeURIComponent(body) +
+          '&labels=feedback';
+      }
+
+      // 1. Bottom-of-step feedback bar inside every step section
+      sections.forEach(function (sec) {
+        var stepNum = sec.getAttribute('data-step') || '1';
+        var stepTitle = sec.getAttribute('data-title') || ('Step ' + stepNum);
+        var bar = document.createElement('div');
+        bar.className = 'step-feedback-bar';
+
+        var prompt = document.createElement('span');
+        prompt.textContent = 'Found something unclear or broken on Step ' + stepNum + '?';
+
+        var link = document.createElement('a');
+        link.className = 'step-feedback-link';
+        link.href = buildIssueUrl(stepNum, stepTitle);
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.innerHTML = iconSvg + '<span>Provide feedback on this step &#8599;</span>';
+
+        bar.appendChild(prompt);
+        bar.appendChild(link);
+        sec.appendChild(bar);
+      });
+
+      // 2. Compact sticky-topbar Feedback button synced to active step
+      var topbarRight = document.querySelector('.topbar-right');
+      if (topbarRight && !document.getElementById('feedbackTopBtn')) {
+        var topBtn = document.createElement('a');
+        topBtn.id = 'feedbackTopBtn';
+        topBtn.className = 'topbar-btn';
+        topBtn.target = '_blank';
+        topBtn.rel = 'noopener noreferrer';
+        topBtn.innerHTML = iconSvg + '<span class="topbar-btn-label">Feedback</span>';
+
+        function syncTopBtn() {
+          var active = document.querySelector('.step-section.is-visible') || sections[0];
+          var stepNum = active.getAttribute('data-step') || '1';
+          var stepTitle = active.getAttribute('data-title') || ('Step ' + stepNum);
+          topBtn.href = buildIssueUrl(stepNum, stepTitle);
+          topBtn.setAttribute('aria-label', 'Provide feedback on Step ' + stepNum + ': ' + stepTitle);
+          topBtn.title = 'Provide feedback on Step ' + stepNum + ' (opens GitHub issue)';
+        }
+
+        var segmented = topbarRight.querySelector('.segmented');
+        if (segmented) topbarRight.insertBefore(topBtn, segmented);
+        else topbarRight.appendChild(topBtn);
+
+        syncTopBtn();
+
+        if (typeof MutationObserver !== 'undefined') {
+          var observer = new MutationObserver(syncTopBtn);
+          sections.forEach(function (sec) {
+            observer.observe(sec, { attributes: true, attributeFilter: ['class'] });
+          });
+        }
+      }
+    })();
+  </script>
 </body>
 </html>
