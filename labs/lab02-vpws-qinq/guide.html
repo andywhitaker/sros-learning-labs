@@ -4711,7 +4711,7 @@
             <div class="overview-prose">
               <h2>How QinQ Double-Tagging (S-Tag + C-Tag) Works</h2>
               <p>
-                <strong>Why QinQ double-tagging (S-Tag + C-Tag)?</strong> In Lab 1, each branch sent untagged Ethernet frames, so one outer VLAN per site was enough. Here, every branch sends the same overlapping customer VLANs — <strong>C-Tag 10</strong> (corporate data) and <strong>C-Tag 20</strong> (voice/management) — so the provider stacks a unique outer <strong>S-Tag</strong> (<code>101</code>, <code>102</code>, <code>201</code>, <code>202</code>) on top of each C-Tag to keep every circuit uniquely identified end to end.
+                <strong>Why QinQ double-tagging (S-Tag + C-Tag) and jumbo MTU?</strong> In Lab 1, each branch sent untagged Ethernet frames, so one outer VLAN per site was enough. Here, every branch sends the same overlapping inner customer VLANs — <strong>C-Tag</strong> (Customer Tag) <code>10</code> (corporate data) and <code>20</code> (voice/management) — so the provider stacks a unique outer <strong>S-Tag</strong> (Service Provider Tag: <code>101</code>, <code>102</code>, <code>201</code>, <code>202</code>) on top of each C-Tag to keep every circuit uniquely identified end to end. Because each 802.1Q VLAN tag adds 4 bytes to the Ethernet header, we raise port <strong>MTU</strong> (Maximum Transmission Unit &mdash; max frame size) to jumbo <code>9212</code> bytes so full-size 1500-byte packets plus both tags never get dropped.
               </p>
               <ul class="prose-list">
                 <li>
@@ -4831,9 +4831,9 @@ containerlab inspect -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml</code></pr
               </div>
 
               <div class="callout-note">
-                <strong>Connecting to nodes:</strong>
-                <span class="clab-only-plugin">Right-click any node in the <strong>VS Code Containerlab Topology View</strong> (or <strong>Containerlab Explorer</strong>) and pick <strong>SSH</strong> for SR OS (<code>admin</code> / <code>admin</code>) and SR Linux <code>agg1</code> (<code>admin</code> / <code>NokiaSrl1!</code>), or <strong>Shell</strong> for FRR CEs.</span>
-                <span class="clab-only-cli">Use the <strong>SSH</strong> / <strong>Shell</strong> buttons on any terminal block to copy the connect command — SR OS uses <code>admin</code> / <code>admin</code>, SR Linux <code>agg1</code> uses <code>admin</code> / <code>NokiaSrl1!</code>, and FRR CEs open a root shell directly.</span>
+                <strong>Boot time &amp; connecting to nodes:</strong> Wait <strong>~30&ndash;60 seconds</strong> after deploy for all 5 SR OS routers to finish booting before connecting or running checks.
+                <span class="clab-only-plugin">Then right-click any node in the <strong>VS Code Containerlab Topology View</strong> (or <strong>Containerlab Explorer</strong>) and pick <strong>SSH</strong> for SR OS (<code>admin</code> / <code>admin</code>) and SR Linux <code>agg1</code> (<code>admin</code> / <code>NokiaSrl1!</code>), or <strong>Shell</strong> for FRR CEs.</span>
+                <span class="clab-only-cli">Then use the <strong>SSH</strong> / <strong>Shell</strong> buttons on any terminal block to copy the connect command — SR OS uses <code>admin</code> / <code>admin</code>, SR Linux <code>agg1</code> uses <code>admin</code> / <code>NokiaSrl1!</code>, and FRR CEs open a root shell directly.</span>
               </div>
             </div>
 
@@ -5468,7 +5468,7 @@ ssh admin@clab-lab02-vpws-qinq-sr1a</code></pre>
                 SSH into <code>agg1</code> (<code>admin</code> / <code>NokiaSrl1!</code>) to confirm the QinQ trunk TPID (<code>TPID_0X8100</code>), southbound <code>single-tagged-range 1..4094</code> preservation, and all four per-site <code>mac-vrf</code> instances:
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>ethernet-1/1</code> reports <code>TPID_0X8100</code>, <code>ethernet-1/4.0</code> preserves <code>single-tagged-range 1..4094</code>, and all four <code>mac-vrf</code> instances are already configured and <code>up</code>.
+                <span class="callout-expected-label">Expected:</span> <code>ethernet-1/1</code> reports <code>TPID_0X8100</code>, <code>ethernet-1/4.0</code> preserves <code>single-tagged-range 1..4094</code>, and all four <code>mac-vrf</code> instances are configured (<code>mac-vrf-custA-site1/2</code> are <code>up</code>; Customer B's southbound links <code>ethernet-1/4</code> and <code>ethernet-1/5</code> come <code>up</code> once you configure <code>ixr-b1</code> and <code>ixr-b2</code> in Steps 5&ndash;6).
               </div>
             </div>
             <div class="substep-right">
@@ -5548,7 +5548,8 @@ show network-instance summary</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show port 1/1/c2/1
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+show port 1/1/c2/1
 show service id 100 base
 show service sap-using</code></pre>
                 </div>
@@ -5609,7 +5610,8 @@ PortId             SvcId  Ing.QoS  Ing.Fltr  Egr.QoS  Egr.Fltr  Adm  Opr
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show port 1/1/c3/1
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+show port 1/1/c3/1
 show service service-using
 show service sap-using</code></pre>
                 </div>
@@ -5828,7 +5830,7 @@ show service service-using</code></pre>
                 <h3 class="substep-title">4. Run Optional Baseline Check</h3>
               </label>
               <p class="substep-prose">
-                Optional: from a host terminal at the repository root, you can verify the clean baseline starting state before making changes with the custom verification script included with this lab (not a built-in Containerlab or SR OS command):
+                Optional: from a host terminal at the repository root, you can verify the clean baseline starting state before making changes with the custom verification script included with this lab <em>(requires <code>sshpass</code> and host <code>tcpdump</code>; Section 6 uses <code>sudo nsenter</code> and may prompt for your Linux password)</em>:
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> Customer A reference checks pass and all Customer B unconfigured baseline checks pass.
@@ -6038,7 +6040,8 @@ exit all</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show port 1/1/c1/1
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+show port 1/1/c1/1
 show port 1/1/c2/1
 show service sap-using</code></pre>
                 </div>
@@ -6156,7 +6159,8 @@ exit all</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show port 1/1/c1/1
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+show port 1/1/c1/1
 show port 1/1/c2/1
 show service sap-using</code></pre>
                 </div>
@@ -6299,7 +6303,8 @@ exit all</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show service service-using
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+show service service-using
 show service sap-using</code></pre>
                 </div>
               </div>
@@ -6708,7 +6713,7 @@ tcpdump -e -nn -r - &lt; qinq-proof.pcapng</code></pre>
                 <h3 class="substep-title">4. Run the Automated Completion Check &amp; Tear Down</h3>
               </label>
               <p class="substep-prose">
-                From a host terminal at the repository root, run the custom verification script included with this lab (which also proves per-VLAN Epipe independence by toggling VLAN 20 while VLAN 10 keeps passing):
+                From a host terminal at the repository root, run the custom verification script included with this lab (which also proves per-VLAN Epipe independence by toggling VLAN 20 while VLAN 10 keeps passing; <em>requires <code>sshpass</code> and host <code>tcpdump</code>, and Section 6 uses <code>sudo nsenter</code> which may prompt for your Linux password</em>):
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All 7 verification sections pass with <code>Failed: 0</code>. Complete reference configs for <code>sr1a</code>, <code>ixr-b1</code>, and <code>ixr-b2</code> live in <code>solutions/</code>.

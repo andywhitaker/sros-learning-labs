@@ -5,7 +5,7 @@ duration: 35m
 
 In the last lab, we connected untagged customer branches over a single provider VLAN (`201` / `202`) and swapped it on [sr1a](node:sr1a) into a single hub VLAN (`11` / `12`) using two `dot1q` Epipes. In this lab, the same physical topology stays in place, and we will add **IEEE 802.1Q-in-802.1Q (QinQ) double-tagging** and **jumbo MTU (`9212`)** so every branch can carry multiple overlapping customer VLANs (**VLAN 10** and **VLAN 20**) end to end without colliding. **Customer A** is pre-configured as a live reference, while you configure transparent jumbo-MTU access PEs and four explicit `S-Tag.C-Tag` QinQ `epipe` services for **Customer B**.
 
-> **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab Topology View toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --reconfigure` from the repository root (inspect management IPs with `containerlab inspect -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --cleanup`.
+> **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab Topology View toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --reconfigure` from the repository root (inspect management IPs with `containerlab inspect -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml`). **Wait ~30–60 seconds after deploy** for all 5 SR OS routers to finish booting before connecting or running checks. When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --cleanup`.
 >
 > **Connecting to nodes:** Right-click any Nokia node on the canvas and choose **SSH** — SR OS routers ([sr1a](node:sr1a), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) use `admin` / `admin`, and SR Linux ([agg1](node:agg1)) uses `admin` / `NokiaSrl1!`. Blocks targeting the FRR customer routers can still be run directly from this guide.
 
@@ -20,7 +20,7 @@ In the last lab, we connected untagged customer branches over a single provider 
 - **Build four QinQ headend Epipes ([sr1a](node:sr1a))**: Replace Lab 1's two single-tag `dot1q` VLAN-swap wires with four explicit `S-Tag.C-Tag` QinQ `epipe` services (`2010`–`2040`, matching `201.10`, `201.20`, `202.10`, and `202.20`) that preserve both tags (`0x8100`) to [custB-colo](node:custB-colo). *(Step 7)*
 - **Verify end-to-end QinQ forwarding & packet tags**: Confirm VLAN `10` and VLAN `20` reachability across Customer B, prove isolation from Customer A, and capture double-tagged `[S-Tag][C-Tag]` frames on the wire. *(Step 8)*
 
-Every remote customer CE ([ce-a1](node:ce-a1), [ce-a2](node:ce-a2), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2)) sends the same overlapping inner VLANs — **VLAN 10** (corporate data) and **VLAN 20** (voice/management). Each layer of the SP network handles a distinct part of the QinQ pipeline:
+Every remote customer CE ([ce-a1](node:ce-a1), [ce-a2](node:ce-a2), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2)) sends the same overlapping inner **C-Tags** (Customer VLANs) — **VLAN 10** (corporate data) and **VLAN 20** (voice/management) — so the provider stacks a unique outer **S-Tag** (Service Provider VLAN: `101`, `102`, `201`, `202`) on top. Because each 802.1Q VLAN tag adds 4 bytes to the frame header, we raise port **MTU** (Maximum Transmission Unit — max frame size) to jumbo `9212` bytes so full-size 1500-byte packets plus both tags never get dropped. Each layer of the SP network handles a distinct part of the QinQ pipeline:
 
 - **Access PEs** ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)): 7250 IXR-e2n nodes pass customer 802.1Q tags transparently through a `null`-encapsulated `epipe` (`mtu 9212`).
 
@@ -93,7 +93,7 @@ info / interface ethernet-1/4 subinterface 0 vlan
 show network-instance summary
 ```
 
-> **Expected:** `ethernet-1/1` reports `TPID_0X8100`, `ethernet-1/4.0` preserves `single-tagged-range 1..4094`, and all four `mac-vrf` instances are already configured and `up`.
+> **Expected:** `ethernet-1/1` reports `TPID_0X8100`, `ethernet-1/4.0` preserves `single-tagged-range 1..4094`, and all four `mac-vrf` instances are configured (`mac-vrf-custA-site1/2` are `up`; Customer B's southbound links `ethernet-1/4` and `ethernet-1/5` come `up` once you configure `ixr-b1` and `ixr-b2` in Steps 5–6).
 
 ---
 
@@ -102,6 +102,7 @@ show network-instance summary
 SSH into [ixr-a1](node:ixr-a1) (`admin` / `admin`) to check the working transparent access PE port and local `epipe`:
 
 ```text
+environment more false
 show port 1/1/c2/1
 show service id 100 base
 show service sap-using
@@ -123,6 +124,7 @@ show service sap-using
 SSH into [sr1a](node:sr1a) (`admin` / `admin`) to verify port `1/1/c3/1` toward [custB-colo](node:custB-colo) and inspect Customer A's four live QinQ Epipes (`1010`–`1040`):
 
 ```text
+environment more false
 show port 1/1/c3/1
 show service service-using
 show service sap-using
@@ -177,7 +179,7 @@ show service service-using
 
 ### 4. Run optional baseline check
 
-Optional: from a host terminal at the repository root, you can verify the clean baseline starting state before making changes with the custom verification script included with this lab (not a built-in Containerlab or SR OS command):
+Optional: from a host terminal at the repository root, you can verify the clean baseline starting state before making changes with the custom verification script included with this lab *(requires `sshpass` and host `tcpdump`; Section 6 uses `sudo nsenter` and may prompt for your Linux password)*:
 
 ```sh
 ./labs/lab02-vpws-qinq/scripts/verify.sh --baseline
@@ -238,6 +240,7 @@ exit all
 Check both ports and SAPs on [ixr-b1](node:ixr-b1):
 
 ```text
+environment more false
 show port 1/1/c1/1
 show port 1/1/c2/1
 show service sap-using
@@ -290,6 +293,7 @@ exit all
 Verify both ports and SAPs on [ixr-b2](node:ixr-b2):
 
 ```text
+environment more false
 show port 1/1/c1/1
 show port 1/1/c2/1
 show service sap-using
@@ -361,6 +365,7 @@ exit all
 Verify all eight QinQ Epipes (`1010`–`2040`) and all sixteen `S.C` SAPs:
 
 ```text
+environment more false
 show service service-using
 show service sap-using
 ```
@@ -452,7 +457,7 @@ ping -c 2 -W 2 -I 10.20.202.2 10.20.202.1
 
 ### 4. Run the automated completion check
 
-From a host terminal at the repository root, run the custom verification script included with this lab (which also tests per-VLAN Epipe separation by toggling VLAN 20 independently of VLAN 10):
+From a host terminal at the repository root, run the custom verification script included with this lab (which also tests per-VLAN Epipe separation by toggling VLAN 20 independently of VLAN 10; *requires `sshpass` and host `tcpdump`, and Section 6 uses `sudo nsenter` which may prompt for your Linux password*):
 
 ```sh
 ./labs/lab02-vpws-qinq/scripts/verify.sh

@@ -5,7 +5,7 @@ duration: 30m
 
 In the last lab (Lab 0), we learned Nokia SR OS MD-CLI fundamentals, port breakouts, IS-IS, and a single local `vprn` service on a 3-node topology. In this lab, we move into our full 12-node multi-tenant service-provider topology and build **basic Layer 2 VPWS (`epipe`) services with VLAN translation** — connecting remote customer branches to their colocated hub routers with zero IGP, MPLS, or BGP control plane required. Two enterprise tenants share this network: **Customer A** is pre-configured as a live working reference, and you will provision **Customer B** end to end on [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2), and [sr1a](node:sr1a) so both customers can independently reuse VLANs `11` and `12` without colliding.
 
-> **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab Topology View toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --reconfigure` from the repository root (inspect management IPs with `containerlab inspect -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --cleanup`.
+> **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab Topology View toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --reconfigure` from the repository root (inspect management IPs with `containerlab inspect -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml`). **Wait ~30–60 seconds after deploy** for all 5 SR OS routers to finish booting before connecting or running checks. When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --cleanup`.
 >
 > **Connecting to nodes:** Right-click any Nokia SR OS router ([sr1a](node:sr1a), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`), or right-click SR Linux ([agg1](node:agg1)) and choose **SSH** (`admin` / `NokiaSrl1!`). Blocks targeting the FRR customer routers ([ce-a1](node:ce-a1), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2), [custB-colo](node:custB-colo)) can still be run directly from this guide.
 
@@ -94,7 +94,7 @@ show network-instance summary
 show interface ethernet-1/1
 ```
 
-> **Expected:** All four `mac-vrf` instances are `up`, and `ethernet-1/1` shows subinterfaces `.101`, `.102`, `.201`, and `.202` operational.
+> **Expected:** All four `mac-vrf` instances are configured (`mac-vrf-custA-site1/2` are `up`; Customer B's southbound links `ethernet-1/4` and `ethernet-1/5` come `up` once you configure `ixr-b1` and `ixr-b2` in Steps 5–6), and `ethernet-1/1` shows subinterfaces `.101`, `.102`, `.201`, and `.202` operational.
 
 ---
 
@@ -103,6 +103,7 @@ show interface ethernet-1/1
 SSH into [ixr-a1](node:ixr-a1) (`admin` / `admin`) to see how a finished access PE is structured — two `c1-1g` breakout connectors, two `mode access` / `encap-type null` ports, and a local `epipe`:
 
 ```text
+environment more false
 admin show configuration /configure service
 show port 1/1/c2/1
 show service id "CUST-A-ACCESS" base
@@ -123,6 +124,7 @@ show service sap-using
 SSH into [sr1a](node:sr1a) (`admin` / `admin`) to inspect Customer A's working Epipes (`101` and `102`) and confirm port `1/1/c3/1` (toward [custB-colo](node:custB-colo)) is ready:
 
 ```text
+environment more false
 admin show configuration /configure service
 show port 1/1/c3/1
 show service service-using
@@ -180,7 +182,7 @@ show service service-using
 
 ### 4. Optional: run baseline check from host
 
-From a host terminal at the repository root, you can verify the clean baseline starting state before making changes with a custom script we've included in this lab:
+From a host terminal at the repository root, you can verify the clean baseline starting state before making changes with a custom script we've included in this lab *(requires `sshpass` and host `tcpdump`; Section 6 uses `sudo nsenter` and may prompt for your Linux password)*:
 
 ```sh
 ./labs/lab01-vpws-basic/scripts/verify.sh --baseline
@@ -200,7 +202,7 @@ Open an SSH session to [ixr-b1](node:ixr-b1) (`admin` / `admin`). You will confi
 
 ### 1. Apply configuration
 
-Paste the following configuration block into [ixr-b1](node:ixr-b1):
+Paste the following configuration block into [ixr-b1](node:ixr-b1) *(SR OS MD-CLI accepts both the nested `{ }` blocks from Lab 0 and the flat single-line commands below — both produce the exact same configuration)*:
 
 ```text
 configure private
@@ -239,6 +241,7 @@ exit all
 Check both ports, the service base, and SAP status on [ixr-b1](node:ixr-b1):
 
 ```text
+environment more false
 show port 1/1/c1/1
 show port 1/1/c2/1
 show service id 200 base
@@ -294,6 +297,7 @@ exit all
 Check both ports, the service base, and SAP status on [ixr-b2](node:ixr-b2):
 
 ```text
+environment more false
 show port 1/1/c1/1
 show port 1/1/c2/1
 show service id 200 base
@@ -349,6 +353,7 @@ exit all
 Check all four Epipes (`101`, `102`, `201`, `202`) and all eight SAPs on [sr1a](node:sr1a):
 
 ```text
+environment more false
 show service service-using
 show service sap-using
 show service id 201 base
@@ -438,7 +443,7 @@ ping -c 3 -W 2 -I 10.20.11.1 10.20.12.1
 
 ### 5. Run the automated completion check
 
-From a host terminal at the repository root, run the custom verification script included with this lab:
+From a host terminal at the repository root, run the custom verification script included with this lab *(requires `sshpass` and host `tcpdump`; Section 6 uses `sudo nsenter` and may prompt for your Linux password)*:
 
 ```sh
 ./labs/lab01-vpws-basic/scripts/verify.sh

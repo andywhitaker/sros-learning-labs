@@ -103,9 +103,10 @@ MD-CLI edits a **candidate datastore** in RAM — nothing affects forwarding unt
 
 ### 1. Enter config mode & navigate to `system`
 
-SSH into [sr1](node:sr1) (`admin` / `admin`), enter `configure private` (`[pr:/configure]`), step into `system`, and inspect existing config with `info`:
+SSH into [sr1](node:sr1) (`admin` / `admin`), disable pagination (`environment more false`), enter `configure private` (`[pr:/configure]`), step into `system`, and inspect existing config with `info`:
 
 ```text
+environment more false
 configure private
 system
 info

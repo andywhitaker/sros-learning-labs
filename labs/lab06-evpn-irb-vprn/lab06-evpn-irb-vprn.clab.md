@@ -85,9 +85,33 @@ show network-instance summary
 
 ---
 
-### 2. Inspect SR-ISIS, iBGP & VPRN-100 on sr1a
+### 2. Test Customer A Anycast IRB & VPRN-100 routing
 
-SSH into [sr1a](node:sr1a) (`admin` / `admin` — confirm prompt `A:admin@sr1a#`) to verify all six SR-ISIS Prefix-SIDs (`16011`–`16042`), five Established peers each for `evpn` and `vpn-ipv4`, both All-Active ESIs, and Customer A's working `VPRN-100`.
+From [ce-a1](node:ce-a1), ping Anycast IRB `10.10.0.1`, remote site loopbacks (`10.10.12.1`, `10.10.10.1`), and both Headend VPRN-100 loopbacks (`10.10.254.1` on [sr1a](node:sr1a) and `10.10.254.2` on [sr1b](node:sr1b)). Running these pings first populates Customer A's IRB ARP table so you can inspect `EvL[I]` and `Evp[I]` entries on [sr1a](node:sr1a) next *(Linux `ping` flags: `-c 3` = 3 packets, `-W 2` = 2s timeout, `-I 10.10.11.1` = source from loopback instead of `eth1`)*:
+
+```sh exec=ce-a1
+ping -c 3 -W 2 10.10.0.1
+```
+
+```sh exec=ce-a1
+ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1
+```
+
+```sh exec=ce-a1
+ping -c 3 -W 2 -I 10.10.11.1 10.10.10.1
+```
+
+```sh exec=ce-a1
+ping -c 3 -W 2 -I 10.10.11.1 10.10.254.1 && ping -c 3 -W 2 -I 10.10.11.1 10.10.254.2
+```
+
+> **Expected:** Every ping succeeds with `0% packet loss`. Reaching `10.10.254.2` from `ce-a1` proves EVPN-MPLS -> `sr1a` Anycast IRB -> MP-BGP `vpn-ipv4` over SR-ISIS -> `sr1b`.
+
+---
+
+### 3. Inspect SR-ISIS, iBGP & VPRN-100 on sr1a
+
+SSH into [sr1a](node:sr1a) (`admin` / `admin` — confirm prompt `A:admin@sr1a#`) to verify all six SR-ISIS Prefix-SIDs (`16011`–`16042`), five Established peers each for `evpn` and `vpn-ipv4`, both All-Active ESIs, and Customer A's working `VPRN-100` (now populated with ARP entries from the pings above).
 
 **Why we run `environment more false` first:** By default, SR OS pauses long outputs with `Press any key to continue` (pagination), which breaks multi-line copy-pastes. Running `environment more false` turns pagination off for this SSH session only.
 
@@ -107,31 +131,7 @@ show router 100 arp
 - **`show router 100 route-table` & `show router 100 arp`:** Notice SR OS classic `show router <service-id>` commands use the numeric `service-id` (`100` for `VPRN-100`, `200` for `VPRN-200`) even though you configure services by name.
 - **Reading SR OS IRB ARP flags (`[I]` = IRB interface):** `Oth[I]` = this PE's own Anycast IRB IP (`.0.1`); `Dyn[I]` = locally ARP'd host on this PE; `EvL[I]` = dual-homed host (`.0.10`) synced from the peer headend sharing the same ESI; `Evp[I]` = remote branch router (`.0.11`/`.0.12`) advertised over BGP EVPN by the remote IXRs' pre-configured `proxy-arp`.
 
-> **Expected:** `VPRN-100` shows local `10.10.254.1/32`, BGP VPN route `10.10.254.2/32` learned from `10.255.0.12` (`sr1b`), static routes for `.10.1`, `.11.1`, `.12.1`, and `EvL[I]` ARP sync for `10.10.0.10`.
-
----
-
-### 3. Test Customer A Anycast IRB & VPRN-100 routing
-
-From [ce-a1](node:ce-a1), ping Anycast IRB `10.10.0.1`, remote site loopbacks (`10.10.12.1`, `10.10.10.1`), and both Headend VPRN-100 loopbacks (`10.10.254.1` on [sr1a](node:sr1a) and `10.10.254.2` on [sr1b](node:sr1b)) *(Linux `ping` flags: `-c 3` = 3 packets, `-W 2` = 2s timeout, `-I 10.10.11.1` = source from loopback instead of `eth1`)*:
-
-```sh exec=ce-a1
-ping -c 3 -W 2 10.10.0.1
-```
-
-```sh exec=ce-a1
-ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1
-```
-
-```sh exec=ce-a1
-ping -c 3 -W 2 -I 10.10.11.1 10.10.10.1
-```
-
-```sh exec=ce-a1
-ping -c 3 -W 2 -I 10.10.11.1 10.10.254.1 && ping -c 3 -W 2 -I 10.10.11.1 10.10.254.2
-```
-
-> **Expected:** Every ping succeeds with `0% packet loss`. Reaching `10.10.254.2` from `ce-a1` proves EVPN-MPLS -> `sr1a` Anycast IRB -> MP-BGP `vpn-ipv4` over SR-ISIS -> `sr1b`.
+> **Expected:** `VPRN-100` shows local `10.10.254.1/32`, BGP VPN route `10.10.254.2/32` learned from `10.255.0.12` (`sr1b`), static routes for `.10.1`, `.11.1`, `.12.1`, and `EvL[I]` (or `Dyn[I]` depending on LACP hash) ARP entry for `10.10.0.10` plus `Evp[I]` entries for `.11`/`.12`.
 
 ---
 

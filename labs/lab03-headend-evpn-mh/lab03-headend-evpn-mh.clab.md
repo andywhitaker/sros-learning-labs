@@ -148,13 +148,13 @@ show service service-using
 ```
 
 **What to look for:**
-- **`show router isis adjacency` & `show router isis prefix-sids`:** Confirm `sr1b` is `L2 Up` on `to-sr1b` (`Adjacencies : 1`). In `prefix-sids`, you will see SID indexes `101` (`sr1a`) and `102` (`sr1b`) — SR OS adds these to the pre-configured SRGB MPLS label base (`16000`), producing the MPLS Node-SID labels **`16101`** and **`16102`** shown on the diagram.
+- **`show router isis adjacency` & `show router isis prefix-sids`:** Confirm `sr1b` is `L2 Up` on `to-sr1b` (`Adjacencies : 1` — here `L2` means **IS-IS Level 2** backbone routing, not Layer 2 Ethernet). In `prefix-sids`, you will see SID indexes `101` (`sr1a`) and `102` (`sr1b`) — SR OS adds these to the pre-configured SRGB MPLS label base (`16000`), producing the MPLS Node-SID labels **`16101`** and **`16102`** shown on the diagram.
 - **`show router bgp summary family evpn`:** Skip the long block of zero-counter stats at the top and look at the **`BGP EVPN Summary`** table at the bottom — confirm neighbor `10.0.0.2` (`AS 65000`) shows live `Recv/Actv/Sent` route counts (e.g., `16/16/16`; exact numbers vary slightly) rather than `Connect`/`Active`.
 - **`show service system bgp-evpn ethernet-segment`:** Confirm both pre-configured ESIs (`ESI-AGG1` ending `:10` and `ESI-CUSTA-COLO` ending `:11`) show `Enabled / Up`.
 - **`show service oper-group "CORE-EVPN"`:** An SR OS **oper-group** is a fault-tracking group that watches uplink ports (here the inter-headend core link `1/1/c1/1`) and propagates a failure down to any access LAG monitoring it, preventing an isolated headend from blackholing customer traffic. Confirm `Oper Status: up` (`Members : 1`, `Monitoring : 2`).
 - **`show service service-using`:** Confirm Customer A's two `VPLS` services (`101` `CUST-A-SITE1` and `102` `CUST-A-SITE2`, under `CustomerId 10`) are `Up / Up` (ignore the two built-in `_tmnx_Internal*` rows).
 
-> **Expected:** Exactly `1` IS-IS L2 adjacency and `1` Established iBGP EVPN peer (`10.0.0.2`), Node-SID indexes `101` (MPLS label `16101`) and `102` (MPLS label `16102`), both `ESI-AGG1` and `ESI-CUSTA-COLO` `Enabled / Up`, and VPLS `101` & `102` `Up/Up`.
+> **Expected:** Exactly `1` IS-IS Level-2 (`L2`) adjacency and `1` Established iBGP EVPN peer (`10.0.0.2`), Node-SID indexes `101` (MPLS label `16101`) and `102` (MPLS label `16102`), both `ESI-AGG1` and `ESI-CUSTA-COLO` `Enabled / Up`, and VPLS `101` & `102` `Up/Up`.
 
 ## 4. Confirm Customer B is cleanly unconfigured
 

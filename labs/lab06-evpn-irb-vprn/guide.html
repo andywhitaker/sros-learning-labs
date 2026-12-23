@@ -5230,10 +5230,8 @@ containerlab inspect -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml</c
                       <text x="256" y="309" class="t-mono flow-port-label" font-size="8.5" text-anchor="end">e1-1.201</text>
                       <text x="168" y="250" class="t-mono flow-port-label" font-size="8.5" text-anchor="end">1/1/c2/1:201</text>
                       <g class="flow-down-badge" aria-hidden="true">
-                        <circle cx="176" cy="266" r="9" class="flow-down-pill"/>
-                        <text x="176" y="270" class="t-sans flow-down-text" font-size="11" font-weight="700" text-anchor="middle">&#x2715;</text>
-                        <rect x="64" y="255" width="94" height="22" rx="5" class="flow-down-pill"/>
-                        <text x="111" y="269.5" class="t-mono flow-down-text" font-size="8.8" font-weight="700" text-anchor="middle">sr1a DOWN</text>
+                        <rect x="104" y="148" width="118" height="22" rx="5" class="flow-down-pill"/>
+                        <text x="163" y="162.5" class="t-mono flow-down-text" font-size="8.8" font-weight="700" text-anchor="middle">&#x2715; sr1a IRB DOWN</text>
                       </g>
                     </g>
                     <g class="flow-link" data-link="agg1-sr1b">
@@ -5331,7 +5329,7 @@ containerlab inspect -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml</c
                   </g>
                   <g id="flowAnimPaths" fill="none" stroke="none" aria-hidden="true">
                     <path id="anim-normal" d="M 177 562 L 177 520 L 177 468 L 177 416 Q 177 408 185 408 L 256 408 Q 264 408 264 400 L 264 372 L 264 318 L 264 282 Q 264 274 256 274 L 184 274 Q 176 274 176 266 L 176 234 L 176 205 L 276 205 L 404 205"/>
-                    <path id="anim-failover" d="M 177 562 L 177 520 L 177 468 L 177 416 Q 177 408 185 408 L 256 408 Q 264 408 264 400 L 264 372 L 264 345 L 416 345 L 416 318 L 416 282 Q 416 274 424 274 L 496 274 Q 504 274 504 266 L 504 234"/>
+                    <path id="anim-failover" d="M 177 562 L 177 520 L 177 468 L 177 416 Q 177 408 185 408 L 256 408 Q 264 408 264 400 L 264 372 L 264 318 L 264 282 Q 264 274 256 274 L 184 274 Q 176 274 176 266 L 176 234 L 176 205 L 276 205 L 404 205"/>
                     <path id="anim-s1" d="M 177 562 L 177 520"/>
                     <path id="anim-s2" d="M 177 468 L 177 416 Q 177 408 185 408 L 256 408 Q 264 408 264 400 L 264 372"/>
                     <path id="anim-s3" d="M 177 468 L 177 416 Q 177 408 185 408 L 256 408 Q 264 408 264 400 L 264 372 L 264 318 L 264 282 Q 264 274 256 274 L 184 274 Q 176 274 176 266 L 176 234"/>
@@ -5526,10 +5524,44 @@ ssh admin@clab-lab06-evpn-irb-vprn-sr1a</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input" data-substep-check="3-2" data-parent-step="3">
+                <h2 class="substep-title">Test Customer A Anycast IRB &amp; VPRN-100 Routing</h2>
+              </label>
+              <p class="substep-prose">
+                From <code>ce-a1</code>, ping Anycast IRB <code>10.10.0.1</code>, remote site loopbacks (<code>10.10.12.1</code>, <code>10.10.10.1</code>), and both Headend VPRN loopbacks (<code>10.10.254.1</code> on <code>sr1a</code> and <code>10.10.254.2</code> on <code>sr1b</code>). Running these pings first populates Customer A's IRB ARP table so you can inspect <code>EvL[I]</code> and <code>Evp[I]</code> entries on <code>sr1a</code> next. <em>(Linux <code>ping</code> flags: <code>-c 3</code> = send 3 packets, <code>-W 2</code> = 2-second timeout per reply, <code>-I 10.10.11.1</code> = source from <code>ce-a1</code>'s loopback instead of <code>eth1</code>.)</em>
+              </p>
+              <div class="callout-expected">
+                <span class="callout-expected-label">Expected:</span> All pings return <code>0% packet loss</code>. Reaching <code>10.10.254.2</code> proves EVPN-MPLS -&gt; <code>sr1a</code> Anycast IRB -&gt; MP-BGP <code>vpn-ipv4</code> over SR-ISIS -&gt; <code>sr1b</code>.
+              </div>
+            </div>
+            <div class="substep-right">
+              <div class="terminal">
+                <div class="terminal-header">
+                  <span class="terminal-target">
+                    <span class="semantic-dot semantic-dot--fixed"></span>
+                    <span class="terminal-node">ce-a1</span>
+                    <span class="terminal-context">FRR shell</span>
+                  </span>
+                  <button type="button" class="copy-btn">Copy</button>
+                </div>
+                <div class="terminal-body">
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">ping -c 3 -W 2 10.10.0.1
+ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1
+ping -c 3 -W 2 -I 10.10.11.1 10.10.10.1
+ping -c 3 -W 2 -I 10.10.11.1 10.10.254.1
+ping -c 3 -W 2 -I 10.10.11.1 10.10.254.2</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="substep" data-substep="3-3">
+            <div class="substep-left">
+              <label class="substep-heading-row">
+                <input type="checkbox" class="check-input" data-substep-check="3-3" data-parent-step="3">
                 <h2 class="substep-title">Inspect SR-ISIS, iBGP &amp; VPRN-100 on sr1a</h2>
               </label>
               <p class="substep-prose">
-                SSH into <code>sr1a</code> (<code>admin</code> / <code>admin</code>&mdash;confirm your prompt says <code>A:admin@sr1a#</code>) to verify all six Prefix-SIDs (<code>16011</code> to <code>16042</code>), five Established peers each for <code>evpn</code> and <code>vpn-ipv4</code>, both All-Active ESIs, and Customer A's working <code>VPRN-100</code> table and <code>EvL[I]</code> ARP sync.
+                SSH into <code>sr1a</code> (<code>admin</code> / <code>admin</code>&mdash;confirm your prompt says <code>A:admin@sr1a#</code>) to verify all six Prefix-SIDs (<code>16011</code> to <code>16042</code>), five Established peers each for <code>evpn</code> and <code>vpn-ipv4</code>, both All-Active ESIs, and Customer A's working <code>VPRN-100</code> table and <code>EvL[I]</code> ARP entries populated by the pings above.
               </p>
               <p class="substep-prose">
                 <strong>Why we run <code>environment more false</code> first:</strong> By default, SR OS pauses long outputs with <code>Press any key to continue</code> (pagination), which interrupts multi-line copy-pastes. Running <code>environment more false</code> disables pagination for your current SSH session only&mdash;a standard everyday SR OS habit.
@@ -5542,7 +5574,7 @@ ssh admin@clab-lab06-evpn-irb-vprn-sr1a</code></pre>
                 <li><strong>Reading SR OS IRB ARP flags (<code>[I]</code> = IRB interface):</strong> <code>Oth[I]</code> = this PE's own Anycast IRB IP (<code>.0.1</code>); <code>Dyn[I]</code> = locally ARP'd host on this PE; <code>EvL[I]</code> = dual-homed host (<code>.0.10</code>) synced from the peer headend sharing the same ESI; <code>Evp[I]</code> = remote branch router (<code>.0.11</code>/<code>.0.12</code>) advertised over BGP EVPN by the remote IXRs' pre-configured <code>proxy-arp</code>.</li>
               </ul>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>VPRN-100</code> holds local <code>10.10.254.1/32</code>, BGP VPN route <code>10.10.254.2/32</code> from <code>10.255.0.12</code>, static site loopbacks, and <code>EvL[I]</code> ARP sync for <code>10.10.0.10</code>.
+                <span class="callout-expected-label">Expected:</span> <code>VPRN-100</code> holds local <code>10.10.254.1/32</code>, BGP VPN route <code>10.10.254.2/32</code> from <code>10.255.0.12</code>, static site loopbacks, and <code>EvL[I]</code> (or <code>Dyn[I]</code> depending on LACP hash) for <code>10.10.0.10</code> plus <code>Evp[I]</code> entries for <code>.11</code>/<code>.12</code>.
               </div>
             </div>
             <div class="substep-right">
@@ -5604,40 +5636,6 @@ A:admin@sr1a# show service system bgp-evpn ethernet-segment</span>
 <span class="out-dim">No. of ARP Entries: 5   (MACs vary per container boot)</span></pre>
                 </div>
               </details>
-            </div>
-          </div>
-
-          <div class="substep" data-substep="3-3">
-            <div class="substep-left">
-              <label class="substep-heading-row">
-                <input type="checkbox" class="check-input" data-substep-check="3-3" data-parent-step="3">
-                <h2 class="substep-title">Test Customer A Anycast IRB &amp; VPRN-100 Routing</h2>
-              </label>
-              <p class="substep-prose">
-                From <code>ce-a1</code>, ping Anycast IRB <code>10.10.0.1</code>, remote site loopbacks (<code>10.10.12.1</code>, <code>10.10.10.1</code>), and both Headend VPRN loopbacks (<code>10.10.254.1</code> on <code>sr1a</code> and <code>10.10.254.2</code> on <code>sr1b</code>). <em>(Linux <code>ping</code> flags: <code>-c 3</code> = send 3 packets, <code>-W 2</code> = 2-second timeout per reply, <code>-I 10.10.11.1</code> = source from <code>ce-a1</code>'s loopback instead of <code>eth1</code>.)</em>
-              </p>
-              <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> All pings return <code>0% packet loss</code>. Reaching <code>10.10.254.2</code> proves EVPN-MPLS -&gt; <code>sr1a</code> Anycast IRB -&gt; MP-BGP <code>vpn-ipv4</code> over SR-ISIS -&gt; <code>sr1b</code>.
-              </div>
-            </div>
-            <div class="substep-right">
-              <div class="terminal">
-                <div class="terminal-header">
-                  <span class="terminal-target">
-                    <span class="semantic-dot semantic-dot--fixed"></span>
-                    <span class="terminal-node">ce-a1</span>
-                    <span class="terminal-context">FRR shell</span>
-                  </span>
-                  <button type="button" class="copy-btn">Copy</button>
-                </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">ping -c 3 -W 2 10.10.0.1
-ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1
-ping -c 3 -W 2 -I 10.10.11.1 10.10.10.1
-ping -c 3 -W 2 -I 10.10.11.1 10.10.254.1
-ping -c 3 -W 2 -I 10.10.11.1 10.10.254.2</code></pre>
-                </div>
-              </div>
             </div>
           </div>
 
@@ -8316,7 +8314,7 @@ exit all</code></pre>
 
         var FLOW_STATES = {
           '0-normal': { failover: false, activeLinks: ['ce1-ixr1', 'ixr1-agg1', 'agg1-sr1a'], secondaryLinks: ['agg1-sr1b'], hairpinLinks: ['sr1a-sr1b'], returnLinks: [], downLinks: [], activeNodes: ['ce-b1', 'ixr-b1', 'agg1', 'sr1a', 'sr1b'], orbs: [{ pathId: 'anim-normal', duration: 5000, cls: '' }], caption: 'ce-b1 → sr1a Anycast IRB → sr1b lo-vprn200 (.254.2)', action: 'IRB + VPN-IPV4', actionCls: '', chips: [['Eth', 'eth'], ['SR 16011/16012', 'mpls'], ['VPRN-200 Label', 'mpls'], ['IP 10.20.11.1 → 10.20.254.2', 'ip']] },
-          '0-failover': { failover: true, activeLinks: ['ce1-ixr1', 'ixr1-agg1', 'agg1-sr1b'], secondaryLinks: [], hairpinLinks: [], returnLinks: [], downLinks: ['agg1-sr1a'], activeNodes: ['ce-b1', 'ixr-b1', 'agg1', 'sr1b'], orbs: [{ pathId: 'anim-failover', duration: 4400, cls: 'flow-orb--hairpin' }], caption: 'sr1a down → ixr-b1 shifts Anycast MAC to sr1b seamlessly', action: 'ZERO ARP TIMEOUT', actionCls: 'flow-wire-action--hairpin', chips: [['Eth (00:00:5e:00:02:01)', 'eth'], ['SR 16012', 'mpls'], ['EVPN VPLS-200', 'mpls'], ['IP', 'ip']] },
+          '0-failover': { failover: true, activeLinks: ['ce1-ixr1', 'ixr1-agg1', 'agg1-sr1a'], secondaryLinks: [], hairpinLinks: ['sr1a-sr1b'], returnLinks: [], downLinks: [], activeNodes: ['ce-b1', 'ixr-b1', 'agg1', 'sr1a', 'sr1b'], orbs: [{ pathId: 'anim-failover', duration: 4800, cls: 'flow-orb--hairpin' }], caption: 'sr1a IRB down → ixr-b1 transits sr1a (SR 16012) to sr1b IRB', action: 'ZERO ARP TIMEOUT', actionCls: 'flow-wire-action--hairpin', chips: [['Eth (00:00:5e:00:02:01)', 'eth'], ['SR 16012 (via sr1a)', 'mpls'], ['EVPN VPLS-200', 'mpls'], ['IP', 'ip']] },
           '1': { failover: false, activeLinks: ['ce1-ixr1'], secondaryLinks: [], hairpinLinks: [], returnLinks: [], downLinks: [], activeNodes: ['ce-b1', 'ixr-b1'], orbs: [{ pathId: 'anim-s1', duration: 1900, cls: '' }], caption: 'ce-b1 sends to Anycast IRB GW 10.20.0.1 (sr1a / sr1b)', action: 'ANYCAST IRB GW', actionCls: '', chips: [['DMAC 00:00:5e:00:02:01', 'eth'], ['(Untagged)', 'note'], ['IP 10.20.11.1 → 10.20.254.2', 'ip']] },
           '2': { failover: false, activeLinks: ['ixr1-agg1'], secondaryLinks: [], hairpinLinks: [], returnLinks: [], downLinks: [], activeNodes: ['ixr-b1', 'agg1'], orbs: [{ pathId: 'anim-s2', duration: 2300, cls: '' }], caption: 'ixr-b1 VPLS-200 picks closest IRB PE (sr1a metric 100)', action: 'PUSH SR 16011 + EVPN', actionCls: '', chips: [['Eth', 'eth'], ['SR-ISIS 16011', 'mpls'], ['EVPN VPLS-200', 'mpls'], ['IP', 'ip']] },
           '3': { failover: false, activeLinks: ['ixr1-agg1', 'agg1-sr1a'], secondaryLinks: [], hairpinLinks: [], returnLinks: [], downLinks: [], activeNodes: ['ixr-b1', 'agg1', 'sr1a'], orbs: [{ pathId: 'anim-s3', duration: 2900, cls: '' }], caption: 'agg1 mac-vrf-ixr-b1 bridges onto underlay VLAN 201', action: 'UNDERLAY VLAN 201', actionCls: '', chips: [['Eth', 'eth'], ['VLAN 201', 'vlan'], ['SR 16011', 'mpls'], ['EVPN', 'mpls']] },

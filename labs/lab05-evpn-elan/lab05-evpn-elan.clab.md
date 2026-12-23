@@ -118,9 +118,21 @@ show service oper-group "CORE-EVPN"
 
 ---
 
-### 3. Inspect the working VPLS-100 reference on ixr-a1
+### 3. Test Customer A direct E-LAN reachability
 
-SSH into [ixr-a1](node:ixr-a1) (`admin` / `admin`) to view the exact `vpls` syntax you will replicate for Customer B, along with live EVPN Type-3 IMET and Type-2 MAC routes. Running `admin show configuration` by itself displays the router's full configuration; adding `/configure service` scopes the output to just that section of the configuration tree *(we also include `environment more false` first because this is a fresh SSH session on `ixr-a1`)*:
+Ping directly from [ce-a1](node:ce-a1) to [ce-a2](node:ce-a2) (`10.10.0.12`), [custA-colo](node:custA-colo) (`10.10.0.10`), and loopback-to-loopback (`10.10.11.1` -> `10.10.12.1`). Running these pings first populates Customer A's MAC addresses across the EVPN fabric so you can inspect them on [ixr-a1](node:ixr-a1) next *(Linux `ping` flags: `-c 3` = 3 packets, `-W 2` = 2s timeout per reply, `-I 10.10.11.1` = source from loopback instead of `eth1`)*:
+
+```sh exec=ce-a1
+ping -c 3 -W 2 10.10.0.12 && ping -c 3 -W 2 10.10.0.10 && ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1
+```
+
+> **Expected:** All three pings succeed with `0% packet loss`, proving Customer A's flat `10.10.0.0/24` L2 broadcast domain is live.
+
+---
+
+### 4. Inspect the working VPLS-100 reference on ixr-a1
+
+SSH into [ixr-a1](node:ixr-a1) (`admin` / `admin`) to view the exact `vpls` syntax you will replicate for Customer B, along with live EVPN Type-3 IMET and Type-2 MAC routes populated by the pings above. Running `admin show configuration` by itself displays the router's full configuration; adding `/configure service` scopes the output to just that section of the configuration tree *(we also include `environment more false` first because this is a fresh SSH session on `ixr-a1`)*:
 
 ```text
 environment more false
@@ -131,18 +143,6 @@ show router bgp routes evpn mac
 ```
 
 > **Expected:** `VPLS-100` (`service-id 10100`, `evi 100`) is active with `sr-isis` auto-bind-tunnel, Type-3 IMET entries for `sr1a`/`sr1b`/`ixr-a2`, and learned MACs in the FDB.
-
----
-
-### 4. Test Customer A direct E-LAN reachability
-
-Ping directly from [ce-a1](node:ce-a1) to [ce-a2](node:ce-a2) (`10.10.0.12`), [custA-colo](node:custA-colo) (`10.10.0.10`), and loopback-to-loopback (`10.10.11.1` -> `10.10.12.1`) *(Linux `ping` flags: `-c 3` = 3 packets, `-W 2` = 2s timeout per reply, `-I 10.10.11.1` = source from loopback instead of `eth1`)*:
-
-```sh exec=ce-a1
-ping -c 3 -W 2 10.10.0.12 && ping -c 3 -W 2 10.10.0.10 && ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1
-```
-
-> **Expected:** All three pings succeed with `0% packet loss`, proving Customer A's flat `10.10.0.0/24` L2 broadcast domain is live.
 
 ## 4. Confirm Customer B baseline is ready
 

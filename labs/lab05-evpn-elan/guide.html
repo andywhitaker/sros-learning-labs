@@ -5663,10 +5663,41 @@ Oper Group       : CORE-EVPN         <span class="out-ok">Oper Status: up</span>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-3" data-parent-step="3">
-                <h3 class="substep-title">3. Inspect Reference VPLS-100 on ixr-a1</h3>
+                <h3 class="substep-title">3. Test Customer A Direct E-LAN Reachability</h3>
               </label>
               <p class="substep-prose">
-                SSH into <code>ixr-a1</code> (<code>admin</code> / <code>admin</code>) to view Customer A's live <code>VPLS-100</code> service template you will mirror for Customer B, along with live EVPN Type-3 IMET and Type-2 MAC routes. Running <code>admin show configuration</code> by itself displays the router's full configuration; adding <code>/configure service</code> scopes the output to just that section of the configuration tree. <em>(We also include <code>environment more false</code> first because this is a fresh SSH session on <code>ixr-a1</code>, disabling pagination for this session so all four commands print uninterrupted.)</em>
+                Ping directly from <code>ce-a1</code> to <code>ce-a2</code> (<code>10.10.0.12</code>), <code>custA-colo</code> (<code>10.10.0.10</code>), and loopback-to-loopback (<code>10.10.11.1</code> &rarr; <code>10.10.12.1</code>). Running these pings first populates Customer A's MAC addresses across the EVPN fabric so you can inspect them on <code>ixr-a1</code> next. <em>(Linux flags: <code>-c 3</code> sends 3 packets, <code>-W 2</code> waits up to 2 seconds per reply, and <code>-I 10.10.11.1</code> sources from the loopback IP instead of <code>eth1</code>.)</em>
+              </p>
+              <div class="callout-expected">
+                <span class="callout-expected-label">Expected:</span> All three pings succeed with <code>0% packet loss</code>, proving Customer A's flat <code>10.10.0.0/24</code> L2 broadcast domain works out of the box.
+              </div>
+            </div>
+            <div class="substep-right">
+              <div class="terminal">
+                <div class="terminal-header">
+                  <div class="terminal-target">
+                    <span class="semantic-dot semantic-dot--fixed" title="Pre-configured node"></span>
+                    <span class="terminal-node">ce-a1</span>
+                  </div>
+                  <button type="button" class="copy-btn">Copy</button>
+                </div>
+                <div class="terminal-body">
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">ping -c 3 -W 2 10.10.0.12
+ping -c 3 -W 2 10.10.0.10
+ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="substep" data-substep="3-4">
+            <div class="substep-left">
+              <label class="substep-heading-row">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-4" data-parent-step="3">
+                <h3 class="substep-title">4. Inspect Reference VPLS-100 on ixr-a1</h3>
+              </label>
+              <p class="substep-prose">
+                SSH into <code>ixr-a1</code> (<code>admin</code> / <code>admin</code>) to view Customer A's live <code>VPLS-100</code> service template you will mirror for Customer B, along with live EVPN Type-3 IMET and Type-2 MAC routes populated by the pings above. Running <code>admin show configuration</code> by itself displays the router's full configuration; adding <code>/configure service</code> scopes the output to just that section of the configuration tree. <em>(We also include <code>environment more false</code> first because this is a fresh SSH session on <code>ixr-a1</code>, disabling pagination for this session so all four commands print uninterrupted.)</em>
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>VPLS-100</code> (<code>service-id 10100</code>, <code>evi 100</code>) is active with <code>sr-isis</code> auto-bind-tunnel, Type-3 IMET routes for <code>sr1a</code>, <code>sr1b</code>, and <code>ixr-a2</code>, and learned MAC entries in the FDB.
@@ -5687,37 +5718,6 @@ admin show configuration /configure service
 show service id 10100 fdb detail
 show router bgp routes evpn incl-mcast
 show router bgp routes evpn mac</code></pre>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="substep" data-substep="3-4">
-            <div class="substep-left">
-              <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-4" data-parent-step="3">
-                <h3 class="substep-title">4. Test Customer A Direct E-LAN Reachability</h3>
-              </label>
-              <p class="substep-prose">
-                Ping directly from <code>ce-a1</code> to <code>ce-a2</code> (<code>10.10.0.12</code>), <code>custA-colo</code> (<code>10.10.0.10</code>), and loopback-to-loopback (<code>10.10.11.1</code> &rarr; <code>10.10.12.1</code>). <em>(Linux flags: <code>-c 3</code> sends 3 packets, <code>-W 2</code> waits up to 2 seconds per reply, and <code>-I 10.10.11.1</code> sources from the loopback IP instead of <code>eth1</code>.)</em>
-              </p>
-              <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> All three pings succeed with <code>0% packet loss</code>, proving Customer A's flat <code>10.10.0.0/24</code> L2 broadcast domain works out of the box.
-              </div>
-            </div>
-            <div class="substep-right">
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--fixed" title="Pre-configured node"></span>
-                    <span class="terminal-node">ce-a1</span>
-                  </div>
-                  <button type="button" class="copy-btn">Copy</button>
-                </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">ping -c 3 -W 2 10.10.0.12
-ping -c 3 -W 2 10.10.0.10
-ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1</code></pre>
                 </div>
               </div>
             </div>

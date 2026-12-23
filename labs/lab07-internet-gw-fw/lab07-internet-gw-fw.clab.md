@@ -138,7 +138,7 @@ nft list ruleset
 conntrack -L 2>/dev/null | grep 198.51.100.10 | head -n 10
 ```
 
-> **Expected:** Customer A pings succeed with `0% packet loss`, `nft list ruleset` shows lateral drop rules plus per-tenant SNAT (`.10` / `.20`), and `conntrack` shows Customer A (`src=10.10.11.1`) translated on the return half to `dst=198.51.100.10`.
+> **Expected:** Customer A pings succeed with `0% packet loss`, `nft list ruleset` shows lateral drop rules plus per-tenant SNAT (`.10` / `.20`), and `conntrack` shows Customer A (`src=10.10.11.1`) translated on the return half to `dst=198.51.100.10` *(Linux expires idle ICMP `conntrack` entries quickly — re-run a ping on `ce-a1` if empty)*.
 
 ## 4. Confirm Customer B baseline (internal VPRN works, no Internet yet)
 
@@ -333,7 +333,7 @@ nft list ruleset
 - **Left half** (`src=10.20.11.1 dst=8.8.8.8`): The **original outbound packet** as it entered `fw1` from Customer B's private IP.
 - **Right half** (`src=8.8.8.8 dst=198.51.100.20`): The **expected reply** returning from `isp1` addressed to Customer B's public NAT IP (`198.51.100.20`) — proving SNAT happened! (On TCP/UDP flows you will also see `[ASSURED]`, meaning two-way traffic succeeded; for ICMP pings, matching `type=8` echo request + `type=0` echo reply with the same `id=` proves two-way stateful tracking.)
 
-> **Expected:** `conntrack` shows Customer B flows translated to `198.51.100.20`, and `nftables` shows incrementing packet/byte counters on the Customer B forward and `snat to 198.51.100.20` rules.
+> **Expected:** `conntrack` shows Customer B flows translated to `198.51.100.20` *(re-run a quick ping on `ce-b1` if idle ICMP entries expired)*, and `nftables` shows incrementing packet/byte counters on the Customer B forward and `snat to 198.51.100.20` rules.
 
 ---
 
@@ -388,7 +388,7 @@ conntrack -L 2>/dev/null | grep 198.51.100.20 | head -n 5
 vtysh -c "show ip bgp 198.51.100.0/24"
 ```
 
-> **Expected:** `sr1a` shows `0.0.0.0/0` Active via `10.20.250.2` (`CPE-check : enabled`, `State : Up`), `fw1` shows default via `198.51.100.1 dev eth3 metric 100` (plus backup `eth4 metric 200`), and `isp1` shows `198.51.100.0/24` from both `192.0.2.1` (`sr1a`) and `192.0.2.5` (`sr1b`).
+> **Expected:** `sr1a` shows `0.0.0.0/0` Active via `10.20.250.2` (`CPE-check : enabled`, `State : Up`), `fw1` shows default via `198.51.100.1 dev eth3 metric 100` (plus backup `eth4 metric 200`; if `conntrack` is empty after a pause, send a quick `ping -c 1 -I 10.20.11.1 8.8.8.8` from `ce-b1` first), and `isp1` shows `198.51.100.0/24` from both `192.0.2.1` (`sr1a`) and `192.0.2.5` (`sr1b`).
 
 ---
 
