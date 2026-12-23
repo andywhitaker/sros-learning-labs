@@ -111,7 +111,7 @@ show service sap-using
 **What to look for:**
 
 - **`show port 1/1/c2/1`:** In the top summary section, check `Oper State : up`, `Configured Mode : access`, `Encap Type : null` (passes customer C-Tags untouched), and `MTU : 9212` (the jumbo MTU added over Lab 1). You can ignore the lower transceiver and counter lines.
-- **`show service id 100 base` & `show service sap-using`:** Confirm local `Epipe` service `100` (`CUST-A-ACCESS`) is `Up / Up` and both `null` SAP rows (`sap:1/1/c1/1` toward [agg1](node:agg1) and `sap:1/1/c2/1` toward [ce-a1](node:ce-a1)) show `AdmMTU 9212` / `OprMTU 9212` and `Up / Up`. *(Seeing default `MTU : 1514` in the top `Service Basic Information` header is normal — local SAP-to-SAP forwarding uses the `9212` SAP/port MTU.)*
+- **`show service id 100 base` & `show service sap-using`:** Confirm local `Epipe` service `100` (`CUST-A-ACCESS`) is `Up / Up` and both `null` SAP rows (`sap:1/1/c1/1` toward [agg1](node:agg1) and `sap:1/1/c2/1` toward [ce-a1](node:ce-a1)) show `AdmMTU 9212` / `OprMTU 9212` and `Up / Up`. *(Seeing default `MTU : 1514` in the top `Service Basic Information` header is normal — that is the default Epipe `service-mtu` for standard 1500-byte IP payloads plus the 14-byte Ethernet header, while `mtu 9212` on the ports gives headroom for the extra 802.1Q C-Tag/S-Tag bytes. To carry jumbo IP payloads >1500 bytes across `sr1a`, you would also raise `service-mtu` on the Epipe, up to `9204` on a `9212`-byte QinQ port.)*
 
 *(Optional: Run `admin show configuration` if you want to view the raw `port 1/1/c1/1`–`c2/1` and `service epipe "CUST-A-ACCESS"` blocks.)*
 
