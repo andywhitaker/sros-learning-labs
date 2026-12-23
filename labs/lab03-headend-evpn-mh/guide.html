@@ -4599,6 +4599,129 @@
     }
   </style>
   <!-- ENGINE:STYLE-END -->
+  <style>
+    .admonition-note {
+      margin: 16px 0;
+      padding: 14px 16px;
+      border: 1px solid var(--topo-mgmt-pill-border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      background-color: var(--bg-rail-active);
+      color: var(--ink-secondary);
+      font-size: var(--text-body);
+      line-height: 1.62;
+    }
+    .admonition-note-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 6px;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .admonition-note p {
+      margin: 0;
+    }
+    .admonition-note strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+    .info-drawer,
+    .sample-output {
+      background-color: var(--bg-rail);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out), background-color 180ms var(--ease-out);
+    }
+    [data-theme="dark"] .info-drawer,
+    [data-theme="dark"] .sample-output {
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    .info-drawer {
+      border-left: 3px solid var(--accent);
+    }
+    .info-drawer:hover,
+    .info-drawer[open] {
+      border-color: var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 90, 255, 0.09);
+    }
+    [data-theme="dark"] .info-drawer:hover,
+    [data-theme="dark"] .info-drawer[open] {
+      box-shadow: 0 2px 8px rgba(79, 140, 255, 0.16);
+    }
+    .sample-output {
+      border-left: 3px solid var(--emerald);
+    }
+    .sample-output:hover,
+    .sample-output[open] {
+      border-color: var(--emerald);
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.09);
+    }
+    [data-theme="dark"] .sample-output:hover,
+    [data-theme="dark"] .sample-output[open] {
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.16);
+    }
+    .info-drawer-summary,
+    .sample-output-summary {
+      background-color: var(--bg-rail);
+      font-weight: 600;
+    }
+    .info-drawer-summary:hover,
+    .sample-output-summary:hover {
+      background-color: var(--bg-rail-hover);
+    }
+    .info-drawer[open] .info-drawer-summary {
+      background-color: var(--bg-rail-active);
+    }
+    .sample-output[open] .sample-output-summary {
+      background-color: rgba(5, 150, 105, 0.08);
+    }
+    [data-theme="dark"] .sample-output[open] .sample-output-summary {
+      background-color: rgba(16, 185, 129, 0.12);
+    }
+    .info-drawer-chevron,
+    .sample-output-chevron {
+      width: 22px;
+      height: 22px;
+      padding: 4px;
+      border-radius: 6px;
+      transition: transform 160ms var(--ease-out), background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+    .info-drawer-chevron {
+      background-color: var(--bg-rail-active);
+      color: var(--accent);
+    }
+    .info-drawer[open] .info-drawer-chevron {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+    .sample-output-chevron {
+      background-color: rgba(5, 150, 105, 0.11);
+      color: var(--emerald-ink);
+    }
+    [data-theme="dark"] .sample-output-chevron {
+      background-color: rgba(16, 185, 129, 0.16);
+    }
+    .sample-output[open] .sample-output-chevron {
+      background-color: var(--emerald);
+      color: #ffffff;
+    }
+    .info-drawer-badge,
+    .sample-output-badge {
+      padding: 2px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background-color: var(--bg-sheet);
+      color: var(--ink-secondary);
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+  </style>
 </head>
 <body data-view="steps">
   <div class="app-shell">
@@ -4785,9 +4908,9 @@
                 <div class="info-drawer-body">
                   <p style="margin-top: 0;"><strong>The 3 EVPN Route Types you will inspect in BGP (the "phonebook"):</strong></p>
                   <ul class="prose-list" style="margin-top: 4px;">
-                    <li><strong>Type-4 (Ethernet Segment / ES):</strong> <em>"I have a cable plugged into bundle <code>...:22</code>."</em> Lets <code>sr1a</code> and <code>sr1b</code> discover each other on the same customer bundle and run DF election (who sends broadcasts down the bundle).</li>
-                    <li><strong>Type-1 (Auto-Discovery / EAD):</strong> <em>"My cable for bundle <code>...:22</code> is UP inside service 201&mdash;and here is my Split-Horizon MPLS label."</em> Tells the partner router it can detour traffic here and prevents broadcast loops. When a cable fails, withdrawing Type-1/Type-4 triggers instant failover.</li>
-                    <li><strong>Type-2 (MAC):</strong> <em>"I learned customer MAC <code>aa:c1:ab:...</code> behind bundle <code>...:22</code>&mdash;tag packets with this EVPN service label to reach it through me."</em> Keeps both headends' MAC tables synced so failover needs zero flooding.</li>
+                    <li><strong>Type-4 (Ethernet Segment / ES):</strong> Used by routers sharing the same multi-chassis LAG to discover each other and coordinate DF election (deciding which single router sends broadcasts down that LAG).</li>
+                    <li><strong>Type-1 (Auto-Discovery / EAD):</strong> Used by all EVPN routers to know which LAG member routers are up and can accept traffic&mdash;also carries the Split-Horizon MPLS label (preventing broadcast loops) and triggers instant failover when withdrawn.</li>
+                    <li><strong>Type-2 (MAC):</strong> Used by all EVPN routers to share learned customer MAC addresses (and the EVPN MPLS label to reach them), keeping both headends' MAC tables synced so failover needs zero flooding.</li>
                   </ul>
                   <p style="margin-top: 12px;"><strong>The MPLS Segment Routing (SR-ISIS) pieces pre-built between <code>sr1a</code> &amp; <code>sr1b</code> (the "shipping labels"):</strong></p>
                   <ul class="prose-list" style="margin-top: 4px; margin-bottom: 0;">
@@ -5648,7 +5771,7 @@ ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1</code></pre>
               </p>
               <p class="substep-prose"><strong>What to look for:</strong></p>
               <ul class="prose-list">
-                <li><strong><code>admin show configuration /configure service</code>:</strong> Scopes the output to just the compact <code>epipe "CUST-A-SITE1"</code> (<code>service-id 101</code>) block bridging <code>sap 1/1/c2/1</code> (untagged <code>ce-a1</code>) to <code>sap 1/1/c1/1:101</code> (dot1q VLAN <code>101</code> to <code>agg1</code>), without dumping the entire router config.</li>
+                <li><strong><code>admin show configuration /configure service</code>:</strong> Running <code>admin show configuration</code> by itself displays the router's full configuration. Adding <code>/configure service</code> scopes the output to just that section of the configuration tree &mdash; showing only the compact <code>epipe "CUST-A-SITE1"</code> (<code>service-id 101</code>) block bridging <code>sap 1/1/c2/1</code> (untagged <code>ce-a1</code>) to <code>sap 1/1/c1/1:101</code> (dot1q VLAN <code>101</code> to <code>agg1</code>).</li>
                 <li><strong><code>show service sap-using</code>:</strong> Confirm both SAPs (<code>1/1/c1/1:101</code> and <code>1/1/c2/1</code>) in service <code>101</code> show <code>Up / Up</code>.</li>
               </ul>
               <p class="substep-prose">
@@ -5788,6 +5911,19 @@ Lag Id : lag1   Interval : FAST   Mode : ACTIVE
               <p class="substep-prose">
                 Connect to <code>sr1a</code> (<code>admin</code> / <code>admin</code>) to view the 2-node inter-headend IS-IS/SR-ISIS/iBGP EVPN session to <code>sr1b</code>, the pre-configured ESIs (<code>ESI-AGG1</code> and <code>ESI-CUSTA-COLO</code>), and Customer A's working 2-SAP VPLS services.
               </p>
+              <div class="admonition-note" role="note" aria-label="Note: What is an Ethernet Segment and ESI">
+                <div class="admonition-note-header">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <circle cx="8" cy="8" r="6.75" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M8 7.25v3.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    <circle cx="8" cy="4.9" r="0.85" fill="currentColor"/>
+                  </svg>
+                  <span>Note &middot; What is an Ethernet Segment / ESI?</span>
+                </div>
+                <p>
+                  Remember that an <strong>Ethernet Segment</strong> in EVPN represents a link bundle shared across multiple routers (here, a multi-chassis LACP LAG spanning <code>sr1a</code> and <code>sr1b</code>). The <strong>ESI (Ethernet Segment Identifier)</strong> is the unique 10-byte ID for that multi-chassis LAG &mdash; it lets the member routers recognize each other as sharing the same bundle, and tells EVPN routers which PEs can forward traffic to that attached device.
+                </p>
+              </div>
               <p class="substep-prose">
                 <strong>Why we run <code>environment more false</code> first:</strong> By default, SR OS pauses long command outputs with <code>Press any key to continue</code> (pagination). If you paste multiple commands at once, that pause interrupts the remaining lines. Running <code>environment more false</code> disables pagination for your current SSH session only&mdash;a standard everyday SR OS habit.
               </p>
@@ -5894,9 +6030,19 @@ Matching Services : 4</span></pre>
           <p class="step-intro">
             Customer B's remote access PEs (<code>ixr-b1</code>, <code>ixr-b2</code>), <code>agg1</code>, customer routers (<code>ce-b1</code>, <code>ce-b2</code>, <code>custB-colo</code>), and physical ports <code>1/1/c4/1</code> on <code>sr1a</code> and <code>sr1b</code> are already staged. Confirm the clean starting baseline before building <code>lag-2</code>, <code>ESI-CUSTB-COLO</code>, and VPLS <code>201</code>/<code>202</code>.
           </p>
-          <p class="step-intro">
-            <strong>Note on customer routers:</strong> To keep lab CPU and RAM usage low, the customer CE and colo routers (<code>ce-*</code> and <code>cust*-colo</code>) run as lightweight <strong>FRR Linux containers</strong> rather than full router VMs. That is why you connect to them via a Linux <strong>Shell</strong> and use standard Linux commands (like <code>ip -br addr show</code> and <code>cat /proc/net/bonding/bond0</code>) instead of a vendor router CLI.
-          </p>
+          <div class="admonition-note" style="max-width: 72ch;" role="note" aria-label="Note on customer routers">
+            <div class="admonition-note-header">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.75" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M8 7.25v3.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="8" cy="4.9" r="0.85" fill="currentColor"/>
+              </svg>
+              <span>Note &middot; Customer routers run as Linux containers</span>
+            </div>
+            <p>
+              To keep lab CPU and RAM usage low, the customer CE and colo routers (<code>ce-*</code> and <code>cust*-colo</code>) run as lightweight <strong>FRR Linux containers</strong> rather than full router VMs. That is why you connect to them via a Linux <strong>Shell</strong> and inspect them with standard Linux commands (such as <code>ip -br addr show</code> and <code>/proc/net/bonding/bond0</code>) instead of a vendor router CLI.
+            </p>
+          </div>
           <details class="info-drawer" style="margin-top: 16px; max-width: 72ch;">
             <summary class="info-drawer-summary">
               <span class="info-drawer-label">
@@ -6845,9 +6991,9 @@ exit all</code></pre>
               </p>
               <p class="substep-prose"><strong>How to read the EVPN outputs (in plain English):</strong></p>
               <ul class="prose-list">
-                <li><strong><code>eth-seg</code> (Type-4):</strong> <em>"Which bundles does <code>sr1a</code> share with me?"</em> Confirm <code>sr1b</code> received all <strong>3</strong> ESIs from <code>sr1a</code> (<code>10.0.0.1</code>) &mdash; ending in <code>:10</code>, <code>:11</code>, and your new <code>:22</code>.</li>
-                <li><strong><code>auto-disc</code> (Type-1):</strong> <em>"Is <code>sr1a</code> active on each bundle and service?"</em> Prints <strong>16</strong> routes (<code>4 services &times; 2 ESIs &times; 2 Type-1 routes</code>: <code>Tag 0</code> carries the service MPLS label, and <code>MAX-ET</code> signals ESI-wide reachability). Confirm <code>u*&gt;i</code> (used, valid, best) entries exist for <code>65000:20101</code> and <code>65000:20201</code> with ESI <code>...:22:00:00:22</code>.</li>
-                <li><strong><code>evi 201</code> / <code>evi 202</code> (DF carving):</strong> With <code>service-carving-mode auto</code>, EVPN splits broadcast duty cleanly by <code>EVI mod 2</code>&mdash;odd EVIs go to <code>sr1b</code> (<code>DF: yes</code> for EVI <code>201</code>) and even EVIs go to <code>sr1a</code> (<code>DF: no</code> on <code>sr1b</code> for EVI <code>202</code>), with both <code>10.0.0.1</code> and <code>10.0.0.2</code> under <code>DF Candidates</code>. <em>(If <code>Actv Timer Rem</code> is non-zero right after committing Step 7.1, wait ~3 seconds and re-run.)</em></li>
+                <li><strong><code>eth-seg</code> (Type-4 &mdash; Ethernet Segment):</strong> <em>Used by routers sharing the same multi-chassis LAG to discover each other and coordinate DF election</em> (who sends broadcasts down the shared LAG). Confirm <code>sr1b</code> received all <strong>3</strong> ESIs from <code>sr1a</code> (<code>10.0.0.1</code>) &mdash; ending in <code>:10</code>, <code>:11</code>, and your new <code>:22</code>.</li>
+                <li><strong><code>auto-disc</code> (Type-1 &mdash; Auto-Discovery):</strong> <em>Used by all EVPN routers to know which LAG member routers are up and can accept traffic</em> (and carries the Split-Horizon label that prevents broadcast loops). Prints <strong>16</strong> routes (<code>4 services &times; 2 ESIs &times; 2 Type-1 routes</code>: <code>Tag 0</code> carries the service MPLS label, and <code>MAX-ET</code> signals ESI-wide reachability). Confirm <code>u*&gt;i</code> (used, valid, best) entries exist for <code>65000:20101</code> and <code>65000:20201</code> with ESI <code>...:22:00:00:22</code>.</li>
+                <li><strong><code>evi 201</code> / <code>evi 202</code> (DF carving):</strong> <em>Used by the shared-LAG routers to pick one single router per service to flood broadcasts/ARPs down the LAG</em> (preventing duplicate frames). With <code>service-carving-mode auto</code>, EVPN splits broadcast duty cleanly by <code>EVI mod 2</code>&mdash;odd EVIs go to <code>sr1b</code> (<code>DF: yes</code> for EVI <code>201</code>) and even EVIs go to <code>sr1a</code> (<code>DF: no</code> on <code>sr1b</code> for EVI <code>202</code>), with both <code>10.0.0.1</code> and <code>10.0.0.2</code> under <code>DF Candidates</code>. <em>(If <code>Actv Timer Rem</code> is non-zero right after committing Step 7.1, wait ~3 seconds and re-run.)</em></li>
               </ul>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> VPLS <code>201</code> and <code>202</code> (<code>CustomerId 20</code>) are <code>Up/Up</code>, <code>eth-seg</code> shows <code>3</code> routes, <code>auto-disc</code> shows <code>16</code> routes including ESI <code>...:22:00:00:22</code>, and <code>sr1b</code> is <code>DF: yes</code> for EVI <code>201</code> and <code>DF: no</code> for EVI <code>202</code>.

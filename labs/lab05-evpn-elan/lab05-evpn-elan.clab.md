@@ -120,7 +120,7 @@ show service oper-group "CORE-EVPN"
 
 ### 3. Inspect the working VPLS-100 reference on ixr-a1
 
-SSH into [ixr-a1](node:ixr-a1) (`admin` / `admin`) to view the exact `vpls` syntax you will replicate for Customer B, along with live EVPN Type-3 IMET and Type-2 MAC routes *(we include `environment more false` first because this is a fresh SSH session on `ixr-a1`)*:
+SSH into [ixr-a1](node:ixr-a1) (`admin` / `admin`) to view the exact `vpls` syntax you will replicate for Customer B, along with live EVPN Type-3 IMET and Type-2 MAC routes. Running `admin show configuration` by itself displays the router's full configuration; adding `/configure service` scopes the output to just that section of the configuration tree *(we also include `environment more false` first because this is a fresh SSH session on `ixr-a1`)*:
 
 ```text
 environment more false
@@ -148,7 +148,8 @@ ping -c 3 -W 2 10.10.0.12 && ping -c 3 -W 2 10.10.0.10 && ping -c 3 -W 2 -I 10.1
 
 Customer B's FRR endpoints ([custB-colo](node:custB-colo), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2)), dual-homed LACP `bond0`, `lag-2`, `ESI-CUSTB-COLO`, and underlay/iBGP sessions are already running — only `VPLS-200` is missing.
 
-> **Note on customer routers:** To keep lab CPU and RAM usage low, the customer CE and colo routers (`ce-*`, `cust*-colo`) run as lightweight **FRR Linux containers** rather than full router VMs. That is why you inspect them with standard Linux commands (`ip -br addr show` = brief interface IP list; `/proc/net/bonding/bond0` = Linux's live LACP status file, like `show lag` on a router; `ip neigh` = Linux's ARP table) instead of a vendor router CLI.
+> [!NOTE]
+> **Customer routers run as Linux containers:** To keep lab CPU and RAM usage low, the customer CE and colo routers (`ce-*`, `cust*-colo`) run as lightweight **FRR Linux containers** rather than full router VMs. That is why you inspect them with standard Linux commands (`ip -br addr show` = brief interface IP list; `/proc/net/bonding/bond0` = Linux's live LACP status file, like `show lag` on a router; `ip neigh` = Linux's ARP table) instead of a vendor router CLI.
 
 ---
 

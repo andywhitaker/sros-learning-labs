@@ -136,7 +136,7 @@ ping -c 3 -W 2 -I 10.10.11.1 10.10.254.1 && ping -c 3 -W 2 -I 10.10.11.1 10.10.2
 
 ### 4. Inspect reference VPRN-100 configuration on sr1a
 
-On [sr1a](node:sr1a), peek directly at Customer A's working `VPLS-100` (`routed-vpls`) and `VPRN-100` configuration blocks using `admin show configuration` (no need to enter/exit configure mode):
+On [sr1a](node:sr1a), inspect Customer A's working `VPLS-100` (`routed-vpls`) and `VPRN-100` blocks without entering configure mode. Running `admin show configuration` by itself displays the router's full configuration; adding a tree path scopes the output to just that section:
 
 ```text
 admin show configuration /configure service vpls "VPLS-100"
@@ -149,7 +149,8 @@ admin show configuration /configure service vprn "VPRN-100"
 
 Customer B's Layer 2 EVPN-MPLS E-LAN (`VPLS-200`) is already running across [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2), [sr1a](node:sr1a), and [sr1b](node:sr1b) from Lab 5, but `VPLS-200` has no `routed-vpls` and `VPRN-200` has not been created yet.
 
-> **Note on customer routers:** To keep lab CPU and RAM usage low, the customer CE and colo routers (`ce-*`, `cust*-colo`) run as lightweight **FRR Linux containers** rather than full router VMs. That is why you inspect them with standard Linux commands (`ip -br addr show` = brief interface IP list; `ip route` = routing table; `ip neigh` = ARP table; `/proc/net/bonding/bond0` = live LACP bond status) instead of a vendor router CLI.
+> [!NOTE]
+> **Customer routers run as Linux containers:** To keep lab CPU and RAM usage low, the customer CE and colo routers (`ce-*`, `cust*-colo`) run as lightweight **FRR Linux containers** rather than full router VMs. That is why you inspect them with standard Linux commands (`ip -br addr show` = brief interface IP list; `ip route` = routing table; `ip neigh` = ARP table; `/proc/net/bonding/bond0` = live LACP bond status) instead of a vendor router CLI.
 
 ---
 

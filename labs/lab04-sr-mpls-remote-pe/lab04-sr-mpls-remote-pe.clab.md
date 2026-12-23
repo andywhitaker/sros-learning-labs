@@ -153,7 +153,8 @@ info from state interface ethernet-1/* mtu
 
 Lab 3's dual-homed headend (`lag-2` and `ESI-CUSTB-COLO`) is already live — only the remote PEs ([ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) and Customer B's EVPN-VPWS Epipes (`201`, `202`) remain to be built.
 
-> **Note on customer routers:** To keep lab CPU and RAM usage low, the customer CE and colo routers (`ce-*`, `cust*-colo`) run as lightweight **FRR Linux containers** rather than full router VMs. That is why you inspect them with standard Linux commands (`ping`, `/proc/net/bonding/bond0` = Linux's live LACP status file, like `show lag` on a router) instead of a vendor router CLI.
+> [!NOTE]
+> **Customer routers run as Linux containers:** To keep lab CPU and RAM usage low, the customer CE and colo routers (`ce-*`, `cust*-colo`) run as lightweight **FRR Linux containers** rather than full router VMs. That is why you inspect them with standard Linux commands (`ping`, `/proc/net/bonding/bond0` = Linux's live LACP status file, like `show lag` on a router) instead of a vendor router CLI.
 
 ---
 
@@ -222,7 +223,7 @@ Each router's underlay block has three simple parts:
 2. **IS-IS Level-2 + Segment Routing engine (`isis 0`)**: Enables `area-address [49.0001]`, `wide-metrics-only`, and `segment-routing` so IS-IS advertises MPLS Node-SIDs without LDP.
 3. **Interfaces**: Marks `system` passive with this router's Node-SID index (`121` or `122`), and adds the uplink (`to-sr1a` or `to-sr1b`) as `point-to-point` with `metric 100`.
 
-*(Optional: Run `admin show configuration /configure router "Base" isis` on `ixr-a1` first to compare against Customer A's live reference.)*
+*(Optional: Run `admin show configuration /configure router "Base" isis` on `ixr-a1` first to compare against Customer A's live reference — `admin show configuration` by itself displays the full configuration, while adding `/configure router "Base" isis` scopes the output to just that section of the tree.)*
 
 ---
 

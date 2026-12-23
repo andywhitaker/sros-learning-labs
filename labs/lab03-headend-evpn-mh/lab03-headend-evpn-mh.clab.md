@@ -29,9 +29,9 @@ In Labs 1 and 2, a single headend PE (`sr1a`) was a single point of failure. In 
 - **Why 2-SAP EVPN-MPLS `vpls` on the headends instead of `epipe`?**: In Labs 1–2, an `epipe` wired 2 ports on one headend. Here, each customer site spans **4 attachment points across two headends** (`lag-10` toward `agg1` and `lag-1`/`lag-2` toward the colo hub on both `sr1a` and `sr1b`). Using a 2-SAP `vpls` lets each headend learn MACs, switch traffic **directly** between its two local SAPs during normal operation, and seamlessly **hairpin (detour)** frames over the pre-built 2-node `sr1a <-> sr1b` MPLS link if one cable fails asymmetrically — with **0% packet loss**.
 - **Designated Forwarder (DF) & Split-Horizon**: For broadcasts and ARPs (**BUM** traffic) heading down a 2-cable bundle, EVPN elects **one** router per service (EVI) to flood frames out that LAG (preventing duplicates). An **ESI Split-Horizon MPLS label** tags broadcasts sent sideways to the partner PE so they are never echoed back down the same LAG — preventing Layer 2 loops without Spanning Tree (STP).
 - **The 3 EVPN Route Types you will see in BGP (the "phonebook")**:
-  - **Type-4 (Ethernet Segment / ES)**: *"I have a cable plugged into bundle `...:22`."* Lets `sr1a` and `sr1b` discover each other on the same bundle and run DF election.
-  - **Type-1 (Auto-Discovery / EAD)**: *"My cable for bundle `...:22` is UP inside service 201 — and here is my Split-Horizon label."* Tells the partner router it can detour traffic here and prevents broadcast loops.
-  - **Type-2 (MAC)**: *"I learned customer MAC `aa:c1:ab:...` behind bundle `...:22` — tag packets with this EVPN service label to reach it through me."* Keeps both headends' MAC tables synced so failover needs zero flooding.
+  - **Type-4 (Ethernet Segment / ES)**: Used by routers sharing the same multi-chassis LAG to discover each other and coordinate DF election (deciding which single router sends broadcasts down that LAG).
+  - **Type-1 (Auto-Discovery / EAD)**: Used by all EVPN routers to know which LAG member routers are up and can accept traffic — also carries the Split-Horizon MPLS label (preventing broadcast loops) and triggers instant failover when withdrawn.
+  - **Type-2 (MAC)**: Used by all EVPN routers to share learned customer MAC addresses (and the EVPN MPLS label to reach them), keeping both headends' MAC tables synced so failover needs zero flooding.
 - **MPLS Segment Routing (SR-ISIS) in plain English (the "shipping labels")**: Between `sr1a` and `sr1b`, IS-IS already assigns each router a permanent MPLS address called a **Node-SID** from a shared label block starting at **`16000`** (**SRGB**): `sr1a` has index `101` -> MPLS label **`16101`**, and `sr1b` has index `102` -> MPLS label **`16102`**. Setting `auto-bind-tunnel ... sr-isis true` tells each VPLS to automatically wrap detour frames in the partner's Node-SID (`16102` = *"deliver to `sr1b`"*) plus the BGP EVPN label (*"put inside VPLS 201"*).
 
 ---
@@ -103,7 +103,7 @@ show service sap-using
 ```
 
 **What to look for:**
-- **`admin show configuration /configure service`:** Prints only the compact `epipe "CUST-A-SITE1"` (`service-id 101`) block bridging `sap 1/1/c2/1` (untagged `ce-a1`) to `sap 1/1/c1/1:101` (dot1q VLAN `101` to `agg1`) — without dumping the entire router config.
+- **`admin show configuration /configure service`:** Running `admin show configuration` by itself displays the router's full configuration. Adding `/configure service` scopes the output to just that section of the configuration tree — showing only the compact `epipe "CUST-A-SITE1"` (`service-id 101`) block bridging `sap 1/1/c2/1` (untagged `ce-a1`) to `sap 1/1/c1/1:101` (dot1q VLAN `101` to `agg1`).
 - **`show service sap-using`:** Confirm both SAPs (`1/1/c1/1:101` and `1/1/c2/1`) in service `101` show `Up / Up`.
 - *(Optional: Run `show router status` to verify that `ISIS`, `MPLS`, and `BGP` all show `Not configured`.)*
 
@@ -132,6 +132,9 @@ show network-instance summary
 
 SSH into [sr1a](node:sr1a) (`admin` / `admin`) to inspect the compact 2-node IS-IS/SR-ISIS/iBGP EVPN peering to [sr1b](node:sr1b), the two pre-configured Ethernet Segments (`ESI-AGG1` and `ESI-CUSTA-COLO`), and Customer A's working 2-SAP VPLS services (`101` and `102`).
 
+> [!NOTE]
+> **What is an Ethernet Segment / ESI?** Remember that an **Ethernet Segment** in EVPN represents a link bundle shared across multiple routers (here, a multi-chassis LACP LAG spanning `sr1a` and `sr1b`). The **ESI (Ethernet Segment Identifier)** is the unique 10-byte ID for that multi-chassis LAG — it lets the member routers recognize each other as sharing the same bundle, and tells EVPN routers which PEs can forward traffic to that attached device.
+
 **Why we run `environment more false` first:** By default, SR OS pauses long outputs with `Press any key to continue` (pagination), which interrupts multi-line copy-pastes. Running `environment more false` turns pagination off for your current SSH session only.
 
 ```text
@@ -155,7 +158,8 @@ show service service-using
 
 Customer B's remote access PEs ([ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)), [agg1](node:agg1) (`mac-vrf-201`/`202`), customer routers ([ce-b1](node:ce-b1), [ce-b2](node:ce-b2), [custB-colo](node:custB-colo)), and physical ports `1/1/c4/1` on `sr1a` & `sr1b` are already ready. Confirm the clean starting baseline before building.
 
-> **Note on customer routers:** To keep lab CPU and RAM usage low, the customer CE and colo routers (`ce-*`, `cust*-colo`) run as lightweight **FRR Linux containers** rather than full router VMs. That is why you inspect them with standard Linux commands (`ip -br addr show` = brief interface IP list; `/proc/net/bonding/bond0` = Linux's live LACP status file, like `show lag` on a router) instead of a vendor router CLI.
+> [!NOTE]
+> **Customer routers run as Linux containers:** To keep lab CPU and RAM usage low, the customer CE and colo routers (`ce-*`, `cust*-colo`) run as lightweight **FRR Linux containers** rather than full router VMs. That is why you inspect them with standard Linux commands (`ip -br addr show` = brief interface IP list; `/proc/net/bonding/bond0` = Linux's live LACP status file, like `show lag` on a router) instead of a vendor router CLI.
 
 ---
 
@@ -450,6 +454,11 @@ show router bgp routes evpn auto-disc
 show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO" evi 201
 show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO" evi 202
 ```
+
+**How to read the EVPN outputs (in plain English):**
+- **`eth-seg` (Type-4 — Ethernet Segment):** *Used by routers sharing the same multi-chassis LAG to discover each other and coordinate DF election* (who sends broadcasts down the shared LAG). Confirm `sr1b` received all **3** ESIs from `sr1a` (`10.0.0.1`) — ending in `:10`, `:11`, and your new `:22`.
+- **`auto-disc` (Type-1 — Auto-Discovery):** *Used by all EVPN routers to know which LAG member routers are up and can accept traffic* (and carries the Split-Horizon label that prevents broadcast loops). Prints **16** routes (`4 services × 2 ESIs × 2 Type-1 routes`: `Tag 0` carries the service MPLS label, and `MAX-ET` signals ESI-wide reachability). Confirm `u*>i` (used, valid, best) entries exist for `65000:20101` and `65000:20201` with ESI `...:22:00:00:22`.
+- **`evi 201` / `evi 202` (DF carving):** *Used by the shared-LAG routers to pick one single router per service to flood broadcasts/ARPs down the LAG* (preventing duplicate frames). With `service-carving-mode auto`, EVPN splits broadcast duty cleanly by `EVI mod 2` — odd EVIs go to `sr1b` (`DF: yes` for EVI `201`) and even EVIs go to `sr1a` (`DF: no` on `sr1b` for EVI `202`), with both `10.0.0.1` and `10.0.0.2` under `DF Candidates`. *(If `Actv Timer Rem` is non-zero right after committing Step 7.1, wait ~3 seconds and re-run.)*
 
 > **Expected:** All four VPLS services (`101`/`102` under `CustomerId 10`, `201`/`202` under `CustomerId 20`) are `Up/Up`, `eth-seg` shows all `3` ESIs (`:10`, `:11`, `:22`) from `10.0.0.1`, `auto-disc` shows `16` `u*>i` routes (`4 services × 2 ESIs × 2 Type-1 routes`) including `65000:20101`/`65000:20201` for `ESI-CUSTB-COLO`, and DF carving splits broadcast duty by `EVI mod 2` — printing `DF: yes` on `sr1b` for odd EVI `201` and `DF: no` for even EVI `202` (meaning `sr1a` is DF for EVI `202`), with both `10.0.0.1` and `10.0.0.2` under `DF Candidates`. *(If `Actv Timer Rem` is non-zero right after committing, wait ~3 seconds and re-run.)*
 >

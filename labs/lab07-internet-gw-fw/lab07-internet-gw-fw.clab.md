@@ -108,7 +108,7 @@ show router 999 route-table 10.10.0.0/16 longer
 
 ### 3. Inspect Customer A's working blueprint in VPRN-100
 
-Still on [sr1a](node:sr1a), inspect Customer A's `to-fw-custA` SAP (`1/1/c5/1:1000`), conditional default route (`0.0.0.0/0`), and active ICMP `cpe-check` probe *(optional: run `admin show configuration /configure service vprn "VPRN-100"` to preview Customer A's live config)*:
+Still on [sr1a](node:sr1a), inspect Customer A's `to-fw-custA` SAP (`1/1/c5/1:1000`), conditional default route (`0.0.0.0/0`), and active ICMP `cpe-check` probe *(optional: run `admin show configuration /configure service vprn "VPRN-100"` to preview Customer A's live config — `admin show configuration` by itself displays the full configuration, while adding `/configure service vprn "VPRN-100"` scopes the output to just that section of the tree)*:
 
 ```text
 show service id 100 sap

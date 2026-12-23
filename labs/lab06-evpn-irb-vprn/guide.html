@@ -4401,6 +4401,129 @@
     }
   </style>
   <!-- ENGINE:STYLE-END -->
+  <style>
+    .admonition-note {
+      margin: 16px 0;
+      padding: 14px 16px;
+      border: 1px solid var(--topo-mgmt-pill-border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      background-color: var(--bg-rail-active);
+      color: var(--ink-secondary);
+      font-size: var(--text-body);
+      line-height: 1.62;
+    }
+    .admonition-note-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 6px;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .admonition-note p {
+      margin: 0;
+    }
+    .admonition-note strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+    .info-drawer,
+    .sample-output {
+      background-color: var(--bg-rail);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out), background-color 180ms var(--ease-out);
+    }
+    [data-theme="dark"] .info-drawer,
+    [data-theme="dark"] .sample-output {
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    .info-drawer {
+      border-left: 3px solid var(--accent);
+    }
+    .info-drawer:hover,
+    .info-drawer[open] {
+      border-color: var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 90, 255, 0.09);
+    }
+    [data-theme="dark"] .info-drawer:hover,
+    [data-theme="dark"] .info-drawer[open] {
+      box-shadow: 0 2px 8px rgba(79, 140, 255, 0.16);
+    }
+    .sample-output {
+      border-left: 3px solid var(--emerald);
+    }
+    .sample-output:hover,
+    .sample-output[open] {
+      border-color: var(--emerald);
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.09);
+    }
+    [data-theme="dark"] .sample-output:hover,
+    [data-theme="dark"] .sample-output[open] {
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.16);
+    }
+    .info-drawer-summary,
+    .sample-output-summary {
+      background-color: var(--bg-rail);
+      font-weight: 600;
+    }
+    .info-drawer-summary:hover,
+    .sample-output-summary:hover {
+      background-color: var(--bg-rail-hover);
+    }
+    .info-drawer[open] .info-drawer-summary {
+      background-color: var(--bg-rail-active);
+    }
+    .sample-output[open] .sample-output-summary {
+      background-color: rgba(5, 150, 105, 0.08);
+    }
+    [data-theme="dark"] .sample-output[open] .sample-output-summary {
+      background-color: rgba(16, 185, 129, 0.12);
+    }
+    .info-drawer-chevron,
+    .sample-output-chevron {
+      width: 22px;
+      height: 22px;
+      padding: 4px;
+      border-radius: 6px;
+      transition: transform 160ms var(--ease-out), background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+    .info-drawer-chevron {
+      background-color: var(--bg-rail-active);
+      color: var(--accent);
+    }
+    .info-drawer[open] .info-drawer-chevron {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+    .sample-output-chevron {
+      background-color: rgba(5, 150, 105, 0.11);
+      color: var(--emerald-ink);
+    }
+    [data-theme="dark"] .sample-output-chevron {
+      background-color: rgba(16, 185, 129, 0.16);
+    }
+    .sample-output[open] .sample-output-chevron {
+      background-color: var(--emerald);
+      color: #ffffff;
+    }
+    .info-drawer-badge,
+    .sample-output-badge {
+      padding: 2px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background-color: var(--bg-sheet);
+      color: var(--ink-secondary);
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+  </style>
 </head>
 <body data-view="steps">
   <div class="app-shell">
@@ -5496,7 +5619,7 @@ ping -c 3 -W 2 -I 10.10.11.1 10.10.254.2</code></pre>
                 <h2 class="substep-title">Inspect Reference VPRN-100 Configuration</h2>
               </label>
               <p class="substep-prose">
-                Peek directly at Customer A's working <code>VPLS-100</code> and <code>VPRN-100</code> blocks on <code>sr1a</code> using <code>admin show configuration</code> (prints just those two branches cleanly without entering configure mode).
+                Running <code>admin show configuration</code> by itself displays the router's full configuration. Here we add the specific tree paths (<code>/configure service vpls "VPLS-100"</code> and <code>/configure service vprn "VPRN-100"</code>) to scope the output directly to Customer A's working service blocks on <code>sr1a</code> without entering configure mode.
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>VPLS-100</code> enables <code>routed-vpls { }</code>, and <code>VPRN-100</code> binds <code>irb-custA</code> (<code>10.10.0.1/24</code>, <code>mac 00:00:5e:00:01:01</code>) with <code>evpn-local-es</code> ARP sync.
@@ -5554,9 +5677,19 @@ admin show configuration /configure service vprn "VPRN-100"</code></pre>
           <p class="step-intro">
             Customer B starts with Layer 2 <code>VPLS-200</code> already running across <code>ixr-b1</code>, <code>ixr-b2</code>, <code>sr1a</code>, and <code>sr1b</code>, but without <code>routed-vpls</code> or <code>VPRN-200</code>. Confirm L2 works while L3 IRB and loopback routing fail.
           </p>
-          <p class="step-intro">
-            <strong>Note on customer routers:</strong> To keep lab CPU and RAM usage low, the customer CE and colo routers (<code>ce-*</code> and <code>cust*-colo</code>) run as lightweight <strong>FRR Linux containers</strong> rather than full router VMs. That is why you connect to them via a Linux <strong>Shell</strong> and use standard Linux commands (<code>ip -br addr show</code>, <code>ip route</code>, <code>ip neigh</code>, and <code>head -n 24 /proc/net/bonding/bond0</code>) instead of a vendor router CLI.
-          </p>
+          <div class="admonition-note" style="max-width: 72ch;" role="note" aria-label="Note on customer routers">
+            <div class="admonition-note-header">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.75" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M8 7.25v3.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="8" cy="4.9" r="0.85" fill="currentColor"/>
+              </svg>
+              <span>Note &middot; Customer routers run as Linux containers</span>
+            </div>
+            <p>
+              To keep lab CPU and RAM usage low, the customer CE and colo routers (<code>ce-*</code> and <code>cust*-colo</code>) run as lightweight <strong>FRR Linux containers</strong> rather than full router VMs. That is why you connect to them via a Linux <strong>Shell</strong> and use standard Linux commands (<code>ip -br addr show</code>, <code>ip route</code>, <code>ip neigh</code>, and <code>head -n 24 /proc/net/bonding/bond0</code>) instead of a vendor router CLI.
+            </p>
+          </div>
           <details class="info-drawer" style="margin-top: 16px; max-width: 72ch;">
             <summary class="info-drawer-summary">
               <span class="info-drawer-label">

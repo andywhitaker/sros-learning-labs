@@ -3950,6 +3950,129 @@
     }
   </style>
   <!-- ENGINE:STYLE-END -->
+  <style>
+    .admonition-note {
+      margin: 16px 0;
+      padding: 14px 16px;
+      border: 1px solid var(--topo-mgmt-pill-border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      background-color: var(--bg-rail-active);
+      color: var(--ink-secondary);
+      font-size: var(--text-body);
+      line-height: 1.62;
+    }
+    .admonition-note-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 6px;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .admonition-note p {
+      margin: 0;
+    }
+    .admonition-note strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+    .info-drawer,
+    .sample-output {
+      background-color: var(--bg-rail);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out), background-color 180ms var(--ease-out);
+    }
+    [data-theme="dark"] .info-drawer,
+    [data-theme="dark"] .sample-output {
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    .info-drawer {
+      border-left: 3px solid var(--accent);
+    }
+    .info-drawer:hover,
+    .info-drawer[open] {
+      border-color: var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 90, 255, 0.09);
+    }
+    [data-theme="dark"] .info-drawer:hover,
+    [data-theme="dark"] .info-drawer[open] {
+      box-shadow: 0 2px 8px rgba(79, 140, 255, 0.16);
+    }
+    .sample-output {
+      border-left: 3px solid var(--emerald);
+    }
+    .sample-output:hover,
+    .sample-output[open] {
+      border-color: var(--emerald);
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.09);
+    }
+    [data-theme="dark"] .sample-output:hover,
+    [data-theme="dark"] .sample-output[open] {
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.16);
+    }
+    .info-drawer-summary,
+    .sample-output-summary {
+      background-color: var(--bg-rail);
+      font-weight: 600;
+    }
+    .info-drawer-summary:hover,
+    .sample-output-summary:hover {
+      background-color: var(--bg-rail-hover);
+    }
+    .info-drawer[open] .info-drawer-summary {
+      background-color: var(--bg-rail-active);
+    }
+    .sample-output[open] .sample-output-summary {
+      background-color: rgba(5, 150, 105, 0.08);
+    }
+    [data-theme="dark"] .sample-output[open] .sample-output-summary {
+      background-color: rgba(16, 185, 129, 0.12);
+    }
+    .info-drawer-chevron,
+    .sample-output-chevron {
+      width: 22px;
+      height: 22px;
+      padding: 4px;
+      border-radius: 6px;
+      transition: transform 160ms var(--ease-out), background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+    .info-drawer-chevron {
+      background-color: var(--bg-rail-active);
+      color: var(--accent);
+    }
+    .info-drawer[open] .info-drawer-chevron {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+    .sample-output-chevron {
+      background-color: rgba(5, 150, 105, 0.11);
+      color: var(--emerald-ink);
+    }
+    [data-theme="dark"] .sample-output-chevron {
+      background-color: rgba(16, 185, 129, 0.16);
+    }
+    .sample-output[open] .sample-output-chevron {
+      background-color: var(--emerald);
+      color: #ffffff;
+    }
+    .info-drawer-badge,
+    .sample-output-badge {
+      padding: 2px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background-color: var(--bg-sheet);
+      color: var(--ink-secondary);
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+  </style>
   <style id="lab0-visuals">
     /* =========================================================================
        Lab 0 Bespoke Full-Width Interactive Visual Teaching Bands
