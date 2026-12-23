@@ -16,6 +16,7 @@ sysctl -w net.ipv4.ip_forward=1 >/dev/null
 sysctl -w net.ipv4.conf.all.rp_filter=0 >/dev/null
 sysctl -w net.ipv4.conf.default.rp_filter=0 >/dev/null
 sysctl -w net.ipv4.conf.all.ignore_routes_with_linkdown=1 >/dev/null 2>&1 || true
+sysctl -w net.netfilter.nf_conntrack_icmp_timeout=180 >/dev/null 2>&1 || true
 
 for ifc in eth1 eth2 eth3 eth4; do
     ip link set dev "${ifc}" up

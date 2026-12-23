@@ -5,7 +5,7 @@ duration: 35m
 
 In the last lab, we connected untagged customer branches over a single provider VLAN (`201` / `202`) and swapped it on [sr1a](node:sr1a) into a single hub VLAN (`11` / `12`) using two `dot1q` Epipes. In this lab, the same physical topology stays in place, and we will add **IEEE 802.1Q-in-802.1Q (QinQ) double-tagging** and **jumbo MTU (`9212`)** so every branch can carry multiple overlapping customer VLANs (**VLAN 10** and **VLAN 20**) end to end without colliding. **Customer A** is pre-configured as a live reference, while you configure transparent jumbo-MTU access PEs and four explicit `S-Tag.C-Tag` QinQ `epipe` services for **Customer B**.
 
-> **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab Topology View toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --reconfigure` from the repository root (inspect management IPs with `containerlab inspect -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml`). When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --cleanup`.
+> **Launching & stopping this lab:** Click the **▶ Play (Deploy)** button on the VS Code Containerlab Topology View toolbar to deploy the topology (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --reconfigure` from the repository root (inspect management IPs with `containerlab inspect -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml`). **Wait ~30–60 seconds after deploy** for all 5 SR OS routers to finish booting before connecting or running checks. When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View or run `containerlab destroy -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --cleanup`.
 >
 > **Connecting to nodes:** Right-click any Nokia node on the canvas and choose **SSH** — SR OS routers ([sr1a](node:sr1a), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) use `admin` / `admin`, and SR Linux ([agg1](node:agg1)) uses `admin` / `NokiaSrl1!`. Blocks targeting the FRR customer routers can still be run directly from this guide.
 
@@ -20,11 +20,11 @@ In the last lab, we connected untagged customer branches over a single provider 
 - **Build four QinQ headend Epipes ([sr1a](node:sr1a))**: Replace Lab 1's two single-tag `dot1q` VLAN-swap wires with four explicit `S-Tag.C-Tag` QinQ `epipe` services (`2010`–`2040`, matching `201.10`, `201.20`, `202.10`, and `202.20`) that preserve both tags (`0x8100`) to [custB-colo](node:custB-colo). *(Step 7)*
 - **Verify end-to-end QinQ forwarding & packet tags**: Confirm VLAN `10` and VLAN `20` reachability across Customer B, prove isolation from Customer A, and capture double-tagged `[S-Tag][C-Tag]` frames on the wire. *(Step 8)*
 
-Every remote customer CE ([ce-a1](node:ce-a1), [ce-a2](node:ce-a2), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2)) sends the same overlapping inner VLANs — **VLAN 10** (corporate data) and **VLAN 20** (voice/management). Each layer of the SP network handles a distinct part of the QinQ pipeline:
+Every remote customer CE ([ce-a1](node:ce-a1), [ce-a2](node:ce-a2), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2)) sends the same overlapping inner **C-Tags** (Customer VLANs) — **VLAN 10** (corporate data) and **VLAN 20** (voice/management) — so the provider stacks a unique outer **S-Tag** (Service Provider VLAN: `101`, `102`, `201`, `202`) on top. Because each 802.1Q VLAN tag adds 4 bytes to the frame header, we raise port **MTU** (Maximum Transmission Unit — max frame size) to jumbo `9212` bytes so full-size 1500-byte packets plus both tags never get dropped. Each layer of the SP network handles a distinct part of the QinQ pipeline:
 
 - **Access PEs** ([ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)): 7250 IXR-e2n nodes pass customer 802.1Q tags transparently through a `null`-encapsulated `epipe` (`mtu 9212`).
 
-- **Aggregation** ([agg1](node:agg1)): Matches `single-tagged-range 1..4094` to preserve each customer **C-Tag** while pushing a per-site outer **S-Tag** (`101`, `102`, `201`, `202`).
+- **Aggregation** ([agg1](node:agg1)): Matches `single-tagged-range 1..4094` to preserve each customer **C-Tag** while pushing a per-site outer **S-Tag** (`101`, `102`, `201`, `202`) using VLAN tag type `0x8100` (`TPID_0X8100` — the marker that tells switches and Linux routers "an 802.1Q VLAN tag follows").
 
 - **Core PE** ([sr1a](node:sr1a)): Matches **both** tags (`S-Tag.C-Tag`) across eight dedicated QinQ `epipe`s (`1010`–`2040`) and delivers double-tagged trunks directly into [custA-colo](node:custA-colo) and [custB-colo](node:custB-colo).
 
@@ -93,7 +93,7 @@ info / interface ethernet-1/4 subinterface 0 vlan
 show network-instance summary
 ```
 
-> **Expected:** `ethernet-1/1` reports `TPID_0X8100`, `ethernet-1/4.0` preserves `single-tagged-range 1..4094`, and all four `mac-vrf` instances are already configured and `up`.
+> **Expected:** `ethernet-1/1` reports `TPID_0X8100`, `ethernet-1/4.0` preserves `single-tagged-range 1..4094`, and all four `mac-vrf` instances are configured (`mac-vrf-custA-site1/2` are `up`; Customer B's southbound links `ethernet-1/4` and `ethernet-1/5` come `up` once you configure `ixr-b1` and `ixr-b2` in Steps 5–6).
 
 ---
 
@@ -102,6 +102,7 @@ show network-instance summary
 SSH into [ixr-a1](node:ixr-a1) (`admin` / `admin`) to check the working transparent access PE port and local `epipe`:
 
 ```text
+environment more false
 show port 1/1/c2/1
 show service id 100 base
 show service sap-using
@@ -110,7 +111,7 @@ show service sap-using
 **What to look for:**
 
 - **`show port 1/1/c2/1`:** In the top summary section, check `Oper State : up`, `Configured Mode : access`, `Encap Type : null` (passes customer C-Tags untouched), and `MTU : 9212` (the jumbo MTU added over Lab 1). You can ignore the lower transceiver and counter lines.
-- **`show service id 100 base` & `show service sap-using`:** Confirm local `Epipe` service `100` (`CUST-A-ACCESS`) is `Up / Up` with both `null` SAPs (`1/1/c1/1` toward [agg1](node:agg1) and `1/1/c2/1` toward [ce-a1](node:ce-a1)) `Up / Up` at `9212` MTU.
+- **`show service id 100 base` & `show service sap-using`:** Confirm local `Epipe` service `100` (`CUST-A-ACCESS`) is `Up / Up` and both `null` SAP rows (`sap:1/1/c1/1` toward [agg1](node:agg1) and `sap:1/1/c2/1` toward [ce-a1](node:ce-a1)) show `AdmMTU 9212` / `OprMTU 9212` and `Up / Up`. *(Seeing default `MTU : 1514` in the top `Service Basic Information` header is normal — that is the default Epipe `service-mtu` for standard 1500-byte IP payloads plus the 14-byte Ethernet header, while `mtu 9212` on the ports gives headroom for the extra 802.1Q C-Tag/S-Tag bytes. To carry jumbo IP payloads >1500 bytes across `sr1a`, you would also raise `service-mtu` on the Epipe, up to `9204` on a `9212`-byte QinQ port.)*
 
 *(Optional: Run `admin show configuration` if you want to view the raw `port 1/1/c1/1`–`c2/1` and `service epipe "CUST-A-ACCESS"` blocks.)*
 
@@ -123,6 +124,7 @@ show service sap-using
 SSH into [sr1a](node:sr1a) (`admin` / `admin`) to verify port `1/1/c3/1` toward [custB-colo](node:custB-colo) and inspect Customer A's four live QinQ Epipes (`1010`–`1040`):
 
 ```text
+environment more false
 show port 1/1/c3/1
 show service service-using
 show service sap-using
@@ -238,6 +240,7 @@ exit all
 Check both ports and SAPs on [ixr-b1](node:ixr-b1):
 
 ```text
+environment more false
 show port 1/1/c1/1
 show port 1/1/c2/1
 show service sap-using
@@ -290,6 +293,7 @@ exit all
 Verify both ports and SAPs on [ixr-b2](node:ixr-b2):
 
 ```text
+environment more false
 show port 1/1/c1/1
 show port 1/1/c2/1
 show service sap-using
@@ -299,7 +303,7 @@ show service sap-using
 
 ## 7. Configure Customer B QinQ Epipes on sr1a
 
-Ports `1/1/c1/1` (to [agg1](node:agg1)) and `1/1/c3/1` (to [custB-colo](node:custB-colo)) on [sr1a](node:sr1a) are already configured with `mode access`, `encap-type qinq`, `qinq-etype 0x8100`, and `mtu 9212`.
+Ports `1/1/c1/1` (to [agg1](node:agg1)) and `1/1/c3/1` (to [custB-colo](node:custB-colo)) on [sr1a](node:sr1a) are already configured with `mode access`, `encap-type qinq`, `qinq-etype 0x8100` (matching `agg1`'s `TPID_0X8100` instead of `0x88a8` so Linux colo hubs read nested `eth1.<S>.<C>` VLANs directly), and `mtu 9212`.
 
 Because each `(Site, C-VLAN)` pair gets its own independent virtual wire, you will create four QinQ `epipe` services matching explicit `S-Tag.C-Tag` SAPs on both sides:
 
@@ -361,6 +365,7 @@ exit all
 Verify all eight QinQ Epipes (`1010`–`2040`) and all sixteen `S.C` SAPs:
 
 ```text
+environment more false
 show service service-using
 show service sap-using
 ```
@@ -419,14 +424,14 @@ To confirm both tags survive end-to-end, capture traffic on both trunks using th
 containerlab capture -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --target agg1:e1-1 --target custB-colo:eth1 -w - | tcpdump -l -e -nn -r -
 ```
 
-Or save a combined `.pcapng` capture to open in Wireshark (or decode via stdin to avoid AppArmor restrictions on `tcpdump -r`):
+Or save a combined `.pcapng` capture to open in Wireshark (or print it in the terminal with `tcpdump`: `-e` shows VLAN tags, `-nn` keeps numeric IPs, `-l` prints live line by line, and `-r - < file` reads from stdin to avoid Linux permission errors):
 
 ```sh
 containerlab capture -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --target agg1:e1-1 --target custB-colo:eth1 --duration 30s -w qinq-proof.pcapng
 tcpdump -e -nn -r - < qinq-proof.pcapng
 ```
 
-*(Run `containerlab capture -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --list` to inspect all capturable node/interface names; no `sudo`, `nsenter`, or in-container `tcpdump` is required when your user is in `clab_admins`.)*
+*(Run `containerlab capture -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --list` to see all capturable node/interface names.)*
 
 Send VLAN 10 and VLAN 20 pings from [ce-b1](node:ce-b1) and [ce-b2](node:ce-b2):
 

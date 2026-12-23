@@ -118,9 +118,21 @@ show service oper-group "CORE-EVPN"
 
 ---
 
-### 3. Inspect the working VPLS-100 reference on ixr-a1
+### 3. Test Customer A direct E-LAN reachability
 
-SSH into [ixr-a1](node:ixr-a1) (`admin` / `admin`) to view the exact `vpls` syntax you will replicate for Customer B, along with live EVPN Type-3 IMET and Type-2 MAC routes. Running `admin show configuration` by itself displays the router's full configuration; adding `/configure service` scopes the output to just that section of the configuration tree *(we also include `environment more false` first because this is a fresh SSH session on `ixr-a1`)*:
+Ping directly from [ce-a1](node:ce-a1) to [ce-a2](node:ce-a2) (`10.10.0.12`), [custA-colo](node:custA-colo) (`10.10.0.10`), and loopback-to-loopback (`10.10.11.1` -> `10.10.12.1`). Running these pings first populates Customer A's MAC addresses across the EVPN fabric so you can inspect them on [ixr-a1](node:ixr-a1) next *(Linux `ping` flags: `-c 3` = 3 packets, `-W 2` = 2s timeout per reply, `-I 10.10.11.1` = source from loopback instead of `eth1`)*:
+
+```sh exec=ce-a1
+ping -c 3 -W 2 10.10.0.12 && ping -c 3 -W 2 10.10.0.10 && ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1
+```
+
+> **Expected:** All three pings succeed with `0% packet loss`, proving Customer A's flat `10.10.0.0/24` L2 broadcast domain is live.
+
+---
+
+### 4. Inspect the working VPLS-100 reference on ixr-a1
+
+SSH into [ixr-a1](node:ixr-a1) (`admin` / `admin`) to view the exact `vpls` syntax you will replicate for Customer B, along with live EVPN Type-3 IMET and Type-2 MAC routes populated by the pings above. Running `admin show configuration` by itself displays the router's full configuration; adding `/configure service` scopes the output to just that section of the configuration tree *(we also include `environment more false` first because this is a fresh SSH session on `ixr-a1`)*:
 
 ```text
 environment more false
@@ -131,18 +143,6 @@ show router bgp routes evpn mac
 ```
 
 > **Expected:** `VPLS-100` (`service-id 10100`, `evi 100`) is active with `sr-isis` auto-bind-tunnel, Type-3 IMET entries for `sr1a`/`sr1b`/`ixr-a2`, and learned MACs in the FDB.
-
----
-
-### 4. Test Customer A direct E-LAN reachability
-
-Ping directly from [ce-a1](node:ce-a1) to [ce-a2](node:ce-a2) (`10.10.0.12`), [custA-colo](node:custA-colo) (`10.10.0.10`), and loopback-to-loopback (`10.10.11.1` -> `10.10.12.1`) *(Linux `ping` flags: `-c 3` = 3 packets, `-W 2` = 2s timeout per reply, `-I 10.10.11.1` = source from loopback instead of `eth1`)*:
-
-```sh exec=ce-a1
-ping -c 3 -W 2 10.10.0.12 && ping -c 3 -W 2 10.10.0.10 && ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1
-```
-
-> **Expected:** All three pings succeed with `0% packet loss`, proving Customer A's flat `10.10.0.0/24` L2 broadcast domain is live.
 
 ## 4. Confirm Customer B baseline is ready
 
@@ -193,7 +193,7 @@ show port 1/1/c2/1
 show service service-using vpls
 ```
 
-> **Expected:** 2 iBGP EVPN sessions Established (`10.255.0.11`, `10.255.0.12`), port `1/1/c2/1` `up` (`access` / `null`, near the top of the `show port` output), and `show service service-using vpls` returns `No Matching Entries`.
+> **Expected:** 2 iBGP EVPN sessions Established (`10.255.0.11`, `10.255.0.12` — seeing `0/0/0` is normal because SR OS automatically discards Customer A's `target:65000:100` routes when no local service imports that Route Target), port `1/1/c2/1` `up` (`access` / `null`, near the top of the `show port` output), and `show service service-using vpls` returns `No Matching Entries`.
 
 ---
 
@@ -209,7 +209,7 @@ From a **host** terminal at the repository root (not inside a container shell), 
 
 ## 5. Configure VPLS-200 on remote PEs (ixr-b1 & ixr-b2)
 
-First, build `vpls "VPLS-200"` (`service-id 10200`, `evi 200`, RT `target:65000:200`) on the two remote 7250 IXR-e2n access PEs ([ixr-b1](node:ixr-b1) and [ixr-b2](node:ixr-b2)). Each VPLS block has three simple parts:
+First, build `vpls "VPLS-200"` (`service-id 10200`, `evi 200`, RT `target:65000:200`) on the two remote 7250 IXR-e2n access PEs ([ixr-b1](node:ixr-b1) and [ixr-b2](node:ixr-b2)). *(Note: `service-id 10200` is a local SR OS ID chosen in the `10xxx` range so it won't collide with Lab 6's L3 `VPRN-200` using `service-id 200`; BGP matches all four PEs using `evi 200` and `target:65000:200`.)* Each VPLS block has three simple parts:
 - **`bgp 1`**: Sets the unique per-PE **Route Distinguisher (`RD`)** (`65000:2041` on `ixr-b1`, `65000:2042` on `ixr-b2`) so routers don't overwrite each other's BGP routes, and the shared **Route Target (`RT`)** (`target:65000:200`) that joins all four Customer B PEs and isolates Customer A (`target:65000:100`).
 - **`bgp-evpn`**: Joins `evi 200` and enables `auto-bind-tunnel ... sr-isis true` (`ecmp 2`) so Type-3 IMET and Type-2 MAC routes automatically use the pre-built SR-ISIS MPLS tunnels.
 - **`sap 1/1/c2/1`** + **`stp admin-state disable`**: Attaches the untagged CE port and turns off legacy Spanning Tree since EVPN prevents loops natively.
@@ -292,7 +292,7 @@ show service id 10200 fdb detail
 ## 6. Configure VPLS-200 on Headend PE sr1a
 
 Now bring [custB-colo](node:custB-colo) into `VPLS-200` starting on [sr1a](node:sr1a). Compared to `ixr-b1`, a dual-homed headend PE changes only two multihoming settings (plus its unique RD `65000:2011`):
-- **`sap lag-2`**: Binds the pre-configured 802.3ad LACP bundle (`ESI-CUSTB-COLO`) instead of a single physical port *(SR OS note: you configure `sap lag-2`, whereas classic `show` commands take just the number: `show lag 2`)*.
+- **`sap lag-2` (untagged, no `:VLAN`)**: Binds the pre-configured 802.3ad LACP bundle (`ESI-CUSTB-COLO`) instead of a single physical port. Because Customer B now uses one untagged flat `/24` on `bond0` (instead of VLAN `11`/`12` subinterfaces as in Labs 3–4), `lag-2` uses `encap-type null` and binds as bare `sap lag-2` *(SR OS note: you configure `sap lag-2`, whereas classic `show` commands take just the number: `show lag 2`)*.
 - **`ingress-replication-bum-label true`**: Tags flooded broadcasts with an **ESI Split-Horizon MPLS label** so if [custB-colo](node:custB-colo) sends a broadcast to [sr1a](node:sr1a), [sr1b](node:sr1b) recognizes its own ESI label and never loops that frame back down `lag-2`.
 
 *(Optional: Run `admin show configuration /configure service vpls "VPLS-100"` on `sr1a` first to inspect Customer A's live headend service.)*
@@ -482,7 +482,7 @@ And on [sr1a](node:sr1a), re-check `VPLS-200`'s FDB during the outage to visibly
 show service id 10200 fdb detail
 ```
 
-> **Expected:** `custB-colo` stays `MII Status: up` with `Number of ports: 1` (`eth2` keeps partner `00:00:00:00:00:22` while `eth1` drops to `00:00:00:00:00:00`), both Customer B and Customer A pings pass with `0% packet loss`, and `sr1a`'s `VPLS-200` FDB shows `custB-colo`'s MAC shifted from local `sap:lag-2` (Task 8.2) to `eES: 01:00:00:00:00:02:00:00:02:00` (`Evpn`), proving `sr1a` detours frames via `sr1b`.
+> **Expected:** `custB-colo` stays `MII Status: up` with `Number of ports: 1` (`eth2` keeps partner `00:00:00:00:00:22` while `eth1` drops to `00:00:00:00:00:00`), both Customer B and Customer A pings pass with `0% packet loss`, and `sr1a`'s `VPLS-200` FDB shows `custB-colo`'s MAC shifted from local `sap:lag-2` (Task 8.2) to `eES: 01:00:00:00:00:02:00:00:02:00` (`Evpn`). (`eES:` stands for *EVPN Ethernet Segment*: instead of tying the MAC to one router IP, SR OS points it to the shared Ethernet Segment, which automatically sends traffic to whichever headend still has a working cable — now only `sr1b`, `10.255.0.12`.)
 
 ---
 

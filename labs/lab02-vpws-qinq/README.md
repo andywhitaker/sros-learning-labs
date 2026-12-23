@@ -38,7 +38,7 @@ In Lab 1, we connected untagged customer branches over a single provider VLAN (`
 
 - **Environment setup**: Docker, Containerlab (or the VS Code Containerlab extension), and the `localhost/nokia/srsim:26.10.R1` image + license — see the [Repository Overview](../../README.md) and [Getting Started Guide](../../getting-started.html).
 - **Recommended prior lab**: [Lab 1: Basic L2 VPWS (Epipe)](../lab01-vpws-basic/README.md).
-- **Resources**: 12 containers (~10 GiB RAM).
+- **Resources**: 12 containers (~10 GiB RAM). Wait ~30–60 seconds after deploy for all 5 SR OS routers to finish booting.
 
 ---
 
@@ -52,7 +52,7 @@ In Lab 1, we connected untagged customer branches over a single provider VLAN (`
      containerlab deploy -t labs/lab02-vpws-qinq/lab02-vpws-qinq.clab.yml --reconfigure
      ```
 
-2. Open [`guide.html`](guide.html) in your browser and follow Steps 1–8. Run the automated verification suite from the repository root whenever ready:
+2. Wait ~30–60 seconds for all 5 SR OS routers to finish booting, then open [`guide.html`](guide.html) in your browser and follow Steps 1–8. Run the automated verification suite from the repository root whenever ready:
 
    ```bash
    ./labs/lab02-vpws-qinq/scripts/verify.sh --baseline   # Confirm starting state before building Cust-B

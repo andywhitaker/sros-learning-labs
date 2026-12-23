@@ -7092,7 +7092,7 @@ All Lab 0 (baseline) verification checks PASSED!</span></pre>
               <div class="l0-band-titles">
                 <span class="l0-band-eyebrow">First Login</span>
                 <h2 class="l0-band-title">Operational 2-Line MD-CLI Prompt</h2>
-                <p class="l0-band-sub">Click any token in the prompt you just landed on to decode what SR OS is telling you. (We'll cover config-mode indicators like <code>*</code> and <code>(pr)</code> once we enter configuration mode in Step 7.)</p>
+                <p class="l0-band-sub">Click any token in the prompt you just landed on to decode what SR OS is telling you. (We'll cover config-mode indicators like <code>*</code> and <code>[pr:]</code> once we enter configuration mode in Step 7.)</p>
               </div>
             </div>
 
@@ -7134,6 +7134,7 @@ All Lab 0 (baseline) verification checks PASSED!</span></pre>
                 Now that you're connected, run a quick hardware and filesystem check:
               </p>
               <ul class="prose-list">
+                <li><strong><code>environment more false</code></strong>: Disables screen-by-screen pagination for this SSH session so multi-command pastes and long outputs (like <code>admin show configuration</code>) don&rsquo;t pause at <code>Press any key to continue</code>.</li>
                 <li><strong><code>show version</code> / <code>card</code> / <code>mda</code> / <code>port</code></strong>: Displays SR OS release, active <code>cpm-1</code>, <code>iom-1:he</code>, both populated MDA bays, and link states.</li>
                 <li><strong><code>file list cf3:/</code></strong>: Lists CompactFlash files (<code>config.cfg</code>, <code>bof.cfg</code>, <code>.commit-history/</code> &mdash; note <code>file dir</code> is Classic CLI, not MD-CLI).</li>
                 <li><strong><code>admin show configuration</code></strong>: Prints the active running configuration of <code>sr2</code>.</li>
@@ -7153,7 +7154,8 @@ All Lab 0 (baseline) verification checks PASSED!</span></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show version
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+show version
 show card
 show mda
 show port
@@ -7425,7 +7427,7 @@ exit all</code></pre>
                 Run each short block one at a time on <code>sr2</code> to compare how <code>/show</code>, <code>/configure</code>, and <code>/state</code> represent the exact same interface (<code>to-sr1</code>), matching the 3-tree diagram above. Omitting the router name defaults to <code>"Base"</code> in all three trees:
               </p>
               <ul class="prose-list">
-                <li><strong><code>/show</code></strong> (<code>show router interface "to-sr1"</code>): Human-readable summary table (<code>Up / Up/Down</code>, IP, port).</li>
+                <li><strong><code>/show</code></strong> (<code>show router interface "to-sr1"</code>): Human-readable summary table (<code>Adm Up</code>, <code>Opr(v4/v6) Up/Down</code> &mdash; IPv4 Up, IPv6 Down since only IPv4 is configured).</li>
                 <li><strong><code>/configure</code></strong> (<code>configure read-only</code> &rarr; <code>router interface "to-sr1"</code> &rarr; <code>info</code>): Configured intent (<code>admin-state enable</code>, <code>port 1/1/c1/1</code>, <code>10.0.12.2/30</code>). Typing <code>exit all</code> exits read-only mode back to <code>[/]</code>.</li>
                 <li><strong><code>/state</code></strong> (<code>state router interface "to-sr1"</code> &rarr; <code>info</code>): Live YANG operational telemetry &mdash; a superset of config adding <code>oper-state up</code>, <code>if-index</code>, <code>oper-ip-mtu</code>, and counters.</li>
               </ul>
@@ -8150,7 +8152,8 @@ Present Working Context:
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+configure private
 system
 info</code></pre>
                 </div>
@@ -8419,7 +8422,7 @@ commit confirmed accept</code></pre>
                 <h3 class="substep-title">7. Inspect Commit History, Execute <code>rollback 1</code> &amp; <code>admin save</code></h3>
               </label>
               <p class="substep-prose">
-                Every commit automatically records an increment under <code>cf3:\.commit-history\</code>. Note that <code>rollback 1</code> must be executed from inside <code>/configure</code> (not root <code>[/]</code>) and loads the checkpoint into your <em>candidate</em> &mdash; you still inspect with <code>compare</code> and activate with <code>commit</code>.
+                Every commit automatically records an increment under <code>cf3:\.commit-history\</code>. Run <code>top</code> first to jump from <code>login-control</code> up to <code>[pr:/configure]</code> without leaving configuration mode (unlike <code>/</code> or <code>exit all</code>). Note that <code>rollback 1</code> must be executed from inside <code>/configure</code> (not root <code>[/]</code>) and loads the checkpoint into your <em>candidate</em> &mdash; you still inspect with <code>compare</code> and activate with <code>commit</code>.
               </p>
               <details class="info-drawer">
                 <summary class="info-drawer-summary">
@@ -8544,12 +8547,13 @@ A:admin@sr1# compare /</span>
                 <h3 class="substep-title">1. Break Out <code>1/1/c1</code> &amp; Configure <code>router "Base"</code></h3>
               </label>
               <p class="substep-prose">
-                <strong>Three SR OS port rules to know from day one:</strong>
+                <strong>Four SR OS port &amp; interface rules to know from day one:</strong>
               </p>
               <ul class="prose-list">
                 <li><strong><code>admin-state disable</code> by default</strong>: Every new connector, breakout port, and router interface starts shut down until you explicitly configure <code>admin-state enable</code>.</li>
+                <li><strong>Two-step port creation (<code>breakout</code>) &amp; <code>encap-type null</code></strong>: Configuring <code>breakout c1-100g</code> (1&times; 100G channel) on physical cage <code>port 1/1/c1</code> creates logical Ethernet <code>port 1/1/c1/1</code>. Setting <code>encap-type null</code> means <strong>untagged Ethernet</strong> (no 802.1Q VLAN tags &mdash; in Labs 1&ndash;2 you&rsquo;ll use <code>dot1q</code> and <code>qinq</code>).</li>
                 <li><strong><code>mode network</code> vs. <code>mode access</code></strong>: Use <code>mode network</code> for core/transit links in <code>router "Base"</code> (default 8912-byte MTU for MPLS/L2 overhead) and <code>mode access</code> for customer-facing service SAPs (Step 13). Changing a port's mode later requires disabling the port and unbinding any interface or SAP first.</li>
-                <li><strong><code>router "management"</code> vs. <code>router "Base"</code></strong>: Management SSH lives on CPM's isolated <code>router "management"</code> (configured in BOF). Data-plane routing lives in <code>router "Base"</code>, anchored by the special loopback <code>interface "system"</code> (<code>10.255.0.1/32</code>).</li>
+                <li><strong><code>router "management"</code> vs. <code>router "Base"</code></strong>: Management SSH lives on CPM's isolated <code>router "management"</code> (configured in BOF). Data-plane routing lives in <code>router "Base"</code>, anchored by the reserved loopback <code>interface "system"</code> (<code>10.255.0.1/32</code> &mdash; SR OS&rsquo;s built-in router loopback, used automatically by routing and MPLS protocols without needing <code>loopback true</code>).</li>
               </ul>
             </div>
             <div class="substep-right">
@@ -8619,7 +8623,7 @@ exit all</code></pre>
                 Confirm Layer 1/2 link state with <code>show port 1/1/c1/1</code>, verify <code>system</code> and <code>to-sr2</code> are up, confirm ARP resolves <code>10.0.12.2</code>, and test directly connected reachability across <code>10.0.12.0/30</code>.
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>1/1/c1/1</code> is <code>Up / Yes / Up</code> (<code>netw</code> / <code>null</code>), <code>system</code> and <code>to-sr2</code> are <code>Up/Up</code>, ARP resolves <code>10.0.12.2</code>, and <code>ping 10.0.12.2</code> passes with <code>0.00% packet loss</code>.
+                <span class="callout-expected-label">Expected:</span> <code>1/1/c1/1</code> shows <code>Admin State : up</code>, <code>Oper State : up</code>, <code>Physical Link : Yes</code>, and <code>Configured Mode : network</code> / <code>Encap Type : null</code>; <code>system</code> and <code>to-sr2</code> show <code>Adm Up</code> and <code>Opr(v4/v6) Up/Down</code> (IPv4 Up, IPv6 unconfigured); ARP resolves <code>10.0.12.2</code>; and <code>ping 10.0.12.2</code> passes with <code>0.00% packet loss</code>.
               </div>
             </div>
             <div class="substep-right">
@@ -9133,9 +9137,9 @@ Prefix [Flags]                                              Protocol
                 <strong>Composite-key delete syntax:</strong> SR OS static routes are keyed by both prefix and <code>route-type</code>, so deleting one requires specifying <code>route-type unicast</code>. You can perform the deletion and the IS-IS activation in a single atomic candidate commit.
               </p>
               <ul class="prose-list">
-                <li><strong><code>area-address [49.0001]</code> &amp; <code>level-capability 2</code></strong>: Matches <code>sr2</code>'s IS-IS Level 2 backbone domain and enables <code>wide-metrics-only true</code> (standard for MPLS/Segment Routing).</li>
+                <li><strong><code>area-address [49.0001]</code> &amp; <code>level-capability 2</code></strong>: Places <code>sr1</code> in IS-IS area <code>49.0001</code> to match <code>sr2</code>&rsquo;s Level-2 backbone (SR OS automatically builds the router&rsquo;s IS-IS ID from your <code>system</code> IP, so you don&rsquo;t have to type a long network address). <code>wide-metrics-only true</code> turns on modern link metrics needed later for MPLS/Segment Routing.</li>
                 <li><strong><code>interface "system" passive true</code></strong>: Advertises <code>10.255.0.1/32</code> into IS-IS without sending hellos out the loopback.</li>
-                <li><strong><code>interface "to-sr2" interface-type point-to-point</code></strong>: Skips DIS election on the two-node link for faster adjacency convergence.</li>
+                <li><strong><code>interface "to-sr2" interface-type point-to-point</code></strong>: Skips electing a leader router (DIS, IS-IS&rsquo;s equivalent of OSPF&rsquo;s DR) on this 2-router link so the adjacency comes up faster.</li>
               </ul>
             </div>
             <div class="substep-right">
@@ -9423,13 +9427,13 @@ A:admin@sr2# show router route-table 10.255.0.1/32</span>
                     <td class="is-nowrap"><strong><code>epipe</code></strong></td>
                     <td>L2 (Point-to-Point)</td>
                     <td>Virtual Private Wire Service (VPWS) &mdash; transparent point-to-point Ethernet wire</td>
-                    <td>Labs 1, 2 &amp; 3</td>
+                    <td>Labs 1, 2 &amp; 4</td>
                   </tr>
                   <tr>
                     <td class="is-nowrap"><strong><code>vpls</code></strong></td>
                     <td>L2 (Multipoint)</td>
                     <td>Virtual Private LAN Service / EVPN-MPLS &mdash; multipoint bridged Ethernet domain</td>
-                    <td>Labs 4, 5, 6 &amp; 7</td>
+                    <td>Labs 3, 5, 6 &amp; 7</td>
                   </tr>
                 </tbody>
               </table>
@@ -9449,6 +9453,7 @@ A:admin@sr2# show router route-table 10.255.0.1/32</span>
                 <li><strong><code>service-name</code> &amp; <code>service-id</code></strong>: MD-CLI addresses services by name (<code>vprn "CUST-A"</code>) while operational tables reference the numeric ID (<code>show router 100 ...</code> / <code>show service id 100 base</code>).</li>
                 <li><strong><code>customer "1"</code></strong>: Every SR OS service must reference a customer object. <code>customer "1"</code> is SR OS's built-in default customer (used across Labs 0&ndash;7), while <code>service-id 100</code> uniquely identifies this VPRN service.</li>
                 <li><strong><code>mode access</code> + <code>sap</code></strong>: Unlike <code>router "Base"</code> interfaces that bind directly to a <code>mode network</code> port, service interfaces attach via a <code>sap</code> on a <code>mode access</code> port.</li>
+                <li><strong><code>autonomous-system 65000</code> &amp; <code>loopback true</code></strong>: SR OS configures a VPRN&rsquo;s local BGP AS at the <code>vprn</code> level (reused by eBGP in Step 14, not repeated inside <code>bgp { }</code>). Unlike <code>router "Base"</code>&rsquo;s reserved <code>interface "system"</code>, a VPRN loopback (<code>lo0</code>) requires <code>loopback true</code>.</li>
               </ul>
             </div>
             <div class="substep-right">
@@ -9556,7 +9561,7 @@ router "Base" {
                 <h3 class="substep-title">2. Verify Service Base, SAP &amp; Prove Base &harr; VPRN Isolation</h3>
               </label>
               <p class="substep-prose">
-                Inspect the VPRN service status and SAP binding, then prove strict routing-table separation: pinging <code>ce1</code>'s loopback (<code>172.16.100.10</code>) inside <code>router-instance "CUST-A"</code> succeeds, while a default <code>router "Base"</code> ping fails with <code>No route to destination</code>.
+                Inspect the VPRN service status and SAP binding, then prove strict routing-table separation: pinging <code>ce1</code>'s loopback (<code>172.16.100.10</code>) inside <code>router-instance "CUST-A"</code> succeeds, while a default <code>router "Base"</code> ping fails with <code>No route to destination</code>. <em>(Just like <code>sr2</code> in Step 11, <code>ce1</code> carries a pre-configured floating static route back to <code>172.16.100.1/32</code> with AD <code>200</code>, so return pings work now and automatically switch to eBGP AD <code>20</code> in Step 14.)</em>
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> Service <code>100</code> and <code>sap:1/2/c1/1</code> are <code>Up/Up</code> (<code>SDP Bind Count : 0</code>). The <code>router-instance</code> (VPRN) <code>"CUST-A"</code> ping passes (<code>0.00% packet loss</code>); the ping without <code>router-instance</code> specified fails (defaults to <code>"Base"</code>: <code>No route to destination. Address: 172.16.100.10, Router Instance: "Base"</code>).
@@ -9762,8 +9767,14 @@ exit all</code></pre>
                 <h3 class="substep-title">2. Verify eBGP <code>1/1/1</code>, <code>u*&gt;i</code> Flags, <code>hunt</code>, <code>policy-test</code> &amp; VPRN Ping</h3>
               </label>
               <p class="substep-prose">
-                Confirm BGP session state (<code>1/1/1 (IPv4)</code> = Received / Active / Sent), decode the four BGP route flags (<strong><code>u</code></strong> Used, <strong><code>*</code></strong> Valid, <strong><code>&gt;</code></strong> Best, <strong><code>i</code></strong> Internal/IGP origin), inspect full RIB-In/RIB-Out details with <code>hunt</code>, dry-run your policies live with <code>policy-test</code>, and verify <code>BGP</code> (<code>Pref 170</code>) in both VPRN RTM and FIB <code>1</code>. Use the tabs below to run these <code>show router</code> commands by either <strong>service ID</strong> (<code>show router 100 ...</code>) or <strong>service name</strong> (<code>show router service-name "CUST-A" ...</code>) &mdash; both return identical output (<code>ping</code> always uses <code>router-instance "CUST-A"</code>).
+                Verify the VPRN eBGP session, route policies, and forwarding state. Use the tabs below to run <code>show router</code> by either <strong>service ID</strong> (<code>100</code>) or <strong>service name</strong> (<code>service-name "CUST-A"</code>) &mdash; both return identical output (<code>ping</code> always uses <code>router-instance "CUST-A"</code>):
               </p>
+              <ul class="prose-list">
+                <li><strong><code>bgp summary</code></strong>: <code>1/1/1 (IPv4)</code> means <code>1</code> Received / <code>1</code> Active / <code>1</code> Sent IPv4 prefix.</li>
+                <li><strong><code>bgp routes</code> &amp; <code>hunt</code></strong>: Brief output prints flags <code>u*&gt;i</code> (<strong><code>u</code></strong> Used, <strong><code>*</code></strong> Valid, <strong><code>&gt;</code></strong> Best, <strong><code>i</code></strong> route origin = IGP, meaning <code>ce1</code> explicitly advertised it &mdash; not iBGP). Adding <code>hunt</code> shows the full received and advertised BGP route details and spells out <code>Flags : Used Valid Best In-RTM</code>.</li>
+                <li><strong><code>bgp policy-test</code></strong>: Tests a routing policy against routes currently in BGP without changing anything. Expect <code>accept-all</code> to print <code>Accepted by Policy accept-all Default action</code> for <code>172.16.100.10/32</code> and <code>export-custa-lo</code> to print <code>Rejected by Policy export-custa-lo Default action</code> (<code>Routes rejected : 1</code> &mdash; that&rsquo;s good! <code>export-custa-lo</code> is only meant to advertise <code>sr1</code>&rsquo;s own directly connected loopback, not re-advertise routes learned from <code>ce1</code>).</li>
+                <li><strong><code>route-table</code> &amp; <code>fib 1</code></strong>: Confirms <code>172.16.100.10/32</code> is installed via <code>BGP</code> (<code>Pref 170</code>) in both VPRN RTM and Slot 1 FIB.</li>
+              </ul>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> eBGP shows <code>1/1/1 (IPv4)</code>, <code>hunt</code> displays <code>Flags          : Used Valid Best In-RTM</code>, <code>172.16.100.10/32</code> is <code>BGP</code> (<code>Pref 170</code>) in both <code>show router 100 route-table</code> &amp; <code>fib 1</code>, and VPRN loopback ping to <code>ce1</code> passes with <code>0.00% packet loss</code>. Optional: run <code>docker exec -it clab-lab00-sros-intro-ce1 vtysh -c "show ip bgp summary"</code> on the host to see both PE sessions (<code>sr1</code> and <code>sr2</code>) Established on <code>ce1</code>.
               </div>
@@ -10276,7 +10287,7 @@ All Lab 0 (full) verification checks PASSED!</span></pre>
         "roleSummary": "Hands-on PE router (Build Base + IS-IS + CUST-A)",
         "loopback": "10.255.0.1/32 (Base) · 172.16.100.1/32 (CUST-A)",
         "detail": "Mgmt 172.20.40.11 · Base system 10.255.0.1/32 · CUST-A AS 65000",
-        "step": 6,
+        "step": 9,
         "connectLabel": "SSH",
         "connectCmd": "ssh admin@clab-lab00-sros-intro-sr1",
         "pluginConnect": "Right-click sr1 → SSH (admin / admin)",

@@ -37,7 +37,7 @@ In Lab 0, we learned Nokia SR OS MD-CLI fundamentals and built a single local `v
 ## Prerequisites
 
 - **Environment setup**: Docker, Containerlab (or the VS Code Containerlab extension), and the `localhost/nokia/srsim:26.10.R1` image + license — see the [Repository Overview](../../README.md) and [Getting Started Guide](../../getting-started.html).
-- **Resources**: 12 containers (~10 GiB RAM).
+- **Resources**: 12 containers (~10 GiB RAM). Wait ~30–60 seconds after deploy for all 5 SR OS routers to finish booting.
 
 ---
 
@@ -51,7 +51,7 @@ In Lab 0, we learned Nokia SR OS MD-CLI fundamentals and built a single local `v
      containerlab deploy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --reconfigure
      ```
 
-2. Open [`guide.html`](guide.html) in your browser and follow Steps 1–8. Run the automated verification suite from the repository root whenever ready:
+2. Wait ~30–60 seconds for all 5 SR OS routers to finish booting, then open [`guide.html`](guide.html) in your browser and follow Steps 1–8. Run the automated verification suite from the repository root whenever ready:
 
    ```bash
    ./labs/lab01-vpws-basic/scripts/verify.sh --baseline   # Confirm starting state before building Cust-B

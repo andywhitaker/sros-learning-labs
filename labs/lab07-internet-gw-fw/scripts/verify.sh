@@ -599,6 +599,9 @@ if [[ "${MODE}" == "baseline" ]]; then
     fi
   done
 
+  # Refresh Customer A ICMP conntrack entry right before inspecting fw1
+  docker exec "$(cname ce-a1)" ping -c 1 -W 2 -I 10.10.11.1 8.8.8.8 >/dev/null 2>&1 || true
+
   ct_out="$(linux_cmd fw1 "conntrack -L 2>/dev/null" || true)"
   if echo "${ct_out}" | grep -q "198.51.100.10"; then
     pass "fw1 conntrack: Reference Cust-A stateful SNAT active (198.51.100.10)"
@@ -616,6 +619,10 @@ else
       fail "Cust-B Internet FAILED: ${cust} (${src_lo}) could not reach all Internet targets"
     fi
   done
+
+  # Refresh ICMP conntrack entries right before inspecting fw1 (default Linux ICMP timeout is 30s)
+  docker exec "$(cname ce-a1)" ping -c 1 -W 2 -I 10.10.11.1 8.8.8.8 >/dev/null 2>&1 || true
+  docker exec "$(cname ce-b1)" ping -c 1 -W 2 -I 10.20.11.1 8.8.8.8 >/dev/null 2>&1 || true
 
   ct_out="$(linux_cmd fw1 "conntrack -L 2>/dev/null" || true)"
   if echo "${ct_out}" | grep -q "198.51.100.10" && echo "${ct_out}" | grep -q "198.51.100.20"; then

@@ -499,18 +499,36 @@ elif [[ "${EUID}" -ne 0 ]]; then
   fi
 fi
 
+stop_cap() {
+  local pid="$1"
+  local use_sudo="${2:-0}"
+  if [[ -n "${pid}" ]]; then
+    if [[ "${use_sudo}" -eq 1 && "${EUID}" -ne 0 ]]; then
+      sudo kill -INT "${pid}" 2>/dev/null || true
+    else
+      kill -INT "${pid}" 2>/dev/null || true
+    fi
+  fi
+}
+
+USE_SUDO_NSENTER=0
+if [[ "${NSENTER_CMD[0]}" == "sudo" ]]; then
+  USE_SUDO_NSENTER=1
+fi
+
 if [[ "${MODE}" == "baseline" ]]; then
   info "Starting simultaneous tcpdump captures on agg1:e1-1 and custA-colo:eth1..."
-  timeout 20 docker exec "$(cname "agg1")" tcpdump -i e1-1 -e -nn -U -l >"${CAP_AGG}" 2>/dev/null &
+  timeout -s INT 12 docker exec "$(cname "agg1")" tcpdump -i e1-1 -e -nn -U -l >"${CAP_AGG}" 2>/dev/null &
   TCP_AGG=$!
-  timeout 20 "${NSENTER_CMD[@]}" -t "${PID_CA}" -n tcpdump -i eth1 -e -nn -U -l >"${CAP_CA}" 2>/dev/null &
+  "${NSENTER_CMD[@]}" -t "${PID_CA}" -n timeout -s INT 12 tcpdump -i eth1 -e -nn -U -l >"${CAP_CA}" 2>/dev/null &
   TCP_CA=$!
 
   sleep 2
   docker exec "$(cname ce-a1)" ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1 >/dev/null 2>&1 || true
 
   sleep 1
-  kill "${TCP_AGG}" "${TCP_CA}" 2>/dev/null || true
+  stop_cap "${TCP_AGG}" 0
+  stop_cap "${TCP_CA}" "${USE_SUDO_NSENTER}"
   wait "${TCP_AGG}" "${TCP_CA}" 2>/dev/null || true
 
   for vid in 101 102; do
@@ -534,11 +552,11 @@ if [[ "${MODE}" == "baseline" ]]; then
   done
 else
   info "Starting simultaneous tcpdump captures on agg1:e1-1, custA-colo:eth1, and custB-colo:eth1..."
-  timeout 20 docker exec "$(cname "agg1")" tcpdump -i e1-1 -e -nn -U -l >"${CAP_AGG}" 2>/dev/null &
+  timeout -s INT 15 docker exec "$(cname "agg1")" tcpdump -i e1-1 -e -nn -U -l >"${CAP_AGG}" 2>/dev/null &
   TCP_AGG=$!
-  timeout 20 "${NSENTER_CMD[@]}" -t "${PID_CA}" -n tcpdump -i eth1 -e -nn -U -l >"${CAP_CA}" 2>/dev/null &
+  "${NSENTER_CMD[@]}" -t "${PID_CA}" -n timeout -s INT 15 tcpdump -i eth1 -e -nn -U -l >"${CAP_CA}" 2>/dev/null &
   TCP_CA=$!
-  timeout 20 "${NSENTER_CMD[@]}" -t "${PID_CB}" -n tcpdump -i eth1 -e -nn -U -l >"${CAP_CB}" 2>/dev/null &
+  "${NSENTER_CMD[@]}" -t "${PID_CB}" -n timeout -s INT 15 tcpdump -i eth1 -e -nn -U -l >"${CAP_CB}" 2>/dev/null &
   TCP_CB=$!
 
   sleep 2
@@ -548,7 +566,9 @@ else
   docker exec "$(cname ce-b1)" ping -c 3 -W 2 -I 10.20.11.1 10.20.12.1 >/dev/null 2>&1 || true
 
   sleep 1
-  kill "${TCP_AGG}" "${TCP_CA}" "${TCP_CB}" 2>/dev/null || true
+  stop_cap "${TCP_AGG}" 0
+  stop_cap "${TCP_CA}" "${USE_SUDO_NSENTER}"
+  stop_cap "${TCP_CB}" "${USE_SUDO_NSENTER}"
   wait "${TCP_AGG}" "${TCP_CA}" "${TCP_CB}" 2>/dev/null || true
 
   for vid in 101 102 201 202; do

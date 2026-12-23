@@ -5115,7 +5115,7 @@ containerlab inspect -t labs/lab05-evpn-elan/lab05-evpn-elan.clab.yml</code></pr
             </div>
           </div>
           <p class="step-intro">
-            Follow how an untagged Ethernet frame moves from <code>ce-a1</code> (<code>10.10.0.11/24</code>) to dual-homed <code>custA-colo</code> (<code>10.10.0.10/24</code>) across <code>VPLS-100</code>, covering Type-3 IMET BUM flooding, Type-2 MAC unicast forwarding, SR-ISIS encapsulation, and All-Active ESI DF split-horizon.
+            Follow how untagged Ethernet frames move across <code>VPLS-100</code> (<code>10.10.0.0/24</code>)&mdash;both <strong>direct branch-to-branch unicast</strong> (<code>ce-a1</code> &rarr; <code>ce-a2</code>, bypassing <code>custA-colo</code> via SID <code>16032</code>) and traffic to dual-homed <code>custA-colo</code> (<code>10.10.0.10/24</code>), covering Type-3 IMET BUM flooding, Type-2 MAC unicast forwarding, DF election, and ESI split-horizon.
           </p>
           <hr class="rule-full">
 
@@ -5127,13 +5127,13 @@ containerlab inspect -t labs/lab05-evpn-elan/lab05-evpn-elan.clab.yml</code></pr
                   <span><strong>Origin CE — <code>ce-a1</code> (customer branch router):</strong> Sends an untagged Ethernet frame (ARP broadcast first, then unicast IP) out <code>eth1</code> into <code>ixr-a1:1/1/c2/1</code> inside the flat <code>10.10.0.0/24</code> subnet.</span>
                 </li>
                 <li data-flow-step="2" tabindex="0">
-                  <span><strong>Ingress PE — <code>ixr-a1</code> (provider router on customer's premises):</strong> Looks up the destination MAC in <code>VPLS-100</code> FDB. For unknown/ARP BUM traffic, it replicates via <strong>EVPN Type-3 IMET</strong> to <code>ixr-a2</code>, <code>sr1a</code>, and <code>sr1b</code>. For known unicast, it hits the <strong>EVPN Type-2 MAC</strong> route (ECMP 2 across <code>sr1a</code> and <code>sr1b</code> via Type-1 Aliasing) and pushes <strong>[SR Node-SID 16011/16012 | EVPN-MPLS Label]</strong> across the <strong>provider access circuit</strong> to <code>agg1</code>.</span>
+                  <span><strong>Ingress PE — <code>ixr-a1</code> (provider router on customer's premises):</strong> Looks up the destination MAC in <code>VPLS-100</code> FDB. For unknown/ARP BUM traffic, it replicates via <strong>EVPN Type-3 IMET</strong> to <code>ixr-a2</code> (<code>16032</code>), <code>sr1a</code> (<code>16011</code>), and <code>sr1b</code> (<code>16012</code>). For known unicast, it hits the <strong>EVPN Type-2 MAC</strong> route&mdash;pushing <strong>[SR 16032 | EVPN Label]</strong> directly to <code>ixr-a2</code> for <code>ce-a2</code>, or ECMP-hashing <strong>[SR 16011/16012 | EVPN Label]</strong> across <code>sr1a</code>/<code>sr1b</code> via Type-1 Aliasing for <code>custA-colo</code>&mdash;across the <strong>provider access circuit</strong> to <code>agg1</code>.</span>
                 </li>
                 <li data-flow-step="3" tabindex="0">
                   <span><strong>Underlay Bridge — <code>agg1</code> (SP aggregation switch in the POP):</strong> Bridges the MPLS-labeled frame at Layer 2 across <code>mac-vrf-ixr-a1</code> with jumbo <code>MTU 9212</code>, pushing SP underlay VLAN <code>101</code> toward <code>sr1a:1/1/c2/1:101</code>.</span>
                 </li>
                 <li data-flow-step="4" tabindex="0">
-                  <span><strong>Headend ESI Pair — <code>sr1a</code> / <code>sr1b</code> (dual SP headend PEs in the POP):</strong> Pops the outer SR Node-SID and inner EVPN label. For unicast, whichever PE receives the frame transmits immediately out <code>sap lag-1</code> to <code>custA-colo</code> <strong>(customer colocated hub router in the POP)</strong>. For BUM frames, <strong>only the elected Designated Forwarder (DF)</strong> for <code>evi 100</code> forwards onto <code>ESI-CUSTA-COLO</code>; the Non-DF drops BUM copies to prevent duplicate delivery.</span>
+                  <span><strong>Headend ESI Pair — <code>sr1a</code> / <code>sr1b</code> (dual SP headend PEs in the POP):</strong> For branch-to-branch traffic (<code>SR 16032</code>), <code>sr1a</code> and <code>sr1b</code> act purely as SR-MPLS transit routers switching directly to <code>ixr-a2</code> without touching <code>custA-colo</code> (shown in the <strong>Direct Unicast</strong> view). For traffic targeting <code>custA-colo</code>, the receiving headend pops MPLS and transmits unicast out <code>sap lag-1</code>&mdash;while for BUM frames, <strong>only the elected Designated Forwarder (DF)</strong> for <code>evi 100</code> forwards onto <code>ESI-CUSTA-COLO</code> so <code>custA-colo</code> never receives duplicate broadcasts.</span>
                 </li>
                 <li data-flow-step="5" data-flow-tone="hairpin" tabindex="0">
                   <span><strong>ESI Split-Horizon Protection:</strong> When <code>custA-colo</code> originates a BUM frame into <code>sr1a</code>, <code>sr1a</code> replicates it to <code>sr1b</code> carrying the <strong>ESI Split-Horizon label</strong> (enabled by <code>ingress-replication-bum-label true</code>). <code>sr1b</code> recognizes its own ESI label and refuses to loop the frame back out <code>lag-1</code>.</span>
@@ -5663,10 +5663,41 @@ Oper Group       : CORE-EVPN         <span class="out-ok">Oper Status: up</span>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-3" data-parent-step="3">
-                <h3 class="substep-title">3. Inspect Reference VPLS-100 on ixr-a1</h3>
+                <h3 class="substep-title">3. Test Customer A Direct E-LAN Reachability</h3>
               </label>
               <p class="substep-prose">
-                SSH into <code>ixr-a1</code> (<code>admin</code> / <code>admin</code>) to view Customer A's live <code>VPLS-100</code> service template you will mirror for Customer B, along with live EVPN Type-3 IMET and Type-2 MAC routes. Running <code>admin show configuration</code> by itself displays the router's full configuration; adding <code>/configure service</code> scopes the output to just that section of the configuration tree. <em>(We also include <code>environment more false</code> first because this is a fresh SSH session on <code>ixr-a1</code>, disabling pagination for this session so all four commands print uninterrupted.)</em>
+                Ping directly from <code>ce-a1</code> to <code>ce-a2</code> (<code>10.10.0.12</code>), <code>custA-colo</code> (<code>10.10.0.10</code>), and loopback-to-loopback (<code>10.10.11.1</code> &rarr; <code>10.10.12.1</code>). Running these pings first populates Customer A's MAC addresses across the EVPN fabric so you can inspect them on <code>ixr-a1</code> next. <em>(Linux flags: <code>-c 3</code> sends 3 packets, <code>-W 2</code> waits up to 2 seconds per reply, and <code>-I 10.10.11.1</code> sources from the loopback IP instead of <code>eth1</code>.)</em>
+              </p>
+              <div class="callout-expected">
+                <span class="callout-expected-label">Expected:</span> All three pings succeed with <code>0% packet loss</code>, proving Customer A's flat <code>10.10.0.0/24</code> L2 broadcast domain works out of the box.
+              </div>
+            </div>
+            <div class="substep-right">
+              <div class="terminal">
+                <div class="terminal-header">
+                  <div class="terminal-target">
+                    <span class="semantic-dot semantic-dot--fixed" title="Pre-configured node"></span>
+                    <span class="terminal-node">ce-a1</span>
+                  </div>
+                  <button type="button" class="copy-btn">Copy</button>
+                </div>
+                <div class="terminal-body">
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">ping -c 3 -W 2 10.10.0.12
+ping -c 3 -W 2 10.10.0.10
+ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="substep" data-substep="3-4">
+            <div class="substep-left">
+              <label class="substep-heading-row">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-4" data-parent-step="3">
+                <h3 class="substep-title">4. Inspect Reference VPLS-100 on ixr-a1</h3>
+              </label>
+              <p class="substep-prose">
+                SSH into <code>ixr-a1</code> (<code>admin</code> / <code>admin</code>) to view Customer A's live <code>VPLS-100</code> service template you will mirror for Customer B, along with live EVPN Type-3 IMET and Type-2 MAC routes populated by the pings above. Running <code>admin show configuration</code> by itself displays the router's full configuration; adding <code>/configure service</code> scopes the output to just that section of the configuration tree. <em>(We also include <code>environment more false</code> first because this is a fresh SSH session on <code>ixr-a1</code>, disabling pagination for this session so all four commands print uninterrupted.)</em>
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>VPLS-100</code> (<code>service-id 10100</code>, <code>evi 100</code>) is active with <code>sr-isis</code> auto-bind-tunnel, Type-3 IMET routes for <code>sr1a</code>, <code>sr1b</code>, and <code>ixr-a2</code>, and learned MAC entries in the FDB.
@@ -5687,37 +5718,6 @@ admin show configuration /configure service
 show service id 10100 fdb detail
 show router bgp routes evpn incl-mcast
 show router bgp routes evpn mac</code></pre>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="substep" data-substep="3-4">
-            <div class="substep-left">
-              <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="3-4" data-parent-step="3">
-                <h3 class="substep-title">4. Test Customer A Direct E-LAN Reachability</h3>
-              </label>
-              <p class="substep-prose">
-                Ping directly from <code>ce-a1</code> to <code>ce-a2</code> (<code>10.10.0.12</code>), <code>custA-colo</code> (<code>10.10.0.10</code>), and loopback-to-loopback (<code>10.10.11.1</code> &rarr; <code>10.10.12.1</code>). <em>(Linux flags: <code>-c 3</code> sends 3 packets, <code>-W 2</code> waits up to 2 seconds per reply, and <code>-I 10.10.11.1</code> sources from the loopback IP instead of <code>eth1</code>.)</em>
-              </p>
-              <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> All three pings succeed with <code>0% packet loss</code>, proving Customer A's flat <code>10.10.0.0/24</code> L2 broadcast domain works out of the box.
-              </div>
-            </div>
-            <div class="substep-right">
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--fixed" title="Pre-configured node"></span>
-                    <span class="terminal-node">ce-a1</span>
-                  </div>
-                  <button type="button" class="copy-btn">Copy</button>
-                </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">ping -c 3 -W 2 10.10.0.12
-ping -c 3 -W 2 10.10.0.10
-ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1</code></pre>
                 </div>
               </div>
             </div>
@@ -5929,7 +5929,7 @@ ping -c 2 -W 1 10.20.0.10</code></pre>
                 SSH into <code>ixr-b1</code> (<code>admin</code> / <code>admin</code>) and verify its iBGP EVPN sessions and CE port <code>1/1/c2/1</code> are up while no <code>vpls</code> service exists yet. <em>(We include <code>environment more false</code> first so the ~95-line <code>show port 1/1/c2/1</code> output won't pause at <code>Press any key to continue</code> and cut off <code>show service service-using vpls</code>; scroll near the top of <code>show port</code> to check <code>Oper State</code>, <code>Configured Mode</code>, and <code>Encap Type</code>.)</em>
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> 2 iBGP EVPN sessions Established (<code>10.255.0.11</code>, <code>10.255.0.12</code>), port <code>1/1/c2/1</code> <code>up</code> (<code>access</code> / <code>null</code>), and <code>show service service-using vpls</code> returns <code>No Matching Entries</code>.
+                <span class="callout-expected-label">Expected:</span> 2 iBGP EVPN sessions Established (<code>10.255.0.11</code>, <code>10.255.0.12</code> &mdash; seeing <code>0/0/0</code> is normal because SR OS automatically discards Customer A's <code>target:65000:100</code> routes when no local service imports that Route Target), port <code>1/1/c2/1</code> <code>up</code> (<code>access</code> / <code>null</code>), and <code>show service service-using vpls</code> returns <code>No Matching Entries</code>.
               </div>
             </div>
             <div class="substep-right">
@@ -6488,7 +6488,7 @@ No. of MAC Entries: 2   (MAC addresses and tunnel IDs vary per container boot)</
                 SSH into <code>sr1a</code> (<code>admin</code> / <code>admin</code> &mdash; confirm your prompt says <code>A:admin@sr1a#</code>) and commit <code>VPLS-200</code> with RD <code>65000:2011</code>. <em>(Optional: run <code>admin show configuration /configure service vpls "VPLS-100"</code> on <code>sr1a</code> first to inspect Customer A's live headend service right next door.)</em> Compared to <code>ixr-b1</code>, a dual-homed headend PE changes just two multihoming lines:
               </p>
               <ul class="prose-list">
-                <li><strong><code>sap lag-2</code>:</strong> Binds the pre-configured 802.3ad LACP LAG associated with <code>ESI-CUSTB-COLO</code> instead of a single physical port. <em>(SR OS note: you configure <code>lag "lag-2"</code> / <code>sap lag-2</code>, while classic <code>show</code> commands take just the number: <code>show lag 2</code>.)</em></li>
+                <li><strong><code>sap lag-2</code> (untagged, no <code>:VLAN</code>):</strong> Binds the pre-configured 802.3ad LACP LAG associated with <code>ESI-CUSTB-COLO</code> instead of a single physical port. Because Customer B now uses one untagged flat <code>/24</code> on <code>bond0</code> (instead of VLAN <code>11</code>/<code>12</code> subinterfaces as in Labs 3&ndash;4), <code>lag-2</code> uses <code>encap-type null</code> and binds as bare <code>sap lag-2</code>. <em>(SR OS note: you configure <code>lag "lag-2"</code> / <code>sap lag-2</code>, while classic <code>show</code> commands take just the number: <code>show lag 2</code>.)</em></li>
                 <li><strong><code>ingress-replication-bum-label true</code>:</strong> Allocates an <strong>ESI Split-Horizon label</strong> for flooded BUM traffic so broadcasts originated by <code>custB-colo</code> to <code>sr1a</code> are recognized and blocked by <code>sr1b</code> instead of looping back down <code>bond0</code>.</li>
               </ul>
               <div class="callout-expected">
@@ -7140,7 +7140,7 @@ show service system bgp-evpn ethernet-segment</code></pre>
               <ul class="prose-list">
                 <li><strong><code>custB-colo</code>:</strong> <code>bond0</code> stays up on its surviving link (<code>eth2</code> &rarr; <code>sr1b</code>, <code>Number of ports: 1</code>).</li>
                 <li><strong><code>ce-b1</code> &amp; <code>ce-a1</code>:</strong> Pings to both colo hubs pass with <strong><code>0% packet loss</code></strong> via <code>sr1b</code>.</li>
-                <li><strong><code>sr1a</code> FDB proof:</strong> Re-run <code>show service id 10200 fdb detail</code> and compare with Task 8.2&mdash;<code>custB-colo</code>'s MAC has automatically shifted from local <code>sap:lag-2</code> to <strong><code>eES: 01:00:00:00:00:02:00:00:02:00</code></strong> (Type <code>Evpn</code>), proving <code>sr1a</code> now detours frames over SR-ISIS (<code>16012</code>) to <code>sr1b</code>!</li>
+                <li><strong><code>sr1a</code> FDB proof:</strong> Re-run <code>show service id 10200 fdb detail</code> and compare with Task 8.2&mdash;<code>custB-colo</code>'s MAC has automatically shifted from local <code>sap:lag-2</code> to <strong><code>eES: 01:00:00:00:00:02:00:00:02:00</code></strong> (Type <code>Evpn</code>). <strong>What is <code>eES:</code>?</strong> It stands for <em>EVPN Ethernet Segment</em>. Instead of tying <code>custB-colo</code>'s MAC to one router IP, SR OS points it to the shared Ethernet Segment&mdash;which automatically sends traffic to whichever headend still has a working cable (now only <code>sr1b</code>, <code>10.255.0.12</code>). Remote PEs (<code>ixr-b1</code>/<code>b2</code>) use that same update to send straight to <code>sr1b</code>, while on <code>sr1a</code> it proves the broken local cable (<code>sap:lag-2</code>) was cleared out.</li>
               </ul>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>bond0</code> shows <code>MII Status: up</code> and <code>Number of ports: 1</code> (<code>eth2</code> keeps partner <code>00:00:00:00:00:22</code> while <code>eth1</code> falls to <code>00:00:00:00:00:00</code>), both Customer B and Customer A pings pass with <code>0% packet loss</code>, and <code>sr1a</code>'s FDB points <code>custB-colo</code>'s MAC to <code>eES: 01:00:00:00:00:02:00:00:02:00</code> (<code>Evpn</code>).

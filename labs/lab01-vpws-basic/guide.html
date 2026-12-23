@@ -4773,9 +4773,9 @@ containerlab inspect -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml</code></
               </div>
 
               <div class="callout-note">
-                <strong>Connecting to nodes:</strong>
-                <span class="clab-only-plugin">Right-click any node in the <strong>VS Code Containerlab Topology View</strong> (or <strong>Containerlab Explorer</strong>) and pick <strong>SSH</strong> for SR OS (<code>admin</code> / <code>admin</code>) and SR Linux <code>agg1</code> (<code>admin</code> / <code>NokiaSrl1!</code>), or <strong>Shell</strong> for FRR CEs.</span>
-                <span class="clab-only-cli">Use the <strong>SSH</strong> / <strong>Shell</strong> buttons on any terminal block to copy the connect command — SR OS uses <code>admin</code> / <code>admin</code>, SR Linux <code>agg1</code> uses <code>admin</code> / <code>NokiaSrl1!</code>, and FRR CEs open a root shell directly.</span>
+                <strong>Boot time &amp; connecting to nodes:</strong> Wait <strong>~30&ndash;60 seconds</strong> after deploy for all 5 SR OS routers to finish booting before connecting or running checks.
+                <span class="clab-only-plugin">Then right-click any node in the <strong>VS Code Containerlab Topology View</strong> (or <strong>Containerlab Explorer</strong>) and pick <strong>SSH</strong> for SR OS (<code>admin</code> / <code>admin</code>) and SR Linux <code>agg1</code> (<code>admin</code> / <code>NokiaSrl1!</code>), or <strong>Shell</strong> for FRR CEs.</span>
+                <span class="clab-only-cli">Then use the <strong>SSH</strong> / <strong>Shell</strong> buttons on any terminal block to copy the connect command — SR OS uses <code>admin</code> / <code>admin</code>, SR Linux <code>agg1</code> uses <code>admin</code> / <code>NokiaSrl1!</code>, and FRR CEs open a root shell directly.</span>
               </div>
             </div>
 
@@ -5380,7 +5380,7 @@ ssh admin@clab-lab01-vpws-basic-sr1a</code></pre>
                 <h3 class="substep-title">1. Ping Across Customer A</h3>
               </label>
               <p class="substep-prose">
-                Open a shell on <code>ce-a1</code> and ping from its loopback (<code>10.10.11.1</code>) to <code>custA-colo</code> (<code>10.10.10.1</code>) and across <code>custA-colo</code> to <code>ce-a2</code> (<code>10.10.12.1</code>):
+                Open a shell on <code>ce-a1</code> and ping from its loopback (<code>10.10.11.1</code>) to <code>custA-colo</code> (<code>10.10.10.1</code>) and across <code>custA-colo</code> to <code>ce-a2</code> (<code>10.10.12.1</code>) <em>(Linux flags: <code>-c 3</code> = 3 pings, <code>-W 2</code> = 2-second timeout, <code>-I</code> = source IP)</em>:
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> Both pings succeed with <code>0% packet loss</code>, proving Customer A's hub-and-spoke path is live.
@@ -5425,7 +5425,7 @@ ssh admin@clab-lab01-vpws-basic-sr1a</code></pre>
                 SSH into <code>agg1</code> (<code>admin</code> / <code>NokiaSrl1!</code>) to confirm all four point-to-point <code>mac-vrf</code> instances (<code>mac-vrf-custA-site1/2</code> and <code>mac-vrf-custB-site1/2</code>) and trunk VLANs <code>101</code>, <code>102</code>, <code>201</code>, and <code>202</code> are already in place:
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> All four <code>mac-vrf</code> instances are <code>up</code>, and <code>ethernet-1/1</code> shows subinterfaces <code>.101</code>, <code>.102</code>, <code>.201</code>, and <code>.202</code> operational.
+                <span class="callout-expected-label">Expected:</span> All four <code>mac-vrf</code> instances are configured (<code>mac-vrf-custA-site1/2</code> are <code>up</code>; Customer B's southbound links <code>ethernet-1/4</code> and <code>ethernet-1/5</code> come <code>up</code> once you configure <code>ixr-b1</code> and <code>ixr-b2</code> in Steps 5&ndash;6), and <code>ethernet-1/1</code> shows subinterfaces <code>.101</code>, <code>.102</code>, <code>.201</code>, and <code>.202</code> operational.
               </div>
             </div>
             <div class="substep-right">
@@ -5474,7 +5474,8 @@ show interface ethernet-1/1</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">admin show configuration /configure service
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+admin show configuration /configure service
 show port 1/1/c2/1
 show service id "CUST-A-ACCESS" base
 show service sap-using</code></pre>
@@ -5526,7 +5527,7 @@ PortId             SvcId  Ing.QoS  Ing.Fltr  Egr.QoS  Egr.Fltr  Adm  Opr
               <p class="substep-prose"><strong>What to look for:</strong></p>
               <ul class="prose-list">
                 <li><strong><code>admin show configuration /configure service</code>:</strong> Prints only Customer A's two <code>epipe</code> blocks (<code>101</code> <code>CUST-A-SITE1</code> and <code>102</code> <code>CUST-A-SITE2</code>) showing the dot1q VLAN swap SAP pairs (<code>1/1/c1/1:101</code> &harr; <code>1/1/c2/1:11</code>, <code>1/1/c1/1:102</code> &harr; <code>1/1/c2/1:12</code>).</li>
-                <li><strong><code>show port 1/1/c3/1</code>:</strong> In the top summary block, confirm <code>Oper State : up</code>, <code>Configured Mode : access</code>, and <code>Encap Type : dot1q</code> (ready for Customer B's colo SAPs; ignore the lower transceiver and counter lines).</li>
+                <li><strong><code>show port 1/1/c3/1</code>:</strong> In the top summary block, confirm <code>Oper State : up</code>, <code>Configured Mode : access</code>, and <code>Encap Type : 802.1q</code> (the operational display name for config <code>encap-type dot1q</code>, ready for Customer B's colo SAPs; ignore the lower transceiver and counter lines).</li>
                 <li><strong><code>show service service-using</code>:</strong> Confirm Epipes <code>101</code> and <code>102</code> are <code>Up / Up</code> (ignore any built-in <code>_tmnx_Internal*</code> rows).</li>
               </ul>
               <div class="callout-expected">
@@ -5543,7 +5544,8 @@ PortId             SvcId  Ing.QoS  Ing.Fltr  Egr.QoS  Egr.Fltr  Adm  Opr
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">admin show configuration /configure service
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+admin show configuration /configure service
 show port 1/1/c3/1
 show service service-using</code></pre>
                 </div>
@@ -5667,7 +5669,7 @@ ssh admin@clab-lab01-vpws-basic-ixr-b1</code></pre>
                 <h3 class="substep-title">1. Check custB-colo Interfaces</h3>
               </label>
               <p class="substep-prose">
-                Verify Linux host <code>custB-colo</code> already has <code>eth1.11</code> (<code>10.20.1.1/30</code>), <code>eth1.12</code> (<code>10.20.2.1/30</code>), and loopback <code>10.20.10.1/32</code>:
+                Verify Linux host <code>custB-colo</code> already has <code>eth1.11</code> (<code>10.20.1.1/30</code>), <code>eth1.12</code> (<code>10.20.2.1/30</code>), and loopback <code>10.20.10.1/32</code> using <code>ip -br addr show</code> <em>(Linux's compact 1-line-per-interface table, similar to the SR OS command <code>show router interface</code> or on some routers <code>show ip interface brief</code>)</em>:
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>lo</code>, <code>eth1.11</code>, and <code>eth1.12</code> are up with the Customer B IP addresses listed above.
@@ -5889,7 +5891,7 @@ show service service-using</code></pre>
                 <h3 class="substep-title">1. Apply Configuration</h3>
               </label>
               <p class="substep-prose">
-                <strong><code>dot1q</code> vs. <code>null</code> encapsulation:</strong> Use <code>encap-type dot1q</code> on trunk ports that carry multiple VLANs (like <code>sr1a</code>), and <code>encap-type null</code> on single-circuit access ports like <code>ixr-b1</code> so every frame enters one service without matching a VLAN ID.
+                <strong><code>dot1q</code> vs. <code>null</code> encapsulation:</strong> Use <code>encap-type dot1q</code> on trunk ports that carry multiple VLANs (like <code>sr1a</code>), and <code>encap-type null</code> on single-circuit access ports like <code>ixr-b1</code> so every frame enters one service without matching a VLAN ID. <em>Note on CLI style:</em> SR OS MD-CLI accepts both the nested <code>{ }</code> blocks from Lab 0 and the flat single-line commands below &mdash; both produce the exact same configuration.
               </p>
               <ul class="prose-list">
                 <li><strong><code>connector breakout c1-1g</code></strong>: Activates the 1G virtual SFP ports (<code>1/1/c1/1</code> northbound to <code>agg1:e1-4</code>, <code>1/1/c2/1</code> southbound to <code>ce-b1:eth1</code>).</li>
@@ -5976,7 +5978,8 @@ exit all</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show port 1/1/c1/1
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+show port 1/1/c1/1
 show port 1/1/c2/1
 show service id 200 base
 show service sap-using</code></pre>
@@ -6114,7 +6117,8 @@ exit all</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show port 1/1/c1/1
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+show port 1/1/c1/1
 show port 1/1/c2/1
 show service id 200 base
 show service sap-using</code></pre>
@@ -6240,7 +6244,8 @@ exit all</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show service service-using
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+show service service-using
 show service sap-using
 show service id 201 base
 show service id 202 base</code></pre>
@@ -6532,7 +6537,7 @@ tcpdump -e -nn -r - &lt; vlan-swap.pcapng</code></pre>
                     </div>
                   </div>
                   <p class="clab-plugin-alt">
-                    No <code>sudo</code>, <code>nsenter</code>, or in-container <code>tcpdump</code> is required when your user is in <code>clab_admins</code>. Run <code>containerlab capture -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --list</code> to see all capturable interfaces.
+                    <strong>Reading the flags:</strong> <code>-e</code> prints Ethernet/VLAN tags, <code>-nn</code> keeps numeric IPs instead of DNS names, <code>-l</code> prints packets live line by line, and <code>-r -</code> reads packets from the pipe or <code>&lt;</code> file redirect (avoiding Linux permission errors). Run <code>containerlab capture -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --list</code> to see all capturable interfaces.
                   </p>
                 </div>
               </div>
@@ -7085,7 +7090,7 @@ tcpdump -e -nn -r - &lt; vlan-swap.pcapng</code></pre>
         "platformOs": "Nokia 7250 IXR-e2n · SR OS 26.10.R1",
         "shortSub": "7250 IXR-e2n",
         "roleSummary": "SP Access PE (Cust-B Site 1)",
-        "loopback": "10.255.0.23/32",
+        "loopback": "None (pure L2)",
         "detail": "Build Epipe 200 · ce-b1 ↔ agg1:e1-4 (SP VLAN 201)",
         "step": 5,
         "connectLabel": "SSH",
@@ -7124,7 +7129,7 @@ tcpdump -e -nn -r - &lt; vlan-swap.pcapng</code></pre>
         "platformOs": "Nokia 7250 IXR-e2n · SR OS 26.10.R1",
         "shortSub": "7250 IXR-e2n",
         "roleSummary": "SP Access PE (Cust-B Site 2)",
-        "loopback": "10.255.0.24/32",
+        "loopback": "None (pure L2)",
         "detail": "Build Epipe 200 · ce-b2 ↔ agg1:e1-5 (SP VLAN 202)",
         "step": 6,
         "connectLabel": "SSH",
