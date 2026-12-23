@@ -76,6 +76,16 @@ declare -A CUST_LO=(
 FAILOVER_PORTS_SHUT=0
 TEMP_FILES=()
 
+for cmd in docker ssh sshpass; do
+  if ! command -v "${cmd}" >/dev/null 2>&1; then
+    echo -e "${RED}ERROR:${NC} Required host tool '${cmd}' is not installed or not in PATH." >&2
+    if [[ "${cmd}" == "sshpass" ]]; then
+      echo "  Install sshpass (e.g., 'sudo apt install -y sshpass' or 'sudo dnf install -y sshpass') and re-run." >&2
+    fi
+    exit 1
+  fi
+done
+
 log_section() {
   echo -e "\n${BLUE}========================================================================${NC}"
   echo -e "${BLUE}  $1${NC}"

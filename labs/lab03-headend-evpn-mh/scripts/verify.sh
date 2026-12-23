@@ -62,6 +62,16 @@ ESI_AGG1="01:00:00:00:00:00:10:00:00:10"
 ESI_CUSTA="01:00:00:00:00:00:11:00:00:11"
 ESI_CUSTB="01:00:00:00:00:00:22:00:00:22"
 
+for cmd in docker ssh sshpass; do
+  if ! command -v "${cmd}" >/dev/null 2>&1; then
+    echo -e "${RED}ERROR:${NC} Required host tool '${cmd}' is not installed or not in PATH." >&2
+    if [[ "${cmd}" == "sshpass" ]]; then
+      echo "  Install sshpass (e.g., 'sudo apt install -y sshpass' or 'sudo dnf install -y sshpass') and re-run." >&2
+    fi
+    exit 1
+  fi
+done
+
 log_section() {
   echo -e "\n${BLUE}========================================================================${NC}"
   echo -e "${BLUE}  $1${NC}"

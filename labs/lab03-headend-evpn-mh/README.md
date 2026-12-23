@@ -79,4 +79,4 @@ lab03-headend-evpn-mh/
 
 ## Navigation
 
-[← Lab 2: QinQ L2 VPWS](../lab02-vpws-qinq/README.md) · [Curriculum](../README.md) · [Next: Lab 4 — SR-MPLS Remote PEs →](../lab04-sr-mpls-remote-pe/README.md)
+[← Lab 2: QinQ L2 VPWS](../lab02-vpws-qinq/README.md) · [Curriculum](../../README.md) · [Next: Lab 4 — SR-MPLS Remote PEs →](../lab04-sr-mpls-remote-pe/README.md)

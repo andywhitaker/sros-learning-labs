@@ -33,6 +33,7 @@ Learn Nokia SR OS service provider networking by building real customer services
 | Requirement | Details |
 | :--- | :--- |
 | **Containerlab & Docker** | Containerlab and Docker running on a Linux host (sudo-less `clab_admins`/`docker` group access assumed; prefix `sudo` if required on your host) |
+| **Host Verification Tools** | `sshpass` installed on the Linux host (used by `scripts/verify.sh` to query SR OS over SSH; e.g., `sudo apt install -y sshpass`). Labs 1–2 `verify.sh` wire-capture checks also use host `tcpdump` + `sudo nsenter` |
 | **Host RAM** | **16 GiB minimum** for the full series (**24–32 GiB comfortable**). Lab 0 uses **~4 GiB** (`2× srsim`); Labs 1–2 use **~10 GiB** (`5× srsim`); Labs 3–7 use **~12–15 GiB** (`6× srsim`). Run one lab at a time and clean up before switching. |
 | **Nokia SR SIM Image** | `localhost/nokia/srsim:26.10.R1` loaded locally in Docker |
 | **SR SIM License** | Valid license staged at `~/licenses/srsim26.lic` (kept outside this repository) |
@@ -46,7 +47,7 @@ Learn Nokia SR OS service provider networking by building real customer services
 
 ## Quick Start
 
-All 8 labs launch with zero custom Docker builds. Always run **one lab at a time**.
+All 8 labs launch with zero custom Docker builds. We recommend running **one lab at a time** (destroying with cleanup before switching) to keep host RAM free.
 
 1. **Deploy a lab** (wait ~15–30 seconds after start for SR OS routers to finish booting):
    - **VS Code Containerlab extension**: Open any lab's `.clab.yml` in the VS Code Containerlab Topology View and click **▶ Deploy**.
@@ -56,7 +57,7 @@ All 8 labs launch with zero custom Docker builds. Always run **one lab at a time
      containerlab deploy -t labs/lab00-sros-intro/lab00-sros-intro.clab.yml --reconfigure
      ```
 
-2. **Follow the guide and verify**: Open `guide.html` in your browser (or open the `.clab.md` **Guide** tab inside the VS Code Containerlab Topology View), complete the hands-on tasks, and run the automated test suite from the repository root:
+2. **Follow the guide and verify**: Open `guide.html` in your browser (or open the `.clab.md` **Guide** tab inside the VS Code Containerlab Topology View), complete the hands-on tasks, and run the custom lab verification helper included with each lab from the repository root:
 
    ```bash
    ./labs/lab00-sros-intro/scripts/verify.sh --baseline   # Confirm the reference is up & your router(s) are clean

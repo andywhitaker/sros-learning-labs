@@ -80,4 +80,4 @@ lab04-sr-mpls-remote-pe/
 
 ## Navigation
 
-[← Lab 3: Dual-Headend EVPN-MH](../lab03-headend-evpn-mh/README.md) · [Curriculum](../README.md) · [Next: Lab 5 — EVPN-MPLS E-LAN →](../lab05-evpn-elan/README.md)
+[← Lab 3: Dual-Headend EVPN-MH](../lab03-headend-evpn-mh/README.md) · [Curriculum](../../README.md) · [Next: Lab 5 — EVPN-MPLS E-LAN →](../lab05-evpn-elan/README.md)

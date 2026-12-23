@@ -5711,6 +5711,9 @@
                   <p class="substep-prose">
                     Run <code>./labs/&lt;lab&gt;/scripts/verify.sh</code> after provisioning Customer B. It checks SR OS port and service states, end-to-end pings, customer isolation, and wire-level VLAN tags automatically. On <strong>Labs 3–7</strong>, you can also run <code>./labs/&lt;lab&gt;/scripts/verify.sh --failover</code> to test live PE, link, or firewall failover and recovery.
                   </p>
+                  <div class="callout-note">
+                    <strong>Host CLI prerequisite:</strong> <code>verify.sh</code> requires <code>sshpass</code> on the Linux host to query SR OS over SSH (e.g., <code>sudo apt install -y sshpass</code>). In Labs 1–2, colo-side packet-capture checks also use host <code>tcpdump</code> with <code>sudo nsenter</code>.
+                  </div>
                 </li>
               </ul>
             </div>
@@ -6275,7 +6278,7 @@ containerlab deploy -t labs/lab01-vpws-basic/lab01-vpws-basic.clab.yml --reconfi
               <li class="lab-launch-item">
                 <div class="lab-launch-info">
                   <h3 class="lab-launch-title">Lab 0 — Introduction to Nokia SR OS (MD-CLI)</h3>
-                  <p class="lab-launch-desc">Hardware &amp; port anatomy, MD-CLI navigation, <code>commit confirmed</code> &amp; rollback, <code>router "Base"</code> (Static &rarr; IS-IS L2), and your first <code>vprn</code> (Static &rarr; eBGP).</p>
+                  <p class="lab-launch-desc">Hardware &amp; port anatomy, MD-CLI navigation, <code>commit confirmed</code> &amp; rollback, <code>router "Base"</code> (Static &rarr; IS-IS L2), and your first <code>vprn</code> (Static &rarr; eBGP to dual-homed <code>ce1</code>).</p>
                   <p class="lab-launch-meta"><code>labs/lab00-sros-intro</code> · 3 nodes · ~4 GiB RAM · <code>--static</code></p>
                 </div>
                 <div class="lab-launch-actions">

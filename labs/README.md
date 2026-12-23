@@ -2,7 +2,7 @@
 
 This 8-lab sequence (Labs 0–7) progresses from hands-on Nokia SR OS MD-CLI fundamentals and your first local VPRN (Lab 0) through plain Layer 2 circuits with zero MPLS or BGP, dual-headend EVPN-MPLS, multipoint E-LAN, distributed Anycast IRB L3VPNs, and a dedicated Managed Internet Gateway with a stateful firewall. See the [root README](../README.md) for prerequisites and Docker images, or open [`getting-started.html`](../getting-started.html) for VS Code and Containerlab setup.
 
-**How every lab works:** Each topology boots a live working reference (`sr2` in Lab 0; **Customer A**, `agg1`, and all customer FRR endpoints in Labs 1–7). Your job is to configure the hands-on router(s) (`sr1` in Lab 0; **Customer B** on the Nokia PE routers in Labs 1–7) and verify your build automatically with `./labs/<lab>/scripts/verify.sh` (complete reference configs live in each lab's `solutions/` folder). Diagrams use a consistent 3-color legend: **Blue** (configure), **Green** (working reference), and **Gray dashed** (pre-configured infrastructure and endpoints).
+**How every lab works:** Each topology boots a live working reference (`sr2` in Lab 0; **Customer A**, `agg1`, and all customer FRR endpoints in Labs 1–7). Your job is to configure the hands-on router(s) (`sr1` in Lab 0; **Customer B** on the Nokia PE routers in Labs 1–7) and verify your build with the included `./labs/<lab>/scripts/verify.sh` helper script (complete reference configs live in each lab's `solutions/` folder). Diagrams use a consistent 3-color legend: **Blue** (configure), **Green** (working reference), and **Gray dashed** (pre-configured infrastructure and endpoints).
 
 ---
 
@@ -51,9 +51,9 @@ You build multipoint `VPLS-200` (`service-id 10200`, `evi 200`) across `ixr-b1`,
 - **Links:** [HTML Guide](lab05-evpn-elan/guide.html) · [README](lab05-evpn-elan/README.md) · [VS Code Containerlab Topology View `.clab.md`](lab05-evpn-elan/lab05-evpn-elan.clab.md) · [`solutions/`](lab05-evpn-elan/solutions/)
 
 ### Lab 6 — EVPN-IRB & Multi-Tenant Customer VPRNs
-*Problem solved: Provide distributed Layer 3 default gateways at the nearest PE while keeping each customer's routing table strictly isolated.*
+*Problem solved: Provide redundant Layer 3 default gateways at the dual headend PEs while keeping remote access PEs pure Layer 2 and isolating each customer's routing table.*
 
-You bind Customer B's `routed-vpls` (`VPLS-200`) into `VPRN-200` using a distributed Anycast IRB gateway (`10.20.0.1/24` with a shared virtual MAC across every PE) and `EvL[I]` local-ES ARP sync between `sr1a` and `sr1b`. MP-BGP `vpn-ipv4` Route Distinguishers and Route Targets keep `VPRN-200` completely isolated from Customer A's `VPRN-100`.
+You bind Customer B's `routed-vpls` (`VPLS-200`) into `VPRN-200` on `sr1a` and `sr1b` using a distributed Anycast IRB gateway (`10.20.0.1/24` with a shared virtual MAC across both headend PEs) and `EvL[I]` local-ES ARP sync between `sr1a` and `sr1b` (while remote IXRs stay L2-only). MP-BGP `vpn-ipv4` Route Distinguishers and Route Targets keep `VPRN-200` completely isolated from Customer A's `VPRN-100`.
 
 - **Links:** [HTML Guide](lab06-evpn-irb-vprn/guide.html) · [README](lab06-evpn-irb-vprn/README.md) · [VS Code Containerlab Topology View `.clab.md`](lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.md) · [`solutions/`](lab06-evpn-irb-vprn/solutions/)
 
@@ -82,7 +82,7 @@ Upstream eBGP transit to `isp1` terminates inside a dedicated `VPRN-999` (`0` In
 | **SR-MPLS & Node-SID** | *Segment Routing over MPLS* distributes MPLS labels inside IS-IS without LDP. Each PE advertises a unique **Node-SID** from a shared label block (SRGB) so any router can steer MPLS packets straight to it. |
 | **EVPN-VPWS & ECMP Aliasing** | *RFC 8214 EVPN-VPWS* uses MP-BGP Route Reflectors (`sr1a`/`sr1b`) to signal point-to-point L2 circuits over MPLS automatically. **ECMP Aliasing** (Type-1 EAD routes) lets remote PEs load-balance (`ecmp 2`) across both headends reaching the same ESI. |
 | **EVPN-MPLS E-LAN (`vpls`), Type-2/3 & DF Election** | A multipoint virtual switch (`vpls`) sharing one flat `/24` LAN. **Type-2** routes advertise MAC addresses over BGP, **Type-3 (IMET)** builds the broadcast/ARP flood list, and **Designated Forwarder (DF) election** + split-horizon ensure only one headend floods BUM traffic down a dual-homed LAG. |
-| **EVPN-IRB (Anycast Gateway) & `EvL[I]` ARP Sync** | *Integrated Routing and Bridging* links a Layer 2 `routed-vpls` into a Layer 3 **VPRN** (like a virtual SVI). Every PE shares the exact same gateway IP and virtual MAC (**Anycast Gateway**), while **`EvL[I]` ARP sync** exchanges host ARP entries over BGP so failover needs zero re-ARP. |
+| **EVPN-IRB (Anycast Gateway) & `EvL[I]` ARP Sync** | *Integrated Routing and Bridging* links a Layer 2 `routed-vpls` into a Layer 3 **VPRN** (like a virtual SVI). Both headend IRB PEs (`sr1a` and `sr1b`) share the exact same gateway IP and virtual MAC (**Anycast Gateway**), while **`EvL[I]` ARP sync** exchanges host ARP entries over BGP so failover needs zero re-ARP. |
 | **VPRN (`vpn-ipv4`), RD & RT** | *Virtual Private Routed Network* — Nokia SR OS's MPLS Layer 3 VPN (VRF) signaled via MP-BGP `vpn-ipv4`. A **Route Distinguisher (RD)** keeps overlapping IP space unique in BGP; **Route Targets (RT)** control which VRFs import and export each other's routes. |
 | **Managed Internet Gateway (`VPRN-999`), SNAT & `cpe-check`** | Terminates upstream Internet eBGP (`isp1`) in a dedicated `VPRN-999` so `router "Base"` holds `0` Internet routes. Customer VPRNs hairpin through a stateful `nftables` SNAT firewall (`fw1`) before entering `VPRN-999`, while **`cpe-check`** pings the firewall and withdraws `0.0.0.0/0` if probes fail. |
 
@@ -90,7 +90,7 @@ Upstream eBGP transit to `isp1` terminates inside a dedicated `VPRN-999` (`0` In
 
 ## Lifecycle & Verification Reference
 
-Run **one lab at a time** and clean up before switching to keep host RAM free (~4 GiB for Lab 0; ~10 GiB for Labs 1–2; ~12–15 GiB for Labs 3–7; management subnets `172.20.40.0/24`–`172.20.47.0/24`). Commands below run directly from the repository root (`sros-learning-labs`) and assume sudo-less `containerlab` (prefix `sudo` if your host requires it).
+Lab 0 uses **~4 GiB RAM** (`2× srsim` + `1× FRR CE`, 3 nodes); Labs 1–2 use **~10 GiB RAM** (`5× srsim`, 12 nodes); Labs 3–7 use **~12–15 GiB RAM** (`6× srsim`, 13–15 nodes). Larger hosts can run multiple labs concurrently (each uses its own isolated management subnet `172.20.40.0/24`–`172.20.47.0/24`), though we recommend destroying one lab before starting the next to keep host RAM free. Commands below run directly from the repository root (`sros-learning-labs`) and assume sudo-less `containerlab` (prefix `sudo` if your host requires it) plus `sshpass` installed on the host for `verify.sh`.
 
 ```bash
 containerlab deploy -t labs/<lab>/<lab>.clab.yml --reconfigure  # Deploy topology (~15–30s SR OS boot)
