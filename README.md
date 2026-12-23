@@ -7,7 +7,7 @@ Learn Nokia SR OS service provider networking by building real customer services
 > - **Setting up VS Code + Containerlab?** Follow the 9-step visual walkthrough in [`getting-started.html`](getting-started.html) for Remote-SSH, the VS Code Containerlab Topology View, SSH/Shell access, Wireshark captures, and lab cleanup.
 > - **New to Nokia SR OS (MD-CLI)?** Start with [Lab 0: Introduction to Nokia SR OS (`guide.html`)](labs/lab00-sros-intro/guide.html) — a fast 3-node (`sr1`, `sr2` + FRR `ce1`, `~4 GiB`) hands-on walkthrough of MD-CLI, candidate/rollback, ports, IS-IS, and your first dual-homed VPRN.
 > - **Already fluent in SR OS?** Jump straight into [Lab 1: Basic L2 VPWS (`guide.html`)](labs/lab01-vpws-basic/guide.html) to deploy and build customer Layer 2 services.
-> - **Reading inside VS Code:** Right-click any `.html` guide → **Open in Integrated Browser** (over Remote-SSH, enable `"workbench.browser.enableRemoteProxy": true` in VS Code Settings).
+> - **Reading HTML guides inside VS Code (Remote-SSH):** VS Code includes an experimental **Integrated Browser** remote proxy that lets you right-click any remote `.html` guide (`getting-started.html` or `labs/<lab>/guide.html`) and choose **Open in Integrated Browser** with no extra extensions or port forwarding. To enable it over Remote-SSH, open VS Code Settings (`Ctrl+,` / `Cmd+,`), search for `enableRemoteProxy`, and check **Workbench › Browser: Enable Remote Proxy** (or add `"workbench.browser.enableRemoteProxy": true` to `settings.json`). *On an older VS Code build?* Use the Containerlab Topology View's built-in **Guide** tab (`.clab.md`) or open any `.html` file in a local browser.
 
 ---
 
