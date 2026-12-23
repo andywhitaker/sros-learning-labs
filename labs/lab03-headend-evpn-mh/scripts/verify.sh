@@ -172,6 +172,13 @@ frr_ping_fails() {
 
 info "Running Lab 3 verification in mode: ${MODE}$( [[ "${RUN_FAILOVER}" -eq 1 ]] && echo " (+failover)" )"
 
+for dep in docker sshpass ssh; do
+  if ! command -v "${dep}" >/dev/null 2>&1; then
+    echo -e "  [${RED}FAIL${NC}] Missing required host tool: ${dep} (see getting-started.html)" >&2
+    exit 1
+  fi
+done
+
 # ----------------------------------------------------------------------------
 # 1. Container Health & SR OS Hardware Checks (All 13 Nodes)
 # ----------------------------------------------------------------------------
@@ -560,8 +567,8 @@ for n in "${HEADEND_NODES[@]}"; do
   for _ in $(seq 1 20); do
     svc_out="$(sros_cmd "${n}" "show service service-using" || true)"
     sap_out="$(sros_cmd "${n}" "show service sap-using" || true)"
-    if echo "${svc_out}" | grep -E -q "^101[[:space:]]+VPLS[[:space:]]+Up[[:space:]]+Up" && \
-       echo "${svc_out}" | grep -E -q "^102[[:space:]]+VPLS[[:space:]]+Up[[:space:]]+Up" && \
+    if echo "${svc_out}" | grep -E -q "^101[[:space:]]+VPLS[[:space:]]+Up[[:space:]]+Up[[:space:]]+10[[:space:]]+CUST-A-SITE1" && \
+       echo "${svc_out}" | grep -E -q "^102[[:space:]]+VPLS[[:space:]]+Up[[:space:]]+Up[[:space:]]+10[[:space:]]+CUST-A-SITE2" && \
        echo "${sap_out}" | grep -E -q "^lag-10:101[[:space:]]+101.*Up[[:space:]]+Up" && \
        echo "${sap_out}" | grep -E -q "^lag-1:11[[:space:]]+101.*Up[[:space:]]+Up" && \
        echo "${sap_out}" | grep -E -q "^lag-10:102[[:space:]]+102.*Up[[:space:]]+Up" && \
@@ -569,8 +576,8 @@ for n in "${HEADEND_NODES[@]}"; do
       a_ok=1
     fi
     if [[ "${MODE}" == "full" ]]; then
-      if echo "${svc_out}" | grep -E -q "^201[[:space:]]+VPLS[[:space:]]+Up[[:space:]]+Up" && \
-         echo "${svc_out}" | grep -E -q "^202[[:space:]]+VPLS[[:space:]]+Up[[:space:]]+Up" && \
+      if echo "${svc_out}" | grep -E -q "^201[[:space:]]+VPLS[[:space:]]+Up[[:space:]]+Up[[:space:]]+20[[:space:]]+CUST-B-SITE1" && \
+         echo "${svc_out}" | grep -E -q "^202[[:space:]]+VPLS[[:space:]]+Up[[:space:]]+Up[[:space:]]+20[[:space:]]+CUST-B-SITE2" && \
          echo "${sap_out}" | grep -E -q "^lag-10:201[[:space:]]+201.*Up[[:space:]]+Up" && \
          echo "${sap_out}" | grep -E -q "^lag-2:11[[:space:]]+201.*Up[[:space:]]+Up" && \
          echo "${sap_out}" | grep -E -q "^lag-10:202[[:space:]]+202.*Up[[:space:]]+Up" && \

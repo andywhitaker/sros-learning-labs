@@ -59,10 +59,10 @@ In Lab 6, we built isolated internal Layer 3 Customer VPRNs (`VPRN-100` and `VPR
 
    ```bash
    ./labs/lab07-internet-gw-fw/scripts/verify.sh --baseline   # Before configuring Customer B
-   ./labs/lab07-internet-gw-fw/scripts/verify.sh              # After configuring Customer B
-   ./labs/lab07-internet-gw-fw/scripts/verify.sh --failover   # Live sr1a -> sr1b cpe-check failover & recovery
+   ./labs/lab07-internet-gw-fw/scripts/verify.sh --failover   # Full completion check + cpe-check failover & recovery
    containerlab destroy -t labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.yml --cleanup
    ```
+   *(Run `./labs/lab07-internet-gw-fw/scripts/verify.sh` without `--failover` if you want to skip the outage test.)*
 
 ---
 

@@ -56,10 +56,10 @@ In Lab 5, we built pure Layer 2 multipoint EVPN-MPLS E-LAN (`VPLS-100`/`VPLS-200
 
    ```bash
    ./labs/lab06-evpn-irb-vprn/scripts/verify.sh --baseline   # Before configuring VPRN-200 (Cust-B L2-only)
-   ./labs/lab06-evpn-irb-vprn/scripts/verify.sh              # After building VPRN-200 on sr1a & sr1b
-   ./labs/lab06-evpn-irb-vprn/scripts/verify.sh --failover   # Full suite + live sr1a IRB failover & recovery
+   ./labs/lab06-evpn-irb-vprn/scripts/verify.sh --failover   # Full completion check + live sr1a IRB failover & recovery
    containerlab destroy -t labs/lab06-evpn-irb-vprn/lab06-evpn-irb-vprn.clab.yml --cleanup
    ```
+   *(Run `./labs/lab06-evpn-irb-vprn/scripts/verify.sh` without `--failover` if you want to skip the outage test.)*
 
 ---
 

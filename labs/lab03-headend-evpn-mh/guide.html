@@ -4758,25 +4758,54 @@
               <h2>How Dual-Headend EVPN Multihoming Works</h2>
               <ul class="prose-list">
                 <li>
-                  <strong>Active/Active forwarding:</strong> Both <code>sr1a</code> and <code>sr1b</code> forward traffic simultaneously. Downstream devices (<code>agg1</code>, <code>custA-colo</code>, and <code>custB-colo</code>) run standard 802.3ad LACP with one link to each headend.
+                  <strong>Active/Active LAG (LACP):</strong> Both <code>sr1a</code> and <code>sr1b</code> forward traffic at the same time. Downstream devices (<code>agg1</code>, <code>custA-colo</code>, and <code>custB-colo</code>) plug one cable into <code>sr1a</code> and one into <code>sr1b</code>, bundling them with standard 802.3ad LACP (<code>lag1</code> on <code>agg1</code>, <code>bond0</code> on Linux colo routers).
                 </li>
                 <li>
-                  <strong>Shared LACP identity + ESI:</strong> Matching LACP parameters make two independent routers look like one switch to the downstream device, while a matching 10-byte Ethernet Segment Identifier (ESI) tells BGP-EVPN both headends share that link bundle.
+                  <strong>6-byte LACP ID vs. 10-byte ESI:</strong> Standard LACP only bundles cables going to one switch. Setting the same 6-byte LACP <code>system-id</code> (e.g., <code>00:00:00:00:00:22</code>), <code>system-priority</code>, and <code>administrative-key</code> makes <code>sr1a</code> and <code>sr1b</code> look like <strong>one switch</strong> to the customer router. The matching 10-byte <strong>Ethernet Segment Identifier (ESI)</strong> (e.g., <code>01:00:00:00:00:00:22:00:00:22</code>) is the shared ID BGP-EVPN uses so <code>sr1a</code> and <code>sr1b</code> know they are attached to the same customer bundle.
                 </li>
                 <li>
-                  <strong>Local switching with hairpin backup:</strong> Each customer site terminates both SAPs locally on both headends so normal traffic never crosses between <code>sr1a</code> and <code>sr1b</code>. If a single colo link drops asymmetrically, the affected headend automatically hairpins frames over the 2-node EVPN-MPLS link to its partner with 0% loss.
+                  <strong>Why <code>vpls</code> on the headends instead of <code>epipe</code>?</strong> In Labs 1&ndash;2, an <code>epipe</code> wired 2 ports on one headend. Here, each customer site spans <strong>4 attachment points across two headends</strong> (<code>lag-10</code> and <code>lag-2</code> on both <code>sr1a</code> and <code>sr1b</code>). Using a 2-SAP <strong>EVPN-MPLS VPLS</strong> lets each headend learn MACs, switch traffic <strong>locally</strong> when both cables are up, and automatically <strong>hairpin (detour)</strong> frames sideways to its partner if one cable drops.
+                </li>
+                <li>
+                  <strong>Two simple layers between <code>sr1a</code> and <code>sr1b</code> (pre-built):</strong> Think of the pre-built link between <code>sr1a</code> and <code>sr1b</code> (<code>1/1/c1/1</code>) in two halves&mdash;an <strong>Underlay</strong> (IS-IS + Segment Routing MPLS, acting as a private detour tunnel) and an <strong>Overlay</strong> (one iBGP EVPN session where the two routers share MAC addresses and cable status). All four remote IXRs stay 100% pure Layer 2.
+                </li>
+                <li>
+                  <strong>Designated Forwarder (DF) &amp; Split-Horizon:</strong> For broadcast/ARP frames (<strong>BUM</strong>: Broadcast, Unknown unicast, Multicast) going down a 2-cable bundle, EVPN elects <strong>one</strong> headend per service (<strong>EVI</strong>) as the DF so the customer doesn't get duplicate copies. An <strong>ESI Split-Horizon label</strong> tags broadcasts sent sideways to the partner PE so they are never bounced back down the same bundle&mdash;preventing Layer 2 loops without Spanning Tree (STP).
                 </li>
               </ul>
+
+              <details class="info-drawer" style="margin-top: 12px;">
+                <summary class="info-drawer-summary">
+                  <span class="info-drawer-label">
+                    <svg class="info-drawer-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Plain-English Cheat Sheet: EVPN Route Types &amp; Segment Routing (MPLS)</span>
+                  </span>
+                  <span class="info-drawer-badge">Beginner primer</span>
+                </summary>
+                <div class="info-drawer-body">
+                  <p style="margin-top: 0;"><strong>The 3 EVPN Route Types you will inspect in BGP (the "phonebook"):</strong></p>
+                  <ul class="prose-list" style="margin-top: 4px;">
+                    <li><strong>Type-4 (Ethernet Segment / ES):</strong> <em>"I have a cable plugged into bundle <code>...:22</code>."</em> Lets <code>sr1a</code> and <code>sr1b</code> discover each other on the same customer bundle and run DF election (who sends broadcasts down the bundle).</li>
+                    <li><strong>Type-1 (Auto-Discovery / EAD):</strong> <em>"My cable for bundle <code>...:22</code> is UP inside service 201&mdash;and here is my Split-Horizon MPLS label."</em> Tells the partner router it can detour traffic here and prevents broadcast loops. When a cable fails, withdrawing Type-1/Type-4 triggers instant failover.</li>
+                    <li><strong>Type-2 (MAC):</strong> <em>"I learned customer MAC <code>aa:c1:ab:...</code> behind bundle <code>...:22</code>&mdash;tag packets with this EVPN service label to reach it through me."</em> Keeps both headends' MAC tables synced so failover needs zero flooding.</li>
+                  </ul>
+                  <p style="margin-top: 12px;"><strong>The MPLS Segment Routing (SR-ISIS) pieces pre-built between <code>sr1a</code> &amp; <code>sr1b</code> (the "shipping labels"):</strong></p>
+                  <ul class="prose-list" style="margin-top: 4px; margin-bottom: 0;">
+                    <li><strong>Segment Routing (SR-ISIS) &amp; Node-SIDs:</strong> Instead of running a separate MPLS label protocol (like LDP), IS-IS gives each router a unique permanent MPLS address called a <strong>Node-SID</strong>. Both routers share a pre-configured label block starting at <strong><code>16000</code></strong> (called the <strong>SRGB</strong>): <code>sr1a</code> has index <code>101</code> &rarr; MPLS label <strong><code>16101</code></strong>; <code>sr1b</code> has index <code>102</code> &rarr; MPLS label <strong><code>16102</code></strong>.</li>
+                    <li><strong><code>auto-bind-tunnel ... sr-isis true</code>:</strong> Tells each VPLS: <em>"When you need to detour a frame to your partner PE, automatically wrap it in their SR-ISIS MPLS label (<code>16102</code> for <code>sr1b</code>) + the EVPN service label from BGP."</em> Think of <code>16102</code> as the outer street address (<em>deliver to <code>sr1b</code></em>) and the EVPN label as the apartment number (<em>put this inside VPLS 201</em>).</li>
+                  </ul>
+                </div>
+              </details>
 
               <hr class="rule-section">
 
               <h2>What Is Pre-Configured vs. What You Will Build</h2>
               <ul class="prose-list">
                 <li>
-                  <strong>Pre-configured (live reference):</strong> All four pure-L2 IXR access PEs, <code>agg1</code> (LACP <code>lag1</code> + 4 MAC-VRFs), the 2-node <code>sr1a &harr; sr1b</code> SR-ISIS/iBGP EVPN fabric, <code>ESI-AGG1</code> (<code>lag-10</code>), and all of Customer A (<code>lag-1</code>, <code>ESI-CUSTA-COLO</code>, VPLS <code>101</code> &amp; <code>102</code>).
+                  <strong>Pre-configured (live reference):</strong> All four pure-L2 IXR access PEs, <code>agg1</code> (LACP <code>lag1</code> + 4 MAC-VRFs), the 2-node <code>sr1a &harr; sr1b</code> SR-ISIS/iBGP EVPN fabric, <code>ESI-AGG1</code> (<code>lag-10</code>), and all of Customer A (<code>customer "10"</code>, <code>lag-1</code>, <code>ESI-CUSTA-COLO</code>, VPLS <code>101</code> &amp; <code>102</code>).
                 </li>
                 <li>
-                  <strong>Your hands-on build:</strong> Provision Customer B on <code>sr1a</code> and <code>sr1b</code>&mdash;build <code>lag-2</code>, attach <code>ESI-CUSTB-COLO</code>, create 2-SAP EVPN-MPLS services <code>vpls 201</code> and <code>vpls 202</code>, and verify asymmetric failover.
+                  <strong>Your hands-on build:</strong> Provision Customer B on <code>sr1a</code> and <code>sr1b</code>&mdash;build <code>lag-2</code>, attach <code>ESI-CUSTB-COLO</code>, create <code>customer "20"</code> with 2-SAP EVPN-MPLS services <code>vpls 201</code> and <code>vpls 202</code>, and verify asymmetric failover.
                 </li>
               </ul>
 
@@ -5445,7 +5474,7 @@ containerlab inspect -t labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.ym
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>Cust-A</strong></td>
+                  <td><strong>Cust-A</strong><br><code>cust 10</code></td>
                   <td><code>ce-a1</code></td>
                   <td><code>10.10.1.2/30</code><br><code>10.10.11.1/32</code></td>
                   <td><code>ixr-a1</code> (<code>epipe 101</code>)</td>
@@ -5456,7 +5485,7 @@ containerlab inspect -t labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.ym
                   <td><span class="status-cell"><span class="semantic-dot semantic-dot--reference"></span>Pre-configured</span></td>
                 </tr>
                 <tr>
-                  <td><strong>Cust-A</strong></td>
+                  <td><strong>Cust-A</strong><br><code>cust 10</code></td>
                   <td><code>ce-a2</code></td>
                   <td><code>10.10.2.2/30</code><br><code>10.10.12.1/32</code></td>
                   <td><code>ixr-a2</code> (<code>epipe 102</code>)</td>
@@ -5467,7 +5496,7 @@ containerlab inspect -t labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.ym
                   <td><span class="status-cell"><span class="semantic-dot semantic-dot--reference"></span>Pre-configured</span></td>
                 </tr>
                 <tr>
-                  <td><strong>Cust-B</strong></td>
+                  <td><strong>Cust-B</strong><br><code>cust 20</code></td>
                   <td><code>ce-b1</code></td>
                   <td><code>10.20.1.2/30</code><br><code>10.20.11.1/32</code></td>
                   <td><code>ixr-b1</code> (<code>epipe 201</code>)</td>
@@ -5478,7 +5507,7 @@ containerlab inspect -t labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.ym
                   <td><span class="status-cell status-cell--build"><span class="semantic-dot semantic-dot--configure"></span>You build</span></td>
                 </tr>
                 <tr>
-                  <td><strong>Cust-B</strong></td>
+                  <td><strong>Cust-B</strong><br><code>cust 20</code></td>
                   <td><code>ce-b2</code></td>
                   <td><code>10.20.2.2/30</code><br><code>10.20.12.1/32</code></td>
                   <td><code>ixr-b2</code> (<code>epipe 202</code>)</td>
@@ -5557,8 +5586,8 @@ containerlab inspect -t labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.ym
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh"># ce-a1 (FRR customer router — Shell)
-docker exec -it clab-lab03-headend-evpn-mh-ce-a1 sh
+                      <pre class="term-pre"><code class="term-code" data-lang="sh"># ce-a1 (FRR customer router — Shell with hostname prompt)
+docker exec -it clab-lab03-headend-evpn-mh-ce-a1 bash
 
 # agg1 (SR Linux — SSH: admin / NokiaSrl1!)
 ssh admin@clab-lab03-headend-evpn-mh-agg1
@@ -5569,7 +5598,7 @@ ssh admin@clab-lab03-headend-evpn-mh-sr1a</code></pre>
                     </div>
                   </div>
                   <p class="clab-plugin-alt">
-                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>.
+                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>. Using <code>bash</code> shows the router name in the prompt (e.g., <code>ce-a1:/#</code>); if a Shell opens as a plain <code>/ #</code> prompt, run <code>hostname</code> to confirm which container you are on, and type <code>exit</code> to return to your host terminal.
                   </p>
                 </div>
               </div>
@@ -5584,7 +5613,7 @@ ssh admin@clab-lab03-headend-evpn-mh-sr1a</code></pre>
                 <span class="substep-title">1. Ping across Customer A</span>
               </label>
               <p class="substep-prose">
-                Ping from <code>ce-a1</code>'s loopback (<code>10.10.11.1</code>) to <code>custA-colo</code> (<code>10.10.10.1</code>) and across <code>custA-colo</code> to <code>ce-a2</code> (<code>10.10.12.1</code>).
+                Ping from <code>ce-a1</code>'s loopback (<code>10.10.11.1</code>) to <code>custA-colo</code> (<code>10.10.10.1</code>) and across <code>custA-colo</code> to <code>ce-a2</code> (<code>10.10.12.1</code>). <em>(Linux flags: <code>-c 3</code> sends 3 packets, <code>-W 2</code> waits up to 2 seconds per reply, and <code>-I 10.10.11.1</code> sets the source IP to the loopback interface instead of <code>eth1</code>.)</em>
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> Both pings succeed with <code>0% packet loss</code>, proving Customer A's dual-homed Active/Active path is live.
@@ -5655,11 +5684,15 @@ show service sap-using</code></pre>
                 <div class="sample-output-body">
                   <pre class="sample-pre"><span class="out-dim">[/]
 A:admin@ixr-a1# admin show configuration /configure service</span>
+    <span class="out-key">customer "10"</span> {
+        description "Customer A"
+        customer-id <span class="out-ok">10</span>
+    }
     <span class="out-key">epipe "CUST-A-SITE1"</span> {
         admin-state <span class="out-ok">enable</span>
         description "Pure L2 Access Epipe (ce-a1 untagged &lt;-&gt; agg1:e1-3 VLAN 101)"
         service-id <span class="out-ok">101</span>
-        customer "1"
+        customer <span class="out-ok">"10"</span>
         sap <span class="out-key">1/1/c1/1:101</span> {
             admin-state <span class="out-ok">enable</span>
             description "Northbound dot1q VLAN 101 uplink to agg1:e1-3"
@@ -5695,8 +5728,8 @@ Number of SAPs : 2</span></pre>
               </p>
               <p class="substep-prose"><strong>What to look for:</strong></p>
               <ul class="prose-list">
-                <li><strong><code>show lag lag1 lacp-state</code>:</strong> Confirm both <code>ethernet-1/1</code> (to <code>sr1a</code>) and <code>ethernet-1/2</code> (to <code>sr1b</code>) are <code>up</code> / <code>ACTIVE</code> / <code>IN_SYNC</code> under the same <code>Partner Id</code> (<code>00:00:00:00:00:10</code>) and <code>Partner Key</code> (<code>10</code>) &mdash; proving <code>agg1</code> sees both headends as one logical LACP peer.</li>
-                <li><strong><code>show network-instance summary</code>:</strong> Confirm <code>mac-vrf-101</code>, <code>mac-vrf-102</code>, <code>mac-vrf-201</code>, and <code>mac-vrf-202</code> are all <code>enable / up</code>.</li>
+                <li><strong><code>show lag lag1 lacp-state</code>:</strong> Confirm both <code>ethernet-1/1</code> (to <code>sr1a</code>) and <code>ethernet-1/2</code> (to <code>sr1b</code>) are <code>up</code> / <code>ACTIVE</code> / <code>IN_SYNC</code> under the same <code>Partner Id</code> (<code>00:00:00:00:00:10</code>) and <code>Partner Key</code> (<code>10</code>) &mdash; proving <code>agg1</code> sees both headends as one logical LACP peer. <em>(SR Linux prints a wide 11-column table, so values like <code>00:00:00:00:00:10</code> and <code>IN_SYNC/True/True/True</code> may wrap across two lines in narrow terminals.)</em></li>
+                <li><strong><code>show network-instance summary</code>:</strong> Confirm <code>mac-vrf-101</code>, <code>mac-vrf-102</code>, <code>mac-vrf-201</code>, and <code>mac-vrf-202</code> are all <code>enable / up</code> (you can ignore the built-in <code>mgmt</code> <code>ip-vrf</code> row).</li>
               </ul>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>lag1</code> shows 2/2 <code>IN_SYNC</code> members with partner <code>00:00:00:00:00:10</code>, and <code>mac-vrf-101</code>, <code>102</code>, <code>201</code>, and <code>202</code> are <code>up</code>.
@@ -5726,20 +5759,21 @@ show network-instance summary</code></pre>
                   <span class="sample-output-badge">agg1</span>
                 </summary>
                 <div class="sample-output-body">
-                  <pre class="sample-pre"><span class="out-dim">LACP State for lag1
-Lag Id   : lag1   Interval : FAST   Mode : ACTIVE
-Members        Oper  Activity  State                   Partner Id         PKey
--------------------------------------------------------------------------------</span>
-<span class="out-ok">ethernet-1/1   up    ACTIVE    IN_SYNC/True/True/True  00:00:00:00:00:10  10</span>
-<span class="out-ok">ethernet-1/2   up    ACTIVE    IN_SYNC/True/True/True  00:00:00:00:00:10  10</span>
+                  <pre class="sample-pre"><span class="out-dim">LACP State for lag1   (wide table — key columns shown)
+Lag Id : lag1   Interval : FAST   Mode : ACTIVE
+| Members      | Oper | Activity | State                   | Partner Id        | Partner Key |
++==============+======+==========+=========================+===================+=============+</span>
+<span class="out-ok">| ethernet-1/1 | up   | ACTIVE   | IN_SYNC/True/True/True  | 00:00:00:00:00:10 | 10          |</span>
+<span class="out-ok">| ethernet-1/2 | up   | ACTIVE   | IN_SYNC/True/True/True  | 00:00:00:00:00:10 | 10          |</span>
 
-<span class="out-dim">Network Instances (show network-instance summary)
-Name         Type      Admin    Oper   Description
--------------------------------------------------------------------------------</span>
-<span class="out-ok">mac-vrf-101  mac-vrf   enable   up     Cust-A Site 1 (e1-3.101 &lt;-&gt; lag1.101)</span>
-<span class="out-ok">mac-vrf-102  mac-vrf   enable   up     Cust-A Site 2 (e1-4.102 &lt;-&gt; lag1.102)</span>
-<span class="out-ok">mac-vrf-201  mac-vrf   enable   up     Cust-B Site 1 (e1-5.201 &lt;-&gt; lag1.201)</span>
-<span class="out-ok">mac-vrf-202  mac-vrf   enable   up     Cust-B Site 2 (e1-6.202 &lt;-&gt; lag1.202)</span></pre>
+<span class="out-dim">show network-instance summary
+| Name        | Type    | Admin  | Oper | Description                                      |
++=============+=========+========+======+==================================================+</span>
+<span class="out-ok">| mac-vrf-101 | mac-vrf | enable | up   | Cust-A Site 1 P2P Bridge (e1-3.101 &lt;-&gt; lag1.101) |</span>
+<span class="out-ok">| mac-vrf-102 | mac-vrf | enable | up   | Cust-A Site 2 P2P Bridge (e1-4.102 &lt;-&gt; lag1.102) |</span>
+<span class="out-ok">| mac-vrf-201 | mac-vrf | enable | up   | Cust-B Site 1 P2P Bridge (e1-5.201 &lt;-&gt; lag1.201) |</span>
+<span class="out-ok">| mac-vrf-202 | mac-vrf | enable | up   | Cust-B Site 2 P2P Bridge (e1-6.202 &lt;-&gt; lag1.202) |</span>
+<span class="out-dim">| mgmt        | ip-vrf  | enable | up   | Management network instance                      |</span></pre>
                 </div>
               </details>
             </div>
@@ -5754,15 +5788,18 @@ Name         Type      Admin    Oper   Description
               <p class="substep-prose">
                 Connect to <code>sr1a</code> (<code>admin</code> / <code>admin</code>) to view the 2-node inter-headend IS-IS/SR-ISIS/iBGP EVPN session to <code>sr1b</code>, the pre-configured ESIs (<code>ESI-AGG1</code> and <code>ESI-CUSTA-COLO</code>), and Customer A's working 2-SAP VPLS services.
               </p>
+              <p class="substep-prose">
+                <strong>Why we run <code>environment more false</code> first:</strong> By default, SR OS pauses long command outputs with <code>Press any key to continue</code> (pagination). If you paste multiple commands at once, that pause interrupts the remaining lines. Running <code>environment more false</code> disables pagination for your current SSH session only&mdash;a standard everyday SR OS habit.
+              </p>
               <p class="substep-prose"><strong>What to look for:</strong></p>
               <ul class="prose-list">
-                <li><strong><code>show router isis adjacency</code> &amp; <code>show router isis prefix-sids</code>:</strong> Confirm <code>sr1b</code> is <code>L2 Up</code> on <code>to-sr1b</code> (<code>Adjacencies : 1</code>) and two Node-SIDs appear: <code>10.0.0.1/32</code> (<code>101</code>, <code>sr1a</code>) and <code>10.0.0.2/32</code> (<code>102</code>, <code>sr1b</code>).</li>
-                <li><strong><code>show router bgp summary family evpn</code>:</strong> Skip the long block of zero-counter stats at the top and look at the <strong><code>BGP EVPN Summary</code></strong> table at the bottom &mdash; confirm neighbor <code>10.0.0.2</code> (<code>AS 65000</code>) shows live <code>Recv/Actv/Sent</code> route counts (e.g., <code>16/16/15</code>) rather than <code>Connect</code> or <code>Active</code>.</li>
+                <li><strong><code>show router isis adjacency</code> &amp; <code>show router isis prefix-sids</code>:</strong> Confirm <code>sr1b</code> is <code>L2 Up</code> on <code>to-sr1b</code> (<code>Adjacencies : 1</code>). In <code>prefix-sids</code>, you will see SID indexes <code>101</code> (<code>sr1a</code>) and <code>102</code> (<code>sr1b</code>)&mdash;SR OS adds these to the pre-configured SRGB MPLS label base (<code>16000</code>), producing the MPLS Node-SID labels <strong><code>16101</code></strong> and <strong><code>16102</code></strong> shown on the diagram.</li>
+                <li><strong><code>show router bgp summary family evpn</code>:</strong> Skip the long block of zero-counter stats at the top and look at the <strong><code>BGP EVPN Summary</code></strong> table at the bottom &mdash; confirm neighbor <code>10.0.0.2</code> (<code>AS 65000</code>) shows live <code>Recv/Actv/Sent</code> route counts (e.g., <code>16/16/16</code>; exact numbers vary slightly) rather than <code>Connect</code> or <code>Active</code>.</li>
                 <li><strong><code>show service system bgp-evpn ethernet-segment</code>:</strong> Confirm both pre-configured ESIs (<code>ESI-AGG1</code> ending <code>:10</code> and <code>ESI-CUSTA-COLO</code> ending <code>:11</code>) show <code>Enabled / Up</code>.</li>
-                <li><strong><code>show service service-using</code>:</strong> Confirm Customer A's two <code>VPLS</code> services (<code>101</code> <code>CUST-A-SITE1</code> and <code>102</code> <code>CUST-A-SITE2</code>) are <code>Up / Up</code> (you can ignore the two built-in <code>_tmnx_Internal*</code> rows).</li>
+                <li><strong><code>show service service-using</code>:</strong> Confirm Customer A's two <code>VPLS</code> services (<code>101</code> <code>CUST-A-SITE1</code> and <code>102</code> <code>CUST-A-SITE2</code>, under <code>CustomerId 10</code>) are <code>Up / Up</code> (you can ignore the two built-in <code>_tmnx_Internal*</code> rows).</li>
               </ul>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> Exactly 1 IS-IS L2 adjacency and 1 Established iBGP EVPN peer (<code>10.0.0.2</code>), Node-SIDs <code>101</code> (<code>16101</code>) and <code>102</code> (<code>16102</code>), both ESIs <code>Enabled / Up</code>, and VPLS <code>101</code> &amp; <code>102</code> <code>Up/Up</code>.
+                <span class="callout-expected-label">Expected:</span> Exactly 1 IS-IS L2 adjacency and 1 Established iBGP EVPN peer (<code>10.0.0.2</code>), Node-SID indexes <code>101</code> (MPLS label <code>16101</code>) and <code>102</code> (MPLS label <code>16102</code>), both ESIs <code>Enabled / Up</code>, and VPLS <code>101</code> &amp; <code>102</code> <code>Up/Up</code>.
               </div>
             </div>
             <div class="substep-right">
@@ -5776,7 +5813,8 @@ Name         Type      Admin    Oper   Description
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show router isis adjacency
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+show router isis adjacency
 show router isis prefix-sids
 show router bgp summary family evpn
 show service system bgp-evpn ethernet-segment
@@ -5805,17 +5843,20 @@ Neighbor
                    AS PktRcvd PktSent  InQ OutQ Up/Down   State|Recv/Actv/Sent
 -------------------------------------------------------------------------------</span>
 <span class="out-key">10.0.0.2</span>
-                65000    1360    1354    0    0 01h50m56s <span class="out-ok">16/16/15</span>
+                65000      35      33    0    0 00h01m27s <span class="out-ok">16/16/16</span>
 
 <span class="out-dim">A:admin@sr1a# show service system bgp-evpn ethernet-segment</span>
 <span class="out-ok">ESI-AGG1                         01:00:00:00:00:00:10:00:00:10 Enabled   Up</span>
 <span class="out-ok">ESI-CUSTA-COLO                   01:00:00:00:00:00:11:00:00:11 Enabled   Up</span>
 
-<span class="out-dim">A:admin@sr1a# show service service-using</span>
-<span class="out-ok">101          VPLS      Up   Up   1          CUST-A-SITE1</span>
-<span class="out-ok">102          VPLS      Up   Up   1          CUST-A-SITE2</span>
+<span class="out-dim">A:admin@sr1a# show service service-using
+ServiceId    Type      Adm  Opr  CustomerId Service Name
+-------------------------------------------------------------------------------</span>
+<span class="out-ok">101          VPLS      Up   Up   10         CUST-A-SITE1</span>
+<span class="out-ok">102          VPLS      Up   Up   10         CUST-A-SITE2</span>
 <span class="out-dim">2147483648   IES       Up   Down 1          _tmnx_InternalIesService
-2147483649   intVpls   Up   Down 1          _tmnx_InternalVplsService</span></pre>
+2147483649   intVpls   Up   Down 1          _tmnx_InternalVplsService
+Matching Services : 4</span></pre>
                 </div>
               </details>
             </div>
@@ -5896,16 +5937,16 @@ Neighbor
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh"># custB-colo &amp; ce-b1 (FRR customer routers — Shell)
-docker exec -it clab-lab03-headend-evpn-mh-custB-colo sh
-docker exec -it clab-lab03-headend-evpn-mh-ce-b1 sh
+                      <pre class="term-pre"><code class="term-code" data-lang="sh"># custB-colo &amp; ce-b1 (FRR customer routers — Shell with hostname prompt)
+docker exec -it clab-lab03-headend-evpn-mh-custB-colo bash
+docker exec -it clab-lab03-headend-evpn-mh-ce-b1 bash
 
 # sr1a (SR OS — SSH: admin / admin)
 ssh admin@clab-lab03-headend-evpn-mh-sr1a</code></pre>
                     </div>
                   </div>
                   <p class="clab-plugin-alt">
-                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>.
+                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>. Type <code>exit</code> in a Linux FRR shell to return to your host terminal (or run <code>hostname</code> anytime to confirm which container you are on).
                   </p>
                 </div>
               </div>
@@ -5920,10 +5961,15 @@ ssh admin@clab-lab03-headend-evpn-mh-sr1a</code></pre>
                 <span class="substep-title">1. Check custB-colo bond0 &amp; VLANs</span>
               </label>
               <p class="substep-prose">
-                Verify <code>custB-colo</code> already has <code>lo</code> (<code>10.20.10.1/32</code>), <code>bond0.11</code> (<code>10.20.1.1/30</code>), and <code>bond0.12</code> (<code>10.20.2.1/30</code>), while LACP <code>bond0</code> has no active partner yet.
+                Verify <code>custB-colo</code> already has <code>lo</code> (<code>10.20.10.1/32</code>), <code>bond0.11</code> (VLAN 11, <code>10.20.1.1/30</code>), and <code>bond0.12</code> (VLAN 12, <code>10.20.2.1/30</code>), while LACP <code>bond0</code> has no active partner yet.
               </p>
+              <p class="substep-prose"><strong>What to look for (Linux basics):</strong></p>
+              <ul class="prose-list">
+                <li><strong><code>ip -br addr show</code>:</strong> Prints a brief (<code>-br</code>), one-line-per-interface IP summary. Ignore <code>eth0</code> (Containerlab management) and <code>fe80::...</code> (IPv6 link-local). <code>lo</code> always prints <code>UNKNOWN</code> on Linux, <code>bond0.11</code>/<code>bond0.12</code> are VLAN 11/12 subinterfaces (just like <code>lag-2:11</code>/<code>:12</code> on SR OS), and <code>eth1</code>/<code>eth2</code> have no IPs because they are raw Layer 2 cables bundled under <code>bond0</code>.</li>
+                <li><strong><code>head -n 24 /proc/net/bonding/bond0</code>:</strong> <code>/proc/net/bonding/bond0</code> is Linux's live LACP status file (the Linux equivalent of <code>show lag</code>), and <code>head -n 24</code> prints just the top 24 summary lines so nothing scrolls off-screen. Even though <code>MII Status: up</code> and <code>Number of ports: 1</code> appear because the virtual cables are plugged in, <strong><code>Partner Mac Address: 00:00:00:00:00:00</code></strong> proves no LACP partner has answered yet.</li>
+              </ul>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> IP addresses are configured on <code>bond0.11</code> and <code>bond0.12</code>, and <code>bond0</code> waits for LACP partner <code>00:00:00:00:00:22</code>.
+                <span class="callout-expected-label">Expected:</span> IP addresses exist on <code>lo</code>, <code>bond0.11</code>, and <code>bond0.12</code>, and <code>bond0</code> shows <code>Partner Mac Address: 00:00:00:00:00:00</code> until <code>lag-2</code> is built.
               </div>
             </div>
             <div class="substep-right">
@@ -5938,9 +5984,40 @@ ssh admin@clab-lab03-headend-evpn-mh-sr1a</code></pre>
                 </div>
                 <div class="terminal-body">
                   <pre class="term-pre"><code class="term-code" data-lang="sh">ip -br addr show
-cat /proc/net/bonding/bond0</code></pre>
+head -n 24 /proc/net/bonding/bond0</code></pre>
                 </div>
               </div>
+              <details class="sample-output">
+                <summary class="sample-output-summary">
+                  <span class="sample-output-label">
+                    <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Sample output: <code>custB-colo</code> baseline interfaces &amp; unpaired <code>bond0</code></span>
+                  </span>
+                  <span class="sample-output-badge">custB-colo</span>
+                </summary>
+                <div class="sample-output-body">
+                  <pre class="sample-pre"><span class="out-dim"># ip -br addr show</span>
+<span class="out-ok">lo               UNKNOWN        127.0.0.1/8 10.20.10.1/32 ::1/128</span>
+<span class="out-dim">eth0@if1391      UP             172.20.43.32/24
+bond0            UP             fe80::a8c1:abff:fee9:14fd/64</span>
+<span class="out-ok">bond0.11@bond0   UP             10.20.1.1/30 fe80::a8c1:abff:fee9:14fd/64</span>
+<span class="out-ok">bond0.12@bond0   UP             10.20.2.1/30 fe80::a8c1:abff:fee9:14fd/64</span>
+<span class="out-dim">eth1@if1404      UP
+eth2@if1416      UP</span>
+
+<span class="out-dim"># head -n 24 /proc/net/bonding/bond0   (key lines)
+Bonding Mode: IEEE 802.3ad Dynamic link aggregation
+MII Status: up
+802.3ad info
+LACP rate: fast
+Active Aggregator Info:
+    Aggregator ID: 1
+    Number of ports: 1
+    Actor Key: 15
+    Partner Key: 1</span>
+    <span class="out-chg">Partner Mac Address: 00:00:00:00:00:00</span></pre>
+                </div>
+              </details>
             </div>
           </div>
 
@@ -5981,10 +6058,10 @@ cat /proc/net/bonding/bond0</code></pre>
                 <span class="substep-title">3. Confirm port 1/1/c4/1 is ready on sr1a</span>
               </label>
               <p class="substep-prose">
-                On <code>sr1a</code>, confirm port <code>1/1/c4/1</code> is up in <code>access</code> / <code>802.1q</code> mode while <code>lag-2</code> and VPLS <code>201</code>/<code>202</code> do not exist yet.
+                On <code>sr1a</code>, confirm port <code>1/1/c4/1</code> is up in <code>access</code> / <code>802.1q</code> mode while <code>lag-2</code> and VPLS <code>201</code>/<code>202</code> do not exist yet. <em>(We include <code>environment more false</code> first so if you opened a fresh SSH session, the ~95-line <code>show port 1/1/c4/1</code> output won't pause at <code>Press any key to continue</code> and cut off the next two commands; scroll near the top of the port output to check <code>Oper State</code>, <code>Configured Mode</code>, and <code>Encap Type</code>. <code>show lag 2</code> printing <code>No Entries Found</code> is expected.)</em>
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> Port <code>1/1/c4/1</code> is <code>up</code>, <code>lag 2</code> is absent, and only VPLS <code>101</code> and <code>102</code> are listed.
+                <span class="callout-expected-label">Expected:</span> Port <code>1/1/c4/1</code> is <code>up</code> (<code>access</code> / <code>802.1q</code>), <code>show lag 2</code> prints <code>No Entries Found</code>, and only Customer A's VPLS <code>101</code> and <code>102</code> (<code>CustomerId 10</code>) are listed.
               </div>
             </div>
             <div class="substep-right">
@@ -5998,11 +6075,42 @@ cat /proc/net/bonding/bond0</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show port 1/1/c4/1
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+show port 1/1/c4/1
 show lag 2
 show service service-using</code></pre>
                 </div>
               </div>
+              <details class="sample-output">
+                <summary class="sample-output-summary">
+                  <span class="sample-output-label">
+                    <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Sample output: <code>sr1a</code> baseline port, absent LAG &amp; services</span>
+                  </span>
+                  <span class="sample-output-badge">sr1a</span>
+                </summary>
+                <div class="sample-output-body">
+                  <pre class="sample-pre"><span class="out-dim">A:admin@sr1a# show port 1/1/c4/1   (top lines excerpt)</span>
+Interface          : 1/1/c4/1                   Oper Speed       : 100 Gbps
+Admin State        : <span class="out-ok">up</span>                         Oper Duplex      : full
+Oper State         : <span class="out-ok">up</span>
+Configured Mode    : <span class="out-key">access</span>                     Encap Type       : <span class="out-key">802.1q</span>
+
+<span class="out-dim">A:admin@sr1a# show lag 2
+Lag-id         Adm     Opr     Weighted Threshold Up-Count MC Act/Stdby
+-------------------------------------------------------------------------------</span>
+<span class="out-chg">No Entries Found</span>
+
+<span class="out-dim">A:admin@sr1a# show service service-using
+ServiceId    Type      Adm  Opr  CustomerId Service Name
+-------------------------------------------------------------------------------</span>
+<span class="out-ok">101          VPLS      Up   Up   10         CUST-A-SITE1</span>
+<span class="out-ok">102          VPLS      Up   Up   10         CUST-A-SITE2</span>
+<span class="out-dim">2147483648   IES       Up   Down 1          _tmnx_InternalIesService
+2147483649   intVpls   Up   Down 1          _tmnx_InternalVplsService
+Matching Services : 4</span></pre>
+                </div>
+              </details>
             </div>
           </div>
 
@@ -6072,7 +6180,7 @@ show service service-using</code></pre>
             <div class="clab-method-header">
               <span class="clab-method-title">
                 <span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>
-                <span>Connect to sr1a</span>
+                <span>Connect to Step 5 devices (<code>sr1a</code>, <code>sr1b</code>, <code>custB-colo</code>)</span>
               </span>
               <div class="clab-tabs" role="tablist" aria-label="Containerlab method">
                 <button type="button" class="clab-tab" role="tab" id="tab-clab-ssh-plugin" aria-controls="panel-clab-ssh-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
@@ -6081,10 +6189,10 @@ show service service-using</code></pre>
             </div>
             <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-ssh-plugin" aria-labelledby="tab-clab-ssh-plugin" data-clab-panel="plugin">
               <p class="clab-plugin-steps">
-                In the <strong>VS Code Containerlab Topology View</strong>, right-click <code>sr1a</code> and select <strong>SSH</strong> (or in <strong>Containerlab Explorer</strong>, right-click <code>sr1a</code> &rarr; <strong>Access &rarr; SSH</strong>).
+                In the <strong>VS Code Containerlab Topology View</strong>, right-click <code>sr1a</code> or <code>sr1b</code> and select <strong>SSH</strong> (<code>admin</code> / <code>admin</code>), and right-click <code>custB-colo</code> &rarr; <strong>Shell</strong> <em>(root shell, no password)</em>.
               </p>
               <p class="clab-plugin-alt">
-                Sign in with <code>admin</code> / <code>admin</code> to open SR OS MD-CLI (same credentials for <code>sr1b</code> and <code>ixr-*</code>).
+                Tip: In each SR OS SSH session, run <code>environment more false</code> once to disable pagination so long outputs don't pause mid-paste.
               </p>
               <div class="clab-svg-frame">
                 <svg class="clab-mini-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 156" role="img" aria-label="VS Code Containerlab Topology View: right-click sr1a and select SSH">
@@ -6128,71 +6236,21 @@ show service service-using</code></pre>
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
                     <span class="terminal-node">Host</span>
-                    <span class="terminal-context">SSH to sr1a (admin / admin)</span>
+                    <span class="terminal-context">Step 5 quick-connect commands</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">ssh admin@clab-lab03-headend-evpn-mh-sr1a</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh"># sr1a &amp; sr1b (SR OS — SSH: admin / admin)
+ssh admin@clab-lab03-headend-evpn-mh-sr1a
+ssh admin@clab-lab03-headend-evpn-mh-sr1b
+
+# custB-colo (FRR customer router — Shell with hostname prompt; type exit to leave)
+docker exec -it clab-lab03-headend-evpn-mh-custB-colo bash</code></pre>
                 </div>
               </div>
             </div>
           </div>
-          <details class="info-drawer" style="margin-top: 16px; max-width: 72ch;">
-            <summary class="info-drawer-summary">
-              <span class="info-drawer-label">
-                <svg class="info-drawer-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>How to connect to Step 5 devices (<code>sr1a</code>, <code>sr1b</code>, <code>custB-colo</code>)</span>
-              </span>
-              <span class="info-drawer-badge">Connect guide</span>
-            </summary>
-            <div class="info-drawer-body">
-              <div class="clab-method-box" data-clab-box="connect-step-5">
-                <div class="clab-method-header">
-                  <span class="clab-method-title">
-                    <span class="semantic-dot semantic-dot--fixed" aria-hidden="true"></span>
-                    <span>Connect to Step 5 devices</span>
-                  </span>
-                  <div class="clab-tabs" role="tablist" aria-label="Containerlab method">
-                    <button type="button" class="clab-tab" role="tab" id="tab-clab-5-connect-plugin" aria-controls="panel-clab-5-connect-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
-                    <button type="button" class="clab-tab" role="tab" id="tab-clab-5-connect-cli" aria-controls="panel-clab-5-connect-cli" aria-selected="false" tabindex="-1" data-clab-tab="cli">Command Line</button>
-                  </div>
-                </div>
-                <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-5-connect-plugin" aria-labelledby="tab-clab-5-connect-plugin" data-clab-panel="plugin">
-                  <p class="clab-plugin-steps">
-                    Right-click any node in the <strong>VS Code Containerlab Topology View</strong> (or under <strong>Containerlab Explorer &rarr; Access</strong>):
-                  </p>
-                  <ul>
-                    <li><strong><code>custB-colo</code></strong> (FRR customer router): right-click &rarr; <strong>Shell</strong> <em>(root shell, no password)</em></li>
-                    <li><strong><code>sr1a</code></strong>, <strong><code>sr1b</code></strong> (SR OS routers): right-click &rarr; <strong>SSH</strong> (<code>admin</code> / <code>admin</code>)</li>
-                  </ul>
-                </div>
-                <div class="clab-cli-panel" role="tabpanel" id="panel-clab-5-connect-cli" aria-labelledby="tab-clab-5-connect-cli" data-clab-panel="cli">
-                  <div class="terminal">
-                    <div class="terminal-header">
-                      <div class="terminal-target">
-                        <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
-                        <span class="terminal-node">Host</span>
-                        <span class="terminal-context">Step 5 quick-connect commands</span>
-                      </div>
-                      <button type="button" class="copy-btn">Copy</button>
-                    </div>
-                    <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh"># custB-colo (FRR customer router — Shell)
-docker exec -it clab-lab03-headend-evpn-mh-custB-colo sh
-
-# sr1a &amp; sr1b (SR OS — SSH: admin / admin)
-ssh admin@clab-lab03-headend-evpn-mh-sr1a
-ssh admin@clab-lab03-headend-evpn-mh-sr1b</code></pre>
-                    </div>
-                  </div>
-                  <p class="clab-plugin-alt">
-                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </details>
           <hr class="rule-full">
 
           <div class="substep substep--stacked" data-substep="5.1">
@@ -6202,7 +6260,7 @@ ssh admin@clab-lab03-headend-evpn-mh-sr1b</code></pre>
                 <span class="substep-title">1. Configure lag-2 &amp; ESI-CUSTB-COLO on sr1a</span>
               </label>
               <p class="substep-prose">
-                <strong>What do shared LACP parameters and an ESI do?</strong> Standard LACP refuses to bundle links going to two different chassis. Setting identical <code>system-id</code> (<code>00:00:00:00:00:22</code>), <code>system-priority</code> (<code>100</code>), and <code>administrative-key</code> (<code>200</code>) on both headends makes <code>sr1a</code> and <code>sr1b</code> look like one logical switch to <code>custB-colo</code>, while binding <code>lag-2</code> to 10-byte ESI <code>01:00:00:00:00:00:22:00:00:22</code> tells BGP-EVPN both routers terminate the same segment.
+                Check that your prompt says <code>A:admin@sr1a#</code> before pasting. <strong>What do shared LACP parameters and an ESI do?</strong> Standard LACP refuses to bundle cables plugged into two different switches. Setting identical 6-byte <code>system-id</code> (<code>00:00:00:00:00:22</code>), <code>system-priority</code> (<code>100</code>), and <code>administrative-key</code> (<code>200</code>) on both headends makes <code>sr1a</code> and <code>sr1b</code> look like one logical switch to <code>custB-colo</code>, while binding <code>lag-2</code> to 10-byte ESI <code>01:00:00:00:00:00:22:00:00:22</code> tells BGP-EVPN both routers terminate the same customer bundle. <em>(Optional: run <code>admin show configuration /configure lag "lag-1"</code> on <code>sr1a</code> to see Customer A's live reference LAG first.)</em>
               </p>
               <ul class="prose-list">
                 <li><strong><code>lacp-xmit-interval fast</code> &amp; <code>standby-signaling lacp</code>:</strong> Sends 1-second LACP hellos and cleanly signals standby if the core oper-group drops.</li>
@@ -6266,24 +6324,28 @@ exit all</code></pre>
                 <span class="substep-title">2. Mirror lag-2 &amp; ESI-CUSTB-COLO on sr1b</span>
               </label>
               <p class="substep-prose">
-                Apply the exact same LACP identity and 10-byte ESI on <code>sr1b</code>. Only one line changes from <code>sr1a</code>: member port <code>1/1/c4/1</code> uses <code>priority 200</code> (switch tabs on the right to compare the single-line delta).
+                Switch to your <code>sr1b</code> SSH terminal (confirm the prompt says <code>A:admin@sr1b#</code>) and apply the exact same LACP identity and 10-byte ESI. Only one line changes from <code>sr1a</code>: member port <code>1/1/c4/1</code> uses <code>priority 200</code> instead of <code>100</code> (switch tabs below to compare the single-line delta). Using <code>100</code> on <code>sr1a</code> and <code>200</code> on <code>sr1b</code> simply gives LACP a deterministic tie-breaker if link limits are ever applied&mdash;in All-Active mode, both links forward simultaneously.
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> Both headends now advertise partner identity <code>00:00:00:00:00:22</code> (key <code>200</code>) so <code>custB-colo</code> bundles both <code>eth1</code> and <code>eth2</code>.
               </div>
             </div>
             <div class="substep-right">
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--configure"></span>
-                    <span class="terminal-node">sr1b</span>
-                    <span class="terminal-context">MD-CLI &middot; lag-2 &amp; ESI-CUSTB-COLO</span>
+              <div class="code-compare-box" data-compare-box>
+                <div class="code-compare-header">
+                  <div class="code-compare-tabs" role="tablist" aria-label="Compare sr1b and sr1a lag-2 configuration">
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-5-sr1b" aria-controls="panel-cmp-5-sr1b" aria-selected="true" tabindex="0" data-compare-tab="sr1b"><span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>sr1b (Apply &mdash; priority 200)</button>
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-5-sr1a" aria-controls="panel-cmp-5-sr1a" aria-selected="false" tabindex="-1" data-compare-tab="sr1a"><span class="semantic-dot semantic-dot--reference" aria-hidden="true"></span>Compare: sr1a (priority 100)</button>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
+                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-5-sr1b" aria-labelledby="tab-cmp-5-sr1b" data-compare-panel="sr1b">
+                  <div class="code-compare-meta">
+                    <span class="code-compare-meta-label">sr1b &middot; MD-CLI &middot; lag-2 &amp; ESI-CUSTB-COLO</span>
+                    <span class="code-compare-meta-path">Delta: port 1/1/c4/1 priority 200</span>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 lag "lag-2" description "EVPN All-Active ESI-CUSTB-COLO LACP LAG to custB-colo:bond0"
 lag "lag-2" mode access
 lag "lag-2" encap-type dot1q
@@ -6304,6 +6366,36 @@ top
 service system bgp evpn ethernet-segment "ESI-CUSTB-COLO" admin-state enable
 commit
 exit all</code></pre>
+                  </div>
+                </div>
+                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-5-sr1a" aria-labelledby="tab-cmp-5-sr1a" data-compare-panel="sr1a" hidden>
+                  <div class="code-compare-meta">
+                    <span class="code-compare-meta-label">sr1a &middot; Reference from Step 5.1</span>
+                    <span class="code-compare-meta-path">port 1/1/c4/1 priority 100</span>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
+lag "lag-2" description "EVPN All-Active ESI-CUSTB-COLO LACP LAG to custB-colo:bond0"
+lag "lag-2" mode access
+lag "lag-2" encap-type dot1q
+lag "lag-2" lacp-xmit-interval fast
+lag "lag-2" standby-signaling lacp
+lag "lag-2" monitor-oper-group "CORE-EVPN"
+lag "lag-2" lacp mode active
+lag "lag-2" lacp system-priority 100
+lag "lag-2" lacp system-id 00:00:00:00:00:22
+lag "lag-2" lacp administrative-key 200
+lag "lag-2" port 1/1/c4/1 priority 100
+lag "lag-2" admin-state enable
+service system bgp evpn ethernet-segment "ESI-CUSTB-COLO" esi 01:00:00:00:00:00:22:00:00:22
+service system bgp evpn ethernet-segment "ESI-CUSTB-COLO" multi-homing-mode all-active
+service system bgp evpn ethernet-segment "ESI-CUSTB-COLO" df-election service-carving-mode auto
+service system bgp evpn ethernet-segment "ESI-CUSTB-COLO" association lag "lag-2"
+top
+service system bgp evpn ethernet-segment "ESI-CUSTB-COLO" admin-state enable
+commit
+exit all</code></pre>
+                  </div>
                 </div>
               </div>
             </div>
@@ -6313,13 +6405,16 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="5.3" data-parent-step="5">
-                <span class="substep-title">3. Verify bond0, ESI state &amp; Type-4 routes</span>
+                <span class="substep-title">3. Verify bond0 &amp; ESI-CUSTB-COLO state</span>
               </label>
               <p class="substep-prose">
-                Confirm <code>custB-colo</code>'s <code>bond0</code> shows 2/2 active LACP ports under partner MAC <code>00:00:00:00:00:22</code>, and check <code>ESI-CUSTB-COLO</code> plus EVPN Type-4 ES routes on <code>sr1a</code>.
+                Confirm <code>custB-colo</code>'s <code>bond0</code> now bundles 2/2 active LACP ports under partner MAC <code>00:00:00:00:00:22</code> (using <code>head -n 24</code> to show just the summary), and check <code>lag-2</code> plus <code>ESI-CUSTB-COLO</code> on <code>sr1a</code>.
+              </p>
+              <p class="substep-prose">
+                <em>SR OS notes:</em> In MD-CLI you configure <code>lag "lag-2"</code>, while classic <code>show</code> commands take just the number (<code>show lag 2</code>). In <code>ESI-CUSTB-COLO</code> output, <code>Oper Group : (Not Specified)</code> is normal&mdash;we attached <code>monitor-oper-group "CORE-EVPN"</code> to <code>lag-2</code>, not the Ethernet Segment. We'll inspect BGP EVPN Type-4 and Type-1 routes in Step 7 once VPLS <code>201</code>/<code>202</code> SAPs are bound to <code>lag-2</code>.
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>custB-colo</code> reports <code>Number of ports: 2</code> and partner <code>00:00:00:00:00:22</code>. <code>sr1a</code> shows <code>lag-2</code> <code>up/up</code> and <code>ESI-CUSTB-COLO</code> <code>Up</code> / <code>allActive</code>. (SR OS originates <code>ESI-CUSTB-COLO</code>'s Type-4 route as soon as you bind VPLS <code>201</code>/<code>202</code> SAPs to <code>lag-2</code> in Steps 6&ndash;7.)
+                <span class="callout-expected-label">Expected:</span> <code>custB-colo</code> reports <code>Number of ports: 2</code> and <code>Partner Mac Address: 00:00:00:00:00:22</code> (key <code>200</code>). On <code>sr1a</code>, <code>lag-2</code> is <code>up/up</code> and <code>ESI-CUSTB-COLO</code> is <code>Oper State: Up</code>, <code>Oper Multi-homing: allActive</code>, <code>Lag: lag-2</code>.
               </div>
             </div>
             <div class="substep-right">
@@ -6338,7 +6433,7 @@ exit all</code></pre>
                     <button type="button" class="copy-btn">Copy</button>
                   </div>
                   <div class="terminal-body">
-                    <pre class="term-pre"><code class="term-code" data-lang="sh">cat /proc/net/bonding/bond0</code></pre>
+                    <pre class="term-pre"><code class="term-code" data-lang="sh">head -n 24 /proc/net/bonding/bond0</code></pre>
                   </div>
                 </div>
   </div>
@@ -6353,14 +6448,13 @@ exit all</code></pre>
                     <div class="terminal-target">
                       <span class="semantic-dot semantic-dot--configure"></span>
                       <span class="terminal-node">sr1a</span>
-                      <span class="terminal-context">LAG, ESI &amp; EVPN Type-4 check</span>
+                      <span class="terminal-context">LAG &amp; ESI state check</span>
                     </div>
                     <button type="button" class="copy-btn">Copy</button>
                   </div>
                   <div class="terminal-body">
                     <pre class="term-pre"><code class="term-code" data-lang="sros">show lag 2
-show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"
-show router bgp routes evpn eth-seg</code></pre>
+show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
                   </div>
                 </div>
   </div>
@@ -6369,26 +6463,39 @@ show router bgp routes evpn eth-seg</code></pre>
                 <summary class="sample-output-summary">
                   <span class="sample-output-label">
                     <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <span>Sample output: <code>bond0</code> &amp; <code>ESI-CUSTB-COLO</code></span>
+                    <span>Sample output: <code>bond0</code>, <code>show lag 2</code> &amp; <code>ESI-CUSTB-COLO</code></span>
                   </span>
                   <span class="sample-output-badge">custB-colo / sr1a</span>
                 </summary>
                 <div class="sample-output-body">
-                  <pre class="sample-pre"><span class="out-dim"># custB-colo: cat /proc/net/bonding/bond0</span>
+                  <pre class="sample-pre"><span class="out-dim"># custB-colo: head -n 24 /proc/net/bonding/bond0   (key lines)
 Bonding Mode: IEEE 802.3ad Dynamic link aggregation
-<span class="out-ok">MII Status: up</span>
+MII Status: up
 802.3ad info
-  LACP rate: fast
-  Active Aggregator Info:
+LACP rate: fast
+Active Aggregator Info:
+    Aggregator ID: 1</span>
     <span class="out-ok">Number of ports: 2</span>
+    <span class="out-dim">Actor Key: 15
+    Partner Key: 200</span>
     <span class="out-key">Partner Mac Address: 00:00:00:00:00:22</span>
 
-<span class="out-dim"># sr1a: show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</span>
-Name                           : ESI-CUSTB-COLO
-Admin State                    : Enabled        <span class="out-ok">Oper State               : Up</span>
-<span class="out-key">ESI                            : 01:00:00:00:00:00:22:00:00:22</span>
-Multi-homing                   : allActive      <span class="out-ok">Oper Multi-homing        : allActive</span>
-Lag Id                         : 2</pre>
+<span class="out-dim"># sr1a: show lag 2
+Lag-id         Adm     Opr     Weighted Threshold Up-Count MC Act/Stdby
+    name
+-------------------------------------------------------------------------------</span>
+<span class="out-ok">2              up      up      No       0         1        N/A</span>
+    <span class="out-dim">lag-2</span>
+
+<span class="out-dim"># sr1a: show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"   (excerpt)</span>
+Name                    : ESI-CUSTB-COLO
+Admin State             : Enabled            <span class="out-ok">Oper State         : Up</span>
+<span class="out-key">ESI                     : 01:00:00:00:00:00:22:00:00:22</span>
+Multi-homing            : allActive          <span class="out-ok">Oper Multi-homing  : allActive</span>
+<span class="out-dim">ES Split Horizon Label  : 524280</span>
+Lag                     : <span class="out-ok">lag-2</span>
+<span class="out-dim">Oper Group              : (Not Specified)
+Svc Carving             : auto               Oper Svc Carving   : auto</span></pre>
                 </div>
               </details>
             </div>
@@ -6435,13 +6542,14 @@ Lag Id                         : 2</pre>
                 <span class="substep-title">1. Apply VPLS 201 &amp; 202 on sr1a</span>
               </label>
               <p class="substep-prose">
-                <strong>Why EVPN-MPLS VPLS with <code>ingress-replication-bum-label</code>?</strong> Binding both <code>lag-10</code> (access) and <code>lag-2</code> (colo) into one EVPN-MPLS VPLS lets <code>sr1a</code> switch locally when both links are up, and hairpin across SR-ISIS to <code>sr1b</code> if a link drops. The key lines are:
+                Confirm your SSH prompt says <code>A:admin@sr1a#</code>. Each VPLS below has three simple parts: <strong><code>bgp 1</code></strong> (the BGP route tags RD/RT), <strong><code>bgp-evpn</code></strong> (EVPN forwarding &amp; SR-ISIS MPLS tunnel binding), and <strong><code>sap</code></strong> (the two local VLAN ports). Because the two SAPs use different dot1q tags (<code>lag-10:201</code> and <code>lag-2:11</code>), SR OS performs VLAN translation (<code>201 &harr; 11</code> and <code>202 &harr; 12</code>) automatically. <em>(Optional: run <code>admin show configuration /configure service vpls "CUST-A-SITE1"</code> on <code>sr1a</code> to view Customer A's live service first.)</em>
               </p>
               <ul class="prose-list">
-                <li><strong><code>route-distinguisher "65000:20101"</code> / <code>20201</code>:</strong> Uniquely identifies <code>sr1a</code>'s BGP EVPN routes per service; <code>route-target</code> (<code>target:65000:201</code> / <code>:202</code>) matches across both headends.</li>
-                <li><strong><code>ingress-replication-bum-label true</code>:</strong> Attaches an ESI Split-Horizon MPLS label on broadcasts sent to <code>sr1b</code> so <code>sr1b</code> never echoes a broadcast back down the same dual-homed LAG.</li>
-                <li><strong><code>auto-bind-tunnel resolution-filter sr-isis true</code>:</strong> Resolves EVPN next-hops over the 2-node SR-ISIS tunnel (SID <code>16102</code>) automatically.</li>
-                <li><strong><code>stp admin-state disable</code>:</strong> Disables legacy Spanning Tree because EVPN DF election and split-horizon prevent L2 loops natively.</li>
+                <li><strong><code>service customer "20" customer-id 20</code>:</strong> Creates Customer B's dedicated SR OS customer object (<code>CustomerId 20</code>, matching <code>10.20.x.x</code>, distinct from Customer A's pre-configured <code>customer "10"</code>).</li>
+                <li><strong><code>route-distinguisher</code> vs. <code>route-target</code>:</strong> Think of the <strong>RD</strong> (<code>65000:20101</code> on <code>sr1a</code>, <code>65000:20102</code> on <code>sr1b</code>) as a unique per-router stamp so <code>sr1a</code> and <code>sr1b</code>'s BGP routes don't overwrite each other, and the <strong>RT</strong> (<code>target:65000:201</code> / <code>:202</code>) as the matching group badge that pulls both headends' routes into the same VPLS.</li>
+                <li><strong><code>bgp 1</code>, <code>evi 201</code>, <code>mpls 1</code> &amp; <code>ecmp 2</code>:</strong> <code>1</code> is the SR OS instance ID; <strong>EVI</strong> (EVPN Instance ID) identifies the service across BGP-EVPN; <code>ecmp 2</code> permits up to 2 equal-cost remote paths (carried into Lab 4).</li>
+                <li><strong><code>ingress-replication-bum-label true</code> &amp; <code>auto-bind-tunnel ... sr-isis true</code>:</strong> Attaches the ESI Split-Horizon MPLS label on broadcasts sent to <code>sr1b</code> (preventing L2 loops without STP) and automatically wraps EVPN detours in the pre-built SR-ISIS MPLS tunnel (Node-SID label <code>16102</code> for <code>sr1b</code>).</li>
+                <li><strong><code>stp admin-state disable</code>:</strong> Turns off legacy Spanning Tree because EVPN DF election and split-horizon handle loop prevention natively.</li>
               </ul>
             </div>
             <div class="substep-right">
@@ -6450,13 +6558,15 @@ Lag Id                         : 2</pre>
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--configure"></span>
                     <span class="terminal-node">sr1a</span>
-                    <span class="terminal-context">MD-CLI &middot; VPLS 201 &amp; 202</span>
+                    <span class="terminal-context">MD-CLI &middot; Customer 20, VPLS 201 &amp; 202</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
                   <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
-service vpls "CUST-B-SITE1" customer "1"
+service customer "20" customer-id 20
+service customer "20" description "Customer B"
+service vpls "CUST-B-SITE1" customer "20"
 service vpls "CUST-B-SITE1" service-id 201
 service vpls "CUST-B-SITE1" description "Cust-B Site 1 Active/Active EVPN-MPLS (ESI-AGG1:201 &lt;-&gt; ESI-CUSTB-COLO:11)"
 service vpls "CUST-B-SITE1" bgp 1 route-distinguisher "65000:20101"
@@ -6474,7 +6584,7 @@ service vpls "CUST-B-SITE1" sap lag-2:11 description "Cust-B Colo LACP LAG VLAN 
 service vpls "CUST-B-SITE1" sap lag-2:11 admin-state enable
 service vpls "CUST-B-SITE1" stp admin-state disable
 service vpls "CUST-B-SITE1" admin-state enable
-service vpls "CUST-B-SITE2" customer "1"
+service vpls "CUST-B-SITE2" customer "20"
 service vpls "CUST-B-SITE2" service-id 202
 service vpls "CUST-B-SITE2" description "Cust-B Site 2 Active/Active EVPN-MPLS (ESI-AGG1:202 &lt;-&gt; ESI-CUSTB-COLO:12)"
 service vpls "CUST-B-SITE2" bgp 1 route-distinguisher "65000:20201"
@@ -6531,22 +6641,36 @@ show service sap-using</code></pre>
                 <summary class="sample-output-summary">
                   <span class="sample-output-label">
                     <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <span>Sample output: <code>show service service-using</code></span>
+                    <span>Sample output: <code>show service service-using</code> &amp; <code>sap-using</code></span>
                   </span>
                   <span class="sample-output-badge">sr1a</span>
                 </summary>
                 <div class="sample-output-body">
-                  <pre class="sample-pre"><span class="out-dim">===============================================================================
-Services
-===============================================================================
+                  <pre class="sample-pre"><span class="out-dim">A:admin@sr1a# show service service-using
 ServiceId    Type      Adm  Opr  CustomerId Service Name
 -------------------------------------------------------------------------------</span>
-101          VPLS      Up   Up   1          CUST-A-SITE1
-102          VPLS      Up   Up   1          CUST-A-SITE2
-<span class="out-ok">201          VPLS      Up   Up   1          CUST-B-SITE1</span>
-<span class="out-ok">202          VPLS      Up   Up   1          CUST-B-SITE2</span>
-<span class="out-dim">-------------------------------------------------------------------------------
-Matching Services : 4</span></pre>
+101          VPLS      Up   Up   10         CUST-A-SITE1
+102          VPLS      Up   Up   10         CUST-A-SITE2
+<span class="out-ok">201          VPLS      Up   Up   20         CUST-B-SITE1</span>
+<span class="out-ok">202          VPLS      Up   Up   20         CUST-B-SITE2</span>
+<span class="out-dim">2147483648   IES       Up   Down 1          _tmnx_InternalIesService
+2147483649   intVpls   Up   Down 1          _tmnx_InternalVplsService
+-------------------------------------------------------------------------------
+Matching Services : 6</span>
+
+<span class="out-dim">A:admin@sr1a# show service sap-using
+PortId                          SvcId      Ing.  Ing.    Egr.  Egr.   Adm  Opr
+                                           QoS   Fltr    QoS   Fltr
+-------------------------------------------------------------------------------</span>
+lag-1:11                        101        1     none    1     none   Up   Up
+lag-10:101                      101        1     none    1     none   Up   Up
+lag-1:12                        102        1     none    1     none   Up   Up
+lag-10:102                      102        1     none    1     none   Up   Up
+<span class="out-ok">lag-2:11                        201        1     none    1     none   Up   Up</span>
+<span class="out-ok">lag-10:201                      201        1     none    1     none   Up   Up</span>
+<span class="out-ok">lag-2:12                        202        1     none    1     none   Up   Up</span>
+<span class="out-ok">lag-10:202                      202        1     none    1     none   Up   Up</span>
+<span class="out-dim">Number of SAPs : 8</span></pre>
                 </div>
               </details>
             </div>
@@ -6593,25 +6717,31 @@ Matching Services : 4</span></pre>
                 <span class="substep-title">1. Apply VPLS 201 &amp; 202 on sr1b</span>
               </label>
               <p class="substep-prose">
-                Every stanza mirrors Step 6 except the per-PE Route Distinguishers: <code>65000:20102</code> and <code>65000:20202</code> (instead of <code>:20101</code> / <code>:20201</code> on <code>sr1a</code>) so BGP keeps both headends' routes distinct.
+                Confirm your SSH prompt says <code>A:admin@sr1b#</code>. Out of all 42 lines, <strong>only two lines change</strong> from Step 6: the per-router Route Distinguishers use <code>65000:20102</code> and <code>65000:20202</code> (instead of <code>:20101</code> / <code>:20201</code> on <code>sr1a</code>) so BGP keeps both headends' routes separate. Switch tabs below to compare the exact 2-line delta.
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> Commit succeeds and both headends immediately exchange Type-1 EAD and Type-4 ES routes for <code>ESI-CUSTB-COLO</code>.
               </div>
             </div>
             <div class="substep-right">
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--configure"></span>
-                    <span class="terminal-node">sr1b</span>
-                    <span class="terminal-context">MD-CLI &middot; VPLS 201 &amp; 202</span>
+              <div class="code-compare-box" data-compare-box>
+                <div class="code-compare-header">
+                  <div class="code-compare-tabs" role="tablist" aria-label="Compare sr1b and sr1a VPLS configuration">
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-7-sr1b" aria-controls="panel-cmp-7-sr1b" aria-selected="true" tabindex="0" data-compare-tab="sr1b"><span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>sr1b (Apply &mdash; RD :20102 / :20202)</button>
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-7-sr1a" aria-controls="panel-cmp-7-sr1a" aria-selected="false" tabindex="-1" data-compare-tab="sr1a"><span class="semantic-dot semantic-dot--reference" aria-hidden="true"></span>Compare: sr1a (RD :20101 / :20201)</button>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
-service vpls "CUST-B-SITE1" customer "1"
+                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-7-sr1b" aria-labelledby="tab-cmp-7-sr1b" data-compare-panel="sr1b">
+                  <div class="code-compare-meta">
+                    <span class="code-compare-meta-label">sr1b &middot; MD-CLI &middot; Customer 20, VPLS 201 &amp; 202</span>
+                    <span class="code-compare-meta-path">Delta: RD 65000:20102 &amp; 65000:20202</span>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
+service customer "20" customer-id 20
+service customer "20" description "Customer B"
+service vpls "CUST-B-SITE1" customer "20"
 service vpls "CUST-B-SITE1" service-id 201
 service vpls "CUST-B-SITE1" description "Cust-B Site 1 Active/Active EVPN-MPLS (ESI-AGG1:201 &lt;-&gt; ESI-CUSTB-COLO:11)"
 service vpls "CUST-B-SITE1" bgp 1 route-distinguisher "65000:20102"
@@ -6629,7 +6759,7 @@ service vpls "CUST-B-SITE1" sap lag-2:11 description "Cust-B Colo LACP LAG VLAN 
 service vpls "CUST-B-SITE1" sap lag-2:11 admin-state enable
 service vpls "CUST-B-SITE1" stp admin-state disable
 service vpls "CUST-B-SITE1" admin-state enable
-service vpls "CUST-B-SITE2" customer "1"
+service vpls "CUST-B-SITE2" customer "20"
 service vpls "CUST-B-SITE2" service-id 202
 service vpls "CUST-B-SITE2" description "Cust-B Site 2 Active/Active EVPN-MPLS (ESI-AGG1:202 &lt;-&gt; ESI-CUSTB-COLO:12)"
 service vpls "CUST-B-SITE2" bgp 1 route-distinguisher "65000:20202"
@@ -6649,6 +6779,56 @@ service vpls "CUST-B-SITE2" stp admin-state disable
 service vpls "CUST-B-SITE2" admin-state enable
 commit
 exit all</code></pre>
+                  </div>
+                </div>
+                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-7-sr1a" aria-labelledby="tab-cmp-7-sr1a" data-compare-panel="sr1a" hidden>
+                  <div class="code-compare-meta">
+                    <span class="code-compare-meta-label">sr1a &middot; Reference from Step 6.1</span>
+                    <span class="code-compare-meta-path">RD 65000:20101 &amp; 65000:20201</span>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
+service customer "20" customer-id 20
+service customer "20" description "Customer B"
+service vpls "CUST-B-SITE1" customer "20"
+service vpls "CUST-B-SITE1" service-id 201
+service vpls "CUST-B-SITE1" description "Cust-B Site 1 Active/Active EVPN-MPLS (ESI-AGG1:201 &lt;-&gt; ESI-CUSTB-COLO:11)"
+service vpls "CUST-B-SITE1" bgp 1 route-distinguisher "65000:20101"
+service vpls "CUST-B-SITE1" bgp 1 route-target export "target:65000:201"
+service vpls "CUST-B-SITE1" bgp 1 route-target import "target:65000:201"
+service vpls "CUST-B-SITE1" bgp-evpn evi 201
+service vpls "CUST-B-SITE1" bgp-evpn mpls 1 ecmp 2
+service vpls "CUST-B-SITE1" bgp-evpn mpls 1 ingress-replication-bum-label true
+service vpls "CUST-B-SITE1" bgp-evpn mpls 1 auto-bind-tunnel resolution filter
+service vpls "CUST-B-SITE1" bgp-evpn mpls 1 auto-bind-tunnel resolution-filter sr-isis true
+service vpls "CUST-B-SITE1" bgp-evpn mpls 1 admin-state enable
+service vpls "CUST-B-SITE1" sap lag-10:201 description "Access agg1 LACP LAG VLAN 201 (ESI-AGG1 -&gt; ixr-b1 -&gt; ce-b1)"
+service vpls "CUST-B-SITE1" sap lag-10:201 admin-state enable
+service vpls "CUST-B-SITE1" sap lag-2:11 description "Cust-B Colo LACP LAG VLAN 11 (ESI-CUSTB-COLO -&gt; custB-colo:bond0.11)"
+service vpls "CUST-B-SITE1" sap lag-2:11 admin-state enable
+service vpls "CUST-B-SITE1" stp admin-state disable
+service vpls "CUST-B-SITE1" admin-state enable
+service vpls "CUST-B-SITE2" customer "20"
+service vpls "CUST-B-SITE2" service-id 202
+service vpls "CUST-B-SITE2" description "Cust-B Site 2 Active/Active EVPN-MPLS (ESI-AGG1:202 &lt;-&gt; ESI-CUSTB-COLO:12)"
+service vpls "CUST-B-SITE2" bgp 1 route-distinguisher "65000:20201"
+service vpls "CUST-B-SITE2" bgp 1 route-target export "target:65000:202"
+service vpls "CUST-B-SITE2" bgp 1 route-target import "target:65000:202"
+service vpls "CUST-B-SITE2" bgp-evpn evi 202
+service vpls "CUST-B-SITE2" bgp-evpn mpls 1 ecmp 2
+service vpls "CUST-B-SITE2" bgp-evpn mpls 1 ingress-replication-bum-label true
+service vpls "CUST-B-SITE2" bgp-evpn mpls 1 auto-bind-tunnel resolution filter
+service vpls "CUST-B-SITE2" bgp-evpn mpls 1 auto-bind-tunnel resolution-filter sr-isis true
+service vpls "CUST-B-SITE2" bgp-evpn mpls 1 admin-state enable
+service vpls "CUST-B-SITE2" sap lag-10:202 description "Access agg1 LACP LAG VLAN 202 (ESI-AGG1 -&gt; ixr-b2 -&gt; ce-b2)"
+service vpls "CUST-B-SITE2" sap lag-10:202 admin-state enable
+service vpls "CUST-B-SITE2" sap lag-2:12 description "Cust-B Colo LACP LAG VLAN 12 (ESI-CUSTB-COLO -&gt; custB-colo:bond0.12)"
+service vpls "CUST-B-SITE2" sap lag-2:12 admin-state enable
+service vpls "CUST-B-SITE2" stp admin-state disable
+service vpls "CUST-B-SITE2" admin-state enable
+commit
+exit all</code></pre>
+                  </div>
                 </div>
               </div>
             </div>
@@ -6658,14 +6838,37 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7.2" data-parent-step="7">
-                <span class="substep-title">2. Verify EVPN Type-1 routes &amp; DF carving</span>
+                <span class="substep-title">2. Verify EVPN Type-4, Type-1 &amp; DF carving</span>
               </label>
               <p class="substep-prose">
-                Inspect active services, EVPN Type-1 Auto-Discovery routes, and automatic Designated Forwarder (DF) election for EVI <code>201</code> and EVI <code>202</code> on <code>sr1b</code>.
+                Now that VPLS <code>201</code> and <code>202</code> are live on both headends, inspect active services, EVPN Type-4 Ethernet Segment routes, EVPN Type-1 Auto-Discovery routes, and Designated Forwarder (DF) election on <code>sr1b</code>. <em>(We include <code>environment more false</code> first to disable pagination on <code>sr1b</code> so these multi-line outputs print cleanly without pausing.)</em>
               </p>
+              <p class="substep-prose"><strong>How to read the EVPN outputs (in plain English):</strong></p>
+              <ul class="prose-list">
+                <li><strong><code>eth-seg</code> (Type-4):</strong> <em>"Which bundles does <code>sr1a</code> share with me?"</em> Confirm <code>sr1b</code> received all <strong>3</strong> ESIs from <code>sr1a</code> (<code>10.0.0.1</code>) &mdash; ending in <code>:10</code>, <code>:11</code>, and your new <code>:22</code>.</li>
+                <li><strong><code>auto-disc</code> (Type-1):</strong> <em>"Is <code>sr1a</code> active on each bundle and service?"</em> Prints <strong>16</strong> routes (<code>4 services &times; 2 ESIs &times; 2 Type-1 routes</code>: <code>Tag 0</code> carries the service MPLS label, and <code>MAX-ET</code> signals ESI-wide reachability). Confirm <code>u*&gt;i</code> (used, valid, best) entries exist for <code>65000:20101</code> and <code>65000:20201</code> with ESI <code>...:22:00:00:22</code>.</li>
+                <li><strong><code>evi 201</code> / <code>evi 202</code> (DF carving):</strong> With <code>service-carving-mode auto</code>, EVPN splits broadcast duty cleanly by <code>EVI mod 2</code>&mdash;odd EVIs go to <code>sr1b</code> (<code>DF: yes</code> for EVI <code>201</code>) and even EVIs go to <code>sr1a</code> (<code>DF: no</code> on <code>sr1b</code> for EVI <code>202</code>), with both <code>10.0.0.1</code> and <code>10.0.0.2</code> under <code>DF Candidates</code>. <em>(If <code>Actv Timer Rem</code> is non-zero right after committing Step 7.1, wait ~3 seconds and re-run.)</em></li>
+              </ul>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> VPLS <code>201</code> and <code>202</code> are <code>Up/Up</code>, Type-1 EAD routes exist for <code>ESI-CUSTB-COLO</code> (<code>01:00:00:00:00:00:22:00:00:22</code>), and DF carving splits EVI <code>201</code> and EVI <code>202</code> across <code>sr1a</code> and <code>sr1b</code>.
+                <span class="callout-expected-label">Expected:</span> VPLS <code>201</code> and <code>202</code> (<code>CustomerId 20</code>) are <code>Up/Up</code>, <code>eth-seg</code> shows <code>3</code> routes, <code>auto-disc</code> shows <code>16</code> routes including ESI <code>...:22:00:00:22</code>, and <code>sr1b</code> is <code>DF: yes</code> for EVI <code>201</code> and <code>DF: no</code> for EVI <code>202</code>.
               </div>
+              <details class="info-drawer" style="margin-top: 12px;">
+                <summary class="info-drawer-summary">
+                  <span class="info-drawer-label">
+                    <svg class="info-drawer-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Made a mistake or pasted on the wrong router? Quick fixes</span>
+                  </span>
+                  <span class="info-drawer-badge">Troubleshooting</span>
+                </summary>
+                <div class="info-drawer-body">
+                  <ul class="prose-list" style="margin: 0;">
+                    <li><strong>Pasted on the wrong router (<code>sr1a</code> vs <code>sr1b</code>):</strong> Before committing, run <code>discard</code> to wipe uncommitted edits. After committing, run <code>rollback 1</code> followed by <code>commit</code> (or just fix the 2 RD lines: <code>:20101</code>/<code>:20201</code> on <code>sr1a</code>, <code>:20102</code>/<code>:20202</code> on <code>sr1b</code>).</li>
+                    <li><strong><code>ESI-CUSTB-COLO</code> shows <code>Disabled</code>:</strong> You likely skipped <code>top</code> before <code>admin-state enable</code> in Step 5. Run <code>configure private</code>, <code>service system bgp evpn ethernet-segment "ESI-CUSTB-COLO" admin-state enable</code>, <code>commit</code>, <code>exit all</code>.</li>
+                    <li><strong><code>custB-colo</code> only shows <code>Number of ports: 1</code>:</strong> Check that <code>system-id 00:00:00:00:00:22</code>, <code>system-priority 100</code>, and <code>administrative-key 200</code> match identically on both <code>sr1a</code> and <code>sr1b</code>.</li>
+                    <li><strong>Only 1 DF Candidate instead of 2:</strong> Check that the 10-byte ESI (<code>01:00:00:00:00:00:22:00:00:22</code>) matches identically on both headends.</li>
+                  </ul>
+                </div>
+              </details>
             </div>
             <div class="substep-right">
               <div class="terminal">
@@ -6673,12 +6876,14 @@ exit all</code></pre>
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--configure"></span>
                     <span class="terminal-node">sr1b</span>
-                    <span class="terminal-context">Type-1 EAD &amp; DF election check</span>
+                    <span class="terminal-context">Type-4 ES, Type-1 EAD &amp; DF election</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show service service-using
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+show service service-using
+show router bgp routes evpn eth-seg
 show router bgp routes evpn auto-disc
 show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO" evi 201
 show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO" evi 202</code></pre>
@@ -6688,21 +6893,49 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO" evi 202</cod
                 <summary class="sample-output-summary">
                   <span class="sample-output-label">
                     <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <span>Sample output: DF carving on <code>ESI-CUSTB-COLO</code></span>
+                    <span>Sample output: Type-4, Type-1 &amp; DF carving on <code>sr1b</code></span>
                   </span>
                   <span class="sample-output-badge">sr1b</span>
                 </summary>
                 <div class="sample-output-body">
-                  <pre class="sample-pre"><span class="out-dim">===============================================================================
-Service Ethernet Segment EVI DF Status (ESI-CUSTB-COLO)
-===============================================================================</span>
-EVI 201  <span class="out-key">ESI: 01:00:00:00:00:00:22:00:00:22</span>
-  Candidate List : 10.0.0.1 (sr1a), 10.0.0.2 (sr1b)
-  <span class="out-ok">DF Election    : sr1b = DF (201 mod 2 = 1)</span>
+                  <pre class="sample-pre"><span class="out-dim">A:admin@sr1b# show router bgp routes evpn eth-seg   (table excerpt)
+Flag  Route Dist.         ESI                           NextHop
+-------------------------------------------------------------------------------</span>
+u*&gt;i  10.0.0.1:0          01:00:00:00:00:00:10:00:00:10 10.0.0.1
+u*&gt;i  10.0.0.1:0          01:00:00:00:00:00:11:00:00:11 10.0.0.1
+<span class="out-ok">u*&gt;i  10.0.0.1:0          01:00:00:00:00:00:22:00:00:22 10.0.0.1</span>
+<span class="out-dim">Routes : 3</span>
 
-EVI 202  <span class="out-key">ESI: 01:00:00:00:00:00:22:00:00:22</span>
-  Candidate List : 10.0.0.1 (sr1a), 10.0.0.2 (sr1b)
-  <span class="out-chg">DF Election    : sr1b = Non-DF (sr1a is DF; 202 mod 2 = 0)</span></pre>
+<span class="out-dim">A:admin@sr1b# show router bgp routes evpn auto-disc   (Cust-B excerpt of 16 routes)
+Flag  Route Dist.         ESI                           NextHop
+      Tag                                               Label
+-------------------------------------------------------------------------------</span>
+<span class="out-ok">u*&gt;i  65000:20101         01:00:00:00:00:00:22:00:00:22 10.0.0.1
+      0                                                 LABEL 524279
+u*&gt;i  65000:20101         01:00:00:00:00:00:22:00:00:22 10.0.0.1
+      MAX-ET                                            LABEL 0</span>
+<span class="out-dim">... (16 routes total across VPLS 101, 102, 201, 202)</span>
+
+<span class="out-dim">A:admin@sr1b# show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO" evi 201
+===============================================================================
+EVI DF and Candidate List
+===============================================================================
+EVI           SvcId         Actv Timer Rem      DF  DF Last Change
+-------------------------------------------------------------------------------</span>
+<span class="out-ok">201           201           0                   yes 12/22/2026 23:00:42</span>
+<span class="out-dim">===============================================================================
+DF Candidates                           Time Added           Oper Pref  Do Not
+                                                               Value    Preempt
+-------------------------------------------------------------------------------</span>
+<span class="out-key">10.0.0.1                                12/22/2026 23:00:39  0          Disabl*
+10.0.0.2                                12/22/2026 23:00:37  0          Disabl*</span>
+<span class="out-dim">Number of entries: 2</span>
+
+<span class="out-dim">A:admin@sr1b# show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO" evi 202
+EVI           SvcId         Actv Timer Rem      DF  DF Last Change
+-------------------------------------------------------------------------------</span>
+<span class="out-chg">202           202           0                   no  12/22/2026 23:00:37</span>
+<span class="out-dim">(Same 2 DF Candidates: 10.0.0.1 and 10.0.0.2 — sr1a is DF for EVI 202)</span></pre>
                 </div>
               </details>
             </div>
@@ -6730,7 +6963,7 @@ EVI 202  <span class="out-key">ESI: 01:00:00:00:00:00:22:00:00:22</span>
           </div>
           <div class="step-progress" data-step-progress="8">
             <div class="step-progress-meta">
-              <span class="step-progress-text">0 of 4 tasks completed</span>
+              <span class="step-progress-text">0 of 5 tasks completed</span>
               <span class="step-progress-pct">0%</span>
             </div>
             <div class="step-progress-track" aria-hidden="true">
@@ -6780,16 +7013,16 @@ EVI 202  <span class="out-key">ESI: 01:00:00:00:00:00:22:00:00:22</span>
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh"># ce-b1 &amp; custB-colo (FRR customer routers — Shell)
-docker exec -it clab-lab03-headend-evpn-mh-ce-b1 sh
-docker exec -it clab-lab03-headend-evpn-mh-custB-colo sh
+                      <pre class="term-pre"><code class="term-code" data-lang="sh"># ce-b1 &amp; custB-colo (FRR customer routers — Shell with hostname prompt)
+docker exec -it clab-lab03-headend-evpn-mh-ce-b1 bash
+docker exec -it clab-lab03-headend-evpn-mh-custB-colo bash
 
 # sr1a (SR OS — SSH: admin / admin)
 ssh admin@clab-lab03-headend-evpn-mh-sr1a</code></pre>
                     </div>
                   </div>
                   <p class="clab-plugin-alt">
-                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>.
+                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>. Type <code>exit</code> in a Linux FRR shell to return to your host terminal (or run <code>hostname</code> anytime to confirm which container you are on).
                   </p>
                 </div>
               </div>
@@ -6808,7 +7041,7 @@ ssh admin@clab-lab03-headend-evpn-mh-sr1a</code></pre>
                   <span><strong>During &mdash; One cable shut (automatic detour):</strong> In Task 8.2 we shut down only the top cable on <code>sr1a</code> (<code>1/1/c4/1</code>). The switch below (<code>agg1</code>) still has a live link to <code>sr1a</code>, so it keeps sending traffic there. Instead of dropping those packets, <code>sr1a</code> <strong>automatically detours them sideways to <code>sr1b</code></strong> and up the surviving cable &mdash; keeping your ping at <strong>0% loss</strong>.</span>
                 </li>
                 <li data-s8-step="3" tabindex="0">
-                  <span><strong>After &mdash; Restored (back to 2 of 2):</strong> In Task 8.3 we turn <code>1/1/c4/1</code> back on. <code>custB-colo</code> reconnects both cables (<strong>2 of 2</strong>), <code>sr1a</code> goes back to normal, and traffic flows straight up both routers again with no detour needed.</span>
+                  <span><strong>After &mdash; Restored (back to 2 of 2):</strong> In Task 8.4 we turn <code>1/1/c4/1</code> back on. <code>custB-colo</code> reconnects both cables (<strong>2 of 2</strong>), <code>sr1a</code> goes back to normal, and traffic flows straight up both routers again with no detour needed.</span>
                 </li>
               </ol>
             </div>
@@ -7088,7 +7321,7 @@ ssh admin@clab-lab03-headend-evpn-mh-sr1a</code></pre>
 
               <div class="flow-wire-bar" id="s8WireBar" aria-live="polite">
                 <div class="flow-wire-head">
-                  <span class="flow-wire-caption">What to expect during the cable-shut test (Task 8.2 &amp; 8.3a)</span>
+                  <span class="flow-wire-caption">What to expect during the cable-shut test (Tasks 8.2 &amp; 8.3)</span>
                   <span class="flow-wire-action flow-wire-action--hairpin">AUTOMATIC DETOUR</span>
                 </div>
                 <div class="flow-wire-headers">
@@ -7113,16 +7346,28 @@ ssh admin@clab-lab03-headend-evpn-mh-sr1a</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8.1" data-parent-step="8">
-                <span class="substep-title">1. Ping across Customer B &amp; verify isolation</span>
+                <span class="substep-title">1. Ping across Customer B &amp; check "before" MACs</span>
               </label>
               <p class="substep-prose">
-                Ping from <code>ce-b1</code> to <code>custB-colo</code> (<code>10.20.10.1</code>) and <code>ce-b2</code> (<code>10.20.12.1</code>), and verify Customer B remains strictly isolated from Customer A (<code>10.10.11.1</code>).
+                First ping from <code>ce-b1</code> to <code>custB-colo</code> (<code>10.20.10.1</code>) and <code>ce-b2</code> (<code>10.20.12.1</code>), and verify Customer B stays isolated from Customer A (<code>10.10.11.1</code>).
               </p>
+              <p class="substep-prose">
+                Then take a quick <strong>"before" snapshot</strong> on <code>sr1a</code> so you can see both pieces of EVPN in action while both cables are healthy:
+              </p>
+              <ul class="prose-list">
+                <li><strong><code>show service id 201 fdb detail</code>:</strong> Shows <code>sr1a</code>'s live MAC table for VPLS <code>201</code>&mdash;<code>custB-colo</code>'s MAC points straight out local cable <code>sap:lag-2:11</code> (no detour).</li>
+                <li><strong><code>show router bgp routes evpn mac</code> (Type-2):</strong> Shows the EVPN Type-2 MAC routes <code>sr1b</code> (<code>10.0.0.2</code>, RD <code>65000:20102</code>) has already shared with <code>sr1a</code>, complete with an EVPN MPLS service label (e.g., <code>LABEL 524279</code>)&mdash;ready as an instant backup!</li>
+              </ul>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> Both Customer B pings return <code>0% packet loss</code>, and the Customer A ping returns <code>100% packet loss</code>.
+                <span class="callout-expected-label">Expected:</span> Both Customer B pings return <code>0% packet loss</code>, Customer A returns <code>100% packet loss</code>, <code>sr1a</code>'s FDB shows <code>custB-colo</code> on local <code>sap:lag-2:11</code>, and BGP already holds <code>sr1b</code>'s Type-2 MAC route for <code>ESI-CUSTB-COLO</code>.
               </div>
             </div>
             <div class="substep-right">
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>ce-b1</code></span>
+      <span class="terminal-group-meta">Customer B Site 1</span>
+    </div>
               <div class="terminal">
                 <div class="terminal-header">
                   <div class="terminal-target">
@@ -7138,6 +7383,52 @@ ping -c 3 -W 2 -I 10.20.11.1 10.20.12.1
 ping -c 2 -W 1 -I 10.20.11.1 10.10.11.1</code></pre>
                 </div>
               </div>
+  </div>
+
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>sr1a</code></span>
+      <span class="terminal-group-meta">Healthy "before" FDB &amp; Type-2 MACs</span>
+    </div>
+              <div class="terminal">
+                <div class="terminal-header">
+                  <div class="terminal-target">
+                    <span class="semantic-dot semantic-dot--configure"></span>
+                    <span class="terminal-node">sr1a</span>
+                    <span class="terminal-context">VPLS 201 FDB &amp; EVPN Type-2 MACs</span>
+                  </div>
+                  <button type="button" class="copy-btn">Copy</button>
+                </div>
+                <div class="terminal-body">
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">show service id 201 fdb detail
+show router bgp routes evpn mac</code></pre>
+                </div>
+              </div>
+              <details class="sample-output">
+                <summary class="sample-output-summary">
+                  <span class="sample-output-label">
+                    <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Sample output: healthy <code>sr1a</code> FDB &amp; EVPN Type-2 MAC routes</span>
+                  </span>
+                  <span class="sample-output-badge">sr1a</span>
+                </summary>
+                <div class="sample-output-body">
+                  <pre class="sample-pre"><span class="out-dim">A:admin@sr1a# show service id 201 fdb detail
+ServId     MAC               Source-Identifier       Type     Last Change
+-------------------------------------------------------------------------------</span>
+201        aa:c1:ab:24:39:72 sap:lag-10:201          L/0      12/22/26 23:29:32
+<span class="out-ok">201        aa:c1:ab:f7:35:4e sap:lag-2:11            L/0      12/22/26 23:29:32</span>
+<span class="out-dim">No. of MAC Entries: 2   (MAC addresses vary per container boot; Type may show L/0 or Evpn)</span>
+
+<span class="out-dim">A:admin@sr1a# show router bgp routes evpn mac   (Customer B VPLS 201 excerpt)
+Flag  Route Dist.         MacAddr           ESI
+      Tag                 Mac Mobility      Label1 / NextHop
+-------------------------------------------------------------------------------</span>
+<span class="out-ok">u*&gt;i  65000:20102         aa:c1:ab:f7:35:4e 01:00:00:00:00:00:22:00:00:22
+      0                   Seq:0             LABEL 524279 / NextHop 10.0.0.2</span></pre>
+                </div>
+              </details>
+  </div>
             </div>
           </div>
 
@@ -7145,13 +7436,13 @@ ping -c 2 -W 1 -I 10.20.11.1 10.10.11.1</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8.2" data-parent-step="8">
-                <span class="substep-title">2. Trigger an asymmetric single-link failure</span>
+                <span class="substep-title">2. Shut one colo cable on sr1a (asymmetric failure)</span>
               </label>
               <p class="substep-prose">
-                Shut only <code>sr1a</code> port <code>1/1/c4/1</code> (toward <code>custB-colo</code>) while leaving <code>1/1/c2/1</code> (toward <code>agg1</code>) and <code>1/1/c1/1</code> (toward <code>sr1b</code>) up. <code>agg1</code> continues hashing flows to <code>sr1a</code>, forcing <code>sr1a</code> to hairpin Customer B frames across the EVPN-MPLS link to <code>sr1b</code>.
+                Shut <strong>only</strong> <code>sr1a</code> port <code>1/1/c4/1</code> (toward <code>custB-colo</code>) while leaving <code>1/1/c2/1</code> (toward <code>agg1</code>) and <code>1/1/c1/1</code> (toward <code>sr1b</code>) up. Because <code>agg1</code> still sees a live link to <code>sr1a</code>, it keeps hashing flows there&mdash;forcing <code>sr1a</code> to detour Customer B frames sideways across the EVPN-MPLS tunnel to <code>sr1b</code>.
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> On <code>sr1a</code>, <code>ESI-CUSTB-COLO</code> transitions to <code>Down</code> while <code>ESI-AGG1</code> stays <code>Up</code>.
+                <span class="callout-expected-label">Expected:</span> On <code>sr1a</code>, <code>ESI-CUSTB-COLO</code> transitions to <code>Oper State: Down</code> (and <code>sr1a</code> withdraws its Type-1/Type-4 routes), while <code>ESI-AGG1</code> stays <code>Oper State: Up</code>.
               </div>
             </div>
             <div class="substep-right">
@@ -7180,13 +7471,18 @@ show service system bgp-evpn ethernet-segment name "ESI-AGG1"</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8.3" data-parent-step="8">
-                <span class="substep-title">3. Confirm 0% loss via hairpin &amp; restore port</span>
+                <span class="substep-title">3. Prove 0% loss &amp; EVPN-MPLS hairpin during outage</span>
               </label>
               <p class="substep-prose">
-                Check that <code>custB-colo</code>'s <code>bond0</code> stays up on its surviving link to <code>sr1b</code>, ping from <code>ce-b1</code> to <code>ce-b2</code> with 0% loss, then re-enable <code>1/1/c4/1</code> on <code>sr1a</code>.
+                <strong>Wait ~5&ndash;10 seconds</strong> after shutting port <code>1/1/c4/1</code> so Linux's fast LACP timer drops <code>eth1</code> cleanly (pinging mid-timeout can drop 1&ndash;2 packets). Then verify all three sides of the detour while the cable is still down:
               </p>
+              <ul class="prose-list">
+                <li><strong><code>custB-colo</code>:</strong> <code>bond0</code> stays up on its surviving cable (<code>eth2</code> &rarr; <code>sr1b</code>, <code>Number of ports: 1</code>).</li>
+                <li><strong><code>ce-b1</code>:</strong> Pings to <code>ce-b2</code> pass with <strong><code>0% packet loss</code></strong>.</li>
+                <li><strong><code>sr1a</code> FDB proof:</strong> Run <code>show service id 201 fdb detail</code> again and compare with Task 8.1&mdash;<code>custB-colo</code>'s MAC has automatically switched from local <code>sap:lag-2:11</code> to <strong><code>eES: 01:00:00:00:00:00:22:00:00:22</code></strong> (Type <code>Evpn</code>), proving <code>sr1a</code> now detours frames over MPLS (Node-SID <code>16102</code>) to <code>sr1b</code>!</li>
+              </ul>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>bond0</code> converges to <code>Number of ports: 1</code> (allow ~5–10 seconds for LACP partner timeout) and pings pass with <code>0% packet loss</code>. After re-enabling <code>1/1/c4/1</code>, <code>ESI-CUSTB-COLO</code> returns to <code>Up</code> / <code>allActive</code> and <code>bond0</code> restores to 2/2 active ports.
+                <span class="callout-expected-label">Expected:</span> <code>bond0</code> shows <code>MII Status: up</code> and <code>Number of ports: 1</code> (<code>eth2</code> keeps partner <code>00:00:00:00:00:22</code> while <code>eth1</code> falls to <code>00:00:00:00:00:00</code>), pings pass with <code>0% packet loss</code>, and <code>sr1a</code>'s FDB points <code>custB-colo</code>'s MAC to <code>eES: 01:00:00:00:00:00:22:00:00:22</code> (<code>Evpn</code>).
               </div>
             </div>
             <div class="substep-right">
@@ -7208,6 +7504,30 @@ show service system bgp-evpn ethernet-segment name "ESI-AGG1"</code></pre>
                     <pre class="term-pre"><code class="term-code" data-lang="sh">cat /proc/net/bonding/bond0</code></pre>
                   </div>
                 </div>
+                <details class="sample-output">
+                  <summary class="sample-output-summary">
+                    <span class="sample-output-label">
+                      <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      <span>Sample output: <code>bond0</code> converged to 1/2 active port</span>
+                    </span>
+                    <span class="sample-output-badge">custB-colo</span>
+                  </summary>
+                  <div class="sample-output-body">
+                    <pre class="sample-pre"><span class="out-dim"># custB-colo: cat /proc/net/bonding/bond0   (key lines during outage)
+MII Status: up
+Active Aggregator Info:
+    Aggregator ID: 1</span>
+    <span class="out-chg">Number of ports: 1</span>
+    <span class="out-key">Partner Mac Address: 00:00:00:00:00:22</span>
+
+<span class="out-dim">Slave Interface: eth1   (sr1a — dropped out of Aggregator 1)
+    Aggregator ID: 2
+    details partner lacp pdu: system mac address: 00:00:00:00:00:00
+Slave Interface: eth2   (sr1b — surviving active cable)
+    Aggregator ID: 1</span>
+    <span class="out-ok">details partner lacp pdu: system mac address: 00:00:00:00:00:22</span></pre>
+                  </div>
+                </details>
   </div>
 
   <div class="terminal-group">
@@ -7233,6 +7553,61 @@ show service system bgp-evpn ethernet-segment name "ESI-AGG1"</code></pre>
   <div class="terminal-group">
     <div class="terminal-group-label">
       <span>Run on <code>sr1a</code></span>
+      <span class="terminal-group-meta">FDB hairpin proof during outage</span>
+    </div>
+                <div class="terminal">
+                  <div class="terminal-header">
+                    <div class="terminal-target">
+                      <span class="semantic-dot semantic-dot--configure"></span>
+                      <span class="terminal-node">sr1a</span>
+                      <span class="terminal-context">Verify MAC shifted to eES (Evpn)</span>
+                    </div>
+                    <button type="button" class="copy-btn">Copy</button>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">show service id 201 fdb detail</code></pre>
+                  </div>
+                </div>
+                <details class="sample-output">
+                  <summary class="sample-output-summary">
+                    <span class="sample-output-label">
+                      <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      <span>Sample output: <code>sr1a</code> FDB hairpin proof during outage</span>
+                    </span>
+                    <span class="sample-output-badge">sr1a</span>
+                  </summary>
+                  <div class="sample-output-body">
+                    <pre class="sample-pre"><span class="out-dim">A:admin@sr1a# show service id 201 fdb detail
+ServId     MAC               Source-Identifier       Type     Last Change
+            Transport:Tnl-Id                         Age
+-------------------------------------------------------------------------------</span>
+201        aa:c1:ab:24:39:72 sap:lag-10:201          L/0      12/22/26 23:29:32
+<span class="out-chg">201        aa:c1:ab:f7:35:4e eES:                    Evpn     12/22/26 23:29:52
+                             01:00:00:00:00:00:22:00:00:22</span>
+<span class="out-dim">No. of MAC Entries: 2</span></pre>
+                  </div>
+                </details>
+  </div>
+            </div>
+          </div>
+
+          <div class="substep" data-substep="8.4">
+            <div class="substep-left">
+              <label class="substep-heading-row">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8.4" data-parent-step="8">
+                <span class="substep-title">4. Restore port 1/1/c4/1 &amp; confirm recovery</span>
+              </label>
+              <p class="substep-prose">
+                Re-enable port <code>1/1/c4/1</code> on <code>sr1a</code> and confirm <code>ESI-CUSTB-COLO</code> returns to <code>Up</code> / <code>allActive</code> and <code>custB-colo</code>'s <code>bond0</code> rejoins as 2 of 2 active ports.
+              </p>
+              <div class="callout-expected">
+                <span class="callout-expected-label">Expected:</span> <code>sr1a</code> shows <code>ESI-CUSTB-COLO</code> <code>Oper State: Up</code> / <code>allActive</code>, and <code>custB-colo</code> returns to <code>Number of ports: 2</code>.
+              </div>
+            </div>
+            <div class="substep-right">
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>sr1a</code></span>
       <span class="terminal-group-meta">Primary headend PE</span>
     </div>
                 <div class="terminal">
@@ -7253,17 +7628,37 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
                   </div>
                 </div>
   </div>
+
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>custB-colo</code></span>
+      <span class="terminal-group-meta">Confirm 2/2 LACP recovery</span>
+    </div>
+                <div class="terminal">
+                  <div class="terminal-header">
+                    <div class="terminal-target">
+                      <span class="semantic-dot semantic-dot--fixed"></span>
+                      <span class="terminal-node">custB-colo</span>
+                      <span class="terminal-context">Verify 2/2 LACP ports restored</span>
+                    </div>
+                    <button type="button" class="copy-btn">Copy</button>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sh">head -n 24 /proc/net/bonding/bond0</code></pre>
+                  </div>
+                </div>
+  </div>
             </div>
           </div>
 
-          <div class="substep" data-substep="8.4">
+          <div class="substep" data-substep="8.5">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8.4" data-parent-step="8">
-                <span class="substep-title">4. Run automated checks &amp; tear down</span>
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8.5" data-parent-step="8">
+                <span class="substep-title">5. Run automated checks &amp; tear down</span>
               </label>
               <p class="substep-prose">
-                From a host terminal at the repository root, run the custom verification script included with this lab for full completion checks and the automated asymmetric failover test. Reference solution configs for <code>sr1a</code> and <code>sr1b</code> are saved in <code>solutions/</code>.
+                From a <strong>host</strong> terminal at the repository root (not inside a container shell), run the custom verification script included with this lab. Passing <code>--failover</code> runs all 61 completion checks <em>plus</em> the automated asymmetric failover &amp; recovery test in one pass (omit <code>--failover</code> if you want to skip the outage test). Reference solution configs for <code>sr1a</code> and <code>sr1b</code> are saved in <code>solutions/</code>.
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All 8 verification sections pass with <code>Failed: 0</code>, and <code>sr1a</code> port <code>1/1/c4/1</code> is restored cleanly at the end.
@@ -7280,8 +7675,7 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab03-headend-evpn-mh/scripts/verify.sh
-./labs/lab03-headend-evpn-mh/scripts/verify.sh --failover</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab03-headend-evpn-mh/scripts/verify.sh --failover</code></pre>
                 </div>
               </div>
 
@@ -7296,11 +7690,14 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
                 <div class="sample-output-body">
                   <pre class="sample-pre"><span class="out-dim">========================================================================
   8. Asymmetric Single-Link Failover Test (Shut sr1a 1/1/c4/1 Only)
-========================================================================</span>
-  <span class="out-ok">[PASS]</span> sr1a: ESI-CUSTB-COLO Down while ESI-AGG1 remains Up
-  <span class="out-ok">[PASS]</span> custB-colo: bond0 stays up on surviving sr1b link (1 port)
-  <span class="out-ok">[PASS]</span> Failover ping ce-b1 -&gt; ce-b2 via EVPN-MPLS hairpin (0% loss)
-  <span class="out-ok">[PASS]</span> Recovery: sr1a 1/1/c4/1 restored, ESI-CUSTB-COLO Up, bond0 2/2
+========================================================================
+  [INFO] Shutting sr1a port 1/1/c4/1 (Cust-B colo link) while keeping sr1a &lt;-&gt; agg1 (1/1/c2/1) UP...</span>
+  <span class="out-ok">[PASS]</span> Failover state: sr1a ESI-CUSTB-COLO=Down, sr1a ESI-AGG1=Up (asymmetric!), sr1b ESI-CUSTB-COLO=Up
+  <span class="out-ok">[PASS]</span> Failover: custB-colo bond0 stayed UP on surviving LACP link eth2 -&gt; sr1b (1 active port)
+  <span class="out-ok">[PASS]</span> Failover: sr1a withdrew EVPN Type-4 ES route for ESI-CUSTB-COLO from sr1b
+  <span class="out-ok">[PASS]</span> Failover Data Plane: ALL Cust-B &amp; Cust-A paths = 0% loss (sr1a hairpins Cust-B frames via EVPN-MPLS -&gt; sr1b)
+<span class="out-dim">  [INFO] Restoring sr1a port 1/1/c4/1...</span>
+  <span class="out-ok">[PASS]</span> Recovery OK: sr1a ESI-CUSTB-COLO back Up/allActive, custB-colo bond0 2/2 LACP Up, 0% loss
 <span class="out-dim">========================================================================
   Verification Summary (lab03-headend-evpn-mh — full + failover)
 ========================================================================</span>
@@ -7435,7 +7832,7 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
           <strong>ESIs:</strong> <code>ESI-AGG1</code> (<code>01:00:00:00:00:00:10:00:00:10</code>, <code>lag-10</code>), <code>ESI-CUSTA-COLO</code> (<code>...:11:00:00:11</code>, <code>lag-1</code>), <code>ESI-CUSTB-COLO</code> (<code>...:22:00:00:22</code>, <code>lag-2</code>).
           <strong>Access:</strong>
           <span class="clab-only-plugin">Right-click any node in the VS Code Containerlab Topology View &rarr; <strong>SSH</strong> (<code>admin</code> / <code>admin</code> on SR OS, <code>admin</code> / <code>NokiaSrl1!</code> on <code>agg1</code>) or <strong>Shell</strong> on FRR nodes.</span>
-          <span class="clab-only-cli"><code>ssh admin@clab-lab03-headend-evpn-mh-&lt;node&gt;</code> (SR OS <code>admin</code>/<code>admin</code>; <code>agg1</code> <code>NokiaSrl1!</code>) or <code>docker exec -it clab-lab03-headend-evpn-mh-&lt;node&gt; sh</code>.</span>
+          <span class="clab-only-cli"><code>ssh admin@clab-lab03-headend-evpn-mh-&lt;node&gt;</code> (SR OS <code>admin</code>/<code>admin</code>; <code>agg1</code> <code>NokiaSrl1!</code>) or <code>docker exec -it clab-lab03-headend-evpn-mh-&lt;node&gt; bash</code>.</span>
         </p>
         <div id="cheatsheetTableMount"></div>
       </div>
@@ -8008,7 +8405,7 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
         "detail": "LACP bond0 (sr1a + sr1b) · bond0.11 (10.10.1.1) & bond0.12 (10.10.2.1)",
         "step": 3,
         "connectLabel": "Shell",
-        "connectCmd": "docker exec -it clab-lab03-headend-evpn-mh-custA-colo sh",
+        "connectCmd": "docker exec -it clab-lab03-headend-evpn-mh-custA-colo bash",
         "pluginConnect": "Right-click custA-colo → Shell",
         "links": [
           {
@@ -8062,7 +8459,7 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
         "detail": "LACP bond0 (sr1a + sr1b) · bond0.11 (10.20.1.1) & bond0.12 (10.20.2.1)",
         "step": 4,
         "connectLabel": "Shell",
-        "connectCmd": "docker exec -it clab-lab03-headend-evpn-mh-custB-colo sh",
+        "connectCmd": "docker exec -it clab-lab03-headend-evpn-mh-custB-colo bash",
         "pluginConnect": "Right-click custB-colo → Shell",
         "links": [
           {
@@ -8116,7 +8513,7 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
         "detail": "eth1 10.10.1.2/30 (untagged) · lo 10.10.11.1/32",
         "step": 3,
         "connectLabel": "Shell",
-        "connectCmd": "docker exec -it clab-lab03-headend-evpn-mh-ce-a1 sh",
+        "connectCmd": "docker exec -it clab-lab03-headend-evpn-mh-ce-a1 bash",
         "pluginConnect": "Right-click ce-a1 → Shell",
         "links": [
           {
@@ -8152,7 +8549,7 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
         "detail": "eth1 10.10.2.2/30 (untagged) · lo 10.10.12.1/32",
         "step": 3,
         "connectLabel": "Shell",
-        "connectCmd": "docker exec -it clab-lab03-headend-evpn-mh-ce-a2 sh",
+        "connectCmd": "docker exec -it clab-lab03-headend-evpn-mh-ce-a2 bash",
         "pluginConnect": "Right-click ce-a2 → Shell",
         "links": [
           {
@@ -8188,7 +8585,7 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
         "detail": "eth1 10.20.1.2/30 (untagged) · lo 10.20.11.1/32",
         "step": 4,
         "connectLabel": "Shell",
-        "connectCmd": "docker exec -it clab-lab03-headend-evpn-mh-ce-b1 sh",
+        "connectCmd": "docker exec -it clab-lab03-headend-evpn-mh-ce-b1 bash",
         "pluginConnect": "Right-click ce-b1 → Shell",
         "links": [
           {
@@ -8224,7 +8621,7 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
         "detail": "eth1 10.20.2.2/30 (untagged) · lo 10.20.12.1/32",
         "step": 8,
         "connectLabel": "Shell",
-        "connectCmd": "docker exec -it clab-lab03-headend-evpn-mh-ce-b2 sh",
+        "connectCmd": "docker exec -it clab-lab03-headend-evpn-mh-ce-b2 bash",
         "pluginConnect": "Right-click ce-b2 → Shell",
         "links": [
           {
@@ -9020,7 +9417,7 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
               { pathId: 's8-anim-failover-up', duration: 6200, window: [0, 0.62], cls: 'flow-orb--hairpin' },
               { pathId: 's8-anim-failover-down', duration: 6200, window: [0.62, 1.0], cls: 'flow-orb--return' }
             ],
-            caption: 'What to expect during the cable-shut test (Task 8.2 & 8.3a)',
+            caption: 'What to expect during the cable-shut test (Tasks 8.2 & 8.3)',
             action: 'AUTOMATIC DETOUR',
             actionCls: 'flow-wire-action--hairpin',
             chips: [
@@ -9046,7 +9443,7 @@ show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
               { pathId: 's8-anim-restored-a', duration: 4800, cls: '' },
               { pathId: 's8-anim-restored-b', duration: 4800, cls: 'flow-orb--return', offset: 0.5 }
             ],
-            caption: 'What to expect after turning 1/1/c4/1 back on (Task 8.3b)',
+            caption: 'What to expect after turning 1/1/c4/1 back on (Task 8.4)',
             action: 'BACK TO 2 OF 2',
             actionCls: 'flow-wire-action--return',
             chips: [

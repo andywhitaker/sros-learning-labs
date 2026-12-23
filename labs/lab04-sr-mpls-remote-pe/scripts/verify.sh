@@ -174,6 +174,13 @@ frr_ping_fails() {
 
 info "Running Lab 4 verification in mode: ${MODE}$( [[ "${RUN_FAILOVER}" -eq 1 ]] && echo " (+failover)" )"
 
+for dep in docker sshpass ssh; do
+  if ! command -v "${dep}" >/dev/null 2>&1; then
+    echo -e "  [${RED}FAIL${NC}] Missing required host tool: ${dep} (see getting-started.html)" >&2
+    exit 1
+  fi
+done
+
 # ----------------------------------------------------------------------------
 # 1. Container Health & SR OS Hardware / MDA / IMM Checks (13 Nodes)
 # ----------------------------------------------------------------------------

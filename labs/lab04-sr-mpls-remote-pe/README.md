@@ -56,10 +56,10 @@ In Lab 3, we built Active/Active dual-headend multihoming (`lag-1`/`lag-2`) on `
 
    ```bash
    ./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh --baseline   # Before configuring ixr-b1/ixr-b2 & Cust-B Epipes
-   ./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh              # After configuring Customer B
-   ./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh --failover   # Full check + headend ESI failover & recovery
+   ./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh --failover   # Full completion check + headend ESI failover & recovery
    containerlab destroy -t labs/lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.clab.yml --cleanup
    ```
+   *(Run `./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh` without `--failover` if you want to skip the outage test.)*
 
 ---
 

@@ -56,10 +56,10 @@ In Lab 4, we built point-to-point EVPN-VPWS (`epipe`) wires over SR-MPLS, which 
 
    ```bash
    ./labs/lab05-evpn-elan/scripts/verify.sh --baseline   # Before configuring Customer B
-   ./labs/lab05-evpn-elan/scripts/verify.sh              # After building VPLS-200
-   ./labs/lab05-evpn-elan/scripts/verify.sh --failover   # Full suite + live sr1a ESI failover & recovery
+   ./labs/lab05-evpn-elan/scripts/verify.sh --failover   # Full completion check + live sr1a ESI failover & recovery
    containerlab destroy -t labs/lab05-evpn-elan/lab05-evpn-elan.clab.yml --cleanup
    ```
+   *(Run `./labs/lab05-evpn-elan/scripts/verify.sh` without `--failover` if you want to skip the outage test.)*
 
 ---
 

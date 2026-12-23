@@ -182,6 +182,13 @@ trap cleanup_failover EXIT
 
 info "Running Lab 6 verification in mode: ${MODE}"
 
+for dep in docker sshpass ssh; do
+  if ! command -v "${dep}" >/dev/null 2>&1; then
+    echo -e "  [${RED}FAIL${NC}] Missing required host tool: ${dep} (see getting-started.html)" >&2
+    exit 1
+  fi
+done
+
 # ============================================================================
 # 1. Container & Hardware Readiness (13 Nodes)
 # ============================================================================
@@ -268,12 +275,19 @@ for n in "${SP_NODES[@]}"; do
     fail "${n}: IS-IS L2 adjacencies Up (${adj_up}/${EXPECTED_ADJ[${n}]})"
   fi
 
-  sid_out="$(sros_cmd "${n}" "show router isis prefix-sids" || true)"
   missing_sids=()
-  for idx in 11 12 31 32 41 42; do
-    if ! echo "${sid_out}" | grep -E -q "10\.255\.0\.${idx}/32[[:space:]]+${idx}[[:space:]]"; then
-      missing_sids+=("160${idx}")
+  for _ in $(seq 1 15); do
+    sid_out="$(sros_cmd "${n}" "show router isis prefix-sids" || true)"
+    missing_sids=()
+    for idx in 11 12 31 32 41 42; do
+      if ! echo "${sid_out}" | grep -E -q "10\.255\.0\.${idx}/32[[:space:]]+${idx}[[:space:]]"; then
+        missing_sids+=("160${idx}")
+      fi
+    done
+    if [[ "${#missing_sids[@]}" -eq 0 ]]; then
+      break
     fi
+    sleep 2
   done
   if [[ "${#missing_sids[@]}" -eq 0 ]]; then
     pass "${n}: SR-ISIS Prefix-SIDs 16011/12/31/32/41/42 present"

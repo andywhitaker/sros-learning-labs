@@ -4560,15 +4560,34 @@
               <h2>Three Building Blocks You Will Extend to the Edge</h2>
               <ul class="prose-list">
                 <li>
-                  <strong>SR-ISIS &amp; Node-SIDs:</strong> IS-IS Level-2 advertises globally consistent MPLS transport labels from a shared SRGB (<code>16000&ndash;23999</code>) and installs shortest-path tunnels automatically&mdash;zero LDP required.
+                  <strong>SR-ISIS &amp; Node-SIDs (the "shipping tunnel"):</strong> IS-IS Level-2 assigns each router a permanent MPLS label from a shared <strong>SRGB</strong> (<code>16000&ndash;23999</code>) and installs shortest-path <code>isis (0)</code> MPLS tunnels automatically&mdash;zero LDP required.
                 </li>
                 <li>
-                  <strong>iBGP EVPN Route Reflectors:</strong> Each remote IXR peers only with headend Route Reflectors <code>sr1a</code> (<code>10.0.0.1</code>) and <code>sr1b</code> (<code>10.0.0.2</code>) in <code>AS 65000</code>, eliminating a full iBGP mesh.
+                  <strong>iBGP EVPN Route Reflectors (the "phonebook hub"):</strong> Each remote IXR peers only with headend Route Reflectors <code>sr1a</code> (<code>10.0.0.1</code>) and <code>sr1b</code> (<code>10.0.0.2</code>) in <code>AS 65000</code>, eliminating a full iBGP mesh.
                 </li>
                 <li>
-                  <strong>EVPN-VPWS + ECMP Aliasing (<code>ecmp 2</code>):</strong> Both headends share <code>ESI-CUSTB-COLO</code> and advertise BGP Type-1 EAD routes, letting <code>ixr-b1</code> and <code>ixr-b2</code> forward over both SR-ISIS tunnels at once and converge immediately on failure.
+                  <strong>EVPN-VPWS + ECMP Aliasing (<code>ecmp 2</code>):</strong> Both headends share <code>ESI-CUSTB-COLO</code> and advertise BGP Type-1 EAD routes, letting <code>ixr-b1</code> and <code>ixr-b2</code> load-balance across both headends at once and shift 100% to the survivor via BGP mass-withdrawal if a headend cable drops.
                 </li>
               </ul>
+
+              <details class="info-drawer" style="margin-top: 12px;">
+                <summary class="info-drawer-summary">
+                  <span class="info-drawer-label">
+                    <svg class="info-drawer-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Plain-English Cheat Sheet: Underlay (SR-ISIS), Overlay (BGP RR), EVPN-VPWS &amp; Aliasing</span>
+                  </span>
+                  <span class="info-drawer-badge">Beginner primer</span>
+                </summary>
+                <div class="info-drawer-body">
+                  <p style="margin-top: 0;">Think of this network in two simple halves&mdash;an <strong>Underlay</strong> (the MPLS shipping tunnel / street address between routers) and an <strong>Overlay</strong> (the BGP phonebook / apartment label that tells the destination router which customer circuit a frame belongs to):</p>
+                  <ul class="prose-list" style="margin-top: 6px;">
+                    <li><strong>SR-ISIS &amp; SRGB (LDP-free MPLS street addresses):</strong> Every router reserves the same label range starting at <strong><code>16000</code></strong> (SRGB <code>16000&ndash;23999</code>) and advertises a short <strong>Node-SID index</strong> inside IS-IS: <code>sr1a</code> (<code>101 &rarr; 16101</code>), <code>sr1b</code> (<code>102 &rarr; 16102</code>), <code>ixr-a1</code> (<code>111 &rarr; 16111</code>), <code>ixr-a2</code> (<code>112 &rarr; 16112</code>), <code>ixr-b1</code> (<code>121 &rarr; 16121</code>), <code>ixr-b2</code> (<code>122 &rarr; 16122</code>). Adding <code>16000 + index</code> gives every router globally consistent MPLS labels and automatic <code>isis (0)</code> tunnels.</li>
+                    <li><strong>iBGP Route Reflection (avoiding a full mesh):</strong> Standard iBGP requires every PE to peer with every other PE. Making <code>sr1a</code> and <code>sr1b</code> <strong>Route Reflectors</strong> means each remote IXR only needs 2 sessions (to <code>10.0.0.1</code> and <code>10.0.0.2</code>) no matter how many access sites you add.</li>
+                    <li><strong>RFC 8214 EVPN-VPWS (virtual wire apartment labels):</strong> Replaces manual hop-by-hop VLAN stitching. Each PE declares its own <code>local-attachment-circuit</code> tag and the far end's <code>remote-attachment-circuit</code> tag under a matching <code>route-target</code> (e.g., <code>ixr-b1</code> uses local <code>201</code> &harr; remote <code>11</code>; <code>sr1a</code>/<code>sr1b</code> use local <code>11</code> &harr; remote <code>201</code>). BGP signals the inner service label automatically.</li>
+                    <li><strong>EVPN Type-1 EAD (<code>AD-per-EVI</code> &amp; <code>AD-per-ES</code>), <code>ecmp 2</code> Aliasing &amp; Mass-Withdrawal:</strong> Each headend advertises an <strong>EAD-per-EVI</strong> route (<em>"here is my inner service label for Epipe 201 on <code>ESI-CUSTB-COLO</code>"</em>) and an <strong>EAD-per-ES</strong> (<code>MAX-ET</code>) route (<em>"my cable to this bundle is healthy"</em>). With <code>ecmp 2</code>, <code>ixr-b1</code> hashes traffic across <strong>both</strong> <code>sr1a</code> (<code>16101</code>) and <code>sr1b</code> (<code>16102</code>) at once. If <code>sr1a</code>'s colo cable fails, withdrawing its single <strong>EAD-per-ES</strong> route triggers instant <strong>BGP mass-withdrawal</strong> across every service on that bundle with 0% loss.</li>
+                  </ul>
+                </div>
+              </details>
 
               <hr class="rule-section">
 
@@ -5301,8 +5320,8 @@ containerlab inspect -t labs/lab04-sr-mpls-remote-pe/lab04-sr-mpls-remote-pe.cla
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh"># ce-a1 (FRR customer router — Shell)
-docker exec -it clab-lab04-sr-mpls-remote-pe-ce-a1 sh
+                      <pre class="term-pre"><code class="term-code" data-lang="sh"># ce-a1 (FRR customer router — Shell with hostname prompt)
+docker exec -it clab-lab04-sr-mpls-remote-pe-ce-a1 bash
 
 # agg1 (SR Linux — SSH: admin / NokiaSrl1!)
 ssh admin@clab-lab04-sr-mpls-remote-pe-agg1
@@ -5313,7 +5332,7 @@ ssh admin@clab-lab04-sr-mpls-remote-pe-sr1a</code></pre>
                     </div>
                   </div>
                   <p class="clab-plugin-alt">
-                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>.
+                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>. Using <code>bash</code> shows the router name in the prompt (e.g., <code>ce-a1:/#</code>); if a Shell opens as a plain <code>/ #</code> prompt, run <code>hostname</code> to confirm which container you are on, and type <code>exit</code> to return to your host terminal.
                   </p>
                 </div>
               </div>
@@ -5328,7 +5347,7 @@ ssh admin@clab-lab04-sr-mpls-remote-pe-sr1a</code></pre>
                 <h3 class="substep-title">1. Ping Across Customer A</h3>
               </label>
               <p class="substep-prose">
-                Ping from <code>ce-a1</code> (<code>10.10.11.1</code>) to <code>custA-colo</code> (<code>10.10.10.1</code>) and across the colo hub to <code>ce-a2</code> (<code>10.10.12.1</code>).
+                Ping from <code>ce-a1</code> (<code>10.10.11.1</code>) to <code>custA-colo</code> (<code>10.10.10.1</code>) and across the colo hub to <code>ce-a2</code> (<code>10.10.12.1</code>). <em>(Linux flags: <code>-c 3</code> sends 3 packets, <code>-W 2</code> waits up to 2 seconds per reply, and <code>-I 10.10.11.1</code> sets the source IP to the loopback interface instead of <code>eth1</code>.)</em>
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> Both pings succeed with <code>0% packet loss</code>, proving Customer A's end-to-end SR-MPLS + EVPN-VPWS service is operational out of the box.
@@ -5361,8 +5380,18 @@ ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1</code></pre>
               <p class="substep-prose">
                 Connect to <code>ixr-a1</code> (<code>admin</code> / <code>admin</code>) to inspect its IS-IS L2 adjacency, SR-ISIS Node-SIDs, <code>isis (0)</code> MPLS tunnels, iBGP EVPN RR sessions, and Epipe <code>101</code> dual-PE ECMP aliasing.
               </p>
+              <p class="substep-prose">
+                <strong>Why we run <code>environment more false</code> first:</strong> By default, SR OS pauses long command outputs with <code>Press any key to continue</code> (pagination), which interrupts multi-line copy-pastes. Running <code>environment more false</code> turns pagination off for this SSH session only&mdash;a standard everyday SR OS habit.
+              </p>
+              <p class="substep-prose"><strong>What to look for:</strong></p>
+              <ul class="prose-list">
+                <li><strong><code>show router isis prefix-sids</code>:</strong> SR OS displays the short <strong>SID index</strong> (<code>101</code>, <code>102</code>, <code>111</code>, <code>112</code>) rather than the final label&mdash;SR OS automatically adds the shared SRGB base (<code>16000</code>) to compute MPLS labels <strong><code>16101</code></strong>&ndash;<strong><code>16112</code></strong>.</li>
+                <li><strong><code>show router tunnel-table protocol isis</code>:</strong> Confirm 3 remote <code>isis (0)</code> MPLS tunnels (<code>10.0.0.1/32</code>, <code>10.0.0.2/32</code>, <code>10.0.0.12/32</code>) are installed automatically without LDP.</li>
+                <li><strong><code>show router bgp summary family evpn</code>:</strong> Skip the zero-counter stats at the top and check the <strong><code>BGP EVPN Summary</code></strong> table at the bottom&mdash;confirm both RRs (<code>10.0.0.1</code> and <code>10.0.0.2</code>) show live <code>Recv/Actv/Sent</code> route counts rather than <code>Connect</code>/<code>Active</code>.</li>
+                <li><strong><code>show service id 101 evpn-mpls esi ...</code>:</strong> Confirm <strong>both</strong> <code>10.0.0.1</code> (<code>sr1a</code>) and <code>10.0.0.2</code> (<code>sr1b</code>) appear as <code>Up</code> over <code>isis:</code> tunnels&mdash;that is live <code>ecmp 2</code> aliasing!</li>
+              </ul>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> IS-IS L2 is <code>Up</code> toward <code>sr1a</code>, reference SIDs (<code>16101</code>, <code>16102</code>, <code>16111</code>, <code>16112</code>) and remote tunnels appear, both RR peers (<code>10.0.0.1</code> and <code>10.0.0.2</code>) are Established, and Epipe <code>101</code> lists both headends as <code>Up</code> over <code>isis:</code>.
+                <span class="callout-expected-label">Expected:</span> IS-IS L2 is <code>Up</code> toward <code>sr1a</code>, reference SID indexes (<code>101</code>/<code>102</code>/<code>111</code>/<code>112</code> &rarr; labels <code>16101</code>&ndash;<code>16112</code>) and remote <code>isis (0)</code> tunnels appear, both RR peers (<code>10.0.0.1</code> and <code>10.0.0.2</code>) are Established, and Epipe <code>101</code> lists both headends as <code>Up</code> over <code>isis:</code>.
               </div>
             </div>
             <div class="substep-right">
@@ -5376,7 +5405,8 @@ ping -c 3 -W 2 -I 10.10.11.1 10.10.12.1</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show router isis adjacency
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+show router isis adjacency
 show router isis prefix-sids
 show router tunnel-table protocol isis
 show router bgp summary family evpn
@@ -5393,7 +5423,7 @@ show service id 101 evpn-mpls esi 01:00:00:00:00:01:00:00:01:00</code></pre>
                 <h3 class="substep-title">3. Inspect Pre-Configured Headend ESIs on sr1a</h3>
               </label>
               <p class="substep-prose">
-                Connect to <code>sr1a</code> (<code>admin</code> / <code>admin</code>) to confirm both <code>lag-1</code>/<code>ESI-CUSTA-COLO</code> and <code>lag-2</code>/<code>ESI-CUSTB-COLO</code> (carried forward from Lab 3) are already <code>Up</code> alongside <code>CORE-EVPN</code> and EVPN Type-4 ES routes.
+                Connect to <code>sr1a</code> (<code>admin</code> / <code>admin</code>) to confirm both <code>lag-1</code>/<code>ESI-CUSTA-COLO</code> and <code>lag-2</code>/<code>ESI-CUSTB-COLO</code> (carried forward from Lab 3) are already <code>Up</code> alongside <code>CORE-EVPN</code> and EVPN Type-4 ES routes. <em>(We include <code>environment more false</code> first to disable paging on <code>sr1a</code> for this SSH session. SR OS note: you configure <code>lag "lag-2"</code>, while operational <code>show</code> commands take just the number: <code>show lag 2</code>.)</em>
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> Both <code>lag-1</code> and <code>lag-2</code> are <code>Up/Up</code>, <code>CORE-EVPN</code> is <code>up</code>, <code>ESI-CUSTB-COLO</code> is <code>Oper State: Up</code> and <code>allActive</code>, and Customer A's Type-4 ES route is exchanged with <code>sr1b</code> (<code>10.0.0.2</code>). SR OS originates <code>ESI-CUSTB-COLO</code>'s Type-4 route as soon as you bind Epipes <code>201</code>/<code>202</code> to <code>lag-2</code> in Step 7.
@@ -5410,7 +5440,8 @@ show service id 101 evpn-mpls esi 01:00:00:00:00:01:00:00:01:00</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show lag 1
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+show lag 1
 show lag 2
 show service oper-group "CORE-EVPN"
 show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"
@@ -5430,7 +5461,7 @@ show router bgp routes evpn eth-seg</code></pre>
                 Connect to <code>agg1</code> (<code>admin</code> / <code>NokiaSrl1!</code>) to confirm all four point-to-point underlay MAC-VRFs and <code>mtu 9212</code> ports are operational.
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>mac-vrf-ixr-a1</code>, <code>a2</code>, <code>b1</code>, and <code>b2</code> are <code>up</code>, and <code>ethernet-1/1</code> through <code>ethernet-1/6</code> report <code>mtu 9212</code>.
+                <span class="callout-expected-label">Expected:</span> <code>mac-vrf-ixr-a1</code>, <code>a2</code>, <code>b1</code>, and <code>b2</code> are <code>enable / up</code> (ignore the built-in <code>mgmt</code> <code>ip-vrf</code> row), and <code>ethernet-1/1</code> through <code>ethernet-1/6</code> report <code>mtu 9212</code>.
               </div>
             </div>
             <div class="substep-right">
@@ -5483,6 +5514,9 @@ info from state interface ethernet-1/* mtu</code></pre>
           <p class="step-intro">
             Confirm Lab 3's dual-homed headend LACP bundle (<code>custB-colo</code> <code>bond0</code>) is already up, while remote PEs <code>ixr-b1</code> and <code>ixr-b2</code> are waiting for SR-MPLS, iBGP EVPN, and EVPN-VPWS provisioning.
           </p>
+          <p class="step-intro">
+            <strong>Note on customer routers:</strong> To keep lab CPU and RAM usage low, the customer CE and colo routers (<code>ce-*</code> and <code>cust*-colo</code>) run as lightweight <strong>FRR Linux containers</strong> rather than full router VMs. That is why you connect to them via a Linux <strong>Shell</strong> and use standard Linux commands (like <code>ping</code> and <code>/proc/net/bonding/bond0</code>) instead of a vendor router CLI.
+          </p>
           <details class="info-drawer" style="margin-top: 16px; max-width: 72ch;">
             <summary class="info-drawer-summary">
               <span class="info-drawer-label">
@@ -5523,16 +5557,16 @@ info from state interface ethernet-1/* mtu</code></pre>
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh"># custB-colo &amp; ce-b1 (FRR customer routers — Shell)
-docker exec -it clab-lab04-sr-mpls-remote-pe-custB-colo sh
-docker exec -it clab-lab04-sr-mpls-remote-pe-ce-b1 sh
+                      <pre class="term-pre"><code class="term-code" data-lang="sh"># custB-colo &amp; ce-b1 (FRR customer routers — Shell with hostname prompt)
+docker exec -it clab-lab04-sr-mpls-remote-pe-custB-colo bash
+docker exec -it clab-lab04-sr-mpls-remote-pe-ce-b1 bash
 
 # ixr-b1 (SR OS — SSH: admin / admin)
 ssh admin@clab-lab04-sr-mpls-remote-pe-ixr-b1</code></pre>
                     </div>
                   </div>
                   <p class="clab-plugin-alt">
-                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>.
+                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>. Type <code>exit</code> in a Linux FRR shell to return to your host terminal (or run <code>hostname</code> anytime to confirm which container you are on).
                   </p>
                 </div>
               </div>
@@ -5547,10 +5581,10 @@ ssh admin@clab-lab04-sr-mpls-remote-pe-ixr-b1</code></pre>
                 <h3 class="substep-title">1. Confirm custB-colo LACP bond0 Is Already UP</h3>
               </label>
               <p class="substep-prose">
-                Inspect Linux 802.3ad bonding state on <code>custB-colo</code>.
+                Inspect the top 24 summary lines (<code>head -n 24</code>) of Linux's live LACP status file (<code>/proc/net/bonding/bond0</code>&mdash;the Linux equivalent of <code>show lag</code>) on <code>custB-colo</code> so nothing scrolls off-screen.
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>MII Status: up</code>, <code>Number of ports: 2</code>, and <code>Partner Mac Address: 00:00:00:00:00:22</code> (both headend LACP links carried forward cleanly from Lab 3).
+                <span class="callout-expected-label">Expected:</span> <code>MII Status: up</code>, <code>Number of ports: 2</code>, and <code>Partner Mac Address: 00:00:00:00:00:22</code> (<code>Partner Key: 200</code>)&mdash;proving both headend LACP links carried forward cleanly from Lab 3.
               </div>
             </div>
             <div class="substep-right">
@@ -5564,9 +5598,32 @@ ssh admin@clab-lab04-sr-mpls-remote-pe-ixr-b1</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">cat /proc/net/bonding/bond0</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">head -n 24 /proc/net/bonding/bond0</code></pre>
                 </div>
               </div>
+              <details class="sample-output">
+                <summary class="sample-output-summary">
+                  <span class="sample-output-label">
+                    <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Sample output: <code>custB-colo</code> baseline <code>bond0</code> (2/2 LACP up)</span>
+                  </span>
+                  <span class="sample-output-badge">custB-colo</span>
+                </summary>
+                <div class="sample-output-body">
+                  <pre class="sample-pre"><span class="out-dim">Bonding Mode: IEEE 802.3ad Dynamic link aggregation
+Transmit Hash Policy: layer3+4 (1)</span>
+<span class="out-ok">MII Status: up</span>
+<span class="out-dim">802.3ad info
+LACP active: on
+LACP rate: fast
+Active Aggregator Info:
+	Aggregator ID: 1</span>
+	<span class="out-ok">Number of ports: 2</span>
+	<span class="out-dim">Actor Key: 15
+	Partner Key: 200</span>
+	<span class="out-key">Partner Mac Address: 00:00:00:00:00:22</span></pre>
+                </div>
+              </details>
             </div>
           </div>
 
@@ -5607,14 +5664,14 @@ ssh admin@clab-lab04-sr-mpls-remote-pe-ixr-b1</code></pre>
                 <h3 class="substep-title">3. Inspect Base Ports &amp; /31 Interfaces on ixr-b1</h3>
               </label>
               <p class="substep-prose">
-                Connect to <code>ixr-b1</code> (<code>admin</code> / <code>admin</code>) to verify base ports (<code>1/1/c1/1</code> <code>mtu 9000</code> and <code>1/1/c2/1</code> access) and base IP interfaces (<code>system</code> <code>10.0.0.21/32</code>, <code>to-sr1a</code> <code>10.0.201.1/31</code>) are ready while IS-IS, BGP, and Epipes are empty.
+                Connect to <code>ixr-b1</code> (<code>admin</code> / <code>admin</code>) to verify base ports (<code>1/1/c1/1</code> <code>mtu 9000</code> and <code>1/1/c2/1</code> access) and base IP interfaces (<code>system</code> <code>10.0.0.21/32</code>, <code>to-sr1a</code> <code>10.0.201.1/31</code>) are ready while IS-IS, BGP, and Epipes are empty. <em>(We include <code>environment more false</code> first so the ~95-line <code>show port 1/1/c1/1</code> output won't pause at <code>Press any key to continue</code> and cut off the next three commands.)</em>
               </p>
               <p class="substep-prose"><strong>What to look for:</strong></p>
               <ul class="prose-list">
                 <li><strong><code>show port 1/1/c1/1</code>:</strong> In the top summary block, confirm <code>Oper State : up</code>, <code>Configured Mode : network</code>, and <code>MTU : 9000</code> (ready for MPLS transport; ignore the lower transceiver and counter lines).</li>
                 <li><strong><code>show router interface</code>:</strong> Confirm <code>system</code> (<code>10.0.0.21/32</code>) and <code>to-sr1a</code> (<code>10.0.201.1/31</code>) are both <code>Up / Up</code>.</li>
                 <li><strong><code>show router route-table</code>:</strong> Confirm only the two local routes (<code>10.0.0.21/32</code> and <code>10.0.201.0/31</code>) appear &mdash; zero IS-IS or remote loopback routes yet.</li>
-                <li><strong><code>show service service-using</code>:</strong> Confirm no Customer B Epipes (<code>201</code>/<code>202</code>) exist yet (ignore any built-in <code>_tmnx_Internal*</code> rows).</li>
+                <li><strong><code>show service service-using</code>:</strong> Confirm no Customer B Epipes (<code>201</code>/<code>202</code>) exist yet&mdash;on <code>ixr-b1</code> this prints <code>No Matching Entries</code> (on SR-1 headends, ignore any built-in <code>_tmnx_Internal*</code> rows).</li>
               </ul>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>system</code> and <code>to-sr1a</code> are <code>Up/Up</code>, <code>show router route-table</code> shows only the two local routes (no IS-IS/remote routes yet), and no Customer B services exist yet.
@@ -5631,7 +5688,8 @@ ssh admin@clab-lab04-sr-mpls-remote-pe-ixr-b1</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show port 1/1/c1/1
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+show port 1/1/c1/1
 show router interface
 show router route-table
 show service service-using</code></pre>
@@ -5647,21 +5705,36 @@ show service service-using</code></pre>
                 </summary>
                 <div class="sample-output-body">
                   <pre class="sample-pre"><span class="out-dim">A:admin@ixr-b1# show port 1/1/c1/1   (top summary excerpt)</span>
-Interface          : <span class="out-key">1/1/c1/1</span>
-Admin State        : <span class="out-ok">up</span>                 Oper State      : <span class="out-ok">up</span>
-Configured Mode    : <span class="out-key">network</span>            Encap Type      : null
-MTU                : <span class="out-ok">9000</span>               Physical Link   : Yes
+Interface          : <span class="out-key">1/1/c1/1</span>                   Oper Speed       : 1 Gbps
+Admin State        : <span class="out-ok">up</span>                         Oper Duplex      : N/A
+Oper State         : <span class="out-ok">up</span>
+Physical Link      : Yes                        MTU              : <span class="out-ok">9000</span>
+Configured Mode    : <span class="out-key">network</span>                    Encap Type       : null
 
-<span class="out-dim">A:admin@ixr-b1# show router interface</span>
-<span class="out-ok">system                          Up       Up/Down    Network      system</span>
-   10.0.0.21/32
-<span class="out-ok">to-sr1a                         Up       Up/Down    Network      1/1/c1/1</span>
-   10.0.201.1/31
+<span class="out-dim">A:admin@ixr-b1# show router interface
+Interface-Name                   Adm       Opr(v4/v6)  Mode    Port/SapId
+   IP-Address                                                  PfxState
+-------------------------------------------------------------------------------</span>
+<span class="out-ok">system                           Up        Up/Down     Network system
+   10.0.0.21/32                                                n/a
+to-sr1a                          Up        Up/Down     Network 1/1/c1/1
+   10.0.201.1/31                                               n/a</span>
+<span class="out-dim">Interfaces : 2</span>
 
-<span class="out-dim">A:admin@ixr-b1# show router route-table</span>
-<span class="out-ok">10.0.0.21/32                                   Local     Local     00h00m  0</span>
-<span class="out-ok">10.0.201.0/31                                  Local     Local     00h00m  0</span>
-<span class="out-dim">No. of Routes: 2</span></pre>
+<span class="out-dim">A:admin@ixr-b1# show router route-table
+Dest Prefix[Flags]                            Type    Proto     Age        Pref
+      Next Hop[Interface Name]                                    Metric
+-------------------------------------------------------------------------------</span>
+<span class="out-ok">10.0.0.21/32                                  Local   Local     00h02m10s  0
+       system                                                       0
+10.0.201.0/31                                 Local   Local     00h01m00s  0
+       to-sr1a                                                      0</span>
+<span class="out-dim">No. of Routes: 2
+
+A:admin@ixr-b1# show service service-using
+ServiceId    Type      Adm  Opr  CustomerId Service Name
+-------------------------------------------------------------------------------
+No Matching Entries</span></pre>
                 </div>
               </details>
             </div>
@@ -5674,7 +5747,7 @@ MTU                : <span class="out-ok">9000</span>               Physical Lin
                 <h3 class="substep-title">4. Optional: Run Baseline Verification from Host</h3>
               </label>
               <p class="substep-prose">
-                From a host terminal at the repository root, you can verify the clean baseline starting state before making changes with the custom verification script included with this lab (not a built-in Containerlab or SR OS command):
+                From a <strong>host</strong> terminal at the repository root (not inside a container shell or router SSH session), you can verify the clean baseline starting state before making changes with the custom verification script included with this lab (not a built-in Containerlab or SR OS command):
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All baseline checks pass, confirming headend ESIs and Customer A are healthy while <code>ixr-b1</code>/<code>ixr-b2</code> and Customer B Epipes are cleanly unconfigured.
@@ -5733,7 +5806,7 @@ MTU                : <span class="out-ok">9000</span>               Physical Lin
             <div class="clab-method-header">
               <span class="clab-method-title">
                 <span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>
-                <span>Connect to ixr-b1</span>
+                <span>Connect to Step 5 devices (<code>ixr-b1</code>, <code>ixr-b2</code>)</span>
               </span>
               <div class="clab-tabs" role="tablist" aria-label="Containerlab method">
                 <button type="button" class="clab-tab" role="tab" id="tab-clab-ssh-plugin" aria-controls="panel-clab-ssh-plugin" aria-selected="true" tabindex="0" data-clab-tab="plugin">Containerlab Plugin</button>
@@ -5742,10 +5815,10 @@ MTU                : <span class="out-ok">9000</span>               Physical Lin
             </div>
             <div class="clab-plugin-panel" role="tabpanel" id="panel-clab-ssh-plugin" aria-labelledby="tab-clab-ssh-plugin" data-clab-panel="plugin">
               <p class="clab-plugin-steps">
-                In the <strong>VS Code Containerlab Topology View</strong>, right-click <code>ixr-b1</code> and select <strong>SSH</strong> (or in <strong>Containerlab Explorer</strong>, right-click <code>ixr-b1</code> &rarr; <strong>Access &rarr; SSH</strong>).
+                In the <strong>VS Code Containerlab Topology View</strong>, right-click <code>ixr-b1</code> or <code>ixr-b2</code> and select <strong>SSH</strong> (or in <strong>Containerlab Explorer</strong>, right-click &rarr; <strong>Access &rarr; SSH</strong>).
               </p>
               <p class="clab-plugin-alt">
-                Sign in with <code>admin</code> / <code>admin</code> to open SR OS MD-CLI (same credentials for <code>ixr-b2</code>, <code>sr1a</code>, and <code>sr1b</code>).
+                Sign in with <code>admin</code> / <code>admin</code> to open SR OS MD-CLI. Tip: In each SR OS SSH session, run <code>environment more false</code> once so long outputs don't pause mid-paste.
               </p>
               <div class="clab-svg-frame">
                 <svg class="clab-mini-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 156" role="img" aria-label="VS Code Containerlab Topology View: right-click ixr-b1 and select SSH">
@@ -5791,12 +5864,13 @@ MTU                : <span class="out-ok">9000</span>               Physical Lin
                   <div class="terminal-target">
                     <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
                     <span class="terminal-node">Host</span>
-                    <span class="terminal-context">SSH to ixr-b1 (admin / admin)</span>
+                    <span class="terminal-context">Step 5 quick-connect commands (admin / admin)</span>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">ssh admin@clab-lab04-sr-mpls-remote-pe-ixr-b1</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">ssh admin@clab-lab04-sr-mpls-remote-pe-ixr-b1
+ssh admin@clab-lab04-sr-mpls-remote-pe-ixr-b2</code></pre>
                 </div>
               </div>
             </div>
@@ -5810,12 +5884,12 @@ MTU                : <span class="out-ok">9000</span>               Physical Lin
                 <h3 class="substep-title">1. Configure SRGB, IS-IS L2 &amp; SR-ISIS on ixr-b1</h3>
               </label>
               <p class="substep-prose">
-                <strong>What is SR-ISIS?</strong> Instead of running a separate label-distribution protocol like LDP, Segment Routing advertises MPLS labels directly inside IS-IS. Every PE reserves the exact same Segment Routing Global Block (<code>16000&ndash;23999</code>) and advertises a short Node-SID index; adding <code>16000 + index</code> yields a globally consistent transport label (e.g., <code>121 &rarr; 16121</code>).
+                Confirm your SSH prompt says <code>A:admin@ixr-b1#</code> before pasting. <strong>What is SR-ISIS?</strong> Instead of running a separate label protocol like LDP, Segment Routing advertises MPLS labels directly inside IS-IS. The block below has three simple parts: <strong><code>mpls-labels</code></strong> (reserves the shared <code>16000&ndash;23999</code> SRGB), <strong><code>isis 0</code></strong> (enables IS-IS Level-2 + Segment Routing), and <strong><code>interface</code></strong> (assigns Node-SID index <code>121 &rarr; 16121</code> on <code>system</code> and activates <code>to-sr1a</code>). <em>(Optional: run <code>admin show configuration /configure router "Base" isis</code> on <code>ixr-a1</code> to view Customer A's live reference first.)</em>
               </p>
               <ul class="prose-list">
                 <li><strong><code>static-label-range 15968</code> &amp; <code>sr-labels start 16000 end 23999</code>:</strong> Carves out the identical 8,000-label SRGB used by <code>sr1a</code>, <code>sr1b</code>, <code>ixr-a1</code>, and <code>ixr-a2</code>.</li>
                 <li><strong><code>advertise-router-capability area</code> &amp; <code>wide-metrics-only true</code>:</strong> Required by IS-IS to carry Segment Routing TLVs.</li>
-                <li><strong><code>interface "system" ipv4-node-sid index 121</code>:</strong> Binds global label <code>16121</code> to <code>ixr-b1</code>'s loopback (<code>10.0.0.21/32</code>).</li>
+                <li><strong><code>interface "system" ipv4-node-sid index 121</code>:</strong> Binds global MPLS label <code>16121</code> (<code>16000 + 121</code>) to <code>ixr-b1</code>'s loopback (<code>10.0.0.21/32</code>).</li>
               </ul>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>ixr-b1</code> forms an IS-IS L2 adjacency with <code>sr1a</code> over <code>to-sr1a</code> (<code>10.0.201.0/31</code>) and advertises <code>10.0.0.21/32</code> with label <code>16121</code>.
@@ -5854,31 +5928,35 @@ exit all</code></pre>
             </div>
           </div>
 
-          <div class="substep" data-substep="5-2">
+          <div class="substep substep--stacked" data-substep="5-2">
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="5-2" data-parent-step="5">
                 <h3 class="substep-title">2. Mirror SR-ISIS Underlay on ixr-b2</h3>
               </label>
               <p class="substep-prose">
-                Apply the identical SRGB and IS-IS L2 template on <code>ixr-b2</code>. Only two values differ from <code>ixr-b1</code>: Node-SID <code>index 122</code> (label <code>16122</code>) and uplink interface <code>"to-sr1b"</code>.
+                Switch to your <code>ixr-b2</code> SSH terminal (confirm the prompt says <code>A:admin@ixr-b2#</code>) and apply the identical SRGB and IS-IS L2 template. Only two values differ from <code>ixr-b1</code>: Node-SID <code>index 122</code> (label <code>16122</code>) and uplink interface <code>"to-sr1b"</code> (switch tabs below to compare).
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>ixr-b2</code> forms an IS-IS L2 adjacency with <code>sr1b</code> over <code>to-sr1b</code> (<code>10.0.202.0/31</code>) and advertises <code>10.0.0.22/32</code> with label <code>16122</code>.
               </div>
             </div>
             <div class="substep-right">
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--configure" title="Build PE"></span>
-                    <span class="terminal-node">ixr-b2</span>
-                    <span class="terminal-context">SR OS MD-CLI &middot; SR-ISIS underlay</span>
+              <div class="code-compare-box" data-compare-box>
+                <div class="code-compare-header">
+                  <div class="code-compare-tabs" role="tablist" aria-label="Compare ixr-b2 and ixr-b1 SR-ISIS configuration">
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-5-ixrb2" aria-controls="panel-cmp-5-ixrb2" aria-selected="true" tabindex="0" data-compare-tab="ixrb2"><span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>ixr-b2 (Apply &mdash; SID 122 / to-sr1b)</button>
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-5-ixrb1" aria-controls="panel-cmp-5-ixrb1" aria-selected="false" tabindex="-1" data-compare-tab="ixrb1"><span class="semantic-dot semantic-dot--reference" aria-hidden="true"></span>Compare: ixr-b1 (SID 121 / to-sr1a)</button>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
+                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-5-ixrb2" aria-labelledby="tab-cmp-5-ixrb2" data-compare-panel="ixrb2">
+                  <div class="code-compare-meta">
+                    <span class="code-compare-meta-label">ixr-b2 &middot; SR OS MD-CLI &middot; SR-ISIS underlay</span>
+                    <span class="code-compare-meta-path">Delta: index 122 &amp; interface "to-sr1b"</span>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 router "Base" mpls-labels static-label-range 15968
 router "Base" mpls-labels sr-labels start 16000 end 23999
 router "Base" isis 0 admin-state enable
@@ -5895,6 +5973,32 @@ router "Base" isis 0 interface "to-sr1b" interface-type point-to-point
 router "Base" isis 0 interface "to-sr1b" level 2 metric 100
 commit
 exit all</code></pre>
+                  </div>
+                </div>
+                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-5-ixrb1" aria-labelledby="tab-cmp-5-ixrb1" data-compare-panel="ixrb1" hidden>
+                  <div class="code-compare-meta">
+                    <span class="code-compare-meta-label">ixr-b1 &middot; Reference from Step 5.1</span>
+                    <span class="code-compare-meta-path">index 121 &amp; interface "to-sr1a"</span>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
+router "Base" mpls-labels static-label-range 15968
+router "Base" mpls-labels sr-labels start 16000 end 23999
+router "Base" isis 0 admin-state enable
+router "Base" isis 0 advertise-router-capability area
+router "Base" isis 0 area-address [49.0001]
+router "Base" isis 0 level-capability 2
+router "Base" isis 0 traffic-engineering true
+router "Base" isis 0 level 2 wide-metrics-only true
+router "Base" isis 0 segment-routing admin-state enable
+router "Base" isis 0 segment-routing prefix-sid-range global
+router "Base" isis 0 interface "system" passive true
+router "Base" isis 0 interface "system" ipv4-node-sid index 121
+router "Base" isis 0 interface "to-sr1a" interface-type point-to-point
+router "Base" isis 0 interface "to-sr1a" level 2 metric 100
+commit
+exit all</code></pre>
+                  </div>
                 </div>
               </div>
             </div>
@@ -5907,10 +6011,10 @@ exit all</code></pre>
                 <h3 class="substep-title">3. Verify All 6 SR-ISIS Node-SIDs &amp; MPLS Tunnels</h3>
               </label>
               <p class="substep-prose">
-                Inspect IS-IS adjacency, Prefix-SIDs, and installed <code>isis (0)</code> tunnels on <code>ixr-b1</code> (and optionally <code>ixr-b2</code>).
+                Inspect IS-IS adjacency, Prefix-SIDs, and installed <code>isis (0)</code> tunnels on <code>ixr-b1</code> (and optionally <code>ixr-b2</code>). <em>(Remember: <code>prefix-sids</code> displays the short SID index <code>101</code>&ndash;<code>122</code>; SR OS adds the SRGB base <code>16000</code> to compute MPLS labels <code>16101</code>&ndash;<code>16122</code>.)</em>
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>to-sr1a</code> is <code>L2 Up</code>, all 6 Prefix-SIDs (<code>101</code>, <code>102</code>, <code>111</code>, <code>112</code>, <code>121</code>, <code>122</code>) appear, and <code>tunnel-table</code> lists 5 remote <code>isis (0)</code> tunnels including <code>10.0.0.1/32</code> and <code>10.0.0.2/32</code>.
+                <span class="callout-expected-label">Expected:</span> <code>to-sr1a</code> is <code>L2 Up</code>, all 6 Prefix-SIDs (<code>101</code>, <code>102</code>, <code>111</code>, <code>112</code>, <code>121</code>, <code>122</code>) appear, and <code>tunnel-table</code> lists all 5 remote <code>isis (0)</code> loopback tunnels (<code>10.0.0.1/32</code>, <code>.2</code>, <code>.11</code>, <code>.12</code>, <code>.22</code>) plus a metric-<code>0</code> local neighbor interface entry (<code>10.0.201.0/32</code>).
               </div>
             </div>
             <div class="substep-right">
@@ -5941,24 +6045,36 @@ show router tunnel-table protocol isis</code></pre>
                   <pre class="sample-pre"><span class="out-dim">===============================================================================
 Rtr Base ISIS Instance 0 Prefix/SID Table
 ===============================================================================
-Prefix                  SID    Lvl/Typ  Flags       AdvRtr
+Prefix                            SID        Lvl/Typ    SRMS   AdvRtr
+                                   Shared                MT     Flags
 -------------------------------------------------------------------------------</span>
-<span class="out-ok">10.0.0.1/32             101    2/Int.   R:0 N:1     sr1a</span>
-<span class="out-ok">10.0.0.2/32             102    2/Int.   R:0 N:1     sr1b</span>
-10.0.0.11/32            111    2/Int.   R:0 N:1     ixr-a1
-10.0.0.12/32            112    2/Int.   R:0 N:1     ixr-a2
-<span class="out-key">10.0.0.21/32            121    2/Int.   R:0 N:1     ixr-b1</span>
-<span class="out-key">10.0.0.22/32            122    2/Int.   R:0 N:1     ixr-b2</span>
-<span class="out-dim">===============================================================================
+<span class="out-ok">10.0.0.1/32                       101        2/Int.      N     sr1a
+                                      N.A.                  0      NnP
+10.0.0.2/32                       102        2/Int.      N     sr1b
+                                      N.A.                  0      NnP</span>
+10.0.0.11/32                      111        2/Int.      N     ixr-a1
+                                      N.A.                  0      NnP
+10.0.0.12/32                      112        2/Int.      N     ixr-a2
+                                      N.A.                  0      NnP
+<span class="out-key">10.0.0.21/32                      121        2/Int.      N     ixr-b1
+                                      No                    0      NnP
+10.0.0.22/32                      122        2/Int.      N     ixr-b2
+                                      N.A.                  0      NnP</span>
+<span class="out-dim">-------------------------------------------------------------------------------
+No. of Prefix/SIDs: 6 (6 unique)
+
+===============================================================================
 IPv4 Tunnel Table (Router: Base)
 ===============================================================================
-Destination         Owner     Encap TunnelId  Pref    Nexthop         Metric
+Destination           Owner     Encap TunnelId  Pref   Nexthop        Metric
+   Color
 -------------------------------------------------------------------------------</span>
-<span class="out-ok">10.0.0.1/32         isis (0)  MPLS  524289    11      10.0.201.0      100</span>
-<span class="out-ok">10.0.0.2/32         isis (0)  MPLS  524290    11      10.0.201.0      110</span>
-10.0.0.11/32        isis (0)  MPLS  524291    11      10.0.201.0      200
-10.0.0.12/32        isis (0)  MPLS  524292    11      10.0.201.0      210
-10.0.0.22/32        isis (0)  MPLS  524293    11      10.0.201.0      210</pre>
+<span class="out-ok">10.0.0.1/32           isis (0)  MPLS  524290    11     10.0.201.0     100
+10.0.0.2/32           isis (0)  MPLS  524291    11     10.0.201.0     110</span>
+10.0.0.11/32          isis (0)  MPLS  524292    11     10.0.201.0     200
+10.0.0.12/32          isis (0)  MPLS  524293    11     10.0.201.0     210
+10.0.0.22/32          isis (0)  MPLS  524294    11     10.0.201.0     210
+<span class="out-dim">10.0.201.0/32         isis (0)  MPLS  524289    11     10.0.201.0     0</span></pre>
                 </div>
               </details>
             </div>
@@ -6057,7 +6173,7 @@ ssh admin@clab-lab04-sr-mpls-remote-pe-sr1a</code></pre>
                 <h3 class="substep-title">1. Configure iBGP EVPN Peering on ixr-b1</h3>
               </label>
               <p class="substep-prose">
-                <strong>Why Route Reflectors instead of a full mesh?</strong> Standard iBGP requires every PE to peer with every other PE. Making <code>sr1a</code> and <code>sr1b</code> inline Route Reflectors (<code>cluster-id 10.0.0.1</code> / <code>10.0.0.2</code>) means each remote IXR only configures two redundant sessions regardless of how many access sites you add.
+                Confirm your SSH prompt says <code>A:admin@ixr-b1#</code> before pasting. <strong>Why Route Reflectors instead of a full mesh?</strong> Standard iBGP requires every PE to peer with every other PE. Making <code>sr1a</code> and <code>sr1b</code> inline Route Reflectors (<code>cluster-id 10.0.0.1</code> / <code>10.0.0.2</code>) means each remote IXR only configures two redundant sessions regardless of how many access sites you add. The config has three parts: <strong>global speed knobs</strong>, <strong><code>group "ibgp-rr"</code></strong>, and the <strong>two RR neighbors</strong>. <em>(Optional: run <code>admin show configuration /configure router "Base" bgp</code> on <code>ixr-a1</code> to compare against Customer A.)</em>
               </p>
               <ul class="prose-list">
                 <li><strong><code>rapid-withdrawal true</code> &amp; <code>rapid-update evpn true</code>:</strong> Flushes EVPN updates immediately without waiting for the default MRAI batching timer, speeding up failover.</li>
@@ -6109,24 +6225,28 @@ exit all</code></pre>
                 <h3 class="substep-title">2. Mirror iBGP EVPN Peering on ixr-b2</h3>
               </label>
               <p class="substep-prose">
-                Apply the identical <code>ibgp-rr</code> group on <code>ixr-b2</code>&mdash;only <code>local-address</code> changes from <code>10.0.0.21</code> to <code>10.0.0.22</code>.
+                Switch to your <code>ixr-b2</code> SSH terminal (confirm the prompt says <code>A:admin@ixr-b2#</code>) and apply the identical <code>ibgp-rr</code> group&mdash;only <strong>one line</strong> changes from <code>ixr-b1</code>: <code>local-address 10.0.0.22</code> (switch tabs below to compare).
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>ixr-b2</code> establishes dual iBGP EVPN sessions to both <code>10.0.0.1</code> and <code>10.0.0.2</code>.
               </div>
             </div>
             <div class="substep-right">
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--configure" title="Build PE"></span>
-                    <span class="terminal-node">ixr-b2</span>
-                    <span class="terminal-context">SR OS MD-CLI &middot; iBGP EVPN</span>
+              <div class="code-compare-box" data-compare-box>
+                <div class="code-compare-header">
+                  <div class="code-compare-tabs" role="tablist" aria-label="Compare ixr-b2 and ixr-b1 iBGP EVPN configuration">
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-6-ixrb2" aria-controls="panel-cmp-6-ixrb2" aria-selected="true" tabindex="0" data-compare-tab="ixrb2"><span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>ixr-b2 (Apply &mdash; local-address .22)</button>
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-6-ixrb1" aria-controls="panel-cmp-6-ixrb1" aria-selected="false" tabindex="-1" data-compare-tab="ixrb1"><span class="semantic-dot semantic-dot--reference" aria-hidden="true"></span>Compare: ixr-b1 (local-address .21)</button>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
+                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-6-ixrb2" aria-labelledby="tab-cmp-6-ixrb2" data-compare-panel="ixrb2">
+                  <div class="code-compare-meta">
+                    <span class="code-compare-meta-label">ixr-b2 &middot; SR OS MD-CLI &middot; iBGP EVPN</span>
+                    <span class="code-compare-meta-path">Delta: local-address 10.0.0.22</span>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 router "Base" bgp admin-state enable
 router "Base" bgp connect-retry 5
 router "Base" bgp rapid-withdrawal true
@@ -6144,6 +6264,33 @@ router "Base" bgp neighbor "10.0.0.2" description "sr1b (Headend RR &amp; ESI PE
 router "Base" bgp neighbor "10.0.0.2" group "ibgp-rr"
 commit
 exit all</code></pre>
+                  </div>
+                </div>
+                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-6-ixrb1" aria-labelledby="tab-cmp-6-ixrb1" data-compare-panel="ixrb1" hidden>
+                  <div class="code-compare-meta">
+                    <span class="code-compare-meta-label">ixr-b1 &middot; Reference from Step 6.1</span>
+                    <span class="code-compare-meta-path">local-address 10.0.0.21</span>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
+router "Base" bgp admin-state enable
+router "Base" bgp connect-retry 5
+router "Base" bgp rapid-withdrawal true
+router "Base" bgp rapid-update evpn true
+router "Base" bgp group "ibgp-rr" peer-as 65000
+router "Base" bgp group "ibgp-rr" type internal
+router "Base" bgp group "ibgp-rr" local-address 10.0.0.21
+router "Base" bgp group "ibgp-rr" peer-ip-tracking true
+router "Base" bgp group "ibgp-rr" keepalive 5
+router "Base" bgp group "ibgp-rr" hold-time seconds 15
+router "Base" bgp group "ibgp-rr" family evpn true
+router "Base" bgp neighbor "10.0.0.1" description "sr1a (Headend RR &amp; ESI PE-A)"
+router "Base" bgp neighbor "10.0.0.1" group "ibgp-rr"
+router "Base" bgp neighbor "10.0.0.2" description "sr1b (Headend RR &amp; ESI PE-B)"
+router "Base" bgp neighbor "10.0.0.2" group "ibgp-rr"
+commit
+exit all</code></pre>
+                  </div>
                 </div>
               </div>
             </div>
@@ -6156,7 +6303,7 @@ exit all</code></pre>
                 <h3 class="substep-title">3. Verify Established iBGP EVPN RR Sessions</h3>
               </label>
               <p class="substep-prose">
-                Confirm both RR sessions are Established on <code>ixr-b1</code> and all 5 peers are Established on <code>sr1a</code>.
+                Confirm both RR sessions are Established on <code>ixr-b1</code> and all 5 peers are Established on <code>sr1a</code>. <em>(Skip the zero-counter stats at the top and look at the <strong><code>BGP EVPN Summary</code></strong> table at the bottom&mdash;seeing <code>0/0/0</code> on <code>ixr-b1</code> is normal until we create Epipes <code>201</code>/<code>202</code> in Step 7.)</em>
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>ixr-b1</code> shows 2 Established peers (<code>10.0.0.1</code> and <code>10.0.0.2</code>), and <code>sr1a</code> shows all 5 peers (<code>sr1b</code> plus all 4 remote IXR PEs) Established.
@@ -6212,20 +6359,19 @@ exit all</code></pre>
                   <span class="sample-output-badge">ixr-b1</span>
                 </summary>
                 <div class="sample-output-body">
-                  <pre class="sample-pre"><span class="out-dim">===============================================================================
-BGP Summary
+                  <pre class="sample-pre"><span class="out-dim">A:admin@ixr-b1# show router bgp summary family evpn   (bottom table excerpt)
 ===============================================================================
-Local AS               : 65000          Local Router ID : 10.0.0.21
+BGP EVPN Summary
+===============================================================================
+Legend : D - Dynamic Neighbor
+===============================================================================
 Neighbor
-Description
-                   AS PktRcvd InQ  Up/Down   State|Rcv/Act/Sent (Addr Family)
+                   AS PktRcvd PktSent  InQ OutQ Up/Down   State|Recv/Actv/Sent
 -------------------------------------------------------------------------------</span>
-10.0.0.1
-sr1a (Headend RR &amp; ESI PE-A)
-                65000      12   0 00h00m42s  <span class="out-ok">0/0/0 (Evpn)</span>
-10.0.0.2
-sr1b (Headend RR &amp; ESI PE-B)
-                65000      11   0 00h00m41s  <span class="out-ok">0/0/0 (Evpn)</span></pre>
+<span class="out-key">10.0.0.1</span>
+                65000       4       4    0    0 00h00m08s <span class="out-ok">0/0/0</span>
+<span class="out-key">10.0.0.2</span>
+                65000       4       4    0    0 00h00m08s <span class="out-ok">0/0/0</span></pre>
                 </div>
               </details>
             </div>
@@ -6325,7 +6471,7 @@ ssh admin@clab-lab04-sr-mpls-remote-pe-ixr-b2</code></pre>
                 <h3 class="substep-title">1. Configure Epipes 201 &amp; 202 on sr1a</h3>
               </label>
               <p class="substep-prose">
-                <strong>How does RFC 8214 EVPN-VPWS stitch a virtual wire?</strong> Each end declares a <code>local-attachment-circuit</code> and <code>remote-attachment-circuit</code> integer (<code>eth-tag</code>) under matching <code>route-target</code>s. Here <code>sr1a</code> advertises local tag <code>11</code> expecting remote tag <code>201</code> from <code>ixr-b1</code> (and <code>12 &harr; 202</code> for <code>ixr-b2</code>). Because <code>sap lag-2:11</code> belongs to <code>ESI-CUSTB-COLO</code>, SR OS automatically stamps the shared ESI onto its Type-1 EAD routes.
+                Confirm your SSH prompt says <code>A:admin@sr1a#</code> before pasting. <strong>How does RFC 8214 EVPN-VPWS stitch a virtual wire?</strong> Each Epipe has three simple parts: <strong><code>bgp 1</code></strong> (unique per-router RD + matching RT), <strong><code>bgp-evpn</code></strong> (reciprocal <code>local-attachment-circuit</code> &amp; <code>remote-attachment-circuit</code> tags, <code>ecmp 2</code>, and <code>sr-isis</code> tunnel binding), and <strong><code>sap</code></strong> (the local VLAN port). Here <code>sr1a</code> advertises local tag <code>11</code> expecting remote tag <code>201</code> from <code>ixr-b1</code> (and <code>12 &harr; 202</code> for <code>ixr-b2</code>). Because <code>sap lag-2:11</code> belongs to <code>ESI-CUSTB-COLO</code>, SR OS automatically stamps the shared ESI onto its Type-1 EAD routes. <em>(Optional: run <code>admin show configuration /configure service epipe "CUST-A-SITE1"</code> on <code>sr1a</code> to compare against Customer A first.)</em>
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>sr1a</code> commits cleanly and advertises EVPN Type-1 EAD routes for EVI <code>201</code> and <code>202</code> stamped with <code>01:00:00:00:00:02:00:00:02:00</code>.
@@ -6389,24 +6535,28 @@ exit all</code></pre>
                 <h3 class="substep-title">2. Mirror Epipes 201 &amp; 202 on sr1b</h3>
               </label>
               <p class="substep-prose">
-                Apply the matching services on <code>sr1b</code>&mdash;only the per-PE Route Distinguishers change to <code>65000:20102</code> and <code>65000:20202</code> so the Route Reflectors preserve and reflect both headend paths to the remote IXRs.
+                Switch to your <code>sr1b</code> SSH terminal (confirm prompt <code>A:admin@sr1b#</code>) and apply the matching services&mdash;only <strong>two lines</strong> change from <code>sr1a</code>: the per-PE Route Distinguishers use <code>65000:20102</code> and <code>65000:20202</code> so the Route Reflectors preserve and reflect both headend paths to the remote IXRs (switch tabs below to compare).
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> Both headend PEs now advertise Type-1 EAD routes for <code>ESI-CUSTB-COLO</code>, ready for dual-PE ECMP aliasing.
               </div>
             </div>
             <div class="substep-right">
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--configure" title="Headend PE"></span>
-                    <span class="terminal-node">sr1b</span>
-                    <span class="terminal-context">SR OS MD-CLI &middot; Epipes 201 &amp; 202</span>
+              <div class="code-compare-box" data-compare-box>
+                <div class="code-compare-header">
+                  <div class="code-compare-tabs" role="tablist" aria-label="Compare sr1b and sr1a Epipes 201 and 202">
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-7-sr1b" aria-controls="panel-cmp-7-sr1b" aria-selected="true" tabindex="0" data-compare-tab="sr1b"><span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>sr1b (Apply &mdash; RD :20102 / :20202)</button>
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-7-sr1a" aria-controls="panel-cmp-7-sr1a" aria-selected="false" tabindex="-1" data-compare-tab="sr1a"><span class="semantic-dot semantic-dot--reference" aria-hidden="true"></span>Compare: sr1a (RD :20101 / :20201)</button>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
+                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-7-sr1b" aria-labelledby="tab-cmp-7-sr1b" data-compare-panel="sr1b">
+                  <div class="code-compare-meta">
+                    <span class="code-compare-meta-label">sr1b &middot; SR OS MD-CLI &middot; Epipes 201 &amp; 202</span>
+                    <span class="code-compare-meta-path">Delta: RD 65000:20102 &amp; 65000:20202</span>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 service epipe "CUST-B-SITE1" customer "1"
 service epipe "CUST-B-SITE1" service-id 201
 service epipe "CUST-B-SITE1" description "Cust-B Site 1 RFC 8214 EVPN-VPWS (ESI-CUSTB-COLO &lt;-&gt; ixr-b1)"
@@ -6441,6 +6591,50 @@ service epipe "CUST-B-SITE2" sap lag-2:12 admin-state enable
 service epipe "CUST-B-SITE2" admin-state enable
 commit
 exit all</code></pre>
+                  </div>
+                </div>
+                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-7-sr1a" aria-labelledby="tab-cmp-7-sr1a" data-compare-panel="sr1a" hidden>
+                  <div class="code-compare-meta">
+                    <span class="code-compare-meta-label">sr1a &middot; Reference from Step 7.1</span>
+                    <span class="code-compare-meta-path">RD 65000:20101 &amp; 65000:20201</span>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
+service epipe "CUST-B-SITE1" customer "1"
+service epipe "CUST-B-SITE1" service-id 201
+service epipe "CUST-B-SITE1" description "Cust-B Site 1 RFC 8214 EVPN-VPWS (ESI-CUSTB-COLO &lt;-&gt; ixr-b1)"
+service epipe "CUST-B-SITE1" bgp 1 route-distinguisher "65000:20101"
+service epipe "CUST-B-SITE1" bgp 1 route-target export "target:65000:201"
+service epipe "CUST-B-SITE1" bgp 1 route-target import "target:65000:201"
+service epipe "CUST-B-SITE1" bgp-evpn evi 201
+service epipe "CUST-B-SITE1" bgp-evpn local-attachment-circuit "colo-b1" eth-tag 11
+service epipe "CUST-B-SITE1" bgp-evpn remote-attachment-circuit "site-b1" eth-tag 201
+service epipe "CUST-B-SITE1" bgp-evpn mpls 1 ecmp 2
+service epipe "CUST-B-SITE1" bgp-evpn mpls 1 auto-bind-tunnel resolution filter
+service epipe "CUST-B-SITE1" bgp-evpn mpls 1 auto-bind-tunnel resolution-filter sr-isis true
+service epipe "CUST-B-SITE1" bgp-evpn mpls 1 admin-state enable
+service epipe "CUST-B-SITE1" sap lag-2:11 description "Cust-B Colo VLAN 11 (ESI-CUSTB-COLO -&gt; ixr-b1)"
+service epipe "CUST-B-SITE1" sap lag-2:11 admin-state enable
+service epipe "CUST-B-SITE1" admin-state enable
+service epipe "CUST-B-SITE2" customer "1"
+service epipe "CUST-B-SITE2" service-id 202
+service epipe "CUST-B-SITE2" description "Cust-B Site 2 RFC 8214 EVPN-VPWS (ESI-CUSTB-COLO &lt;-&gt; ixr-b2)"
+service epipe "CUST-B-SITE2" bgp 1 route-distinguisher "65000:20201"
+service epipe "CUST-B-SITE2" bgp 1 route-target export "target:65000:202"
+service epipe "CUST-B-SITE2" bgp 1 route-target import "target:65000:202"
+service epipe "CUST-B-SITE2" bgp-evpn evi 202
+service epipe "CUST-B-SITE2" bgp-evpn local-attachment-circuit "colo-b2" eth-tag 12
+service epipe "CUST-B-SITE2" bgp-evpn remote-attachment-circuit "site-b2" eth-tag 202
+service epipe "CUST-B-SITE2" bgp-evpn mpls 1 ecmp 2
+service epipe "CUST-B-SITE2" bgp-evpn mpls 1 auto-bind-tunnel resolution filter
+service epipe "CUST-B-SITE2" bgp-evpn mpls 1 auto-bind-tunnel resolution-filter sr-isis true
+service epipe "CUST-B-SITE2" bgp-evpn mpls 1 admin-state enable
+service epipe "CUST-B-SITE2" sap lag-2:12 description "Cust-B Colo VLAN 12 (ESI-CUSTB-COLO -&gt; ixr-b2)"
+service epipe "CUST-B-SITE2" sap lag-2:12 admin-state enable
+service epipe "CUST-B-SITE2" admin-state enable
+commit
+exit all</code></pre>
+                  </div>
                 </div>
               </div>
             </div>
@@ -6453,7 +6647,7 @@ exit all</code></pre>
                 <h3 class="substep-title">3. Configure Epipe 201 with ecmp 2 on ixr-b1</h3>
               </label>
               <p class="substep-prose">
-                Create the remote endpoint of <code>CUST-B-SITE1</code> on <code>ixr-b1</code>. Notice the reciprocal attachment circuits (<code>local-attachment-circuit "site-b1" eth-tag 201</code> &harr; <code>remote-attachment-circuit "colo-b1" eth-tag 11</code>) and <code>ecmp 2</code>, which installs both <code>sr1a</code> (<code>16101</code>) and <code>sr1b</code> (<code>16102</code>) as simultaneous next-hops.
+                Switch to your <code>ixr-b1</code> SSH terminal (confirm prompt <code>A:admin@ixr-b1#</code>) and create the remote endpoint of <code>CUST-B-SITE1</code>. Notice the reciprocal attachment circuits (<code>local-attachment-circuit "site-b1" eth-tag 201</code> &harr; <code>remote-attachment-circuit "colo-b1" eth-tag 11</code>) and <code>ecmp 2</code>, which installs both <code>sr1a</code> (<code>16101</code>) and <code>sr1b</code> (<code>16102</code>) as simultaneous next-hops. <em>(Optional: run <code>admin show configuration /configure service epipe "CUST-A-SITE1"</code> on <code>ixr-a1</code> to compare against Customer A.)</em>
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>ixr-b1</code> imports <code>target:65000:201</code> from both <code>sr1a</code> and <code>sr1b</code> and installs 2-way SR-ISIS ECMP aliasing.
@@ -6467,7 +6661,7 @@ exit all</code></pre>
                   <span class="info-drawer-badge">EVPN deep dive</span>
                 </summary>
                 <div class="info-drawer-body">
-                  <p>Each headend PE advertises two flavors of EVPN Type-1 Auto-Discovery routes for <code>ESI-CUSTB-COLO</code>: an <strong>EAD-per-EVI</strong> route carrying the service's inner EVPN MPLS label (<code>eth-tag 11</code>), and an <strong>EAD-per-ES</strong> route (<code>MaxET</code>) confirming the entire LAG is healthy. When <code>ixr-b1</code> sees both routes from both <code>10.0.0.1</code> and <code>10.0.0.2</code> with <code>ecmp 2</code> enabled, it aliases flows across both headends&mdash;and if a colo port fails, withdrawing the single EAD-per-ES route instantly shifts every service on that ESI to the survivor.</p>
+                  <p>Each headend PE advertises two flavors of EVPN Type-1 Auto-Discovery routes for <code>ESI-CUSTB-COLO</code>: an <strong>EAD-per-EVI</strong> route carrying the service's inner EVPN MPLS label (<code>eth-tag 11</code>), and an <strong>EAD-per-ES</strong> route (<code>MAX-ET</code>) confirming the entire LAG is healthy. When <code>ixr-b1</code> sees both routes from both <code>10.0.0.1</code> and <code>10.0.0.2</code> with <code>ecmp 2</code> enabled, it aliases flows across both headends&mdash;and if a colo port fails, withdrawing the single EAD-per-ES route instantly shifts every service on that ESI to the survivor (BGP mass-withdrawal).</p>
                 </div>
               </details>
             </div>
@@ -6513,24 +6707,45 @@ exit all</code></pre>
                 <h3 class="substep-title">4. Configure Epipe 202 with ecmp 2 on ixr-b2</h3>
               </label>
               <p class="substep-prose">
-                Apply the matching Site 2 Epipe on <code>ixr-b2</code> (<code>service-id 202</code>, RD <code>65000:20222</code>, local <code>eth-tag 202</code> &harr; remote <code>eth-tag 12</code>, <code>ecmp 2</code>).
+                Switch to your <code>ixr-b2</code> SSH terminal (confirm prompt <code>A:admin@ixr-b2#</code>) and apply the matching Site 2 Epipe (<code>service-id 202</code>, RD <code>65000:20222</code>, local <code>eth-tag 202</code> &harr; remote <code>eth-tag 12</code>, <code>ecmp 2</code>; switch tabs below to compare against <code>ixr-b1</code>).
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>ixr-b2</code> brings up <code>epipe 202</code> with dual-PE ECMP aliasing across both <code>sr1a</code> and <code>sr1b</code>.
               </div>
+              <details class="info-drawer" style="margin-top: 12px;">
+                <summary class="info-drawer-summary">
+                  <span class="info-drawer-label">
+                    <svg class="info-drawer-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Made a mistake or pasted on the wrong router? Quick fixes</span>
+                  </span>
+                  <span class="info-drawer-badge">Troubleshooting</span>
+                </summary>
+                <div class="info-drawer-body">
+                  <ul class="prose-list" style="margin: 0;">
+                    <li><strong>Pasted on the wrong router (<code>ixr-b1</code>/<code>ixr-b2</code> or <code>sr1a</code>/<code>sr1b</code>):</strong> Before committing, run <code>discard</code> to wipe uncommitted edits. After committing, run <code>rollback 1</code> followed by <code>commit</code>.</li>
+                    <li><strong>IS-IS adjacency missing in Step 5:</strong> Confirm <code>ixr-b1</code> uses interface <code>"to-sr1a"</code> (SID <code>121</code>) while <code>ixr-b2</code> uses <code>"to-sr1b"</code> (SID <code>122</code>), and both reserve SRGB <code>16000&ndash;23999</code> in area <code>49.0001</code>.</li>
+                    <li><strong>iBGP EVPN stuck in <code>Active</code>/<code>Connect</code> in Step 6:</strong> Verify <code>local-address</code> matches the router's loopback (<code>10.0.0.21</code> on <code>ixr-b1</code>, <code>10.0.0.22</code> on <code>ixr-b2</code>) and IS-IS has installed routes to <code>10.0.0.1/32</code> and <code>10.0.0.2/32</code>.</li>
+                    <li><strong>Epipe stays Down or shows only 1 headend in <code>evpn-mpls esi</code>:</strong> Check that <code>local</code>/<code>remote-attachment-circuit</code> tags are swapped reciprocally (<code>11 &harr; 201</code>, <code>12 &harr; 202</code>), <code>route-target</code>s match, <code>ecmp 2</code> is set, and <code>sr1a</code>/<code>sr1b</code> use <em>distinct</em> RDs (<code>:20101</code> vs <code>:20102</code>) so RRs reflect both paths.</li>
+                  </ul>
+                </div>
+              </details>
             </div>
             <div class="substep-right">
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--configure" title="Build PE"></span>
-                    <span class="terminal-node">ixr-b2</span>
-                    <span class="terminal-context">SR OS MD-CLI &middot; Epipe 202</span>
+              <div class="code-compare-box" data-compare-box>
+                <div class="code-compare-header">
+                  <div class="code-compare-tabs" role="tablist" aria-label="Compare ixr-b2 Epipe 202 and ixr-b1 Epipe 201">
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-7-ixrb2" aria-controls="panel-cmp-7-ixrb2" aria-selected="true" tabindex="0" data-compare-tab="ixrb2"><span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>ixr-b2 (Apply &mdash; Epipe 202 / 202&harr;12)</button>
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-7-ixrb1" aria-controls="panel-cmp-7-ixrb1" aria-selected="false" tabindex="-1" data-compare-tab="ixrb1"><span class="semantic-dot semantic-dot--reference" aria-hidden="true"></span>Compare: ixr-b1 (Epipe 201 / 201&harr;11)</button>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
+                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-7-ixrb2" aria-labelledby="tab-cmp-7-ixrb2" data-compare-panel="ixrb2">
+                  <div class="code-compare-meta">
+                    <span class="code-compare-meta-label">ixr-b2 &middot; SR OS MD-CLI &middot; Epipe 202</span>
+                    <span class="code-compare-meta-path">Delta: service-id/evi/RT 202, RD :20222, tags 202 &harr; 12</span>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 service epipe "CUST-B-SITE2" customer "1"
 service epipe "CUST-B-SITE2" service-id 202
 service epipe "CUST-B-SITE2" description "Cust-B Site 2 RFC 8214 EVPN-VPWS (ixr-b2 &lt;-&gt; ESI-CUSTB-COLO)"
@@ -6549,6 +6764,34 @@ service epipe "CUST-B-SITE2" sap 1/1/c2/1 admin-state enable
 service epipe "CUST-B-SITE2" admin-state enable
 commit
 exit all</code></pre>
+                  </div>
+                </div>
+                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-7-ixrb1" aria-labelledby="tab-cmp-7-ixrb1" data-compare-panel="ixrb1" hidden>
+                  <div class="code-compare-meta">
+                    <span class="code-compare-meta-label">ixr-b1 &middot; Reference from Step 7.3</span>
+                    <span class="code-compare-meta-path">service-id/evi/RT 201, RD :20121, tags 201 &harr; 11</span>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
+service epipe "CUST-B-SITE1" customer "1"
+service epipe "CUST-B-SITE1" service-id 201
+service epipe "CUST-B-SITE1" description "Cust-B Site 1 RFC 8214 EVPN-VPWS (ixr-b1 &lt;-&gt; ESI-CUSTB-COLO)"
+service epipe "CUST-B-SITE1" bgp 1 route-distinguisher "65000:20121"
+service epipe "CUST-B-SITE1" bgp 1 route-target export "target:65000:201"
+service epipe "CUST-B-SITE1" bgp 1 route-target import "target:65000:201"
+service epipe "CUST-B-SITE1" bgp-evpn evi 201
+service epipe "CUST-B-SITE1" bgp-evpn local-attachment-circuit "site-b1" eth-tag 201
+service epipe "CUST-B-SITE1" bgp-evpn remote-attachment-circuit "colo-b1" eth-tag 11
+service epipe "CUST-B-SITE1" bgp-evpn mpls 1 ecmp 2
+service epipe "CUST-B-SITE1" bgp-evpn mpls 1 auto-bind-tunnel resolution filter
+service epipe "CUST-B-SITE1" bgp-evpn mpls 1 auto-bind-tunnel resolution-filter sr-isis true
+service epipe "CUST-B-SITE1" bgp-evpn mpls 1 admin-state enable
+service epipe "CUST-B-SITE1" sap 1/1/c2/1 description "Cust-B Site 1 CE untagged access (ce-b1:eth1)"
+service epipe "CUST-B-SITE1" sap 1/1/c2/1 admin-state enable
+service epipe "CUST-B-SITE1" admin-state enable
+commit
+exit all</code></pre>
+                  </div>
                 </div>
               </div>
             </div>
@@ -6590,7 +6833,7 @@ exit all</code></pre>
             <summary class="info-drawer-summary">
               <span class="info-drawer-label">
                 <svg class="info-drawer-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>How to connect to Step 8 devices (<code>ce-b1</code>, <code>ixr-b1</code>, <code>sr1a</code>)</span>
+                <span>How to connect to Step 8 devices (<code>ce-b1</code>, <code>custB-colo</code>, <code>ixr-b1</code>, <code>sr1a</code>)</span>
               </span>
               <span class="info-drawer-badge">Connect guide</span>
             </summary>
@@ -6611,7 +6854,7 @@ exit all</code></pre>
                     Right-click any node in the <strong>VS Code Containerlab Topology View</strong> (or under <strong>Containerlab Explorer &rarr; Access</strong>):
                   </p>
                   <ul>
-                    <li><strong><code>ce-b1</code></strong> (FRR customer router): right-click &rarr; <strong>Shell</strong> <em>(root shell, no password)</em></li>
+                    <li><strong><code>ce-b1</code></strong>, <strong><code>custB-colo</code></strong> (FRR customer routers): right-click &rarr; <strong>Shell</strong> <em>(root shell, no password)</em></li>
                     <li><strong><code>ixr-b1</code></strong>, <strong><code>sr1a</code></strong> (SR OS routers): right-click &rarr; <strong>SSH</strong> (<code>admin</code> / <code>admin</code>)</li>
                   </ul>
                 </div>
@@ -6626,8 +6869,9 @@ exit all</code></pre>
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh"># ce-b1 (FRR customer router — Shell)
-docker exec -it clab-lab04-sr-mpls-remote-pe-ce-b1 sh
+                      <pre class="term-pre"><code class="term-code" data-lang="sh"># ce-b1 &amp; custB-colo (FRR customer routers — Shell with hostname prompt)
+docker exec -it clab-lab04-sr-mpls-remote-pe-ce-b1 bash
+docker exec -it clab-lab04-sr-mpls-remote-pe-custB-colo bash
 
 # ixr-b1 &amp; sr1a (SR OS — SSH: admin / admin)
 ssh admin@clab-lab04-sr-mpls-remote-pe-ixr-b1
@@ -6635,7 +6879,7 @@ ssh admin@clab-lab04-sr-mpls-remote-pe-sr1a</code></pre>
                     </div>
                   </div>
                   <p class="clab-plugin-alt">
-                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>.
+                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>. Type <code>exit</code> in a Linux FRR shell to return to your host terminal (or run <code>hostname</code> anytime to confirm which container you are on).
                   </p>
                 </div>
               </div>
@@ -6643,72 +6887,61 @@ ssh admin@clab-lab04-sr-mpls-remote-pe-sr1a</code></pre>
           </details>
           <hr class="rule-full">
 
+          <div class="table-scroll" style="margin-bottom: 24px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Phase</th>
+                  <th>What happens</th>
+                  <th>What you'll see in CLI</th>
+                  <th>Traffic path &amp; result</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. Before &mdash; Healthy (2/2 ECMP)</strong></td>
+                  <td>Both headend cables into <code>custB-colo</code> are up</td>
+                  <td><code>ixr-b1</code>: <code>evpn-mpls esi</code> lists <strong>both</strong> <code>10.0.0.1</code> &amp; <code>10.0.0.2</code> (<code>isis: Up</code>)<br><code>custB-colo</code>: <code>bond0</code> has <strong>2 of 2</strong> ports</td>
+                  <td><code>ixr-b1</code> load-balances across <code>sr1a</code> (<code>16101</code>) and <code>sr1b</code> (<code>16102</code>) (<code>0%</code> loss). Customer A stays blocked (<code>100%</code> loss).</td>
+                </tr>
+                <tr>
+                  <td><strong>2. During &mdash; <code>sr1a</code> colo port shut</strong></td>
+                  <td>Task 8.2 shuts <code>sr1a 1/1/c4/1</code>; Task 8.3 tests live failover</td>
+                  <td><code>sr1a</code>: <code>ESI-CUSTB-COLO: Down</code><br><code>ixr-b1</code>: <strong>only</strong> <code>10.0.0.2</code> (<code>isis: Up</code>)<br><code>custB-colo</code>: <code>bond0</code> has <strong>1 of 2</strong> (<code>eth2</code>)</td>
+                  <td><code>sr1a</code> withdraws Type-1 EAD; <code>ixr-b1</code> shifts 100% to <code>sr1b</code> (transiting <code>sr1a</code> via SID <code>16102</code>) at <strong><code>0%</code> loss</strong>.</td>
+                </tr>
+                <tr>
+                  <td><strong>3. After &mdash; Restored (2/2 ECMP)</strong></td>
+                  <td>Task 8.4 turns <code>sr1a 1/1/c4/1</code> back on</td>
+                  <td><code>sr1a</code>: <code>ESI-CUSTB-COLO: Up</code><br><code>ixr-b1</code>: <strong>both</strong> <code>10.0.0.1</code> &amp; <code>10.0.0.2</code> (<code>isis: Up</code>)<br><code>custB-colo</code>: <code>bond0</code> back to <strong>2 of 2</strong></td>
+                  <td>Dual-PE ECMP aliasing resumes across both headends automatically.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
           <div class="substep" data-substep="8-1">
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-1" data-parent-step="8">
-                <h3 class="substep-title">1. Inspect EVPN Type-1 Routes &amp; ECMP Aliasing on ixr-b1</h3>
+                <h3 class="substep-title">1. Ping Customer B &amp; Capture "Before" ECMP Aliasing</h3>
               </label>
               <p class="substep-prose">
-                On <code>ixr-b1</code> (and repeat with <code>202</code> on <code>ixr-b2</code>), verify Epipe <code>201</code> is <code>Up/Up</code> and lists both headend PEs over <code>isis:</code> tunnels.
+                First ping from <code>ce-b1</code> to <code>custB-colo</code> (<code>10.20.10.1</code>), across to <code>ce-b2</code> (<code>10.20.12.1</code>), and verify Customer A (<code>10.10.11.1</code>) stays strictly unreachable.
+              </p>
+              <p class="substep-prose">
+                Then take your healthy <strong>"before" snapshot</strong> on <code>ixr-b1</code> (and optionally repeat with <code>202</code> on <code>ixr-b2</code>) to confirm Epipe <code>201</code> is <code>Up/Up</code> and lists both headends over <code>isis:</code> tunnels. <em>(We include <code>environment more false</code> first so paging stays off if this is a fresh SSH session.)</em>
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>evpn-mpls esi</code> shows both <code>10.0.0.1</code> (<code>sr1a</code>) and <code>10.0.0.2</code> (<code>sr1b</code>) as <code>Up</code> over <code>isis:</code>, backed by Type-1 EAD/ES (<code>MaxET</code>) and EAD/EVI routes in <code>auto-disc</code>.
+                <span class="callout-expected-label">Expected:</span> Both Customer B pings return <code>0% packet loss</code>, Customer A returns <code>100% packet loss</code>, and on <code>ixr-b1</code>, <code>evpn-mpls esi</code> shows <strong>both</strong> <code>10.0.0.1</code> (<code>sr1a</code>) and <code>10.0.0.2</code> (<code>sr1b</code>) as <code>Up</code> over <code>isis:</code>, backed by Type-1 EAD/ES (<code>MAX-ET</code>) and EAD/EVI routes in <code>auto-disc</code>.
               </div>
             </div>
             <div class="substep-right">
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--configure" title="Build PE"></span>
-                    <span class="terminal-node">ixr-b1</span>
-                    <span class="terminal-context">SR OS MD-CLI</span>
-                  </div>
-                  <button type="button" class="copy-btn">Copy</button>
-                </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show service id 201 base
-show service id 201 evpn-mpls esi 01:00:00:00:00:02:00:00:02:00
-show router bgp routes evpn auto-disc</code></pre>
-                </div>
-              </div>
-              <details class="sample-output">
-                <summary class="sample-output-summary">
-                  <span class="sample-output-label">
-                    <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <span>Sample output: <code>evpn-mpls esi</code> dual-PE aliasing</span>
-                  </span>
-                  <span class="sample-output-badge">ixr-b1</span>
-                </summary>
-                <div class="sample-output-body">
-                  <pre class="sample-pre"><span class="out-dim">===============================================================================
-BGP EVPN-MPLS Ethernet Segment Dest (Service: 201)
-===============================================================================
-ESI                             TEP Address     Egr Label  Transport:Tnl-Id  Oper
--------------------------------------------------------------------------------</span>
-<span class="out-key">01:00:00:00:00:02:00:00:02:00</span>   <span class="out-ok">10.0.0.1        524285     isis:524289       Up</span>
-<span class="out-key">01:00:00:00:00:02:00:00:02:00</span>   <span class="out-ok">10.0.0.2        524284     isis:524290       Up</span>
-<span class="out-dim">-------------------------------------------------------------------------------
-Number of entries : 2 (ECMP Aliasing active across sr1a &amp; sr1b)</span></pre>
-                </div>
-              </details>
-            </div>
-          </div>
-
-          <div class="substep" data-substep="8-2">
-            <div class="substep-left">
-              <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-2" data-parent-step="8">
-                <h3 class="substep-title">2. Ping Across Customer B &amp; Confirm Tenant Isolation</h3>
-              </label>
-              <p class="substep-prose">
-                Ping from <code>ce-b1</code> to <code>custB-colo</code> (<code>10.20.10.1</code>), across to <code>ce-b2</code> (<code>10.20.12.1</code>), and verify Customer A (<code>10.10.11.1</code>) stays strictly unreachable.
-              </p>
-              <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> Both Customer B pings return <code>0% packet loss</code>, while the ping to Customer A fails with <code>100% packet loss</code>.
-              </div>
-            </div>
-            <div class="substep-right">
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>ce-b1</code></span>
+      <span class="terminal-group-meta">Customer B reachability &amp; isolation</span>
+    </div>
               <div class="terminal">
                 <div class="terminal-header">
                   <div class="terminal-target">
@@ -6724,6 +6957,106 @@ ping -c 3 -W 2 -I 10.20.11.1 10.20.12.1
 ping -c 2 -W 1 -I 10.20.11.1 10.10.11.1</code></pre>
                 </div>
               </div>
+  </div>
+
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>ixr-b1</code></span>
+      <span class="terminal-group-meta">Healthy "before" ECMP aliasing &amp; Type-1 routes</span>
+    </div>
+              <div class="terminal">
+                <div class="terminal-header">
+                  <div class="terminal-target">
+                    <span class="semantic-dot semantic-dot--configure" title="Build PE"></span>
+                    <span class="terminal-node">ixr-b1</span>
+                    <span class="terminal-context">SR OS MD-CLI</span>
+                  </div>
+                  <button type="button" class="copy-btn">Copy</button>
+                </div>
+                <div class="terminal-body">
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+show service id 201 base
+show service id 201 evpn-mpls esi 01:00:00:00:00:02:00:00:02:00
+show router bgp routes evpn auto-disc</code></pre>
+                </div>
+              </div>
+              <details class="sample-output">
+                <summary class="sample-output-summary">
+                  <span class="sample-output-label">
+                    <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Sample output: <code>evpn-mpls esi</code> dual-PE aliasing</span>
+                  </span>
+                  <span class="sample-output-badge">ixr-b1</span>
+                </summary>
+                <div class="sample-output-body">
+                  <pre class="sample-pre"><span class="out-dim">A:admin@ixr-b1# show service id 201 evpn-mpls esi 01:00:00:00:00:02:00:00:02:00
+===============================================================================
+BGP EVPN-MPLS Ethernet Segment Dest
+===============================================================================
+Eth SegId                               Last Change
+-------------------------------------------------------------------------------</span>
+<span class="out-key">01:00:00:00:00:02:00:00:02:00</span>           12/23/2026 00:16:22
+<span class="out-dim">===============================================================================
+BGP EVPN-MPLS Dest TEP Info (Instance 1)
+===============================================================================
+TEP Address                             Egr Label         Transport:Tnl-  Oper
+                                                          Id              State
+-------------------------------------------------------------------------------</span>
+<span class="out-ok">10.0.0.1                                524280            isis:524290     Up
+10.0.0.2                                524280            isis:524291     Up</span>
+<span class="out-dim">-------------------------------------------------------------------------------
+Number of entries: 2
+
+A:admin@ixr-b1# show router bgp routes evpn auto-disc   (active routes excerpt)
+Flag  Route Dist.         ESI                           NextHop
+      Tag                                               Label
+-------------------------------------------------------------------------------</span>
+<span class="out-ok">u*&gt;i  65000:20101         01:00:00:00:00:02:00:00:02:00 10.0.0.1
+      11                                                LABEL 524280
+u*&gt;i  65000:20101         01:00:00:00:00:02:00:00:02:00 10.0.0.1
+      MAX-ET                                            LABEL 0
+u*&gt;i  65000:20102         01:00:00:00:00:02:00:00:02:00 10.0.0.2
+      11                                                LABEL 524280
+u*&gt;i  65000:20102         01:00:00:00:00:02:00:00:02:00 10.0.0.2
+      MAX-ET                                            LABEL 0</span>
+<span class="out-dim">... (Routes : 10 total — each route appears twice because both RRs reflect it)</span></pre>
+                </div>
+              </details>
+  </div>
+            </div>
+          </div>
+
+          <div class="substep" data-substep="8-2">
+            <div class="substep-left">
+              <label class="substep-heading-row">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-2" data-parent-step="8">
+                <h3 class="substep-title">2. Shut sr1a Colo Port 1/1/c4/1 (Trigger Failover)</h3>
+              </label>
+              <p class="substep-prose">
+                Switch to <code>sr1a</code> (confirm prompt <code>A:admin@sr1a#</code>) and shut Customer B's colo port <code>1/1/c4/1</code> while leaving all core SR-MPLS links (<code>1/1/c1/1</code> and <code>1/1/c2/1</code>) up, then verify <code>ESI-CUSTB-COLO</code> drops to <code>Down</code>.
+              </p>
+              <div class="callout-expected">
+                <span class="callout-expected-label">Expected:</span> <code>ESI-CUSTB-COLO</code> transitions to <code>Oper State: Down</code> on <code>sr1a</code>, triggering an immediate BGP EVPN Type-1 EAD mass-withdrawal to the remote IXRs.
+              </div>
+            </div>
+            <div class="substep-right">
+              <div class="terminal">
+                <div class="terminal-header">
+                  <div class="terminal-target">
+                    <span class="semantic-dot semantic-dot--configure" title="Headend PE"></span>
+                    <span class="terminal-node">sr1a</span>
+                    <span class="terminal-context">SR OS MD-CLI &middot; Shut Cust-B colo port</span>
+                  </div>
+                  <button type="button" class="copy-btn">Copy</button>
+                </div>
+                <div class="terminal-body">
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
+port 1/1/c4/1 admin-state disable
+commit
+exit all
+show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -6731,63 +7064,70 @@ ping -c 2 -W 1 -I 10.20.11.1 10.10.11.1</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-3" data-parent-step="8">
-                <h3 class="substep-title">3. Trigger Live sr1a Failover &amp; Confirm 0% Packet Loss</h3>
+                <h3 class="substep-title">3. Wait, Prove 0% Loss &amp; Inspect Live Withdrawal</h3>
               </label>
               <p class="substep-prose">
-                Shut <code>sr1a</code>'s Customer B colo port <code>1/1/c4/1</code>, then verify <code>ixr-b1</code> withdraws <code>10.0.0.1</code> via EVPN Type-1 and shifts 100% to <code>sr1b</code> (transiting <code>sr1a</code> as an SR-MPLS LSR via SID <code>16102</code>) while <code>ce-b1</code> &rarr; <code>ce-b2</code> continues at 0% loss.
+                <strong>Wait ~5&ndash;10 seconds</strong> after shutting <code>1/1/c4/1</code> so Linux's fast LACP timer drops <code>eth1</code> cleanly (pinging mid-timeout can drop 1&ndash;2 packets). Then verify all three sides of failover while the port is still down:
               </p>
+              <ul class="prose-list">
+                <li><strong><code>custB-colo</code>:</strong> <code>bond0</code> stays up on its surviving cable (<code>eth2 &rarr; sr1b</code>, <code>Number of ports: 1</code>).</li>
+                <li><strong><code>ce-b1</code>:</strong> Pings to <code>ce-b2</code> pass with <strong><code>0% packet loss</code></strong>.</li>
+                <li><strong><code>ixr-b1</code> live proof:</strong> Compare with Task 8.1&mdash;<code>10.0.0.1</code> (<code>sr1a</code>) is gone via BGP mass-withdrawal, and <strong>only</strong> <code>10.0.0.2</code> (<code>sr1b</code>, over <code>isis:</code>) remains <code>Up</code>, transiting <code>sr1a</code> as an SR-MPLS LSR via Node-SID <code>16102</code>!</li>
+              </ul>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>custB-colo</code> <code>bond0</code> remains <code>up</code> and converges to 1 active port (<code>eth2</code> &rarr; <code>sr1b</code>; allow ~5–10 seconds for LACP partner timeout), <code>ixr-b1</code> lists only <code>10.0.0.2</code> (<code>isis:</code>) as <code>Up</code>, and pings succeed with <code>0% packet loss</code>.
+                <span class="callout-expected-label">Expected:</span> <code>custB-colo</code> <code>bond0</code> stays <code>up</code> with <code>Number of ports: 1</code> (<code>eth2</code> keeps partner <code>00:00:00:00:00:22</code> while <code>eth1</code> falls to <code>00:00:00:00:00:00</code>), pings pass with <code>0% packet loss</code>, and <code>ixr-b1</code> lists <strong>only</strong> <code>10.0.0.2</code> (<code>isis:</code>) as <code>Up</code>.
               </div>
             </div>
             <div class="substep-right">
   <div class="terminal-group">
     <div class="terminal-group-label">
-      <span>Run on <code>sr1a</code></span>
-      <span class="terminal-group-meta">Primary headend PE</span>
+      <span>Run on <code>custB-colo</code></span>
+      <span class="terminal-group-meta">Verify 1/2 surviving LACP link</span>
     </div>
                 <div class="terminal">
                   <div class="terminal-header">
                     <div class="terminal-target">
-                      <span class="semantic-dot semantic-dot--configure" title="Headend PE"></span>
-                      <span class="terminal-node">sr1a</span>
-                      <span class="terminal-context">SR OS MD-CLI</span>
+                      <span class="semantic-dot semantic-dot--fixed" title="Pre-configured FRR router"></span>
+                      <span class="terminal-node">custB-colo</span>
+                      <span class="terminal-context">FRR shell</span>
                     </div>
                     <button type="button" class="copy-btn">Copy</button>
                   </div>
                   <div class="terminal-body">
-                    <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
-port 1/1/c4/1 admin-state disable
-commit
-exit all</code></pre>
+                    <pre class="term-pre"><code class="term-code" data-lang="sh">cat /proc/net/bonding/bond0</code></pre>
                   </div>
                 </div>
-  </div>
+                <details class="sample-output">
+                  <summary class="sample-output-summary">
+                    <span class="sample-output-label">
+                      <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      <span>Sample output: <code>bond0</code> converged to 1/2 active port</span>
+                    </span>
+                    <span class="sample-output-badge">custB-colo</span>
+                  </summary>
+                  <div class="sample-output-body">
+                    <pre class="sample-pre"><span class="out-dim">MII Status: up
+Active Aggregator Info:
+	Aggregator ID: 1</span>
+	<span class="out-chg">Number of ports: 1</span>
+	<span class="out-key">Partner Mac Address: 00:00:00:00:00:22</span>
 
-  <div class="terminal-group">
-    <div class="terminal-group-label">
-      <span>Run on <code>ixr-b1</code></span>
-      <span class="terminal-group-meta">Access PE (Site 1)</span>
-    </div>
-                <div class="terminal">
-                  <div class="terminal-header">
-                    <div class="terminal-target">
-                      <span class="semantic-dot semantic-dot--configure" title="Build PE"></span>
-                      <span class="terminal-node">ixr-b1</span>
-                      <span class="terminal-context">SR OS MD-CLI</span>
-                    </div>
-                    <button type="button" class="copy-btn">Copy</button>
+<span class="out-dim">Slave Interface: eth1   (sr1a — dropped out of Aggregator 1)
+Aggregator ID: 2
+details partner lacp pdu:
+    system mac address: 00:00:00:00:00:00
+Slave Interface: eth2   (sr1b — surviving active cable)
+Aggregator ID: 1
+details partner lacp pdu:</span>
+    <span class="out-ok">system mac address: 00:00:00:00:00:22</span></pre>
                   </div>
-                  <div class="terminal-body">
-                    <pre class="term-pre"><code class="term-code" data-lang="sros">show service id 201 evpn-mpls esi 01:00:00:00:00:02:00:00:02:00</code></pre>
-                  </div>
-                </div>
+                </details>
   </div>
 
   <div class="terminal-group">
     <div class="terminal-group-label">
       <span>Run on <code>ce-b1</code></span>
-      <span class="terminal-group-meta">Customer B Site 1</span>
+      <span class="terminal-group-meta">Ping during headend colo outage</span>
     </div>
                 <div class="terminal">
                   <div class="terminal-header">
@@ -6803,6 +7143,46 @@ exit all</code></pre>
                   </div>
                 </div>
   </div>
+
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>ixr-b1</code></span>
+      <span class="terminal-group-meta">Live BGP mass-withdrawal proof</span>
+    </div>
+                <div class="terminal">
+                  <div class="terminal-header">
+                    <div class="terminal-target">
+                      <span class="semantic-dot semantic-dot--configure" title="Build PE"></span>
+                      <span class="terminal-node">ixr-b1</span>
+                      <span class="terminal-context">SR OS MD-CLI</span>
+                    </div>
+                    <button type="button" class="copy-btn">Copy</button>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">show service id 201 evpn-mpls esi 01:00:00:00:00:02:00:00:02:00</code></pre>
+                  </div>
+                </div>
+                <details class="sample-output">
+                  <summary class="sample-output-summary">
+                    <span class="sample-output-label">
+                      <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      <span>Sample output: <code>ixr-b1</code> shifted 100% to <code>sr1b</code> (<code>10.0.0.2</code>)</span>
+                    </span>
+                    <span class="sample-output-badge">ixr-b1</span>
+                  </summary>
+                  <div class="sample-output-body">
+                    <pre class="sample-pre"><span class="out-dim">===============================================================================
+BGP EVPN-MPLS Dest TEP Info (Instance 1)
+===============================================================================
+TEP Address                             Egr Label         Transport:Tnl-  Oper
+                                                          Id              State
+-------------------------------------------------------------------------------</span>
+<span class="out-chg">10.0.0.2                                524280            isis:524291     Up</span>
+<span class="out-dim">-------------------------------------------------------------------------------
+Number of entries: 1</span></pre>
+                  </div>
+                </details>
+  </div>
             </div>
           </div>
 
@@ -6813,17 +7193,17 @@ exit all</code></pre>
                 <h3 class="substep-title">4. Restore sr1a Port 1/1/c4/1 &amp; Confirm Recovery</h3>
               </label>
               <p class="substep-prose">
-                Re-enable <code>1/1/c4/1</code> on <code>sr1a</code>, then confirm <code>ixr-b1</code> restores dual-PE ECMP aliasing across both <code>10.0.0.1</code> and <code>10.0.0.2</code>.
+                Re-enable <code>1/1/c4/1</code> on <code>sr1a</code>, <strong>wait ~3&ndash;5 seconds</strong> for LACP to re-sync, then confirm <code>ESI-CUSTB-COLO</code> returns <code>Up</code>, <code>custB-colo</code> returns to 2 of 2 active LACP ports, and <code>ixr-b1</code> restores dual-PE ECMP aliasing across both <code>10.0.0.1</code> and <code>10.0.0.2</code>.
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>ESI-CUSTB-COLO</code> recovers to <code>Oper State: Up</code>, <code>custB-colo</code> <code>bond0</code> returns to 2 active LACP ports, and <code>ixr-b1</code> shows both <code>sr1a</code> and <code>sr1b</code> <code>Up</code> over <code>isis:</code>.
+                <span class="callout-expected-label">Expected:</span> <code>ESI-CUSTB-COLO</code> recovers to <code>Oper State: Up</code>, <code>custB-colo</code> <code>bond0</code> returns to <code>Number of ports: 2</code>, and <code>ixr-b1</code> restores both <code>sr1a</code> and <code>sr1b</code> <code>Up</code> over <code>isis:</code> (<code>Number of entries: 2</code>).
               </div>
             </div>
             <div class="substep-right">
   <div class="terminal-group">
     <div class="terminal-group-label">
       <span>Run on <code>sr1a</code></span>
-      <span class="terminal-group-meta">Primary headend PE</span>
+      <span class="terminal-group-meta">Restore port 1/1/c4/1 (then wait ~3&ndash;5s)</span>
     </div>
                 <div class="terminal">
                   <div class="terminal-header">
@@ -6841,12 +7221,45 @@ commit
 exit all</code></pre>
                   </div>
                 </div>
+                <div class="terminal" style="margin-top: 10px;">
+                  <div class="terminal-header">
+                    <div class="terminal-target">
+                      <span class="semantic-dot semantic-dot--configure" title="Headend PE"></span>
+                      <span class="terminal-node">sr1a</span>
+                      <span class="terminal-context">Confirm ESI Up (after ~3&ndash;5s)</span>
+                    </div>
+                    <button type="button" class="copy-btn">Copy</button>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">show service system bgp-evpn ethernet-segment name "ESI-CUSTB-COLO"</code></pre>
+                  </div>
+                </div>
+  </div>
+
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>custB-colo</code></span>
+      <span class="terminal-group-meta">Confirm 2/2 LACP recovery</span>
+    </div>
+                <div class="terminal">
+                  <div class="terminal-header">
+                    <div class="terminal-target">
+                      <span class="semantic-dot semantic-dot--fixed" title="Pre-configured FRR router"></span>
+                      <span class="terminal-node">custB-colo</span>
+                      <span class="terminal-context">FRR shell</span>
+                    </div>
+                    <button type="button" class="copy-btn">Copy</button>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sh">head -n 24 /proc/net/bonding/bond0</code></pre>
+                  </div>
+                </div>
   </div>
 
   <div class="terminal-group">
     <div class="terminal-group-label">
       <span>Run on <code>ixr-b1</code></span>
-      <span class="terminal-group-meta">Access PE (Site 1)</span>
+      <span class="terminal-group-meta">Confirm 2-path ECMP aliasing restored</span>
     </div>
                 <div class="terminal">
                   <div class="terminal-header">
@@ -6869,10 +7282,10 @@ exit all</code></pre>
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-5" data-parent-step="8">
-                <h3 class="substep-title">5. Run Automated Suites &amp; Tear Down</h3>
+                <h3 class="substep-title">5. Run Automated Verification &amp; Tear Down</h3>
               </label>
               <p class="substep-prose">
-                From a host terminal at the repository root, run the custom verification script included with this lab for completion checks and automated failover testing. Complete reference configs live in <code>solutions/</code>.
+                From a <strong>host</strong> terminal at the repository root (not inside a container shell), run the custom verification script included with this lab. Passing <code>--failover</code> runs all 68 completion checks <em>plus</em> all 9 automated headend failover &amp; recovery checks (77 total) in one pass (omit <code>--failover</code> if you want to skip the outage test). Complete reference configs live in <code>solutions/</code>.
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All 8 verification sections pass with <code>Failed: 0</code> (the script's <code>EXIT</code> trap guarantees any shut ports are always restored).
@@ -6889,8 +7302,7 @@ exit all</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh
-./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh --failover</code></pre>
+                  <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab04-sr-mpls-remote-pe/scripts/verify.sh --failover</code></pre>
                 </div>
               </div>
 
@@ -6905,14 +7317,22 @@ exit all</code></pre>
                 <div class="sample-output-body">
                   <pre class="sample-pre"><span class="out-dim">========================================================================
   8. Failover Test: Shut sr1a Colo ESI Ports (1/1/c3/1 &amp; 1/1/c4/1)
-========================================================================</span>
-  <span class="out-ok">[PASS]</span> ixr-b1: Epipe 201 withdrew 10.0.0.1 and shifted to sr1b (10.0.0.2)
-  <span class="out-ok">[PASS]</span> Failover ping ce-b1 -&gt; ce-b2 via sr1b SR-MPLS transit (0% loss)
-  <span class="out-ok">[PASS]</span> Recovery: sr1a colo ports restored, dual-PE ECMP aliasing active
+========================================================================
+  [INFO] Shutting sr1a colo ports 1/1/c3/1 (ESI-CUSTA-COLO) and 1/1/c4/1 (ESI-CUSTB-COLO)...</span>
+  <span class="out-ok">[PASS]</span> Failover: sr1a ESI-CUSTA-COLO &amp; ESI-CUSTB-COLO transitioned Oper State -&gt; Down
+  <span class="out-ok">[PASS]</span> Failover: custA-colo bond0 stayed UP on surviving LACP link eth2 -&gt; sr1b (1 active port)
+  <span class="out-ok">[PASS]</span> Failover: custB-colo bond0 stayed UP on surviving LACP link eth2 -&gt; sr1b (1 active port)
+  <span class="out-ok">[PASS]</span> Failover: ixr-a1 (Epipe 101) withdrew sr1a via EVPN Type-1 and shifted 100% to sr1b (10.0.0.2)
+  <span class="out-ok">[PASS]</span> Failover: ixr-a2 (Epipe 102) withdrew sr1a via EVPN Type-1 and shifted 100% to sr1b (10.0.0.2)
+  <span class="out-ok">[PASS]</span> Failover: ixr-b1 (Epipe 201) withdrew sr1a via EVPN Type-1 and shifted 100% to sr1b (10.0.0.2)
+  <span class="out-ok">[PASS]</span> Failover: ixr-b2 (Epipe 202) withdrew sr1a via EVPN Type-1 and shifted 100% to sr1b (10.0.0.2)
+  <span class="out-ok">[PASS]</span> Failover Data Plane: ALL Cust-A &amp; Cust-B loopback paths = 0% loss via sr1b (incl. ixr-a1/b1 transiting sr1a -&gt; sr1b via SID 16102)
+<span class="out-dim">  [INFO] Restoring sr1a colo ports 1/1/c3/1 and 1/1/c4/1...</span>
+  <span class="out-ok">[PASS]</span> Recovery OK: sr1a ESIs Up, colo bond0 2/2 LACP ports Up, all 4 IXR-e2n PEs restored dual-PE ECMP aliasing, 0% loss
 <span class="out-dim">========================================================================
   Verification Summary (lab04-sr-mpls-remote-pe — full + failover)
 ========================================================================</span>
-  <span class="out-ok">Passed: 68</span>
+  <span class="out-ok">Passed: 77</span>
   Failed: 0
 <span class="out-ok">All Lab 4 (full) verification checks PASSED!</span></pre>
                 </div>
@@ -7042,7 +7462,7 @@ exit all</code></pre>
           <strong>SRGB:</strong> <code>16000&ndash;23999</code> &middot; <strong>Headend RRs (AS 65000):</strong> <code>sr1a</code> (<code>10.0.0.1</code>, SID <code>16101</code>) &amp; <code>sr1b</code> (<code>10.0.0.2</code>, SID <code>16102</code>) &middot; <strong>Pre-configured ESIs:</strong> <code>ESI-CUSTA-COLO</code> (<code>lag-1</code>, <code>:01:00</code>) &amp; <code>ESI-CUSTB-COLO</code> (<code>lag-2</code>, <code>:02:00</code>).
           <strong>Access:</strong>
           <span class="clab-only-plugin">Right-click any node in the VS Code Containerlab Topology View &rarr; <strong>SSH</strong> (<code>admin</code> / <code>admin</code> on SR OS, <code>admin</code> / <code>NokiaSrl1!</code> on <code>agg1</code>) or <strong>Shell</strong> on FRR nodes.</span>
-          <span class="clab-only-cli"><code>ssh admin@clab-lab04-sr-mpls-remote-pe-&lt;node&gt;</code> (SR OS <code>admin</code>/<code>admin</code>; <code>agg1</code> <code>NokiaSrl1!</code>) or <code>docker exec -it clab-lab04-sr-mpls-remote-pe-&lt;node&gt; sh</code>.</span>
+          <span class="clab-only-cli"><code>ssh admin@clab-lab04-sr-mpls-remote-pe-&lt;node&gt;</code> (SR OS <code>admin</code>/<code>admin</code>; <code>agg1</code> <code>NokiaSrl1!</code>) or <code>docker exec -it clab-lab04-sr-mpls-remote-pe-&lt;node&gt; bash</code>.</span>
         </p>
         <div id="cheatsheetTableMount"></div>
       </div>
@@ -7116,7 +7536,7 @@ exit all</code></pre>
         "detail": "802.3ad bond0 (eth1+eth2) · bond0.11 10.10.1.1/30, bond0.12 10.10.2.1/30",
         "step": 3,
         "connectLabel": "Shell",
-        "connectCmd": "docker exec -it clab-lab04-sr-mpls-remote-pe-custA-colo sh",
+        "connectCmd": "docker exec -it clab-lab04-sr-mpls-remote-pe-custA-colo bash",
         "pluginConnect": "Right-click custA-colo → Shell",
         "links": [
           {
@@ -7168,7 +7588,7 @@ exit all</code></pre>
         "detail": "802.3ad bond0 UP (2/2 ports) · bond0.11 10.20.1.1/30, bond0.12 10.20.2.1/30",
         "step": 4,
         "connectLabel": "Shell",
-        "connectCmd": "docker exec -it clab-lab04-sr-mpls-remote-pe-custB-colo sh",
+        "connectCmd": "docker exec -it clab-lab04-sr-mpls-remote-pe-custB-colo bash",
         "pluginConnect": "Right-click custB-colo → Shell",
         "links": [
           {
@@ -7729,7 +8149,7 @@ exit all</code></pre>
         "detail": "eth1 10.10.1.2/30 (untagged) · lo 10.10.11.1/32",
         "step": 3,
         "connectLabel": "Shell",
-        "connectCmd": "docker exec -it clab-lab04-sr-mpls-remote-pe-ce-a1 sh",
+        "connectCmd": "docker exec -it clab-lab04-sr-mpls-remote-pe-ce-a1 bash",
         "pluginConnect": "Right-click ce-a1 → Shell",
         "links": [
           {
@@ -7765,7 +8185,7 @@ exit all</code></pre>
         "detail": "eth1 10.10.2.2/30 (untagged) · lo 10.10.12.1/32",
         "step": 3,
         "connectLabel": "Shell",
-        "connectCmd": "docker exec -it clab-lab04-sr-mpls-remote-pe-ce-a2 sh",
+        "connectCmd": "docker exec -it clab-lab04-sr-mpls-remote-pe-ce-a2 bash",
         "pluginConnect": "Right-click ce-a2 → Shell",
         "links": [
           {
@@ -7801,7 +8221,7 @@ exit all</code></pre>
         "detail": "eth1 10.20.1.2/30 (untagged) · lo 10.20.11.1/32",
         "step": 4,
         "connectLabel": "Shell",
-        "connectCmd": "docker exec -it clab-lab04-sr-mpls-remote-pe-ce-b1 sh",
+        "connectCmd": "docker exec -it clab-lab04-sr-mpls-remote-pe-ce-b1 bash",
         "pluginConnect": "Right-click ce-b1 → Shell",
         "links": [
           {
@@ -7837,7 +8257,7 @@ exit all</code></pre>
         "detail": "eth1 10.20.2.2/30 (untagged) · lo 10.20.12.1/32",
         "step": 8,
         "connectLabel": "Shell",
-        "connectCmd": "docker exec -it clab-lab04-sr-mpls-remote-pe-ce-b2 sh",
+        "connectCmd": "docker exec -it clab-lab04-sr-mpls-remote-pe-ce-b2 bash",
         "pluginConnect": "Right-click ce-b2 → Shell",
         "links": [
           {

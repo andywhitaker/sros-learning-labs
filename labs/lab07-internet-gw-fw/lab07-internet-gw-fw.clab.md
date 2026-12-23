@@ -5,7 +5,9 @@ duration: 45m
 
 In the last lab (Lab 6), we built isolated Layer 3 **Customer VPRNs (`VPRN-100` and `VPRN-200`)** with distributed Anycast IRB gateways across [sr1a](node:sr1a) and [sr1b](node:sr1b), giving tenants private site-to-site routing with no Internet breakout yet. In this capstone lab, both customer VPRNs carry over pre-built, and we add a dedicated **Managed Internet Gateway (`VPRN-999`)** peered with [isp1](node:isp1) (`AS 65501`) plus a dual-homed stateful `nftables` SNAT firewall ([fw1](node:fw1)) — delivering redundant Internet breakout while keeping public routes completely out of `router "Base"` and blocking lateral tenant traffic. **Customer A**'s Internet path runs out of the box as a live reference while you attach **Customer B (`VPRN-200`)** across [sr1a](node:sr1a) and [sr1b](node:sr1b) with `cpe-check` health monitoring, and test live failover.
 
-> **Deploying & connecting:** Launch this lab by clicking **▶ Play (Deploy)** in the VS Code Containerlab Topology View toolbar (or run `containerlab deploy -t labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.yml --reconfigure`; `fw1` uses `ghcr.io/nicolaka/netshoot:v0.17` with zero custom Docker builds). When finished, click **■ Stop / Destroy (with cleanup)** (or run `containerlab destroy -t labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.yml --cleanup`). Right-click any Nokia SR OS router ([sr1a](node:sr1a), [sr1b](node:sr1b), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`), or right-click SR Linux ([agg1](node:agg1)) and choose **SSH** (`admin` / `NokiaSrl1!`). Blocks targeting the Linux/FRR nodes ([isp1](node:isp1), [fw1](node:fw1), [custA-colo](node:custA-colo), [custB-colo](node:custB-colo), [ce-a1](node:ce-a1), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2)) can be run directly from this guide.
+> **Launching & stopping this lab:** Click **▶ Play (Deploy)** in the VS Code Containerlab Topology View toolbar (see [`../../getting-started.html`](../../getting-started.html)), or run `containerlab deploy -t labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.yml --reconfigure` from the repository root (`fw1` pulls `ghcr.io/nicolaka/netshoot:v0.17` automatically — zero custom Docker builds). When finished, click **■ Stop / Destroy (with cleanup)** or run `containerlab destroy -t labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.yml --cleanup`.
+>
+> **Connecting to nodes:** Right-click any Nokia SR OS router ([sr1a](node:sr1a), [sr1b](node:sr1b), [ixr-a1](node:ixr-a1), [ixr-a2](node:ixr-a2), [ixr-b1](node:ixr-b1), [ixr-b2](node:ixr-b2)) on the canvas and choose **SSH** (`admin` / `admin`), or right-click SR Linux ([agg1](node:agg1)) and choose **SSH** (`admin` / `NokiaSrl1!`). Blocks targeting the Linux/FRR nodes ([isp1](node:isp1), [fw1](node:fw1), [custA-colo](node:custA-colo), [custB-colo](node:custB-colo), [ce-a1](node:ce-a1), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2)) can be run directly from this guide (or from a host terminal via `docker exec -it clab-lab07-internet-gw-fw-<node> bash`; type `hostname` anytime to check which container you are in, and `exit` to return to your host).
 
 ---
 
@@ -16,20 +18,14 @@ In the last lab (Lab 6), we built isolated Layer 3 **Customer VPRNs (`VPRN-100` 
 - **Inspect `VPRN-999`, [fw1](node:fw1), and Customer A's live Internet path**: Confirm `router "Base"` holds zero Internet routes, inspect upstream eBGP to [isp1](node:isp1), and verify Customer A's working SNAT breakout alongside Customer B's pre-built internal `VPRN-200`. *(Steps 2–4)*
 - **Attach Customer B (`VPRN-200`) to [fw1](node:fw1) on [sr1a](node:sr1a) and [sr1b](node:sr1b)**: Add inside firewall sub-interface `to-fw-custB` on `sap 1/1/c5/1:2000` and a conditional `0.0.0.0/0` default route tracked by ICMP `cpe-check`. *(Steps 5–6)*
 - **Verify stateful SNAT & strict tenant isolation**: Confirm Customer B branches reach `8.8.8.8` translated to `198.51.100.20` in `conntrack` while lateral traffic to Customer A (`VPRN-100`) is dropped. *(Step 7)*
-- **Prove `cpe-check` & active-PE failover**: Trigger a failure on [sr1a](node:sr1a) and verify automatic `0.0.0.0/0` withdrawal and seamless failover to [sr1b](node:sr1b). *(Step 8)*
+- **Prove `cpe-check` & active-PE failover**: Capture a healthy "before" snapshot, shut [sr1a](node:sr1a)'s firewall links to verify automatic `0.0.0.0/0` withdrawal and seamless failover to [sr1b](node:sr1b), then restore and run automated verification. *(Step 8)*
 
-Every customer router ([custA-colo](node:custA-colo), [ce-a1](node:ce-a1), [ce-a2](node:ce-a2), [custB-colo](node:custB-colo), [ce-b1](node:ce-b1), [ce-b2](node:ce-b2)) carries a single static default route pointing to its distributed **Anycast IRB** gateway (`10.10.0.1` in `VPRN-100`, `10.20.0.1` in `VPRN-200`). Inter-site loopback traffic stays inside each tenant VPRN over **MP-BGP `vpn-ipv4` and SR-ISIS**.
+### Plain-English primer: how the Internet gateway & firewall hairpin work
 
-For Internet breakout, tenant VPRNs on the headend pair ([sr1a](node:sr1a) and [sr1b](node:sr1b)) hand traffic out an 802.1Q firewall inside trunk (`1/1/c5/1`: VLAN `1000` for Customer A, VLAN `2000` for Customer B) into [fw1](node:fw1). The firewall enforces lateral tenant isolation, performs per-tenant **stateful SNAT** (`10.10.0.0/16 -> 198.51.100.10`, `10.20.0.0/16 -> 198.51.100.20`), and forwards translated packets back onto dedicated outside ports (`1/1/c6/1`) in **Internet `VPRN-999`**, which peers eBGP with [isp1](node:isp1) (`AS 65501`).
-
-### Key concepts in this lab
-
-- **Why a separate `VPRN-999` Internet VRF exists**: Keeping full Internet eBGP routes out of `router "Base"` protects the MPLS underlay/core from Internet routing churn and outside exposure, while also keeping public routes strictly separated from private customer VPRNs (`VPRN-100`, `VPRN-200`).
-- **The Stateful Firewall SNAT Hairpin (3 plain steps)**:
-  1. **Private exit**: Customer B Internet traffic leaves `VPRN-200` on [sr1a](node:sr1a)/[sr1b](node:sr1b) and enters [fw1](node:fw1) on VLAN `2000`.
-  2. **Stateful SNAT & policy on `fw1`**: `nftables` blocks lateral tenant-to-tenant traffic, translates private `10.20.x.x` sources to public `198.51.100.20`, and tracks connection state in `conntrack`.
-  3. **Public return**: Translated traffic returns to [sr1a](node:sr1a)/[sr1b](node:sr1b) inside `VPRN-999` (on `1/1/c6/1`) and leaves to [isp1](node:isp1). Return packets reverse the hairpin so `fw1` un-NATs them back to `10.20.x.x`.
-- **Why `cpe-check` matters**: A static `0.0.0.0/0` route normally stays installed as long as the local port is up—even if the firewall behind it is unreachable, blackholing traffic. `cpe-check` continuously pings the firewall next-hop (`interval 1`) and automatically withdraws `0.0.0.0/0` if 2 probes fail, shifting all traffic cleanly to [sr1b](node:sr1b).
+- **Dedicated Internet VRF (`VPRN-999`) vs. `router "Base"`**: Upstream eBGP transit to [isp1](node:isp1) (`AS 65501`) terminates exclusively inside a dedicated routing table called **`VPRN-999`**. That keeps `router "Base"` (your internal MPLS underlay) holding **0 Internet routes** (shielding the core from public BGP churn) and keeps `VPRN-999` holding **0 private customer routes** (`10.10.0.0/16` and `10.20.0.0/16`).
+- **Stateful Linux firewall hairpin ([fw1](node:fw1), `nftables` + `conntrack`)**: Private customer VPRNs never connect directly to `VPRN-999`. Instead, Customer B traffic leaves `VPRN-200` on [sr1a](node:sr1a)/[sr1b](node:sr1b) over inside trunk `1/1/c5/1` (**VLAN `2000`**), enters [fw1](node:fw1) (which uses Linux **`nftables`** to block lateral `VPRN-100 <-> VPRN-200` traffic and **`conntrack`** to remember each flow while Source NATting `10.20.0.0/16 -> 198.51.100.20`), and immediately loops ("hairpins") back into `VPRN-999` on dedicated outside port `1/1/c6/1` toward [isp1](node:isp1). Return packets reverse the hairpin and `fw1` un-NATs them back to the exact Customer B branch.
+- **`cpe-check` health tracking**: A plain static `0.0.0.0/0` route stays installed as long as the local router port is up — even if the firewall behind it stops answering, silently blackholing Internet traffic. Adding `cpe-check` makes [sr1a](node:sr1a) and [sr1b](node:sr1b) send 1-second ICMP pings (`interval 1`, `drop-count 2`) to `fw1`. If `fw1` misses 2 pings, SR OS automatically removes `0.0.0.0/0` and withdraws it over MP-BGP `vpn-ipv4` so remote PEs instantly shift to the surviving headend over SR-ISIS.
+- **How this ties back to Labs 4–6 (EVPN-IRB, VPRN & SR-ISIS)**: Every customer router already sends non-local traffic to its pre-built **Anycast IRB** gateway (`10.20.0.1`) hosted right on its local access PE ([ixr-b1](node:ixr-b1)/[ixr-b2](node:ixr-b2)). When you add `0.0.0.0/0` inside `VPRN-200` on [sr1a](node:sr1a) and [sr1b](node:sr1b), MP-BGP `vpn-ipv4` (`target:65000:200`) automatically advertises it to `ixr-b1`/`ixr-b2`, which wrap Internet packets in the healthy headend's **SR-ISIS** MPLS tunnel (Node-SID `16011` for `sr1a`, `16012` for `sr1b`) + VPRN label.
 
 ---
 
@@ -74,25 +70,32 @@ Because `VPRN-999` already routes the aggregate `/24` pool `198.51.100.0/24` to 
 
 Before attaching Customer B, inspect how `VPRN-999`, `isp1`, `fw1`, and Customer A's `VPRN-100` operate together as your live blueprint.
 
+> **Three terminal types in this lab:** (1) **Host terminal** = your workstation at the repository root (runs `containerlab` and `verify.sh`), (2) **Container Shell** = lightweight Linux containers (`isp1`, `fw1`, `ce-*`, `cust*-colo` — use Linux commands like `ping`, `nft`, `conntrack`, `ip`), and (3) **SR OS SSH** = Nokia routers (`sr1a`, `sr1b`, `ixr-*` — prompt looks like `A:admin@sr1a#`).
+
 ---
 
 ### 1. Verify isp1 eBGP & public NAT pool
 
-Check [isp1](node:isp1) (`AS 65501`) to confirm eBGP is Established to both [sr1a](node:sr1a) (`192.0.2.1`) and [sr1b](node:sr1b) (`192.0.2.5`), and that both headend PEs advertise the aggregate NAT pool `198.51.100.0/24`:
+Check [isp1](node:isp1) (`AS 65501`) using `vtysh -c` (runs FRR router commands from Linux without entering interactive mode; ignore any benign `Can't open configuration file /etc/frr/vtysh.conf` line) to confirm eBGP is Established to both [sr1a](node:sr1a) (`192.0.2.1`) and [sr1b](node:sr1b) (`192.0.2.5`), and that both headend PEs advertise `198.51.100.0/24`:
 
 ```sh exec=isp1
 vtysh -c "show ip bgp summary" -c "show ip bgp 198.51.100.0/24"
 ```
 
-> **Expected:** Both neighbors (`192.0.2.1` and `192.0.2.5`) are Established and `198.51.100.0/24` shows two ECMP paths.
+> **Expected:** Both neighbors (`192.0.2.1` and `192.0.2.5`) are Established and `198.51.100.0/24` shows two active paths (one from `sr1a`, one from `sr1b`).
 
 ---
 
 ### 2. Inspect VPRN-999 & Base router isolation on sr1a
 
-SSH into [sr1a](node:sr1a) (`admin` / `admin`) and verify why terminating eBGP in dedicated `VPRN-999` protects the network: `VPRN-999` holds all upstream Internet routes, while `router "Base"` (the MPLS underlay/core) carries zero Internet routes and `VPRN-999` carries zero private RFC1918 customer routes:
+SSH into [sr1a](node:sr1a) (`admin` / `admin`) and verify why terminating eBGP in dedicated `VPRN-999` protects the network: `VPRN-999` holds all upstream Internet routes, while `router "Base"` carries zero Internet routes and `VPRN-999` carries zero private RFC1918 customer routes.
+
+**Why we run `environment more false` first:** By default, SR OS pauses long outputs with `Press any key to continue` (pagination), which breaks multi-line pastes. Running `environment more false` turns paging off for this SSH session only.
+
+*(SR OS CLI tip: In `show` commands, you pass the numeric VPRN service ID — `show router 999 ...` queries `VPRN-999`, `show router 100 ...` queries `VPRN-100`, while `show router route-table` with no number queries `router "Base"`.)*
 
 ```text
+environment more false
 show router 999 bgp summary family ipv4
 show router 999 route-table
 show router route-table 1.1.1.1/32
@@ -105,7 +108,7 @@ show router 999 route-table 10.10.0.0/16 longer
 
 ### 3. Inspect Customer A's working blueprint in VPRN-100
 
-Still on [sr1a](node:sr1a), inspect Customer A's `to-fw-custA` SAP (`1/1/c5/1:1000`), conditional default route (`0.0.0.0/0`), and active ICMP `cpe-check` probe:
+Still on [sr1a](node:sr1a), inspect Customer A's `to-fw-custA` SAP (`1/1/c5/1:1000`), conditional default route (`0.0.0.0/0`), and active ICMP `cpe-check` probe *(optional: run `admin show configuration /configure service vprn "VPRN-100"` to preview Customer A's live config)*:
 
 ```text
 show service id 100 sap
@@ -113,29 +116,29 @@ show router 100 route-table 0.0.0.0/0
 show router 100 static-route 0.0.0.0/0 detail
 ```
 
-> **Expected:** SAP `1/1/c5/1:1000` is `Up/Up`, `0.0.0.0/0` resolves to `10.10.250.2`, and `cpe-check` reports the target `10.10.250.2` reachable (`interval 1`, `drop-count 2`).
+> **Expected:** SAP `1/1/c5/1:1000` is `Up/Up`, `0.0.0.0/0` resolves to `10.10.250.2`, and `cpe-check` reports `10.10.250.2` reachable (`interval 1`, `drop-count 2`).
 
 ---
 
 ### 4. Verify Customer A Internet & fw1 stateful SNAT
 
-Ping public Internet targets from [ce-a1](node:ce-a1) (`10.10.11.1`):
+Ping public Internet targets from [ce-a1](node:ce-a1)'s loopback (`10.10.11.1`) *(Linux `ping` flags: `-c 3` = 3 packets, `-W 2` = 2s timeout, `-I 10.10.11.1` = source from the loopback IP instead of `eth1`)*:
 
 ```sh exec=ce-a1
 ping -c 3 -W 2 -I 10.10.11.1 8.8.8.8 && ping -c 3 -W 2 -I 10.10.11.1 1.1.1.1
 ```
 
-Inspect [fw1](node:fw1)'s `nftables` policy and active `conntrack` SNAT entries:
+Inspect [fw1](node:fw1)'s Linux firewall rules (`nft list ruleset` shows `table inet filter` with default `policy drop`, lateral drop rules between VLANs `1000` and `2000`, and `table ip nat` with per-customer SNAT rules + packet counters) and active connection-tracking entries (`conntrack -L` lists live kernel NAT flows; `2>/dev/null` hides a harmless stderr count line; `| grep 198.51.100.10` filters out the 1-second health-check probes to show Customer A's SNAT rows):
 
 ```sh exec=fw1
 nft list ruleset
 ```
 
 ```sh exec=fw1
-conntrack -L 2>/dev/null | head -n 15
+conntrack -L 2>/dev/null | grep 198.51.100.10 | head -n 10
 ```
 
-> **Expected:** Customer A pings succeed with `0% packet loss`, `nft list ruleset` shows lateral drop rules plus per-tenant SNAT (`.10` / `.20`), and `conntrack` shows Customer A translated to `198.51.100.10`.
+> **Expected:** Customer A pings succeed with `0% packet loss`, `nft list ruleset` shows lateral drop rules plus per-tenant SNAT (`.10` / `.20`), and `conntrack` shows Customer A (`src=10.10.11.1`) translated on the return half to `dst=198.51.100.10`.
 
 ## 4. Confirm Customer B baseline (internal VPRN works, no Internet yet)
 
@@ -188,7 +191,7 @@ show router 200 route-table 0.0.0.0/0
 
 ### 4. Optional: run baseline check from host
 
-From a host terminal at the repository root, you can verify the clean baseline starting state before making changes with the custom verification script included with this lab (not a built-in Containerlab or SR OS command):
+From a **host** terminal at the repository root (not inside a container shell), you can verify the clean baseline starting state before making changes with the custom verification script included with this lab (not a built-in Containerlab or SR OS command):
 
 ```sh
 ./labs/lab07-internet-gw-fw/scripts/verify.sh --baseline
@@ -198,19 +201,18 @@ From a host terminal at the repository root, you can verify the clean baseline s
 
 ## 5. Attach Customer B (VPRN-200) to fw1 on primary headend sr1a
 
-Open an SSH session to [sr1a](node:sr1a) (`admin` / `admin`). Physical trunk port `1/1/c5/1` (`to-fw1:eth1`, `mode access`, `encap-type dot1q`) is already up, and [fw1](node:fw1) already has `eth1.2000` (`10.20.250.2/30`) ready.
+Open an SSH session to [sr1a](node:sr1a) (`admin` / `admin` — confirm your prompt says `A:admin@sr1a#`). Physical trunk port `1/1/c5/1` (`to-fw1:eth1`, `mode access`, `encap-type dot1q`) is already up, and [fw1](node:fw1) already has `eth1.2000` (`10.20.250.2/30`) ready.
 
-You will configure two pieces inside `VPRN-200`:
+You will configure two pieces inside `VPRN-200` *(optional: run `admin show configuration /configure service vprn "VPRN-100"` first to compare with Customer A's working config)*:
 
 1. **Inside firewall sub-interface `to-fw-custB`**: `10.20.250.1/30` bound to `sap 1/1/c5/1:2000` (VLAN `2000`).
-
-2. **Conditional default route `0.0.0.0/0 -> 10.20.250.2`**: Protected by ICMP `cpe-check 10.20.250.2` (`interval 1`, `drop-count 2`). Without `cpe-check`, a static `0.0.0.0/0` route stays active as long as local port `1/1/c5/1` is up—even if [fw1](node:fw1) behind it is unreachable. With `cpe-check`, SR OS continuously pings `10.20.250.2` every second and automatically withdraws `0.0.0.0/0` from `VPRN-200` (and MP-BGP `vpn-ipv4`) after 2 failed probes, shifting traffic cleanly to [sr1b](node:sr1b).
+2. **Conditional default route `0.0.0.0/0 -> 10.20.250.2`**: Protected by ICMP `cpe-check 10.20.250.2` (`interval 1`, `drop-count 2`). Without `cpe-check`, a static `0.0.0.0/0` route stays active as long as local port `1/1/c5/1` is up — even if [fw1](node:fw1) behind it is unreachable. With `cpe-check`, SR OS pings `10.20.250.2` every second and automatically withdraws `0.0.0.0/0` from `VPRN-200` (and MP-BGP `vpn-ipv4`) after 2 missed replies, shifting traffic cleanly to [sr1b](node:sr1b).
 
 ---
 
 ### 1. Apply configuration on sr1a
 
-Paste the following configuration block into [sr1a](node:sr1a):
+Confirm your prompt says `A:admin@sr1a#`, then paste the configuration block into [sr1a](node:sr1a):
 
 ```text
 configure private
@@ -228,7 +230,7 @@ exit all
 
 ### 2. Verify on sr1a and ixr-b1
 
-Check the new firewall SAP, active default route, and `cpe-check` status on [sr1a](node:sr1a):
+Check the new firewall SAP, active default route, and `cpe-check` status on [sr1a](node:sr1a) *(SR OS note: we configured `vprn "VPRN-200"` by name, while `show` commands take its numeric service ID `200`)*:
 
 ```text
 show service id 200 sap
@@ -246,13 +248,13 @@ show router 200 route-table 0.0.0.0/0
 
 ## 6. Attach Customer B (VPRN-200) to fw1 on redundant headend sr1b
 
-Now mirror the Customer B firewall attachment on redundant headend [sr1b](node:sr1b) (`admin` / `admin`) using its dedicated inside point-to-point subnet (`10.20.250.5/30` <-> `fw1:eth2.2000` `10.20.250.6/30`). This provides active-redundant Internet breakout and automatic failover if [sr1a](node:sr1a) or its firewall link goes down.
+Now mirror the Customer B firewall attachment on redundant headend [sr1b](node:sr1b) (`admin` / `admin` — confirm prompt `A:admin@sr1b#`) using its dedicated inside point-to-point subnet (`10.20.250.5/30` <-> `fw1:eth2.2000` `10.20.250.6/30`). Only those IP addresses change from `sr1a` — `to-fw-custB`, `sap 1/1/c5/1:2000`, and the `cpe-check` timers stay identical.
 
 ---
 
 ### 1. Apply configuration on sr1b
 
-Paste the following configuration block into [sr1b](node:sr1b):
+Confirm your prompt says `A:admin@sr1b#`, then paste the configuration block into [sr1b](node:sr1b):
 
 ```text
 configure private
@@ -270,9 +272,10 @@ exit all
 
 ### 2. Verify on sr1b and ixr-b2
 
-Verify the firewall SAP, active `0.0.0.0/0` route, and `cpe-check` probe on [sr1b](node:sr1b):
+Verify the firewall SAP, active `0.0.0.0/0` route, and `cpe-check` probe on [sr1b](node:sr1b) *(we include `environment more false` first because this is your first inspection block on `sr1b`, preventing `Press any key to continue` from pausing the multi-line output)*:
 
 ```text
+environment more false
 show service id 200 sap
 show router 200 route-table 0.0.0.0/0
 show router 200 static-route 0.0.0.0/0 detail
@@ -285,6 +288,8 @@ show router 200 route-table 0.0.0.0/0
 ```
 
 > **Expected:** On `sr1b`, `1/1/c5/1:2000` is `Up/Up` and `0.0.0.0/0` points to `10.20.250.6` with `cpe-check` up. On `ixr-b2`, `0.0.0.0/0` resolves over `SR-ISIS` to the headend pair (`10.255.0.12` / `10.255.0.11`).
+>
+> **Made a mistake or pasted on the wrong router? Quick fixes:** Before `commit`, run `discard` to wipe uncommitted edits. After `commit`, run `rollback 1` followed by `commit`. If `cpe-check` stays `Down` or `0.0.0.0/0` is missing, verify VLAN `2000` (`sap 1/1/c5/1:2000`, not `:1000`), confirm the `/30` + `cpe-check` IPs (`10.20.250.1/30 -> .2` on `sr1a`; `10.20.250.5/30 -> .6` on `sr1b`), and make sure `admin-state enable` is set on the interface, SAP, and static route next-hop.
 
 ## 7. Verify Customer B Internet, stateful SNAT & strict multi-tenant isolation
 
@@ -324,6 +329,10 @@ conntrack -L 2>/dev/null | grep 198.51.100.20 | head -n 10
 nft list ruleset
 ```
 
+**How to read a `conntrack` SNAT line (plain English):**
+- **Left half** (`src=10.20.11.1 dst=8.8.8.8`): The **original outbound packet** as it entered `fw1` from Customer B's private IP.
+- **Right half** (`src=8.8.8.8 dst=198.51.100.20`): The **expected reply** returning from `isp1` addressed to Customer B's public NAT IP (`198.51.100.20`) — proving SNAT happened! (On TCP/UDP flows you will also see `[ASSURED]`, meaning two-way traffic succeeded; for ICMP pings, matching `type=8` echo request + `type=0` echo reply with the same `id=` proves two-way stateful tracking.)
+
 > **Expected:** `conntrack` shows Customer B flows translated to `198.51.100.20`, and `nftables` shows incrementing packet/byte counters on the Customer B forward and `snat to 198.51.100.20` rules.
 
 ---
@@ -347,29 +356,45 @@ show router 999 route-table 10.20.0.0/16 longer
 show router route-table 8.8.8.8/32
 ```
 
-> **Expected:** Lateral pings fail (`100% packet loss`), and both SR OS route-table queries return `No. of Routes: 0`.
-
----
-
-### 4. Run the automated verification suite from host
-
-From a host terminal at the repository root, run the custom verification script included with this lab for the full completion check:
-
-```sh
-./labs/lab07-internet-gw-fw/scripts/verify.sh
-```
-
-> **Expected:** All verification checks pass. Complete reference configs for [sr1a](node:sr1a) and [sr1b](node:sr1b) are saved in `solutions/`.
+> **Expected:** Lateral pings fail (`100% packet loss`), and both SR OS route-table queries return `No. of Routes: 0`. *(We'll run the full automated verification + failover test in one pass at the end of Step 8.)*
 
 ## 8. Test cpe-check health monitoring & active PE failover (sr1a -> sr1b)
 
-Simulate a headend firewall link failure on [sr1a](node:sr1a) to watch SR OS `cpe-check` (`1s` / `drop-count 2`), MP-BGP withdrawal, and [fw1](node:fw1)'s next-hop monitor seamlessly shift all Internet traffic onto [sr1b](node:sr1b).
+Capture a healthy "before" snapshot, then shut [sr1a](node:sr1a)'s firewall links to watch SR OS `cpe-check` (`1s` / `drop-count 2`), MP-BGP withdrawal, and [fw1](node:fw1)'s next-hop monitor automatically shift all Internet traffic onto [sr1b](node:sr1b) with `0%` loss.
+
+| Phase | What happens | What you'll see in CLI | Traffic path & result |
+| --- | --- | --- | --- |
+| **1. Before — Healthy** | Both `sr1a` and `sr1b` firewall paths are up | `sr1a`: `0.0.0.0/0` Active via `10.20.250.2` (`cpe-check: Up`)<br>`fw1`: default via `eth3` (`198.51.100.1`)<br>`isp1`: `198.51.100.0/24` via BOTH `192.0.2.1` & `192.0.2.5` | Primary path through `sr1a` <-> `fw1` (`0%` loss, SNAT `198.51.100.20`). |
+| **2. During — `sr1a` FW links shut** | Task 8.2 shuts `sr1a 1/1/c5/1` & `1/1/c6/1`; Task 8.3 waits ~10–15s and tests | `sr1a`: local `10.20.250.2` withdrawn -> shifts to `sr1b` (`10.255.0.12`)<br>`fw1`: default flipped to `eth4` (`198.51.100.5`)<br>`isp1`: `198.51.100.0/24` ONLY via `192.0.2.5` (`sr1b`) | Remote PEs shift over SR-ISIS to `sr1b` <-> `fw1` (`0%` loss to `8.8.8.8` & `1.1.1.1`). |
+| **3. After — Restored** | Task 8.4 re-enables `sr1a 1/1/c5/1` & `1/1/c6/1` | `sr1a`: `cpe-check: Up` (`10.20.250.2`)<br>`fw1`: default back to `eth3`<br>`isp1`: BOTH `192.0.2.1` & `192.0.2.5` restored | Dual-headend redundancy fully restored. |
 
 ---
 
-### 1. Shut sr1a firewall links (1/1/c5/1 & 1/1/c6/1)
+### 1. Capture healthy "before" snapshot
 
-SSH into [sr1a](node:sr1a) (`admin` / `admin`) and administratively disable both its firewall inside trunk (`1/1/c5/1`) and outside link (`1/1/c6/1`):
+Before triggering the outage, capture the healthy primary state on [sr1a](node:sr1a), [fw1](node:fw1), and [isp1](node:isp1) *(we include `environment more false` on `sr1a` in case this is a fresh SSH session)*:
+
+```text
+environment more false
+show router 200 static-route 0.0.0.0/0 detail
+```
+
+```sh exec=fw1
+ip route show default
+conntrack -L 2>/dev/null | grep 198.51.100.20 | head -n 5
+```
+
+```sh exec=isp1
+vtysh -c "show ip bgp 198.51.100.0/24"
+```
+
+> **Expected:** `sr1a` shows `0.0.0.0/0` Active via `10.20.250.2` (`CPE-check : enabled`, `State : Up`), `fw1` shows default via `198.51.100.1 dev eth3 metric 100` (plus backup `eth4 metric 200`), and `isp1` shows `198.51.100.0/24` from both `192.0.2.1` (`sr1a`) and `192.0.2.5` (`sr1b`).
+
+---
+
+### 2. Trigger failure: shut sr1a firewall links (1/1/c5/1 & 1/1/c6/1)
+
+SSH into [sr1a](node:sr1a) (`admin` / `admin` — confirm prompt `A:admin@sr1a#`) and administratively disable both its firewall inside trunk (`1/1/c5/1`) and outside link (`1/1/c6/1`):
 
 ```text
 configure private
@@ -379,13 +404,21 @@ commit
 exit all
 ```
 
-> **Expected:** Within ~3–10 seconds, `cpe-check` withdraws `0.0.0.0/0` in `VPRN-100`/`VPRN-200` on `sr1a`, `fw1` flips its default route to `eth4`, and `sr1a` withdraws `198.51.100.0/24` from `isp1` (wait ~5–10 seconds for eBGP withdrawal before checking `isp1`).
+> **Expected:** Within ~3–10 seconds, `cpe-check` withdraws `0.0.0.0/0` via `10.20.250.2` on `sr1a`, `fw1`'s 1-second monitor drops its metric-100 `eth3` default route (falling back to `eth4`), and `sr1a` withdraws `198.51.100.0/24` from `isp1`.
 
 ---
 
-### 2. Verify automatic withdrawal & zero-loss failover via sr1b
+### 3. Wait ~10–15s, test data plane & inspect live proof during outage
 
-Wait ~5–10 seconds for eBGP withdrawal, then check [isp1](node:isp1) to confirm `198.51.100.0/24` is now advertised exclusively by [sr1b](node:sr1b) (`192.0.2.5`) (a benign `Can't open configuration file /etc/frr/vtysh.conf` warning line from `vtysh` can be ignored), and confirm [fw1](node:fw1)'s default route flipped to `eth4` (`198.51.100.5`):
+**Wait ~10–15 seconds** after shutting `sr1a`'s firewall ports so `cpe-check` (`1s`/`drop-count 2`), `fw1`'s monitor, and eBGP withdrawal to `isp1` finish cleanly (if `isp1` still lists `192.0.2.1`, wait a few seconds and re-run). Then verify all four sides of failover while `sr1a`'s ports remain down:
+
+On [sr1a](node:sr1a), confirm `0.0.0.0/0` withdrew local `10.20.250.2` and shifted to [sr1b](node:sr1b) (`10.255.0.12` over `SR-ISIS`):
+
+```text
+show router 200 route-table 0.0.0.0/0
+```
+
+On [isp1](node:isp1) and [fw1](node:fw1), verify upstream return routing and `fw1`'s default gateway flipped to [sr1b](node:sr1b):
 
 ```sh exec=isp1
 vtysh -c "show ip bgp 198.51.100.0/24"
@@ -395,23 +428,23 @@ vtysh -c "show ip bgp 198.51.100.0/24"
 ip route show default
 ```
 
-Verify both Customer B and Customer A stay at `0% packet loss` to `8.8.8.8`:
+Verify Customer B reaches both `8.8.8.8` and `1.1.1.1` with `0% packet loss` via [sr1b](node:sr1b):
 
 ```sh exec=ce-b1
-ping -c 3 -W 2 -I 10.20.11.1 8.8.8.8
+ping -c 3 -W 2 -I 10.20.11.1 8.8.8.8 && ping -c 3 -W 2 -I 10.20.11.1 1.1.1.1
 ```
 
 ```sh exec=custB-colo
 ping -c 3 -W 2 -I 10.20.10.1 8.8.8.8
 ```
 
-> **Expected:** `isp1` routes `198.51.100.0/24` only via `192.0.2.5` (`sr1b`), `fw1` routes default via `eth4`, and all customer pings stay at `0% packet loss`.
+> **Expected:** `sr1a` shifts `0.0.0.0/0` from local `10.20.250.2` to `10.255.0.12 (tunneled:SR-ISIS)` via `sr1b`, `isp1` routes `198.51.100.0/24` only via `192.0.2.5` (`sr1b`), `fw1` routes default via `198.51.100.5 dev eth4`, and all customer pings stay at `0% packet loss`.
 
 ---
 
-### 3. Restore sr1a firewall links & confirm recovery
+### 4. Restore sr1a firewall links & confirm recovery
 
-Re-enable `1/1/c5/1` and `1/1/c6/1` on [sr1a](node:sr1a):
+Re-enable `1/1/c5/1` and `1/1/c6/1` on [sr1a](node:sr1a), wait ~10–15 seconds for `cpe-check` and eBGP recovery, then verify `sr1a`, [fw1](node:fw1), and [isp1](node:isp1) returned to healthy dual-path operation:
 
 ```text
 configure private
@@ -421,24 +454,32 @@ commit
 exit all
 ```
 
-Confirm dual-path ECMP restored on [isp1](node:isp1):
+**Wait ~10–15 seconds** for `cpe-check` (`interval 1`), `fw1`'s monitor, and eBGP to recover, then verify on [sr1a](node:sr1a), [fw1](node:fw1), and [isp1](node:isp1):
+
+```text
+show router 200 static-route 0.0.0.0/0 detail
+```
+
+```sh exec=fw1
+ip route show default
+```
 
 ```sh exec=isp1
 vtysh -c "show ip bgp 198.51.100.0/24"
 ```
 
-> **Expected:** `198.51.100.0/24` is once again learned from both `192.0.2.1` (`sr1a`) and `192.0.2.5` (`sr1b`).
+> **Expected:** `sr1a` restores `0.0.0.0/0` via `10.20.250.2` (`cpe-check: Up`), `fw1` restores its primary `eth3` metric-100 default route, and `isp1` learns `198.51.100.0/24` from both `192.0.2.1` (`sr1a`) and `192.0.2.5` (`sr1b`) again.
 
 ---
 
-### 4. Run the automated failover verification suite from host
+### 5. Run the automated verification & failover checks
 
-From a host terminal at the repository root, run the custom verification script included with this lab for the automated failover and recovery check:
+From a **host** terminal at the repository root (not inside a container shell), run the custom verification script included with this lab. Passing `--failover` runs all full completion checks *plus* the automated `cpe-check` failover & recovery test in one pass (omit `--failover` if you want to skip the outage test):
 
 ```sh
 ./labs/lab07-internet-gw-fw/scripts/verify.sh --failover
 ```
 
-> **Expected:** All checks pass, including live `fw1:eth4` `tcpdump` proof of Customer B SNATed failover traffic (`198.51.100.20 -> 8.8.8.8`) via `sr1b` and automatic dual-path restoration.
+> **Expected:** All checks pass, including live `fw1:eth4` `tcpdump` proof of Customer B SNATed failover traffic (`198.51.100.20 -> 8.8.8.8`) via `sr1b` and automatic dual-path restoration. Reference solution configs for [sr1a](node:sr1a) and [sr1b](node:sr1b) are saved in `solutions/`.
 >
-> **Cleaning up:** When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View, or run `containerlab destroy -t labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.yml --cleanup`.
+> **Cleaning up:** When finished, click **■ Stop / Destroy (with cleanup)** in the VS Code Containerlab Topology View, or run `containerlab destroy -t labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.yml --cleanup` from the repository root.

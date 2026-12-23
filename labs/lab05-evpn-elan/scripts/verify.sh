@@ -186,6 +186,13 @@ bond_active_ports() {
 
 info "Running Lab 5 verification in mode: ${MODE}$([[ "${RUN_FAILOVER}" -eq 1 ]] && echo " + failover" || true)"
 
+for dep in docker sshpass ssh; do
+  if ! command -v "${dep}" >/dev/null 2>&1; then
+    echo -e "  [${RED}FAIL${NC}] Missing required host tool: ${dep} (see getting-started.html)" >&2
+    exit 1
+  fi
+done
+
 # ============================================================================
 # 1. Container & Hardware Readiness
 # ============================================================================
@@ -284,12 +291,19 @@ for n in "${SP_NODES[@]}"; do
     fail "${n}: IS-IS L2 adjacencies Up (${adj_up}/${EXPECTED_ADJ[${n}]})"
   fi
 
-  sid_out="$(sros_cmd "${n}" "show router isis prefix-sids" || true)"
   missing_sids=()
-  for idx in 11 12 31 32 41 42; do
-    if ! echo "${sid_out}" | grep -E -q "10\.255\.0\.${idx}/32[[:space:]]+${idx}[[:space:]]"; then
-      missing_sids+=("160${idx}")
+  for _ in $(seq 1 15); do
+    sid_out="$(sros_cmd "${n}" "show router isis prefix-sids" || true)"
+    missing_sids=()
+    for idx in 11 12 31 32 41 42; do
+      if ! echo "${sid_out}" | grep -E -q "10\.255\.0\.${idx}/32[[:space:]]+${idx}[[:space:]]"; then
+        missing_sids+=("160${idx}")
+      fi
+    done
+    if [[ "${#missing_sids[@]}" -eq 0 ]]; then
+      break
     fi
+    sleep 2
   done
   if [[ "${#missing_sids[@]}" -eq 0 ]]; then
     pass "${n}: SR-ISIS Prefix-SIDs 16011/12/31/32/41/42 present"
@@ -297,8 +311,15 @@ for n in "${SP_NODES[@]}"; do
     fail "${n}: SR-ISIS missing Prefix-SIDs: ${missing_sids[*]}"
   fi
 
-  tt_out="$(sros_cmd "${n}" "show router tunnel-table protocol isis" || true)"
-  tt_cnt="$(echo "${tt_out}" | grep -cE "10\.255\.0\.(11|12|31|32|41|42)/32" || true)"
+  tt_cnt=0
+  for _ in $(seq 1 15); do
+    tt_out="$(sros_cmd "${n}" "show router tunnel-table protocol isis" || true)"
+    tt_cnt="$(echo "${tt_out}" | grep -cE "10\.255\.0\.(11|12|31|32|41|42)/32" || true)"
+    if [[ "${tt_cnt}" -ge 5 ]]; then
+      break
+    fi
+    sleep 2
+  done
   if [[ "${tt_cnt}" -ge 5 ]]; then
     pass "${n}: SR-ISIS tunnel-table populated (${tt_cnt} remote PE tunnels)"
   else

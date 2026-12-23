@@ -20,7 +20,7 @@ In Labs 1–2, every customer circuit terminated on a single headend router (`sr
 | `custA-colo`, `custB-colo` | Dual-homed customer colo hubs (`802.3ad bond0`, VLANs `11`/`12`) | FRRouting (Linux) | Pre-configured |
 | `ce-a1`, `ce-a2`, `ce-b1`, `ce-b2` | Remote customer branch CEs (`10.10.x.x` / `10.20.x.x`) | FRRouting (Linux) | Pre-configured |
 
-*13-node topology (`172.20.43.0/24` management): `ESI-AGG1` (`01:00:00:00:00:00:10:00:00:10`, `lag-10`) and Customer A (`ESI-CUSTA-COLO` `01:00:00:00:00:00:11:00:00:11`, `lag-1`, VPLS `101`/`102`) are live references; you build Customer B (`ESI-CUSTB-COLO` `01:00:00:00:00:00:22:00:00:22`, `lag-2`, VPLS `201`/`202`).*
+*13-node topology (`172.20.43.0/24` management): `ESI-AGG1` (`01:00:00:00:00:00:10:00:00:10`, `lag-10`) and Customer A (`customer "10"`, `ESI-CUSTA-COLO` `01:00:00:00:00:00:11:00:00:11`, `lag-1`, VPLS `101`/`102`) are live references; you build Customer B (`customer "20"`, `ESI-CUSTB-COLO` `01:00:00:00:00:00:22:00:00:22`, `lag-2`, VPLS `201`/`202`).*
 
 ---
 
@@ -55,10 +55,10 @@ In Labs 1–2, every customer circuit terminated on a single headend router (`sr
 
    ```bash
    ./labs/lab03-headend-evpn-mh/scripts/verify.sh --baseline   # Before configuring Customer B
-   ./labs/lab03-headend-evpn-mh/scripts/verify.sh              # After configuring Customer B
-   ./labs/lab03-headend-evpn-mh/scripts/verify.sh --failover   # Full check + asymmetric failover & recovery
+   ./labs/lab03-headend-evpn-mh/scripts/verify.sh --failover   # Full completion check + asymmetric failover & recovery
    containerlab destroy -t labs/lab03-headend-evpn-mh/lab03-headend-evpn-mh.clab.yml --cleanup
    ```
+   *(Run `./labs/lab03-headend-evpn-mh/scripts/verify.sh` without `--failover` if you want to skip the outage test.)*
 
 ---
 

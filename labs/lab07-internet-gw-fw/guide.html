@@ -4551,16 +4551,46 @@
             <li><strong>Inspect <code>VPRN-999</code>, <code>fw1</code>, and Customer A's live Internet path:</strong> Confirm <code>router "Base"</code> holds zero Internet routes, inspect upstream eBGP to <code>isp1</code>, and verify Customer A's working SNAT breakout alongside Customer B's pre-built internal <code>VPRN-200</code>. <span class="step-roadmap-steps">(Steps 2&ndash;4)</span></li>
             <li><strong>Attach Customer B (<code>VPRN-200</code>) to <code>fw1</code> on <code>sr1a</code> and <code>sr1b</code>:</strong> Add inside firewall sub-interface <code>to-fw-custB</code> on <code>sap 1/1/c5/1:2000</code> and a conditional <code>0.0.0.0/0</code> default route tracked by ICMP <code>cpe-check</code>. <span class="step-roadmap-steps">(Steps 5&ndash;6)</span></li>
             <li><strong>Verify stateful SNAT &amp; strict tenant isolation:</strong> Confirm Customer B branches reach <code>8.8.8.8</code> translated to <code>198.51.100.20</code> in <code>conntrack</code> while lateral traffic to Customer A (<code>VPRN-100</code>) is dropped. <span class="step-roadmap-steps">(Step 7)</span></li>
-            <li><strong>Prove <code>cpe-check</code> &amp; active-PE failover:</strong> Trigger a failure on <code>sr1a</code> and verify automatic <code>0.0.0.0/0</code> withdrawal and seamless failover to <code>sr1b</code>. <span class="step-roadmap-steps">(Step 8)</span></li>
+            <li><strong>Prove <code>cpe-check</code> &amp; active-PE failover:</strong> Capture a healthy "before" snapshot, shut <code>sr1a</code>'s firewall links to verify automatic <code>0.0.0.0/0</code> withdrawal and seamless failover to <code>sr1b</code>, then restore and run automated verification. <span class="step-roadmap-steps">(Step 8)</span></li>
           </ul>
           <hr class="rule-full">
 
           <div class="overview-split">
             <div class="overview-prose">
-              <h2>How the Three Routing Domains &amp; Firewall Hairpin Stay Isolated</h2>
-              <p>
-                <strong>How the three routing domains stay isolated:</strong> Private customer networks live inside <code>VPRN-100</code> (Customer A) and <code>VPRN-200</code> (Customer B), upstream eBGP to <code>isp1</code> (<code>AS 65501</code>) terminates exclusively inside dedicated <strong><code>VPRN-999</code></strong>, and <code>router "Base"</code> carries only the internal SR-ISIS underlay. The only path between private customer VPRNs and public <code>VPRN-999</code> goes through stateful firewall <code>fw1</code>, which drops cross-tenant traffic and SNATs each customer into a shared public pool (<code>198.51.100.0/24</code>).
-              </p>
+              <h2>How the Internet Gateway &amp; Firewall Hairpin Work</h2>
+              <ul class="prose-list">
+                <li>
+                  <strong>Dedicated Internet VRF (<code>VPRN-999</code>) vs. <code>router "Base"</code>:</strong> Upstream eBGP transit to <code>isp1</code> (<code>AS 65501</code>) terminates inside its own routing table (<strong><code>VPRN-999</code></strong>). That keeps <code>router "Base"</code> (the internal MPLS underlay) holding <strong>0 Internet routes</strong> &mdash; protecting the core from public BGP churn &mdash; and keeps <code>VPRN-999</code> holding <strong>0 private customer routes</strong> (<code>10.10.0.0/16</code>, <code>10.20.0.0/16</code>).
+                </li>
+                <li>
+                  <strong>Stateful Linux firewall hairpin (<code>fw1</code>, <code>nftables</code> + <code>conntrack</code>):</strong> Private customer VPRNs never connect directly to <code>VPRN-999</code>. Instead, Customer B traffic leaves <code>VPRN-200</code> on <code>sr1a</code>/<code>sr1b</code> via inside trunk <code>1/1/c5/1</code> (<strong>VLAN <code>2000</code></strong>), passes through <code>fw1</code> &mdash; which blocks lateral <code>VPRN-100 &harr; VPRN-200</code> traffic and Source NATs <code>10.20.0.0/16 &rarr; 198.51.100.20</code> &mdash; and immediately loops back into <code>VPRN-999</code> on dedicated outside port <code>1/1/c6/1</code> toward <code>isp1</code>. Return replies reverse the hairpin and get un-NATed back to the right branch.
+                </li>
+                <li>
+                  <strong><code>cpe-check</code> health tracking:</strong> A plain static <code>0.0.0.0/0</code> route stays active as long as the local port is up &mdash; even if the firewall behind it stops answering. With <code>cpe-check</code>, <code>sr1a</code> and <code>sr1b</code> send 1-second ICMP pings (<code>drop-count 2</code>) to <code>fw1</code>; if <code>fw1</code> misses 2 replies, SR OS automatically removes <code>0.0.0.0/0</code> and withdraws it over MP-BGP <code>vpn-ipv4</code> so remote PEs instantly shift to the surviving headend over SR-ISIS.
+                </li>
+              </ul>
+
+              <details class="info-drawer" style="margin-top: 12px;">
+                <summary class="info-drawer-summary">
+                  <span class="info-drawer-label">
+                    <svg class="info-drawer-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Plain-English Cheat Sheet: Tie-Back to Labs 4&ndash;6 &amp; Linux Firewall Terms</span>
+                  </span>
+                  <span class="info-drawer-badge">Beginner primer</span>
+                </summary>
+                <div class="info-drawer-body">
+                  <p style="margin-top: 0;"><strong>How Labs 4&ndash;6 carry traffic to the healthy Internet headend:</strong></p>
+                  <ul class="prose-list" style="margin-top: 4px;">
+                    <li><strong>Anycast IRB + VPRN (Lab 6):</strong> Every Customer B router already sends unknown traffic to its local Anycast IRB gateway (<code>10.20.0.1</code>) on <code>ixr-b1</code>/<code>ixr-b2</code> inside <code>VPRN-200</code>.</li>
+                    <li><strong>MP-BGP <code>vpn-ipv4</code> + SR-ISIS (Labs 4&ndash;6):</strong> The moment you add a healthy <code>0.0.0.0/0</code> static route inside <code>VPRN-200</code> on <code>sr1a</code>/<code>sr1b</code>, MP-BGP automatically advertises it to <code>ixr-b1</code>/<code>ixr-b2</code> (matched by <code>target:65000:200</code>). Remote PEs wrap Internet packets in the healthy headend's SR-ISIS MPLS tunnel (<code>16011</code> for <code>sr1a</code>, <code>16012</code> for <code>sr1b</code>) + VPRN label.</li>
+                  </ul>
+                  <p style="margin-top: 12px;"><strong>Two Linux firewall tools you will inspect on <code>fw1</code>:</strong></p>
+                  <ul class="prose-list" style="margin-top: 4px; margin-bottom: 0;">
+                    <li><strong><code>nftables</code> (<code>nft list ruleset</code>):</strong> Linux's built-in firewall and NAT rule engine. Here it runs two tables: <code>inet filter</code> (drops lateral Customer A &harr; Customer B traffic and allows outbound Internet flows) and <code>ip nat</code> (rewrites private <code>10.10.x.x</code> / <code>10.20.x.x</code> sources to public <code>198.51.100.10</code> / <code>.20</code>).</li>
+                    <li><strong><code>conntrack</code> (<code>conntrack -L</code>):</strong> Linux's live connection-tracking table. Every time a branch pings <code>8.8.8.8</code>, <code>fw1</code> writes a row remembering both the private IP and the translated public IP so return replies from <code>isp1</code> get un-NATed back to the right branch automatically.</li>
+                  </ul>
+                </div>
+              </details>
 
               <hr class="rule-section">
 
@@ -5284,6 +5314,9 @@ containerlab inspect -t labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.yml<
           <p class="step-intro">
             Before editing Customer B, inspect how the live Managed Internet Gateway (<code>VPRN-999</code>), upstream peer <code>isp1</code>, stateful firewall <code>fw1</code>, and Customer A's <code>VPRN-100</code> work together as your blueprint.
           </p>
+          <p class="step-intro">
+            <strong>Three terminal types in this lab:</strong> (1) <strong>Host terminal</strong> = your workstation at the repository root (runs <code>containerlab</code> and <code>verify.sh</code>), (2) <strong>Container Shell</strong> = lightweight Linux containers for <code>isp1</code>, <code>fw1</code>, and the FRR customer routers (use standard Linux commands like <code>ping</code>, <code>nft</code>, <code>conntrack</code>, and <code>ip</code>), and (3) <strong>SR OS SSH</strong> = Nokia routers (<code>sr1a</code>, <code>sr1b</code>, <code>ixr-*</code>; prompt shows <code>A:admin@sr1a#</code>).
+          </p>
           <details class="info-drawer" style="margin-top: 16px; max-width: 72ch;">
             <summary class="info-drawer-summary">
               <span class="info-drawer-label">
@@ -5326,21 +5359,21 @@ containerlab inspect -t labs/lab07-internet-gw-fw/lab07-internet-gw-fw.clab.yml<
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh"># isp1 (upstream ISP — Shell)
-docker exec -it clab-lab07-internet-gw-fw-isp1 sh
+                      <pre class="term-pre"><code class="term-code" data-lang="sh"># isp1 (upstream ISP — Shell with hostname prompt)
+docker exec -it clab-lab07-internet-gw-fw-isp1 bash
 
 # ce-a1 (FRR customer router — Shell)
-docker exec -it clab-lab07-internet-gw-fw-ce-a1 sh
+docker exec -it clab-lab07-internet-gw-fw-ce-a1 bash
 
 # fw1 (stateful firewall — Shell)
-docker exec -it clab-lab07-internet-gw-fw-fw1 sh
+docker exec -it clab-lab07-internet-gw-fw-fw1 bash
 
 # sr1a (SR OS — SSH: admin / admin)
 ssh admin@clab-lab07-internet-gw-fw-sr1a</code></pre>
                     </div>
                   </div>
                   <p class="clab-plugin-alt">
-                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>.
+                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>. Type <code>exit</code> in a Linux container shell to return to your host terminal (or run <code>hostname</code> anytime to confirm which container you are on).
                   </p>
                 </div>
               </div>
@@ -5355,7 +5388,7 @@ ssh admin@clab-lab07-internet-gw-fw-sr1a</code></pre>
                 <h3 class="substep-title">1. Verify isp1 eBGP &amp; Public NAT Pool</h3>
               </label>
               <p class="substep-prose">
-                <strong>How upstream eBGP return routing works:</strong> Both <code>sr1a</code> and <code>sr1b</code> run eBGP inside <code>VPRN-999</code> toward <code>isp1</code> (<code>AS 65501</code>) with strict prefix policies: <code>import-isp-routes</code> admits only the upstream Internet prefixes, while <code>export-nat-pool</code> advertises only the <code>198.51.100.0/24</code> public NAT aggregate backed by <code>cpe-check</code> to <code>fw1</code>.
+                <strong>How upstream eBGP return routing works:</strong> Both <code>sr1a</code> and <code>sr1b</code> run eBGP inside <code>VPRN-999</code> toward <code>isp1</code> (<code>AS 65501</code>) with strict prefix policies: <code>import-isp-routes</code> admits only the upstream Internet prefixes, while <code>export-nat-pool</code> advertises only the <code>198.51.100.0/24</code> public NAT aggregate backed by <code>cpe-check</code> to <code>fw1</code>. <em>(Linux/FRR note: <code>vtysh -c "..."</code> runs FRR router commands straight from the Linux shell; you can ignore any benign <code>Can't open configuration file /etc/frr/vtysh.conf</code> warning line.)</em>
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> Both eBGP neighbors (<code>192.0.2.1</code> and <code>192.0.2.5</code>) are Established and <code>198.51.100.0/24</code> shows two active ECMP paths.
@@ -5386,6 +5419,9 @@ ssh admin@clab-lab07-internet-gw-fw-sr1a</code></pre>
               <p class="substep-prose">
                 <strong>Why isolate Internet transit in <code>VPRN-999</code>?</strong> Placing external eBGP peering inside <code>router "Base"</code> exposes the service-provider MPLS core to Internet BGP churn and external reachability. Terminating <code>isp1</code> inside a dedicated <code>VPRN-999</code> keeps <code>Base</code> limited strictly to internal SR-ISIS underlay routes and ensures <code>VPRN-999</code> never sees private RFC1918 customer routes.
               </p>
+              <p class="substep-prose">
+                <strong>Why we run <code>environment more false</code> first:</strong> By default, SR OS pauses long outputs with <code>Press any key to continue</code> (pagination), which interrupts multi-line pastes. Running <code>environment more false</code> disables paging for this SSH session only. <em>(SR OS CLI tip: pass the numeric VPRN ID in <code>show</code> commands &mdash; <code>show router 999 ...</code> queries <code>VPRN-999</code>, while <code>show router route-table</code> with no number queries <code>router "Base"</code>.)</em>
+              </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>VPRN-999</code> contains <code>0.0.0.0/0</code>, <code>1.1.1.1/32</code>, <code>8.8.8.8/32</code>, <code>198.18.10.0/24</code>, and static <code>198.51.100.0/24</code>. Both <code>Base</code> (<code>1.1.1.1/32</code>) and <code>VPRN-999</code> (<code>10.10.0.0/16 longer</code>) return <code>No. of Routes: 0</code>.
               </div>
@@ -5400,7 +5436,8 @@ ssh admin@clab-lab07-internet-gw-fw-sr1a</code></pre>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
                 <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">show router 999 bgp summary family ipv4
+                  <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+show router 999 bgp summary family ipv4
 show router 999 route-table
 show router route-table 1.1.1.1/32
 show router 999 route-table 10.10.0.0/16 longer</code></pre>
@@ -5416,20 +5453,33 @@ show router 999 route-table 10.10.0.0/16 longer</code></pre>
                   <span class="sample-output-badge">sr1a</span>
                 </summary>
                 <div class="sample-output-body">
-                  <pre class="sample-pre"><span class="out-dim">--- show router 999 bgp summary family ipv4 ---
-Neighbor       AS       PktRcvd InQ Up/Down   State|Rcv/Act/Sent (Addr Family)</span>
-<span class="out-ok">192.0.2.2      65501         42   0 00h03m18s 4/4/1 (IPv4)</span>
+                  <pre class="sample-pre"><span class="out-dim">A:admin@sr1a# show router 999 bgp summary family ipv4   (bottom table excerpt)
+Neighbor
+                   AS PktRcvd PktSent  InQ OutQ Up/Down   State|Recv/Actv/Sent
+-------------------------------------------------------------------------------</span>
+<span class="out-key">192.0.2.2</span>
+                65501      33      32    0    0 00h02m16s <span class="out-ok">5/4/1</span>
 
-<span class="out-dim">--- show router 999 route-table ---
-Dest Prefix[Flags]      Type    Proto     Age        Pref   Next Hop</span>
-<span class="out-key">0.0.0.0/0</span>               Remote  BGP       00h03m16s   170   192.0.2.2
-<span class="out-key">1.1.1.1/32</span>              Remote  BGP       00h03m16s   170   192.0.2.2
-<span class="out-key">8.8.8.8/32</span>              Remote  BGP       00h03m16s   170   192.0.2.2
-<span class="out-key">198.18.10.0/24</span>          Remote  BGP       00h03m16s   170   192.0.2.2
-<span class="out-ok">198.51.100.0/24</span>         Remote  Static    00h03m22s     5   198.51.100.2  <span class="out-dim">(to-fw-outside)</span>
+<span class="out-dim">A:admin@sr1a# show router 999 route-table   (excerpt of 9 routes)
+Dest Prefix[Flags]                            Type    Proto     Age        Pref
+      Next Hop[Interface Name]                                    Metric
+-------------------------------------------------------------------------------</span>
+<span class="out-key">0.0.0.0/0</span>                                     Remote  BGP       00h02m16s  170
+       192.0.2.2                                                    0
+<span class="out-key">1.1.1.1/32</span>                                    Remote  BGP       00h02m16s  170
+       192.0.2.2                                                    0
+<span class="out-key">8.8.8.8/32</span>                                    Remote  BGP       00h02m16s  170
+       192.0.2.2                                                    0
+<span class="out-key">198.18.10.0/24</span>                                Remote  BGP       00h02m16s  170
+       192.0.2.2                                                    0
+<span class="out-ok">198.51.100.0/24</span>                               Remote  Static    00h02m27s  5
+       198.51.100.2                                                 1
+<span class="out-dim">... (No. of Routes: 9 — plus local/BGP VPN /30 links to isp1 &amp; fw1)</span>
 
-<span class="out-dim">--- show router route-table 1.1.1.1/32 ---</span>
-<span class="out-ok">No. of Routes: 0</span>  <span class="out-dim">(router "Base" carries zero Internet routes)</span></pre>
+<span class="out-dim">A:admin@sr1a# show router route-table 1.1.1.1/32   (Router: Base)</span>
+<span class="out-ok">No. of Routes: 0</span>
+<span class="out-dim">A:admin@sr1a# show router 999 route-table 10.10.0.0/16 longer</span>
+<span class="out-ok">No. of Routes: 0</span></pre>
                 </div>
               </details>
             </div>
@@ -5442,7 +5492,7 @@ Dest Prefix[Flags]      Type    Proto     Age        Pref   Next Hop</span>
                 <h3 class="substep-title">3. Inspect Customer A's Blueprint in VPRN-100</h3>
               </label>
               <p class="substep-prose">
-                Still on <code>sr1a</code>, inspect Customer A's pre-configured inside firewall interface (<code>sap 1/1/c5/1:1000</code>), conditional default route (<code>0.0.0.0/0</code>), and ICMP <code>cpe-check</code> health monitor—this is the exact pattern you will mirror for Customer B in Steps 5 and 6.
+                Still on <code>sr1a</code>, inspect Customer A's pre-configured inside firewall interface (<code>sap 1/1/c5/1:1000</code>), conditional default route (<code>0.0.0.0/0</code>), and ICMP <code>cpe-check</code> health monitor &mdash; this is the exact pattern you will mirror for Customer B in Steps 5 and 6. <em>(Optional: run <code>admin show configuration /configure service vprn "VPRN-100"</code> to preview Customer A's live config block.)</em>
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> SAP <code>1/1/c5/1:1000</code> is <code>Up/Up</code>, <code>0.0.0.0/0</code> points to <code>10.10.250.2</code>, and <code>cpe-check</code> reports <code>10.10.250.2</code> <code>Up</code> (<code>interval 1</code>, <code>drop-count 2</code>).
@@ -5496,6 +5546,12 @@ show router 100 static-route 0.0.0.0/0 detail</code></pre>
               <p class="substep-prose">
                 Ping <code>8.8.8.8</code> and <code>1.1.1.1</code> from <code>ce-a1</code> (<code>10.10.11.1</code>), then open a shell on <code>fw1</code> to inspect the <code>nftables</code> policy and Customer A's live <code>conntrack</code> translation.
               </p>
+              <p class="substep-prose"><strong>Linux commands explained (plain English):</strong></p>
+              <ul class="prose-list">
+                <li><strong><code>ping -c 3 -W 2 -I 10.10.11.1 8.8.8.8</code>:</strong> <code>-c 3</code> sends 3 packets, <code>-W 2</code> waits 2s per reply, and <code>-I 10.10.11.1</code> sources from the loopback IP instead of <code>eth1</code>.</li>
+                <li><strong><code>nft list ruleset</code>:</strong> Prints <code>fw1</code>'s active firewall and NAT rules with live packet/byte counters &mdash; look for <code>table inet filter</code> (default <code>policy drop</code> + explicit lateral drops between VLANs <code>1000</code> and <code>2000</code>) and <code>table ip nat</code> (per-customer <code>snat to 198.51.100.10</code> / <code>.20</code>).</li>
+                <li><strong><code>conntrack -L 2&gt;/dev/null | grep 198.51.100.10 | head -n 10</code>:</strong> Lists active kernel NAT connections filtered for Customer A's public SNAT IP (skipping <code>fw1</code>'s 1-second health-check probe rows; <code>2&gt;/dev/null</code> hides a harmless stderr count line, and <code>| head -n 10</code> caps the output). Each row shows the original private packet on the left (<code>src=10.10.11.1</code>) and the translated public reply target on the right (<code>dst=198.51.100.10</code>).</li>
+              </ul>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> Customer A reaches both Internet targets with <code>0% packet loss</code>, and <code>fw1</code> shows Customer A SNATed to <code>198.51.100.10</code> with lateral drop rules active between VLANs <code>1000</code> and <code>2000</code>.
               </div>
@@ -5550,7 +5606,7 @@ show router 100 static-route 0.0.0.0/0 detail</code></pre>
                       <rect x="246" y="65" width="156" height="24" rx="4.5" class="csvg-menu-active"/>
                       <path d="M255 73.5 L259 77 L255 80.5 M261 80.5 H265" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
                       <text x="271" y="80.5" class="csvg-sans csvg-accent" font-size="10.5" font-weight="700">Shell</text>
-                      <text x="394" y="80" class="csvg-mono csvg-accent" font-size="8.5" text-anchor="end">sh</text>
+                      <text x="394" y="80" class="csvg-mono csvg-accent" font-size="8.5" text-anchor="end">bash</text>
                       <text x="271" y="101" class="csvg-sans csvg-muted" font-size="9.5">Capture</text>
                       <rect x="240" y="118" width="168" height="24" rx="6" class="csvg-pill"/>
                       <text x="324" y="133.5" class="csvg-mono csvg-text" font-size="9.5" font-weight="600" text-anchor="middle">root shell (no password)</text>
@@ -5568,7 +5624,7 @@ show router 100 static-route 0.0.0.0/0 detail</code></pre>
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh">docker exec -it clab-lab07-internet-gw-fw-fw1 sh</code></pre>
+                      <pre class="term-pre"><code class="term-code" data-lang="sh">docker exec -it clab-lab07-internet-gw-fw-fw1 bash</code></pre>
                     </div>
                   </div>
                 </div>
@@ -5609,7 +5665,7 @@ ping -c 3 -W 2 -I 10.10.11.1 1.1.1.1</code></pre>
                   </div>
                   <div class="terminal-body">
                     <pre class="term-pre"><code class="term-code" data-lang="sh">nft list ruleset
-conntrack -L 2>/dev/null | head -n 15</code></pre>
+conntrack -L 2>/dev/null | grep 198.51.100.10 | head -n 10</code></pre>
                   </div>
                 </div>
   </div>
@@ -5688,8 +5744,8 @@ conntrack -L 2>/dev/null | head -n 15</code></pre>
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh"># ce-b1 (FRR customer router — Shell)
-docker exec -it clab-lab07-internet-gw-fw-ce-b1 sh
+                      <pre class="term-pre"><code class="term-code" data-lang="sh"># ce-b1 (FRR customer router — Shell with hostname prompt)
+docker exec -it clab-lab07-internet-gw-fw-ce-b1 bash
 
 # sr1a &amp; ixr-b1 (SR OS — SSH: admin / admin)
 ssh admin@clab-lab07-internet-gw-fw-sr1a
@@ -5697,7 +5753,7 @@ ssh admin@clab-lab07-internet-gw-fw-ixr-b1</code></pre>
                     </div>
                   </div>
                   <p class="clab-plugin-alt">
-                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>.
+                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>. Type <code>exit</code> in a Linux shell to return to your host terminal (or run <code>hostname</code> anytime to confirm which container you are on).
                   </p>
                 </div>
               </div>
@@ -5826,7 +5882,7 @@ show router 200 route-table 0.0.0.0/0</code></pre>
                 <h3 class="substep-title">4. Optional: Run Baseline Check from Host</h3>
               </label>
               <p class="substep-prose">
-                From a host terminal at the repository root, you can verify the clean baseline starting state before making changes with the custom verification script included with this lab (not a built-in Containerlab or SR OS command):
+                From a <strong>host</strong> terminal at the repository root (not inside a container shell), you can verify the clean baseline starting state before making changes with the custom verification script included with this lab (not a built-in Containerlab or SR OS command):
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All baseline checks pass, confirming Customer A and <code>VPRN-999</code> are healthy while Customer B awaits firewall attachment.
@@ -5962,13 +6018,11 @@ show router 200 route-table 0.0.0.0/0</code></pre>
                 <h3 class="substep-title">1. Apply Configuration on sr1a</h3>
               </label>
               <p class="substep-prose">
-                Physical trunk <code>1/1/c5/1</code> (<code>mode access</code>, <code>encap-type dot1q</code>) is already up toward <code>fw1:eth1</code>. Each stanza below performs one clear job inside <code>VPRN-200</code>:
+                Check that your SSH prompt says <code>A:admin@sr1a#</code> before pasting. Physical trunk <code>1/1/c5/1</code> (<code>mode access</code>, <code>encap-type dot1q</code>) is already up toward <code>fw1:eth1</code>. The 6 lines below do two clear jobs inside <code>VPRN-200</code> <em>(optional: run <code>admin show configuration /configure service vprn "VPRN-100"</code> first to compare with Customer A's live reference)</em>:
               </p>
               <ul class="prose-list">
-                <li><strong><code>interface "to-fw-custB"</code> &amp; <code>10.20.250.1/30</code></strong>: Creates Customer B's private point-to-point handoff toward <code>fw1:eth1.2000</code> (<code>10.20.250.2/30</code>).</li>
-                <li><strong><code>sap 1/1/c5/1:2000</code></strong>: Tags Customer B frames with VLAN <code>2000</code> on the shared inside firewall trunk so <code>fw1</code> keeps Customer B isolated from Customer A (VLAN <code>1000</code>).</li>
-                <li><strong><code>static-routes route 0.0.0.0/0</code> &rarr; <code>10.20.250.2</code></strong>: Sends all non-local Internet traffic from <code>VPRN-200</code> into <code>fw1</code>, and automatically advertises <code>0.0.0.0/0</code> via MP-BGP <code>vpn-ipv4</code> (using <code>vrf-target community "target:65000:200"</code>) to remote PEs <code>ixr-b1</code> and <code>ixr-b2</code>.</li>
-                <li><strong><code>cpe-check 10.20.250.2</code> (<code>interval 1</code>, <code>drop-count 2</code>)</strong>: Continuously pings <code>fw1</code> every second and withdraws <code>0.0.0.0/0</code> from both the local FIB and MP-BGP if 2 probes fail.</li>
+                <li><strong>1. Inside firewall interface (<code>to-fw-custB</code>):</strong> Assigns <code>10.20.250.1/30</code> toward <code>fw1:eth1.2000</code> (<code>10.20.250.2/30</code>) and binds <code>sap 1/1/c5/1:2000</code> (VLAN <code>2000</code>) on the shared inside trunk so <code>fw1</code> keeps Customer B isolated from Customer A (VLAN <code>1000</code>).</li>
+                <li><strong>2. Health-tracked default route (<code>0.0.0.0/0</code> + <code>cpe-check</code>):</strong> Routes Internet traffic to <code>10.20.250.2</code> and advertises <code>0.0.0.0/0</code> via MP-BGP <code>vpn-ipv4</code> (<code>target:65000:200</code>) to remote PEs <code>ixr-b1</code> and <code>ixr-b2</code> &mdash; while <code>cpe-check 10.20.250.2</code> (<code>interval 1</code>, <code>drop-count 2</code>) continuously pings <code>fw1</code> every second and automatically withdraws <code>0.0.0.0/0</code> if 2 probes fail.</li>
               </ul>
               <div class="callout-note">
                 <strong>Why <code>cpe-check</code> prevents silent blackholes:</strong> A plain static <code>0.0.0.0/0</code> stays installed as long as local port <code>1/1/c5/1</code> stays up—even if <code>fw1</code> behind it stops forwarding. Adding <code>cpe-check</code> turns the static default into an active health-monitored gateway route.
@@ -6005,7 +6059,7 @@ exit all</code></pre>
                 <h3 class="substep-title">2. Verify on sr1a and ixr-b1</h3>
               </label>
               <p class="substep-prose">
-                Confirm SAP <code>1/1/c5/1:2000</code>, active <code>0.0.0.0/0</code>, and <code>cpe-check</code> on <code>sr1a</code>, then verify <code>ixr-b1</code> automatically learned <code>0.0.0.0/0</code> over MP-BGP <code>vpn-ipv4</code> and SR-ISIS:
+                Confirm SAP <code>1/1/c5/1:2000</code>, active <code>0.0.0.0/0</code>, and <code>cpe-check</code> on <code>sr1a</code>, then verify <code>ixr-b1</code> automatically learned <code>0.0.0.0/0</code> over MP-BGP <code>vpn-ipv4</code> and SR-ISIS. <em>(SR OS note: you configure <code>vprn "VPRN-200"</code> by name, while <code>show</code> commands take its numeric service ID: <code>show service id 200 sap</code> and <code>show router 200 ...</code>.)</em>
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>1/1/c5/1:2000</code> is <code>Up/Up</code> on <code>sr1a</code>, <code>0.0.0.0/0</code> resolves via <code>10.20.250.2</code> with <code>CPE-check : enabled</code> / <code>State : Up</code>, and <code>ixr-b1</code> installs <code>0.0.0.0/0</code> pointing to <code>10.255.0.11</code> over <code>SR-ISIS</code>.
@@ -6061,14 +6115,23 @@ show router 200 static-route 0.0.0.0/0 detail</code></pre>
                   <span class="sample-output-badge">sr1a / ixr-b1</span>
                 </summary>
                 <div class="sample-output-body">
-                  <pre class="sample-pre"><span class="out-dim">--- sr1a: show router 200 static-route 0.0.0.0/0 detail ---</span>
-<span class="out-key">0.0.0.0/0</span>        Next Hop : <span class="out-ok">10.20.250.2</span> (to-fw-custB)   Status : <span class="out-ok">Active</span>
-  CPE-check      : <span class="out-ok">enabled</span>     State      : <span class="out-ok">Up</span>
-  Target         : <span class="out-key">10.20.250.2</span> Interval   : 1 sec      Drop-count : 2
+                  <pre class="sample-pre"><span class="out-dim">A:admin@sr1a# show router 200 static-route 0.0.0.0/0 detail   (key lines)</span>
+Prefix           : <span class="out-key">0.0.0.0/0</span>
+Nexthop          : <span class="out-ok">10.20.250.2</span>                     Validate Nexthop  : No
+Interface        : to-fw-custB                     Active            : <span class="out-ok">Y</span>
+Admin State      : <span class="out-ok">Up</span>                              Metric            : 1
+CPE-check        : <span class="out-ok">enabled</span>                         State             : <span class="out-ok">Up</span>
+Target           : <span class="out-key">10.20.250.2</span>
+Interval         : 1                               Drop Count        : 2
+CPE Echo Req Tx  : 4                               CPE Echo Reply Rx : 4
 
-<span class="out-dim">--- ixr-b1: show router 200 route-table 0.0.0.0/0 ---
-Dest Prefix[Flags]      Type    Proto     Age        Pref   Next Hop</span>
-<span class="out-ok">0.0.0.0/0</span>               Remote  BGP VPN   00h00m14s   170   <span class="out-key">10.255.0.11 (tunneled:SR-ISIS)</span></pre>
+<span class="out-dim">A:admin@ixr-b1# show router 200 route-table 0.0.0.0/0
+Dest Prefix[Flags]                            Type    Proto     Age        Pref
+      Next Hop[Interface Name]                                    Metric
+-------------------------------------------------------------------------------</span>
+<span class="out-ok">0.0.0.0/0</span>                                     Remote  BGP VPN   00h00m03s  170
+       <span class="out-key">10.255.0.11 (tunneled:SR-ISIS:524290)</span>                        100
+<span class="out-dim">No. of Routes: 1</span></pre>
                 </div>
               </details>
             </div>
@@ -6166,20 +6229,25 @@ ssh admin@clab-lab07-internet-gw-fw-ixr-b2</code></pre>
                 <h3 class="substep-title">1. Apply Configuration on sr1b</h3>
               </label>
               <p class="substep-prose">
-                <strong>Only the point-to-point IP pair changes from <code>sr1a</code>:</strong> Keep the same interface name (<code>to-fw-custB</code>), VLAN SAP (<code>1/1/c5/1:2000</code>), and <code>cpe-check</code> timers, and shift the subnet to <code>10.20.250.5/30</code> &rarr; <code>10.20.250.6</code> (<code>fw1:eth2.2000</code>).
+                Switch to your <code>sr1b</code> SSH terminal (confirm your prompt says <code>A:admin@sr1b#</code>). <strong>Only the point-to-point IP pair changes from <code>sr1a</code>:</strong> Keep the same interface name (<code>to-fw-custB</code>), VLAN SAP (<code>1/1/c5/1:2000</code>), and <code>cpe-check</code> timers, and shift the subnet to <code>10.20.250.5/30</code> &rarr; <code>10.20.250.6</code> (<code>fw1:eth2.2000</code>). Switch tabs below to compare the exact delta with <code>sr1a</code>.
               </p>
             </div>
             <div class="substep-right">
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--configure" title="Configure node"></span>
-                    <span class="terminal-node">sr1b</span>
+              <div class="code-compare-box" data-compare-box>
+                <div class="code-compare-header">
+                  <div class="code-compare-tabs" role="tablist" aria-label="Compare sr1b and sr1a VPRN-200 firewall configuration">
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-6-sr1b" aria-controls="panel-cmp-6-sr1b" aria-selected="true" tabindex="0" data-compare-tab="sr1b"><span class="semantic-dot semantic-dot--configure" aria-hidden="true"></span>sr1b (Apply &mdash; 10.20.250.5/30 &rarr; .6)</button>
+                    <button type="button" class="code-compare-tab" role="tab" id="tab-cmp-6-sr1a" aria-controls="panel-cmp-6-sr1a" aria-selected="false" tabindex="-1" data-compare-tab="sr1a"><span class="semantic-dot semantic-dot--reference" aria-hidden="true"></span>Compare: sr1a (10.20.250.1/30 &rarr; .2)</button>
                   </div>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
+                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-6-sr1b" aria-labelledby="tab-cmp-6-sr1b" data-compare-panel="sr1b">
+                  <div class="code-compare-meta">
+                    <span class="code-compare-meta-label">sr1b &middot; MD-CLI &middot; VPRN-200 to-fw-custB &amp; cpe-check</span>
+                    <span class="code-compare-meta-path">Delta: 10.20.250.5/30 &rarr; next-hop &amp; cpe-check 10.20.250.6</span>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
 service vprn "VPRN-200" interface "to-fw-custB" admin-state enable
 service vprn "VPRN-200" interface "to-fw-custB" ipv4 primary address 10.20.250.5 prefix-length 30
 service vprn "VPRN-200" interface "to-fw-custB" sap 1/1/c5/1:2000 admin-state enable
@@ -6188,6 +6256,24 @@ service vprn "VPRN-200" static-routes route 0.0.0.0/0 route-type unicast next-ho
 service vprn "VPRN-200" static-routes route 0.0.0.0/0 route-type unicast next-hop "10.20.250.6" cpe-check 10.20.250.6 drop-count 2
 commit
 exit all</code></pre>
+                  </div>
+                </div>
+                <div class="code-compare-panel" role="tabpanel" id="panel-cmp-6-sr1a" aria-labelledby="tab-cmp-6-sr1a" data-compare-panel="sr1a" hidden>
+                  <div class="code-compare-meta">
+                    <span class="code-compare-meta-label">sr1a &middot; Reference from Step 5.1</span>
+                    <span class="code-compare-meta-path">10.20.250.1/30 &rarr; next-hop &amp; cpe-check 10.20.250.2</span>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">configure private
+service vprn "VPRN-200" interface "to-fw-custB" admin-state enable
+service vprn "VPRN-200" interface "to-fw-custB" ipv4 primary address 10.20.250.1 prefix-length 30
+service vprn "VPRN-200" interface "to-fw-custB" sap 1/1/c5/1:2000 admin-state enable
+service vprn "VPRN-200" static-routes route 0.0.0.0/0 route-type unicast next-hop "10.20.250.2" admin-state enable
+service vprn "VPRN-200" static-routes route 0.0.0.0/0 route-type unicast next-hop "10.20.250.2" cpe-check 10.20.250.2 interval 1
+service vprn "VPRN-200" static-routes route 0.0.0.0/0 route-type unicast next-hop "10.20.250.2" cpe-check 10.20.250.2 drop-count 2
+commit
+exit all</code></pre>
+                  </div>
                 </div>
               </div>
             </div>
@@ -6200,11 +6286,27 @@ exit all</code></pre>
                 <h3 class="substep-title">2. Verify on sr1b and ixr-b2</h3>
               </label>
               <p class="substep-prose">
-                Confirm <code>1/1/c5/1:2000</code>, active <code>0.0.0.0/0</code>, and <code>cpe-check</code> on <code>sr1b</code>, then check <code>ixr-b2</code> to verify SR-ISIS backhaul:
+                Confirm <code>1/1/c5/1:2000</code>, active <code>0.0.0.0/0</code>, and <code>cpe-check</code> on <code>sr1b</code>, then check <code>ixr-b2</code> to verify SR-ISIS backhaul. <em>(We include <code>environment more false</code> first because this is your first inspection block on <code>sr1b</code>, preventing SR OS pagination from pausing multi-line output.)</em>
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> <code>1/1/c5/1:2000</code> is <code>Up/Up</code> on <code>sr1b</code>, <code>0.0.0.0/0</code> resolves via <code>10.20.250.6</code> with <code>cpe-check</code> up, and <code>ixr-b2</code> resolves <code>0.0.0.0/0</code> via SR-ISIS to <code>10.255.0.12</code> (<code>sr1b</code>).
               </div>
+              <details class="info-drawer" style="margin-top: 12px;">
+                <summary class="info-drawer-summary">
+                  <span class="info-drawer-label">
+                    <svg class="info-drawer-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Made a mistake or pasted on the wrong router? Quick fixes</span>
+                  </span>
+                  <span class="info-drawer-badge">Troubleshooting</span>
+                </summary>
+                <div class="info-drawer-body">
+                  <ul class="prose-list" style="margin: 0;">
+                    <li><strong>Pasted on the wrong router (<code>sr1a</code> vs <code>sr1b</code>):</strong> Before committing, run <code>discard</code> to wipe uncommitted edits. After committing, run <code>rollback 1</code> followed by <code>commit</code> to undo your last commit cleanly.</li>
+                    <li><strong><code>cpe-check</code> stuck <code>Down</code> or <code>0.0.0.0/0</code> missing:</strong> Check you used VLAN <code>2000</code> (<code>sap 1/1/c5/1:2000</code>, not <code>:1000</code>), verify the inside <code>/30</code> + <code>cpe-check</code> target IP (<code>10.20.250.1/30</code> &rarr; <code>10.20.250.2</code> on <code>sr1a</code>; <code>10.20.250.5/30</code> &rarr; <code>10.20.250.6</code> on <code>sr1b</code>), and make sure <code>admin-state enable</code> is set on the interface, SAP, and static route next-hop.</li>
+                    <li><strong><code>ixr-b1</code> / <code>ixr-b2</code> missing <code>0.0.0.0/0</code>:</strong> Confirm <code>show router 200 route-table 0.0.0.0/0</code> is Active locally on <code>sr1a</code>/<code>sr1b</code> first &mdash; SR OS only advertises <code>0.0.0.0/0</code> into MP-BGP <code>vpn-ipv4</code> while <code>cpe-check</code> is <code>Up</code>.</li>
+                  </ul>
+                </div>
+              </details>
             </div>
             <div class="substep-right">
   <div class="terminal-group">
@@ -6221,7 +6323,8 @@ exit all</code></pre>
                     <button type="button" class="copy-btn">Copy</button>
                   </div>
                   <div class="terminal-body">
-                    <pre class="term-pre"><code class="term-code" data-lang="sros">show service id 200 sap
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+show service id 200 sap
 show router 200 route-table 0.0.0.0/0
 show router 200 static-route 0.0.0.0/0 detail</code></pre>
                   </div>
@@ -6271,7 +6374,7 @@ show router 200 static-route 0.0.0.0/0 detail</code></pre>
           </div>
           <div class="step-progress" data-step-progress="7">
             <div class="step-progress-meta">
-              <span class="step-progress-text">0 of 4 tasks completed</span>
+              <span class="step-progress-text">0 of 3 tasks completed</span>
               <span class="step-progress-pct">0%</span>
             </div>
             <div class="step-progress-track" aria-hidden="true">
@@ -6322,20 +6425,20 @@ show router 200 static-route 0.0.0.0/0 detail</code></pre>
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh"># ce-b1, ce-b2 &amp; custB-colo (FRR customer routers — Shell)
-docker exec -it clab-lab07-internet-gw-fw-ce-b1 sh
-docker exec -it clab-lab07-internet-gw-fw-ce-b2 sh
-docker exec -it clab-lab07-internet-gw-fw-custB-colo sh
+                      <pre class="term-pre"><code class="term-code" data-lang="sh"># ce-b1, ce-b2 &amp; custB-colo (FRR customer routers — Shell with hostname prompt)
+docker exec -it clab-lab07-internet-gw-fw-ce-b1 bash
+docker exec -it clab-lab07-internet-gw-fw-ce-b2 bash
+docker exec -it clab-lab07-internet-gw-fw-custB-colo bash
 
 # fw1 (stateful firewall — Shell)
-docker exec -it clab-lab07-internet-gw-fw-fw1 sh
+docker exec -it clab-lab07-internet-gw-fw-fw1 bash
 
 # sr1a (SR OS — SSH: admin / admin)
 ssh admin@clab-lab07-internet-gw-fw-sr1a</code></pre>
                     </div>
                   </div>
                   <p class="clab-plugin-alt">
-                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>.
+                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>. Type <code>exit</code> in a Linux shell to return to your host terminal (or run <code>hostname</code> anytime to confirm which container you are on).
                   </p>
                 </div>
               </div>
@@ -6425,8 +6528,14 @@ ping -c 3 -W 2 -I 10.20.11.1 198.18.10.1</code></pre>
                 <h3 class="substep-title">2. Inspect Customer B Stateful SNAT &amp; conntrack on fw1</h3>
               </label>
               <p class="substep-prose">
-                Confirm <code>fw1</code> translated Customer B private sources (<code>10.20.0.0/16</code>) to public SNAT IP <code>198.51.100.20</code> and incremented the <code>nftables</code> forward and postrouting counters:
+                Confirm <code>fw1</code> translated Customer B private sources (<code>10.20.0.0/16</code>) to public SNAT IP <code>198.51.100.20</code> and incremented the <code>nftables</code> forward and postrouting counters.
               </p>
+              <p class="substep-prose"><strong>How to read a <code>conntrack</code> SNAT row (plain English):</strong></p>
+              <ul class="prose-list">
+                <li><strong>Left half (<code>src=10.20.11.1 dst=8.8.8.8</code>):</strong> The <strong>original outbound packet</strong> entering <code>fw1</code> from Customer B's private IP.</li>
+                <li><strong>Right half (<code>src=8.8.8.8 dst=198.51.100.20</code>):</strong> The <strong>expected return reply</strong> coming back from <code>isp1</code> addressed to Customer B's public NAT IP (<code>198.51.100.20</code>) &mdash; proving SNAT happened!</li>
+                <li><strong>Two-way state:</strong> On TCP/UDP sessions, Linux tags confirmed two-way flows with <code>[ASSURED]</code>; for ICMP pings, matching <code>type=8</code> (request) and <code>type=0</code> (reply) with the same <code>id=</code> proves <code>fw1</code> tracked both directions and un-NATed replies back to <code>10.20.11.1</code>.</li>
+              </ul>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> Active <code>conntrack</code> rows map <code>10.20.x.x</code> replies back from <code>198.51.100.20</code>, and <code>nft list ruleset</code> shows packet hits on Customer B's rules.
               </div>
@@ -6455,9 +6564,9 @@ nft list ruleset</code></pre>
                   <span class="sample-output-badge">fw1</span>
                 </summary>
                 <div class="sample-output-body">
-                  <pre class="sample-pre"><span class="out-dim">icmp  1 28</span> src=<span class="out-key">10.20.11.1</span> dst=8.8.8.8 type=8 code=0 id=412            src=8.8.8.8 dst=<span class="out-ok">198.51.100.20</span> type=0 code=0 id=412 <span class="out-dim">mark=0 use=1</span>
-<span class="out-dim">icmp  1 29</span> src=<span class="out-key">10.20.12.1</span> dst=8.8.8.8 type=8 code=0 id=419            src=8.8.8.8 dst=<span class="out-ok">198.51.100.20</span> type=0 code=0 id=419 <span class="out-dim">mark=0 use=1</span>
-<span class="out-dim">icmp  1 29</span> src=<span class="out-key">10.20.10.1</span> dst=8.8.8.8 type=8 code=0 id=425            src=8.8.8.8 dst=<span class="out-ok">198.51.100.20</span> type=0 code=0 id=425 <span class="out-dim">mark=0 use=1</span></pre>
+                  <pre class="sample-pre"><span class="out-dim">icmp     1 17</span> src=<span class="out-key">10.20.11.1</span> dst=8.8.8.8 type=8 code=0 id=176 src=8.8.8.8 dst=<span class="out-ok">198.51.100.20</span> type=0 code=0 id=176 <span class="out-dim">mark=0 use=1</span>
+<span class="out-dim">icmp     1 23</span> src=<span class="out-key">10.20.12.1</span> dst=8.8.8.8 type=8 code=0 id=116 src=8.8.8.8 dst=<span class="out-ok">198.51.100.20</span> type=0 code=0 id=116 <span class="out-dim">mark=0 use=1</span>
+<span class="out-dim">icmp     1 27</span> src=<span class="out-key">10.20.10.1</span> dst=8.8.8.8 type=8 code=0 id=170 src=8.8.8.8 dst=<span class="out-ok">198.51.100.20</span> type=0 code=0 id=170 <span class="out-dim">mark=0 use=1</span></pre>
                 </div>
               </details>
             </div>
@@ -6473,7 +6582,7 @@ nft list ruleset</code></pre>
                 Verify Customer B cannot reach Customer A laterally across VPRNs or through <code>fw1</code>, and confirm <code>VPRN-999</code> holds zero private RFC1918 routes while <code>router "Base"</code> holds zero Internet routes:
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> Cross-tenant ping fails with <code>100% packet loss</code>, and both SR OS route-table queries return <code>No. of Routes: 0</code>.
+                <span class="callout-expected-label">Expected:</span> Cross-tenant ping fails with <code>100% packet loss</code>, and both SR OS route-table queries return <code>No. of Routes: 0</code>. <em>(We'll run the full automated verification + failover check in one pass at the end of Step 8.)</em>
               </div>
             </div>
             <div class="substep-right">
@@ -6518,36 +6627,6 @@ show router route-table 8.8.8.8/32</code></pre>
             </div>
           </div>
 
-          <div class="substep" data-substep="7-4">
-            <div class="substep-left">
-              <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="7-4" data-parent-step="7">
-                <h3 class="substep-title">4. Run the Automated Verification Suite</h3>
-              </label>
-              <p class="substep-prose">
-                From a host terminal at the repository root, run the custom verification script included with this lab for the full completion check:
-              </p>
-              <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> All 99 checks pass across underlay, EVPN-IRB, <code>VPRN-999</code>, Customer B Internet, stateful SNAT <code>tcpdump</code>, and isolation.
-              </div>
-            </div>
-            <div class="substep-right">
-              <div class="terminal">
-                <div class="terminal-header">
-                  <div class="terminal-target">
-                    <span class="semantic-dot semantic-dot--fixed" title="Host terminal"></span>
-                    <span class="terminal-node">host</span>
-                    <span class="terminal-context">Repository root (sros-learning-labs)</span>
-                  </div>
-                  <button type="button" class="copy-btn">Copy</button>
-                </div>
-                <div class="terminal-body">
-                  <pre class="term-pre"><code class="term-code" data-lang="sh">./labs/lab07-internet-gw-fw/scripts/verify.sh</code></pre>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div class="step-complete-banner" data-complete-banner="7" aria-live="polite">
             <span class="step-complete-banner-msg">
               <svg class="step-complete-banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -6570,7 +6649,7 @@ show router route-table 8.8.8.8/32</code></pre>
           </div>
           <div class="step-progress" data-step-progress="8">
             <div class="step-progress-meta">
-              <span class="step-progress-text">0 of 4 tasks completed</span>
+              <span class="step-progress-text">0 of 5 tasks completed</span>
               <span class="step-progress-pct">0%</span>
             </div>
             <div class="step-progress-track" aria-hidden="true">
@@ -6578,7 +6657,7 @@ show router route-table 8.8.8.8/32</code></pre>
             </div>
           </div>
           <p class="step-intro">
-            Simulate a firewall link failure on primary headend <code>sr1a</code> to watch SR OS <code>cpe-check</code> (<code>1s</code> / <code>drop-count 2</code>), MP-BGP withdrawal, and <code>fw1</code>'s path monitor shift all Internet traffic cleanly to <code>sr1b</code>.
+            Capture a healthy "before" snapshot, then simulate a firewall link failure on primary headend <code>sr1a</code> to watch SR OS <code>cpe-check</code> (<code>1s</code> / <code>drop-count 2</code>), MP-BGP withdrawal, and <code>fw1</code>'s path monitor shift all Internet traffic cleanly to <code>sr1b</code> with <code>0%</code> loss.
           </p>
           <details class="info-drawer" style="margin-top: 16px; max-width: 72ch;">
             <summary class="info-drawer-summary">
@@ -6622,21 +6701,21 @@ show router route-table 8.8.8.8/32</code></pre>
                       <button type="button" class="copy-btn">Copy</button>
                     </div>
                     <div class="terminal-body">
-                      <pre class="term-pre"><code class="term-code" data-lang="sh"># isp1 (upstream ISP — Shell)
-docker exec -it clab-lab07-internet-gw-fw-isp1 sh
+                      <pre class="term-pre"><code class="term-code" data-lang="sh"># isp1 (upstream ISP — Shell with hostname prompt)
+docker exec -it clab-lab07-internet-gw-fw-isp1 bash
 
 # ce-b1 (FRR customer router — Shell)
-docker exec -it clab-lab07-internet-gw-fw-ce-b1 sh
+docker exec -it clab-lab07-internet-gw-fw-ce-b1 bash
 
 # fw1 (stateful firewall — Shell)
-docker exec -it clab-lab07-internet-gw-fw-fw1 sh
+docker exec -it clab-lab07-internet-gw-fw-fw1 bash
 
 # sr1a (SR OS — SSH: admin / admin)
 ssh admin@clab-lab07-internet-gw-fw-sr1a</code></pre>
                     </div>
                   </div>
                   <p class="clab-plugin-alt">
-                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>.
+                    Tip: Every terminal header below also includes a quick-copy <strong>Shell</strong> or <strong>SSH</strong> button next to <strong>Copy</strong>. Type <code>exit</code> in a Linux shell to return to your host terminal (or run <code>hostname</code> anytime to confirm which container you are on).
                   </p>
                 </div>
               </div>
@@ -6644,17 +6723,125 @@ ssh admin@clab-lab07-internet-gw-fw-sr1a</code></pre>
           </details>
           <hr class="rule-full">
 
+          <div class="table-scroll" style="margin-bottom: 24px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Phase</th>
+                  <th>What happens</th>
+                  <th>What you'll see in CLI</th>
+                  <th>Traffic path &amp; result</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. Before &mdash; Healthy</strong></td>
+                  <td>Both <code>sr1a</code> and <code>sr1b</code> firewall links are up</td>
+                  <td><code>sr1a</code>: <code>0.0.0.0/0</code> Active via <code>10.20.250.2</code> (<code>cpe-check: Up</code>)<br><code>fw1</code>: default via <code>eth3</code> (<code>198.51.100.1</code>)<br><code>isp1</code>: <code>198.51.100.0/24</code> via BOTH <code>192.0.2.1</code> &amp; <code>192.0.2.5</code></td>
+                  <td>Primary path through <code>sr1a &harr; fw1</code> (<code>0%</code> loss, SNAT <code>198.51.100.20</code>).</td>
+                </tr>
+                <tr>
+                  <td><strong>2. During &mdash; <code>sr1a</code> FW links shut</strong></td>
+                  <td>Task 8.2 shuts <code>sr1a 1/1/c5/1</code> &amp; <code>1/1/c6/1</code>; Task 8.3 waits ~10&ndash;15s and verifies</td>
+                  <td><code>sr1a</code>: local <code>10.20.250.2</code> withdrawn &rarr; shifts to <code>sr1b</code> (<code>10.255.0.12</code>)<br><code>fw1</code>: default flipped to <code>eth4</code> (<code>198.51.100.5</code>)<br><code>isp1</code>: <code>198.51.100.0/24</code> ONLY via <code>192.0.2.5</code> (<code>sr1b</code>)</td>
+                  <td>Remote PEs shift over SR-ISIS to <code>sr1b &harr; fw1</code> (<code>0%</code> loss to <code>8.8.8.8</code> &amp; <code>1.1.1.1</code>).</td>
+                </tr>
+                <tr>
+                  <td><strong>3. After &mdash; Restored</strong></td>
+                  <td>Task 8.4 re-enables <code>sr1a 1/1/c5/1</code> &amp; <code>1/1/c6/1</code></td>
+                  <td><code>sr1a</code>: <code>cpe-check: Up</code> (<code>10.20.250.2</code>)<br><code>fw1</code>: default back to <code>eth3</code><br><code>isp1</code>: BOTH <code>192.0.2.1</code> &amp; <code>192.0.2.5</code> restored</td>
+                  <td>Dual-headend redundancy fully restored.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
           <div class="substep" data-substep="8-1">
             <div class="substep-left">
               <label class="substep-heading-row">
                 <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-1" data-parent-step="8">
-                <h3 class="substep-title">1. Shut sr1a Firewall Links (1/1/c5/1 &amp; 1/1/c6/1)</h3>
+                <h3 class="substep-title">1. Capture Healthy "Before" Snapshot</h3>
               </label>
               <p class="substep-prose">
-                On <code>sr1a</code>, administratively disable both the firewall inside trunk (<code>1/1/c5/1</code>) and outside port (<code>1/1/c6/1</code>):
+                Before shutting any links, take a quick "before" snapshot across <code>sr1a</code>, <code>fw1</code>, and <code>isp1</code> so you can visibly compare the before/during/after states. <em>(Linux note: <code>ip route show default</code> prints <code>fw1</code>'s active default gateway toward <code>VPRN-999</code> &mdash; metric <code>100</code> on <code>eth3</code> prefers <code>sr1a</code> while metric <code>200</code> on <code>eth4</code> stands by on <code>sr1b</code>. We also include <code>environment more false</code> on <code>sr1a</code> in case this is a fresh SSH session.)</em>
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> Within ~3–10 seconds, <code>cpe-check</code> withdraws <code>0.0.0.0/0</code> in <code>VPRN-100</code>/<code>200</code> on <code>sr1a</code>, <code>fw1</code> flips its default route to <code>eth4</code>, and <code>sr1a</code> withdraws <code>198.51.100.0/24</code> from <code>isp1</code> (wait ~5–10 seconds for eBGP withdrawal to complete before verifying on <code>isp1</code>).
+                <span class="callout-expected-label">Expected:</span> <code>sr1a</code> shows <code>0.0.0.0/0</code> Active via <code>10.20.250.2</code> (<code>cpe-check: Up</code>), <code>fw1</code> shows primary default via <code>198.51.100.1 dev eth3 metric 100</code> (plus active Customer B SNAT rows in <code>conntrack</code>), and <code>isp1</code> receives <code>198.51.100.0/24</code> from both <code>192.0.2.1</code> and <code>192.0.2.5</code>.
+              </div>
+            </div>
+            <div class="substep-right">
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>sr1a</code></span>
+      <span class="terminal-group-meta">Healthy cpe-check state</span>
+    </div>
+                <div class="terminal">
+                  <div class="terminal-header">
+                    <div class="terminal-target">
+                      <span class="semantic-dot semantic-dot--configure" title="Headend PE"></span>
+                      <span class="terminal-node">sr1a</span>
+                    </div>
+                    <button type="button" class="copy-btn">Copy</button>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">environment more false
+show router 200 static-route 0.0.0.0/0 detail</code></pre>
+                  </div>
+                </div>
+  </div>
+
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>fw1</code></span>
+      <span class="terminal-group-meta">Primary eth3 route &amp; SNAT</span>
+    </div>
+                <div class="terminal">
+                  <div class="terminal-header">
+                    <div class="terminal-target">
+                      <span class="semantic-dot semantic-dot--fixed" title="Pre-configured node"></span>
+                      <span class="terminal-node">fw1</span>
+                    </div>
+                    <button type="button" class="copy-btn">Copy</button>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sh">ip route show default
+conntrack -L 2>/dev/null | grep 198.51.100.20 | head -n 5</code></pre>
+                  </div>
+                </div>
+  </div>
+
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>isp1</code></span>
+      <span class="terminal-group-meta">Dual-headend NAT pool</span>
+    </div>
+                <div class="terminal">
+                  <div class="terminal-header">
+                    <div class="terminal-target">
+                      <span class="semantic-dot semantic-dot--fixed" title="Pre-configured node"></span>
+                      <span class="terminal-node">isp1</span>
+                    </div>
+                    <button type="button" class="copy-btn">Copy</button>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sh">vtysh -c "show ip bgp 198.51.100.0/24"</code></pre>
+                  </div>
+                </div>
+  </div>
+            </div>
+          </div>
+
+          <div class="substep" data-substep="8-2">
+            <div class="substep-left">
+              <label class="substep-heading-row">
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-2" data-parent-step="8">
+                <h3 class="substep-title">2. Trigger Failure: Shut sr1a Firewall Links (1/1/c5/1 &amp; 1/1/c6/1)</h3>
+              </label>
+              <p class="substep-prose">
+                Confirm your prompt says <code>A:admin@sr1a#</code>, then administratively disable both the firewall inside trunk (<code>1/1/c5/1</code>) and outside port (<code>1/1/c6/1</code>):
+              </p>
+              <div class="callout-expected">
+                <span class="callout-expected-label">Expected:</span> Within ~3&ndash;10 seconds, <code>cpe-check</code> withdraws <code>0.0.0.0/0</code> via <code>10.20.250.2</code> on <code>sr1a</code>, <code>fw1</code> flips its default route to <code>eth4</code>, and <code>sr1a</code> withdraws <code>198.51.100.0/24</code> from <code>isp1</code>.
               </div>
 
               <details class="info-drawer">
@@ -6670,7 +6857,7 @@ ssh admin@clab-lab07-internet-gw-fw-sr1a</code></pre>
                     <strong>Why both sides must shift together:</strong> Because <code>fw1</code> is a stateful firewall, outbound packets and return replies must traverse the active path cleanly. Shutting both <code>1/1/c5/1</code> and <code>1/1/c6/1</code> simulates a full <code>sr1a</code>-to-<code>fw1</code> path loss, triggering <code>cpe-check</code> inside both tenant VPRNs (withdrawing <code>0.0.0.0/0</code>) and inside <code>VPRN-999</code> (withdrawing <code>198.51.100.0/24</code> from <code>isp1</code>).
                   </p>
                   <p>
-                    <strong>Matching probe timers in Containerlab:</strong> Disabling an SR-SIM port does not drop Linux veth carrier on <code>fw1</code>, so <code>fw1</code> runs a matching 1-second / 2-drop ICMP monitor that drops metric-100 routes via <code>sr1a</code> right alongside SR OS <code>cpe-check</code> (~2–3 seconds total convergence).
+                    <strong>Matching probe timers in Containerlab:</strong> Disabling an SR-SIM port does not drop Linux veth carrier on <code>fw1</code>, so <code>fw1</code> runs a matching 1-second / 2-drop ICMP monitor that drops metric-100 routes via <code>sr1a</code> right alongside SR OS <code>cpe-check</code> (~2&ndash;3 seconds total convergence).
                   </p>
                 </div>
               </details>
@@ -6695,20 +6882,59 @@ exit all</code></pre>
             </div>
           </div>
 
-          <div class="substep" data-substep="8-2">
+          <div class="substep" data-substep="8-3">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-2" data-parent-step="8">
-                <h3 class="substep-title">2. Verify Withdrawal &amp; Zero-Loss Failover via sr1b</h3>
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-3" data-parent-step="8">
+                <h3 class="substep-title">3. Wait ~10&ndash;15s, Test Data Plane &amp; Inspect Outage Proof</h3>
               </label>
               <p class="substep-prose">
-                After ~5–10 seconds for eBGP withdrawal, confirm <code>isp1</code> routes <code>198.51.100.0/24</code> exclusively via <code>sr1b</code> (<code>192.0.2.5</code>; a benign <code>Can't open configuration file /etc/frr/vtysh.conf</code> warning line from <code>vtysh</code> can be ignored), <code>fw1</code> switched default to <code>eth4</code>, and Customer B stays at <code>0% packet loss</code>:
+                <strong>Wait ~10&ndash;15 seconds</strong> after shutting <code>sr1a</code>'s firewall links so <code>cpe-check</code> (<code>1s</code>/<code>drop-count 2</code>), <code>fw1</code>'s monitor, and eBGP withdrawal to <code>isp1</code> finish cleanly (if <code>isp1</code> still lists <code>192.0.2.1</code>, wait a few seconds and re-run). Then verify all four sides while <code>sr1a</code>'s ports remain down:
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> <code>198.51.100.0/24</code> shows only <code>192.0.2.5</code> on <code>isp1</code>, <code>fw1</code> default points via <code>198.51.100.5 dev eth4</code>, and <code>ce-b1</code> reaches <code>8.8.8.8</code> with <code>0% packet loss</code>.
+                <span class="callout-expected-label">Expected:</span> <code>sr1a</code> withdraws local <code>10.20.250.2</code> and instead routes <code>0.0.0.0/0</code> via <code>sr1b</code> (<code>10.255.0.12</code> over <code>SR-ISIS</code>), <code>isp1</code> routes <code>198.51.100.0/24</code> only via <code>192.0.2.5</code> (<code>sr1b</code>), <code>fw1</code>'s default points via <code>198.51.100.5 dev eth4</code>, and <code>ce-b1</code> reaches both <code>8.8.8.8</code> and <code>1.1.1.1</code> with <code>0% packet loss</code>.
               </div>
             </div>
             <div class="substep-right">
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>sr1a</code></span>
+      <span class="terminal-group-meta">Confirm local 0/0 shifted to sr1b</span>
+    </div>
+                <div class="terminal">
+                  <div class="terminal-header">
+                    <div class="terminal-target">
+                      <span class="semantic-dot semantic-dot--configure" title="Headend PE"></span>
+                      <span class="terminal-node">sr1a</span>
+                    </div>
+                    <button type="button" class="copy-btn">Copy</button>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">show router 200 route-table 0.0.0.0/0</code></pre>
+                  </div>
+                </div>
+                <details class="sample-output">
+                  <summary class="sample-output-summary">
+                    <span class="sample-output-label">
+                      <svg class="sample-output-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      <span>Sample output: <code>sr1a</code> <code>0.0.0.0/0</code> shifted to <code>sr1b</code> &amp; <code>fw1</code> flipped to <code>eth4</code></span>
+                    </span>
+                    <span class="sample-output-badge">sr1a / fw1</span>
+                  </summary>
+                  <div class="sample-output-body">
+                    <pre class="sample-pre"><span class="out-dim">A:admin@sr1a# show router 200 route-table 0.0.0.0/0
+Dest Prefix[Flags]                            Type    Proto     Age        Pref
+      Next Hop[Interface Name]                                    Metric
+-------------------------------------------------------------------------------</span>
+<span class="out-chg">0.0.0.0/0</span>                                     Remote  BGP VPN   00h00m47s  170
+       <span class="out-ok">10.255.0.12 (tunneled:SR-ISIS:524290)</span>                        10
+
+<span class="out-dim">fw1:~# ip route show default</span>
+<span class="out-ok">default via 198.51.100.5 dev eth4 metric 200</span></pre>
+                  </div>
+                </details>
+  </div>
+
   <div class="terminal-group">
     <div class="terminal-group-label">
       <span>Run on <code>isp1</code></span>
@@ -6761,31 +6987,32 @@ exit all</code></pre>
                     <button type="button" class="copy-btn">Copy</button>
                   </div>
                   <div class="terminal-body">
-                    <pre class="term-pre"><code class="term-code" data-lang="sh">ping -c 3 -W 2 -I 10.20.11.1 8.8.8.8</code></pre>
+                    <pre class="term-pre"><code class="term-code" data-lang="sh">ping -c 3 -W 2 -I 10.20.11.1 8.8.8.8
+ping -c 3 -W 2 -I 10.20.11.1 1.1.1.1</code></pre>
                   </div>
                 </div>
   </div>
             </div>
           </div>
 
-          <div class="substep" data-substep="8-3">
+          <div class="substep" data-substep="8-4">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-3" data-parent-step="8">
-                <h3 class="substep-title">3. Restore sr1a Firewall Links &amp; Verify Recovery</h3>
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-4" data-parent-step="8">
+                <h3 class="substep-title">4. Restore sr1a Firewall Links &amp; Confirm Recovery</h3>
               </label>
               <p class="substep-prose">
-                Re-enable both firewall ports on <code>sr1a</code> and confirm dual-path ECMP recovers on <code>isp1</code>:
+                Re-enable both firewall ports on <code>sr1a</code>, wait ~10&ndash;15 seconds for <code>cpe-check</code> and eBGP recovery, then confirm <code>sr1a</code>, <code>fw1</code>, and <code>isp1</code> all return to healthy dual-path operation:
               </p>
               <div class="callout-expected">
-                <span class="callout-expected-label">Expected:</span> Both <code>192.0.2.1</code> (<code>sr1a</code>) and <code>192.0.2.5</code> (<code>sr1b</code>) advertise <code>198.51.100.0/24</code> again on <code>isp1</code>.
+                <span class="callout-expected-label">Expected:</span> <code>sr1a</code> restores <code>0.0.0.0/0</code> via <code>10.20.250.2</code> (<code>cpe-check: Up</code>), <code>fw1</code> restores primary default via <code>eth3</code>, and both <code>192.0.2.1</code> (<code>sr1a</code>) and <code>192.0.2.5</code> (<code>sr1b</code>) advertise <code>198.51.100.0/24</code> again on <code>isp1</code>.
               </div>
             </div>
             <div class="substep-right">
   <div class="terminal-group">
     <div class="terminal-group-label">
       <span>Run on <code>sr1a</code></span>
-      <span class="terminal-group-meta">Primary headend PE</span>
+      <span class="terminal-group-meta">Re-enable firewall ports</span>
     </div>
                 <div class="terminal">
                   <div class="terminal-header">
@@ -6801,6 +7028,44 @@ port 1/1/c5/1 admin-state enable
 port 1/1/c6/1 admin-state enable
 commit
 exit all</code></pre>
+                  </div>
+                </div>
+  </div>
+
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Wait ~10&ndash;15s, then verify on <code>sr1a</code></span>
+      <span class="terminal-group-meta">Confirm cpe-check State: Up</span>
+    </div>
+                <div class="terminal">
+                  <div class="terminal-header">
+                    <div class="terminal-target">
+                      <span class="semantic-dot semantic-dot--configure" title="Headend PE"></span>
+                      <span class="terminal-node">sr1a</span>
+                    </div>
+                    <button type="button" class="copy-btn">Copy</button>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sros">show router 200 static-route 0.0.0.0/0 detail</code></pre>
+                  </div>
+                </div>
+  </div>
+
+  <div class="terminal-group">
+    <div class="terminal-group-label">
+      <span>Run on <code>fw1</code></span>
+      <span class="terminal-group-meta">Confirm eth3 primary restored</span>
+    </div>
+                <div class="terminal">
+                  <div class="terminal-header">
+                    <div class="terminal-target">
+                      <span class="semantic-dot semantic-dot--fixed" title="Pre-configured node"></span>
+                      <span class="terminal-node">fw1</span>
+                    </div>
+                    <button type="button" class="copy-btn">Copy</button>
+                  </div>
+                  <div class="terminal-body">
+                    <pre class="term-pre"><code class="term-code" data-lang="sh">ip route show default</code></pre>
                   </div>
                 </div>
   </div>
@@ -6826,14 +7091,14 @@ exit all</code></pre>
             </div>
           </div>
 
-          <div class="substep" data-substep="8-4">
+          <div class="substep" data-substep="8-5">
             <div class="substep-left">
               <label class="substep-heading-row">
-                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-4" data-parent-step="8">
-                <h3 class="substep-title">4. Run Automated Failover Verification &amp; Clean Up</h3>
+                <input type="checkbox" class="check-input substep-checkbox" data-substep-check="8-5" data-parent-step="8">
+                <h3 class="substep-title">5. Run Automated Verification &amp; Clean Up</h3>
               </label>
               <p class="substep-prose">
-                From a host terminal at the repository root, run the custom verification script included with this lab for the end-to-end failover and recovery check, then destroy the topology cleanly when you are done:
+                From a <strong>host</strong> terminal at the repository root (not inside a container shell), run the custom verification script included with this lab. Passing <code>--failover</code> runs all 99 completion checks <em>plus</em> the automated <code>cpe-check</code> failover &amp; recovery test in one pass (omit <code>--failover</code> if you want to skip the outage test), then destroy the topology cleanly when you are done:
               </p>
               <div class="callout-expected">
                 <span class="callout-expected-label">Expected:</span> All 114 checks pass, including live <code>fw1:eth4</code> <code>tcpdump</code> proof of Customer B SNATed failover traffic via <code>sr1b</code> and clean dual-path restoration. Complete reference configs live in <code>solutions/</code>.
@@ -7007,7 +7272,7 @@ exit all</code></pre>
         <p class="cheatsheet-summary">
           <strong>Managed Internet Gateway (<code>VPRN-999</code>):</strong> Customer A (<code>VPRN-100</code>, <code>c5/1:1000</code>) SNATs to <code>198.51.100.10</code> &middot; Customer B (<code>VPRN-200</code>, <code>c5/1:2000</code>) SNATs to <code>198.51.100.20</code> &middot; Management subnet <code>172.20.47.0/24</code>.
           <span class="clab-only-plugin"><br><strong>Connect (Plugin):</strong> Right-click SR OS routers &rarr; <strong>SSH</strong> (<code>admin</code> / <code>admin</code>), <code>agg1</code> &rarr; <strong>SSH</strong> (<code>admin</code> / <code>NokiaSrl1!</code>), or <code>fw1</code>/<code>isp1</code>/FRR CEs &rarr; <strong>Shell</strong>.</span>
-          <span class="clab-only-cli"><br><strong>Connect (CLI):</strong> <code>ssh admin@clab-lab07-internet-gw-fw-&lt;node&gt;</code> (SR OS: <code>admin</code>/<code>admin</code>; <code>agg1</code>: <code>admin</code>/<code>NokiaSrl1!</code>) or <code>docker exec -it clab-lab07-internet-gw-fw-&lt;node&gt; sh</code>.</span>
+          <span class="clab-only-cli"><br><strong>Connect (CLI):</strong> <code>ssh admin@clab-lab07-internet-gw-fw-&lt;node&gt;</code> (SR OS: <code>admin</code>/<code>admin</code>; <code>agg1</code>: <code>admin</code>/<code>NokiaSrl1!</code>) or <code>docker exec -it clab-lab07-internet-gw-fw-&lt;node&gt; bash</code>.</span>
         </p>
         <div id="cheatsheetTableMount"></div>
       </div>
@@ -7081,7 +7346,7 @@ exit all</code></pre>
         "detail": "eBGP to sr1a/sr1b VPRN-999 · advertises 0.0.0.0/0, 1.1.1.1, 8.8.8.8, 198.18.10.0/24",
         "step": 3,
         "connectLabel": "Shell",
-        "connectCmd": "docker exec -it clab-lab07-internet-gw-fw-isp1 sh",
+        "connectCmd": "docker exec -it clab-lab07-internet-gw-fw-isp1 bash",
         "pluginConnect": "Right-click isp1 → Shell",
         "links": [
           {
@@ -7140,7 +7405,7 @@ exit all</code></pre>
         "detail": "Inside eth1/2 (V1000/V2000) · Outside eth3/4 (VPRN-999) · SNAT .10 (Cust-A) / .20 (Cust-B)",
         "step": 3,
         "connectLabel": "Shell",
-        "connectCmd": "docker exec -it clab-lab07-internet-gw-fw-fw1 sh",
+        "connectCmd": "docker exec -it clab-lab07-internet-gw-fw-fw1 bash",
         "pluginConnect": "Right-click fw1 → Shell",
         "links": [
           {
@@ -7235,7 +7500,7 @@ exit all</code></pre>
         "detail": "802.3ad bond0 10.10.0.10/24 · default -> Anycast IRB 10.10.0.1",
         "step": 3,
         "connectLabel": "Shell",
-        "connectCmd": "docker exec -it clab-lab07-internet-gw-fw-custA-colo sh",
+        "connectCmd": "docker exec -it clab-lab07-internet-gw-fw-custA-colo bash",
         "pluginConnect": "Right-click custA-colo → Shell",
         "links": [
           {
@@ -7280,7 +7545,7 @@ exit all</code></pre>
         "detail": "802.3ad bond0 10.20.0.10/24 · default -> Anycast IRB 10.20.0.1",
         "step": 7,
         "connectLabel": "Shell",
-        "connectCmd": "docker exec -it clab-lab07-internet-gw-fw-custB-colo sh",
+        "connectCmd": "docker exec -it clab-lab07-internet-gw-fw-custB-colo bash",
         "pluginConnect": "Right-click custB-colo → Shell",
         "links": [
           {
@@ -7932,7 +8197,7 @@ exit all</code></pre>
         "detail": "eth1 10.10.0.11/24 · default -> Anycast IRB 10.10.0.1 (SNAT 198.51.100.10)",
         "step": 3,
         "connectLabel": "Shell",
-        "connectCmd": "docker exec -it clab-lab07-internet-gw-fw-ce-a1 sh",
+        "connectCmd": "docker exec -it clab-lab07-internet-gw-fw-ce-a1 bash",
         "pluginConnect": "Right-click ce-a1 → Shell",
         "links": [
           {
@@ -7968,7 +8233,7 @@ exit all</code></pre>
         "detail": "eth1 10.10.0.12/24 · default -> Anycast IRB 10.10.0.1 (SNAT 198.51.100.10)",
         "step": 3,
         "connectLabel": "Shell",
-        "connectCmd": "docker exec -it clab-lab07-internet-gw-fw-ce-a2 sh",
+        "connectCmd": "docker exec -it clab-lab07-internet-gw-fw-ce-a2 bash",
         "pluginConnect": "Right-click ce-a2 → Shell",
         "links": [
           {
@@ -8004,7 +8269,7 @@ exit all</code></pre>
         "detail": "eth1 10.20.0.11/24 · default -> Anycast IRB 10.20.0.1 (SNAT 198.51.100.20)",
         "step": 7,
         "connectLabel": "Shell",
-        "connectCmd": "docker exec -it clab-lab07-internet-gw-fw-ce-b1 sh",
+        "connectCmd": "docker exec -it clab-lab07-internet-gw-fw-ce-b1 bash",
         "pluginConnect": "Right-click ce-b1 → Shell",
         "links": [
           {
@@ -8040,7 +8305,7 @@ exit all</code></pre>
         "detail": "eth1 10.20.0.12/24 · default -> Anycast IRB 10.20.0.1 (SNAT 198.51.100.20)",
         "step": 7,
         "connectLabel": "Shell",
-        "connectCmd": "docker exec -it clab-lab07-internet-gw-fw-ce-b2 sh",
+        "connectCmd": "docker exec -it clab-lab07-internet-gw-fw-ce-b2 bash",
         "pluginConnect": "Right-click ce-b2 → Shell",
         "links": [
           {

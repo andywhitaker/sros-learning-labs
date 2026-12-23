@@ -200,6 +200,13 @@ bond_active_ports() {
 
 info "Running Lab 7 verification in mode: ${MODE}"
 
+for dep in docker sshpass ssh; do
+  if ! command -v "${dep}" >/dev/null 2>&1; then
+    echo -e "  [${RED}FAIL${NC}] Missing required host tool: ${dep} (see getting-started.html)" >&2
+    exit 1
+  fi
+done
+
 # ============================================================================
 # 1. Container & Hardware Readiness
 # ============================================================================
